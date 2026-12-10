@@ -1,0 +1,13 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# apps/web 생성 시 들어 있던 설정을 루트로 옮김
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
+
+minimumReleaseAgeExclude:
+  - "@otbon/react@0.1.1"
+  - "@otbon/tokens@0.1.1"
+  - "@otbon/cli@0.1.1"
