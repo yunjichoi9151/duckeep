@@ -1,0 +1,41 @@
+.banner {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-sm);
+  padding: var(--ob-space-sm) var(--ob-layout-margin-mobile);
+  background: var(--ob-color-bg-inverse);
+  color: var(--ob-color-fg-inverse);
+}
+
+.bannerText {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ob-space-sm);
+  font-size: var(--ob-type-label-md-font-size);
+  font-weight: var(--ob-type-label-md-font-weight);
+}
+
+.bannerLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ob-size-touch-min);
+  color: var(--ob-color-fg-inverse);
+  font-size: var(--ob-type-label-md-font-size);
+  font-weight: var(--ob-type-label-md-font-weight);
+  text-decoration: none;
+  gap: var(--ob-space-2xs);
+}
+
+.bannerLink svg {
+  width: var(--ob-size-icon-sm);
+  height: var(--ob-size-icon-sm);
+}
+
+.bannerLink:focus-visible {
+  outline: var(--ob-focus-ring-width) solid var(--ob-color-border-focus);
+  outline-offset: var(--ob-focus-ring-offset);
+}

@@ -1,0 +1,100 @@
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-sm);
+}
+
+.barActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ob-space-sm);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-md);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--ob-type-title-sm-font-size);
+  font-weight: var(--ob-type-title-sm-font-weight);
+  line-height: var(--ob-type-title-sm-line-height);
+}
+
+.danger {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--ob-space-lg);
+  border-top: var(--ob-border-width-default) solid var(--ob-color-border-subtle);
+}
+
+.note {
+  margin: 0;
+  color: var(--ob-color-fg-secondary);
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: var(--ob-type-body-sm-line-height);
+}
+
+.statusBar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+  padding: var(--ob-space-md);
+  border-radius: var(--ob-radius-card);
+  background: var(--ob-color-bg-subtle);
+}
+
+.statusText {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ob-space-sm);
+  color: var(--ob-color-fg-secondary);
+  font-size: var(--ob-type-body-sm-font-size);
+}
+
+.schedule {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+  padding-top: var(--ob-space-sm);
+  border-top: var(--ob-border-width-default) solid var(--ob-color-border-subtle);
+}
+
+.dateField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-input-label-gap);
+}
+
+.dateLabel {
+  color: var(--ob-input-label-fg);
+  font-size: var(--ob-input-label-type-font-size);
+  font-weight: var(--ob-input-label-type-font-weight);
+  line-height: var(--ob-input-label-type-line-height);
+}
+
+.dateInput {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--ob-input-size-md-height);
+  padding: 0 var(--ob-input-padding-x);
+  border: var(--ob-border-width-default) solid var(--ob-input-default-border);
+  border-radius: var(--ob-input-size-md-radius);
+  background: var(--ob-input-default-bg);
+  color: var(--ob-input-default-fg);
+  font-family: var(--ob-input-value-type-font-family);
+  font-size: var(--ob-input-value-type-font-size);
+}
+
+.dateInput:hover {
+  border-color: var(--ob-input-default-border-hover);
+}
+
+.dateInput:focus-visible {
+  outline: none;
+  border-color: var(--ob-input-default-border-focus);
+  box-shadow: 0 0 0 var(--ob-focus-ring-width) var(--ob-color-border-focus);
+}

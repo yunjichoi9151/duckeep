@@ -1,0 +1,118 @@
+.shell {
+  max-width: var(--ob-layout-container-narrow);
+  margin: 0 auto;
+  min-height: 100dvh;
+  background: var(--ob-color-bg-surface);
+}
+
+.main {
+  padding: var(--ob-space-lg) var(--ob-layout-margin-mobile) var(--ob-space-3xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-xl);
+}
+
+.who {
+  margin: 0;
+  color: var(--ob-color-fg-secondary);
+  font-size: var(--ob-type-body-sm-font-size);
+}
+
+.stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ob-space-sm);
+}
+
+.stat {
+  padding: var(--ob-space-md);
+  border-radius: var(--ob-radius-card);
+  background: var(--ob-color-bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-2xs);
+}
+
+.statValue {
+  font-size: var(--ob-type-title-md-font-size);
+  font-weight: var(--ob-type-title-md-font-weight);
+  line-height: var(--ob-type-title-md-line-height);
+}
+
+.statLabel {
+  color: var(--ob-color-fg-secondary);
+  font-size: var(--ob-type-caption-font-size);
+}
+
+.sectionTitle {
+  margin: 0 0 var(--ob-space-sm);
+  font-size: var(--ob-type-title-xs-font-size);
+  font-weight: var(--ob-type-title-xs-font-weight);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-md);
+}
+
+.note {
+  margin: 0;
+  color: var(--ob-color-fg-secondary);
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: var(--ob-type-body-sm-line-height);
+}
+
+.error {
+  margin: 0;
+  color: var(--ob-color-fg-danger);
+  font-size: var(--ob-type-body-sm-font-size);
+}
+
+
+.statHint {
+  color: var(--ob-color-fg-secondary);
+  font-size: var(--ob-type-caption-font-size);
+}
+
+.todo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-xs);
+  padding: var(--ob-space-md);
+  border-radius: var(--ob-radius-card);
+  background: var(--ob-color-bg-subtle);
+}
+
+.todo .sectionTitle {
+  margin: 0;
+}
+
+.todoList {
+  margin: 0;
+  padding-left: var(--ob-space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-xs);
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: var(--ob-type-body-sm-line-height);
+}
+
+.todoSub {
+  margin: var(--ob-space-2xs) 0 0;
+  padding-left: var(--ob-space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-2xs);
+}
+
+
+.todoMeta {
+  margin: 0;
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-caption-font-size);
+  font-weight: normal;
+}
