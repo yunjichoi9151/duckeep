@@ -1,0 +1,141 @@
+"use client";
+
+// 카드뉴스 여러 장 올리기. 여러 장을 한 번에 고르거나 끌어다 놓고, 순서를 바꾸거나 뺄 수 있다.
+// 게시물 화면에서 옆으로 넘겨 본다. 대표 사진을 비워 두면 첫 장이 대표 사진이 된다.
+import { useId, useRef, useState } from "react";
+import { Badge, Button, IconButton } from "@otbon/react";
+import { IMAGE_TYPES, publicMediaUrl, uploadImage } from "@/components/admin/upload";
+import { ArrowDownIcon, ArrowUpIcon } from "@/components/icons";
+import formStyles from "@/components/form/form.module.css";
+import styles from "./cards-field.module.css";
+
+const MAX = 20;
+
+export function CardsField({ name, defaultPaths = [] }: { name: string; defaultPaths?: string[] }) {
+  const [paths, setPaths] = useState<string[]>(defaultPaths);
+  const [progress, setProgress] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const id = useId();
+
+  async function add(files: File[]) {
+    setError(null);
+    const room = MAX - paths.length;
+    const picked = files.filter((f) => IMAGE_TYPES.includes(f.type)).slice(0, room);
+    if (!picked.length) {
+      setError(room <= 0 ? `카드는 ${MAX}장까지 넣을 수 있어요` : "JPG·PNG·WebP·GIF 사진만 올릴 수 있어요");
+      return;
+    }
+    // 고른 순서(파일 이름 순)대로. 카드뉴스는 보통 01, 02… 이름이라 그대로 맞는다
+    picked.sort((a, b) => a.name.localeCompare(b.name, "ko", { numeric: true }));
+    const added: string[] = [];
+    try {
+      for (const [i, file] of picked.entries()) {
+        setProgress(`${i + 1} / ${picked.length}장 올리는 중`);
+        added.push((await uploadImage(file, "posts")).path);
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "사진을 올리지 못했어요");
+    } finally {
+      setPaths((prev) => [...prev, ...added]);
+      setProgress(null);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  }
+
+  const move = (i: number, dir: -1 | 1) =>
+    setPaths((prev) => {
+      const next = [...prev];
+      const j = i + dir;
+      if (j < 0 || j >= next.length) return prev;
+      [next[i], next[j]] = [next[j], next[i]];
+      return next;
+    });
+
+  return (
+    <div
+      className={`${formStyles.field} ${formStyles.dropZone} ${dragging ? formStyles.dragging : ""}`}
+      onDragOver={(e) => {
+        if (e.dataTransfer.types.includes("Files")) {
+          e.preventDefault();
+          setDragging(true);
+        }
+      }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={(e) => {
+        const files = Array.from(e.dataTransfer.files ?? []);
+        if (!files.length) return;
+        e.preventDefault();
+        setDragging(false);
+        void add(files);
+      }}
+    >
+      <span className={formStyles.label} id={`${id}-label`}>
+        카드뉴스 {paths.length ? `${paths.length}장` : ""}
+      </span>
+      <input type="hidden" name={name} value={JSON.stringify(paths)} />
+      <input
+        ref={inputRef}
+        type="file"
+        multiple
+        accept={IMAGE_TYPES.join(",")}
+        className={formStyles.fileInput}
+        aria-labelledby={`${id}-label`}
+        tabIndex={-1}
+        onChange={(e) => void add(Array.from(e.target.files ?? []))}
+      />
+
+      {paths.length ? (
+        <ol className={styles.list}>
+          {paths.map((p, i) => (
+            <li key={p} className={styles.card}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={publicMediaUrl(p)} alt="" className={styles.image} />
+              <span className={styles.number}>
+                <Badge>{i + 1}</Badge>
+              </span>
+              <span className={styles.tools}>
+                <IconButton
+                  icon={<ArrowUpIcon />}
+                  accessibilityLabel={`${i + 1}번째 장 앞으로`}
+                  size="sm"
+                  variant="ghost"
+                  isDisabled={i === 0}
+                  onPress={() => move(i, -1)}
+                />
+                <IconButton
+                  icon={<ArrowDownIcon />}
+                  accessibilityLabel={`${i + 1}번째 장 뒤로`}
+                  size="sm"
+                  variant="ghost"
+                  isDisabled={i === paths.length - 1}
+                  onPress={() => move(i, 1)}
+                />
+                <Button size="sm" variant="ghost" onPress={() => setPaths((prev) => prev.filter((x) => x !== p))}>
+                  빼기
+                </Button>
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+
+      <div className={formStyles.row}>
+        <Button variant="outline" size="sm" isPending={!!progress} onPress={() => inputRef.current?.click()}>
+          {paths.length ? "장 더 넣기" : "카드뉴스 고르기"}
+        </Button>
+        {progress ? <span className={formStyles.help}>{progress}</span> : null}
+      </div>
+      <p className={formStyles.help}>
+        여러 장을 한 번에 골라도 돼요(파일 이름 순서대로 들어가요). 게시물 화면에서 옆으로 넘겨 봐요. 대표 사진을 비워 두면 첫 장이 대표 사진이
+        돼요.
+      </p>
+      {error ? (
+        <p className={formStyles.error} role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}

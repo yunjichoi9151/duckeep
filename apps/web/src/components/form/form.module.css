@@ -1,0 +1,119 @@
+/* 폼 공통(관리자 화면·문의하기) */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-lg);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+}
+
+.label {
+  font-size: var(--ob-type-label-md-font-size);
+  font-weight: var(--ob-type-label-md-font-weight);
+  line-height: var(--ob-type-label-md-line-height);
+  color: var(--ob-color-fg-default);
+}
+
+.help {
+  margin: 0;
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-body-xs-font-size);
+  line-height: var(--ob-type-body-xs-line-height);
+}
+
+.error {
+  margin: 0;
+  color: var(--ob-color-fg-danger);
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: var(--ob-type-body-sm-line-height);
+}
+
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ob-space-sm);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ob-space-md);
+}
+
+.fileInput {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.imagePreview {
+  display: block;
+  max-width: 100%;
+  max-height: calc(var(--ob-space-3xl) * 5);
+  width: auto;
+  border-radius: var(--ob-radius-thumbnail);
+  background: var(--ob-color-bg-subtle);
+  object-fit: contain;
+  align-self: flex-start;
+}
+
+.box {
+  margin: 0;
+  min-width: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-md);
+  padding: var(--ob-space-lg);
+  border-radius: var(--ob-radius-card);
+  background: var(--ob-color-bg-subtle);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--ob-type-title-sm-font-size);
+  font-weight: var(--ob-type-title-sm-font-weight);
+  line-height: var(--ob-type-title-sm-line-height);
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ob-space-xs);
+}
+
+
+
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 입력칸 옆 버튼을 입력칸 아래 선에 맞춘다 */
+.rowEnd {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--ob-space-sm);
+}
+
+.dropZone {
+  border-radius: var(--ob-radius-control-lg);
+  outline: var(--ob-border-width-strong) dashed transparent;
+  outline-offset: var(--ob-space-xs);
+  transition: outline-color var(--ob-motion-duration-fast);
+}
+
+.dragging {
+  outline-color: var(--ob-color-border-accent);
+  background: var(--ob-color-bg-accent-subtle);
+}
+

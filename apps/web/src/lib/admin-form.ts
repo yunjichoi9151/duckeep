@@ -1,0 +1,51 @@
+// 관리자 폼 값 읽기·검사 도우미. 서버 동작(actions)에서만 쓴다.
+import "server-only";
+
+export type { ActionState } from "./admin-form-types";
+
+export function text(fd: FormData, name: string, max = 2000): string {
+  const v = fd.get(name);
+  return typeof v === "string" ? v.trim().slice(0, max) : "";
+}
+
+export function optionalText(fd: FormData, name: string, max = 2000): string | null {
+  return text(fd, name, max) || null;
+}
+
+/** http(s) 주소만 받는다. 비어 있으면 null, 형식이 틀리면 false */
+export function optionalUrl(fd: FormData, name: string): string | null | false {
+  const v = text(fd, name, 2000);
+  if (!v) return null;
+  try {
+    const u = new URL(v);
+    return u.protocol === "http:" || u.protocol === "https:" ? u.toString() : false;
+  } catch {
+    return false;
+  }
+}
+
+export function optionalInt(fd: FormData, name: string): number | null | false {
+  const v = text(fd, name, 20).replace(/[,\s원]/g, "");
+  if (!v) return null;
+  return /^\d{1,9}$/.test(v) ? Number(v) : false;
+}
+
+export function optionalDate(fd: FormData, name: string): string | null | false {
+  const v = text(fd, name, 20);
+  if (!v) return null;
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(v);
+  if (!m) return false;
+  const iso = `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+  return Number.isNaN(Date.parse(iso)) ? false : iso;
+}
+
+/** Storage에 우리가 올린 사진 경로인지(다른 값이 DB에 들어가지 않게) */
+export function mediaPath(fd: FormData, name: string): string | null {
+  const v = text(fd, name, 200);
+  return /^(posts|items|profile)\/[a-z0-9-]{8,64}\.(jpg|jpeg|png|webp|gif)$/.test(v) ? v : null;
+}
+
+export function oneOf<T extends string>(fd: FormData, name: string, allowed: readonly T[], fallback: T): T {
+  const v = text(fd, name, 50);
+  return (allowed as readonly string[]).includes(v) ? (v as T) : fallback;
+}

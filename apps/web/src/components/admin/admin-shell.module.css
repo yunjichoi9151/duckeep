@@ -1,0 +1,13 @@
+.shell {
+  max-width: var(--ob-layout-container-narrow);
+  margin: 0 auto;
+  min-height: 100dvh;
+  background: var(--ob-color-bg-surface);
+}
+
+.main {
+  padding: var(--ob-space-lg) var(--ob-layout-margin-mobile) var(--ob-space-3xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-xl);
+}
