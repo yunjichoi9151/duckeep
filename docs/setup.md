@@ -1,0 +1,68 @@
+# 처음 설정
+
+코드는 준비돼 있다. 아래 설정을 마치면 관리자 로그인까지 된다. 대시보드 위쪽 프로젝트 이름이 `duckeep-app`인지 먼저 확인한다(예전 `duckeep` 프로젝트와 헷갈리기 쉽다).
+비밀 값(Supabase 시크릿 키)은 `.env.local`에만 넣고, 채팅·코드·커밋에 붙여 넣지 않는다.
+
+- Supabase 프로젝트: `duckeep-app` (ref `lukkomyxznkuqonsxbqm`, 서울)
+
+## 1. 환경 변수
+
+```bash
+cp apps/web/.env.example apps/web/.env.local
+```
+
+URL과 공개 키는 채워져 있다. `SUPABASE_SECRET_KEY`는 방문·클릭·검색 기록(통계)에 쓴다. 비어 있으면 기록만 건너뛰고 나머지는 그대로 동작한다.
+
+시크릿 키 넣는 법:
+1. Supabase 대시보드(`duckeep-app`) > Project Settings > **API Keys**
+2. **Secret keys**의 `default` 옆 눈 모양을 눌러 보이게 한 뒤 복사(`sb_secret_`로 시작)
+3. `apps/web/.env.local`의 `SUPABASE_SECRET_KEY=` 뒤에 붙여 넣고 저장
+4. `pnpm dev:web`을 다시 켠다
+배포할 때는 Vercel 환경 변수에 같은 이름으로 넣는다. 이름에 `NEXT_PUBLIC_`를 붙이지 않는다.
+
+## 2. Supabase 로그인 설정 (대시보드)
+
+Authentication > **Sign In / Providers**
+- Email: 켬
+- **Allow new users to sign up: 끔** — 운영자 계정 말고는 아무도 가입할 수 없게
+- 카카오·Google 등 소셜 로그인은 쓰지 않으므로 꺼 둔다
+
+Authentication > **URL Configuration**
+- Site URL: 개발 중 `http://localhost:3000`, 배포 후 `https://duckeep.com`
+- Redirect URLs에 추가: `http://localhost:3000/**` (배포 후 `https://duckeep.com/**`도)
+  - 로그인 메일의 링크가 `/admin/auth/callback`으로 돌아오려면 이 주소가 허용돼야 한다
+
+메일 템플릿은 고치지 않는다. 기본 메일 서버를 쓰는 동안에는 템플릿이 잠겨 있고, 기본 "Sign in" 링크로 로그인한다.
+기본 메일은 시간당 몇 통으로 제한되지만 운영자 한 명이면 충분하다.
+
+## 3. 운영자 계정 만들기
+
+1. Authentication > **Users** > Add user > Create new user
+   - 운영자 이메일 입력, "Auto Confirm User" 체크 (비밀번호는 쓰지 않으니 아무 긴 값)
+2. SQL Editor에서 운영자 표시를 붙인다. 이메일만 바꿔서 실행:
+
+```sql
+update auth.users
+set raw_app_meta_data = raw_app_meta_data || '{"role": "admin"}'::jsonb
+where email = '운영자@이메일';
+```
+
+3. http://localhost:3000/admin 에서 이메일을 넣고 **로그인 링크 받기**. 메일의 **Sign in**을 같은 브라우저에서 누른다.
+
+`app_metadata`는 사용자가 스스로 바꿀 수 없어서, 이 표시가 있는 계정만 관리 화면과 DB 쓰기 권한을 얻는다.
+
+## 4. 나중에 할 것
+
+- 네이버 지도(지도 페이지 "국내" 탭, 기본 탭)와 주소로 좌표 찾기: 키가 없으면 국내는 목록만 보인다. 넣는 법:
+  1. 네이버 클라우드 플랫폼(ncloud.com)에 가입·로그인한다. 대표 계정 1개에 한해 지도 무료 이용량이 있다.
+  2. 콘솔 > Services > AI·NAVER API(Application Service) > Maps > Application 등록.
+  3. 이름 `duckeep`, API 선택: **Dynamic Map**과 **Geocoding**, 서비스 환경 Web 서비스 URL: `http://localhost:3000`, `https://duckeep.com`.
+  4. 등록한 Application의 인증 정보에서 Client ID → `.env.local`의 `NEXT_PUBLIC_NAVER_MAP_KEY_ID`, Client Secret → `NAVER_MAP_KEY`(비밀, 서버 전용).
+  5. 콘솔의 이용 한도 설정에서 일/월 상한을 걸어 둔다(무료 이용량 안으로).
+- 구글 지도(지도 페이지의 핀 지도): 키가 없으면 지도 없이 장소 목록만 보인다. 넣는 법:
+  1. Google Cloud 콘솔에서 프로젝트를 만들고 결제 계정을 연결한다(월 무료 한도 안에서는 0원).
+  2. API 및 서비스 > 라이브러리에서 **Maps JavaScript API**를 켠다.
+  3. 사용자 인증 정보 > API 키 만들기 → 키 제한: 애플리케이션 제한 "웹사이트"에 `http://localhost:3000/*`, `https://duckeep.com/*`, API 제한은 Maps JavaScript API만.
+  4. Google Maps Platform > 지도 관리(Map Management)에서 JavaScript·벡터 지도 ID를 만든다.
+  5. `.env.local`의 `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, `NEXT_PUBLIC_GOOGLE_MAP_ID`에 넣고 개발 서버를 다시 켠다. 배포할 때는 Vercel 환경 변수에도 넣는다.
+- 배포: Vercel에 `apps/web`을 연결하고 환경 변수를 넣는다. 도메인 duckeep.com 연결.
