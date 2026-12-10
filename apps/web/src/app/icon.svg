@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Duckeep</title>
+  <rect width="512" height="512" rx="120" fill="#4CAF50"/>
+  <path d="M150 116h96c86 0 146 60 146 140s-60 140-146 140h-96z" fill="#fff"/>
+  <path d="M210 176h36c50 0 82 32 82 80s-32 80-82 80h-36z" fill="#4CAF50"/>
+  <path d="M384 228c36-6 68 4 84 26-16 22-50 30-86 22z" fill="#FFC23D"/>
+  <circle cx="330" cy="170" r="14" fill="#1C1C1C"/>
+</svg>
