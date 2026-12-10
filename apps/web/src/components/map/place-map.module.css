@@ -1,0 +1,160 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-md);
+}
+
+.map {
+  border-radius: var(--ob-radius-card);
+  overflow: hidden;
+  background: var(--ob-color-bg-surface);
+  box-shadow: var(--ob-elevation-1);
+}
+
+.mapCanvas {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+.listHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.count {
+  font-size: var(--ob-type-title-xs-font-size);
+  font-weight: var(--ob-type-title-xs-font-weight);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-xs);
+  padding: var(--ob-space-lg);
+  border-radius: var(--ob-radius-card);
+  background: var(--ob-color-bg-surface);
+  box-shadow: var(--ob-elevation-1);
+  scroll-margin: var(--ob-space-3xl);
+}
+
+.selected {
+  box-shadow: inset 0 0 0 var(--ob-border-width-strong) var(--ob-color-border-accent), var(--ob-elevation-1);
+}
+
+.ended .name,
+.ended .sub {
+  color: var(--ob-color-fg-tertiary);
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ob-space-sm);
+}
+
+.name {
+  margin: 0;
+  font-size: var(--ob-type-title-sm-font-size);
+  font-weight: var(--ob-type-title-sm-font-weight);
+  line-height: var(--ob-type-title-sm-line-height);
+}
+
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--ob-space-xs);
+}
+
+.sub {
+  margin: 0;
+  color: var(--ob-color-fg-secondary);
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: var(--ob-type-body-sm-line-height);
+}
+
+.posts {
+  list-style: none;
+  margin: var(--ob-space-xs) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-2xs);
+}
+
+.postLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ob-space-xs);
+  min-height: var(--ob-size-touch-min);
+  color: var(--ob-color-fg-default);
+  font-size: var(--ob-type-body-sm-font-size);
+  text-decoration: underline;
+  text-underline-offset: var(--ob-space-2xs);
+}
+
+.postLink:focus-visible {
+  outline: var(--ob-focus-ring-width) solid var(--ob-color-border-focus);
+  outline-offset: var(--ob-focus-ring-offset);
+}
+
+.postLabel {
+  color: var(--ob-color-fg-accent);
+  font-weight: var(--ob-type-label-md-font-weight);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ob-space-md);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--ob-space-xl);
+  border-radius: var(--ob-radius-card);
+  background: var(--ob-color-bg-surface);
+  color: var(--ob-color-fg-tertiary);
+  text-align: center;
+  font-size: var(--ob-type-body-sm-font-size);
+}
+
+/* 네이버 지도 핀(지도 위에 직접 그리는 HTML). 옷본 색을 그대로 쓴다 */
+.naverPin {
+  display: block;
+  width: calc(var(--ob-space-xl) + var(--ob-space-xs));
+  height: calc(var(--ob-space-xl) + var(--ob-space-xs));
+  border-radius: var(--ob-radius-full) var(--ob-radius-full) var(--ob-radius-full) 0;
+  transform: rotate(-45deg);
+  background: var(--ob-color-bg-accent);
+  border: var(--ob-border-width-strong) solid var(--ob-color-fg-on-accent);
+  box-shadow: var(--ob-elevation-2);
+  cursor: pointer;
+}
+
+.naverPinSelected {
+  background: var(--ob-color-bg-accent-pressed);
+  transform: rotate(-45deg) scale(1.25);
+}
+
+.mapError {
+  margin: 0;
+  padding: var(--ob-space-xl);
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-body-sm-font-size);
+  text-align: center;
+}
+
+.tabs {
+  margin-bottom: calc(var(--ob-space-xs) * -1);
+}

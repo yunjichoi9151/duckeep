@@ -1,0 +1,145 @@
+"use client";
+
+// 국내 장소용 네이버 지도(Web Dynamic Map, NAVER Maps JavaScript API v3).
+// 키(NEXT_PUBLIC_NAVER_MAP_KEY_ID)는 네이버 클라우드 콘솔에서 이 사이트 주소에만 쓰도록 등록한 공개용 값이다.
+import { useEffect, useRef, useState } from "react";
+import type { MapPlace } from "@/lib/content";
+import styles from "./place-map.module.css";
+
+const KEY_ID = process.env.NEXT_PUBLIC_NAVER_MAP_KEY_ID ?? "";
+export const hasNaverMap = KEY_ID !== "";
+
+// 쓰는 부분만 적은 최소 타입
+type LatLng = object;
+type NaverMap = {
+  setCenter(p: LatLng): void;
+  setZoom(z: number, animate?: boolean): void;
+  getZoom(): number;
+  fitBounds(b: object, margin?: object): void;
+  panTo(p: LatLng): void;
+};
+type Marker = { setMap(m: NaverMap | null): void; setZIndex(z: number): void; setIcon(icon: object): void };
+type NaverNS = {
+  maps: {
+    Map: new (el: HTMLElement, opts: object) => NaverMap;
+    LatLng: new (lat: number, lng: number) => LatLng;
+    LatLngBounds: new (sw: LatLng, ne: LatLng) => object;
+    Marker: new (opts: object) => Marker;
+    Point: new (x: number, y: number) => object;
+    ZoomControlStyle: { SMALL: number };
+    Position: { TOP_RIGHT: number };
+    Event: { addListener(target: object, name: string, fn: () => void): unknown };
+  };
+};
+
+let loader: Promise<NaverNS> | null = null;
+function loadNaver(): Promise<NaverNS> {
+  const w = window as unknown as { naver?: NaverNS };
+  if (w.naver?.maps) return Promise.resolve(w.naver);
+  loader ??= new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(KEY_ID)}`;
+    script.async = true;
+    script.onload = () => (w.naver?.maps ? resolve(w.naver) : reject(new Error("naver maps missing")));
+    script.onerror = () => reject(new Error("naver maps load failed"));
+    document.head.appendChild(script);
+  });
+  return loader;
+}
+
+function pinIcon(naver: NaverNS, selected: boolean) {
+  return {
+    content: `<span class="${styles.naverPin} ${selected ? styles.naverPinSelected : ""}" aria-hidden="true"></span>`,
+    anchor: new naver.maps.Point(14, 28),
+  };
+}
+
+type Props = { places: MapPlace[]; selected: number | null; onSelect: (id: number) => void };
+
+export function NaverPinMap({ places, selected, onSelect }: Props) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [api, setApi] = useState<{ naver: NaverNS; map: NaverMap } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const markers = useRef(new Map<number, Marker>());
+  const onSelectRef = useRef(onSelect);
+  useEffect(() => {
+    onSelectRef.current = onSelect;
+  }, [onSelect]);
+
+  // 지도 만들기(한 번)
+  useEffect(() => {
+    let cancelled = false;
+    loadNaver()
+      .then((naver) => {
+        if (cancelled || !boxRef.current) return;
+        const map = new naver.maps.Map(boxRef.current, {
+          center: new naver.maps.LatLng(37.5665, 126.978),
+          zoom: 11,
+          zoomControl: true,
+          zoomControlOptions: { style: naver.maps.ZoomControlStyle.SMALL, position: naver.maps.Position.TOP_RIGHT },
+          // 휠은 페이지 스크롤에 양보(지도 확대는 버튼·두 손가락으로)
+          scrollWheel: false,
+          scaleControl: false,
+          mapDataControl: false,
+        });
+        setApi({ naver, map });
+      })
+      .catch(() => !cancelled && setFailed(true));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // 핀 그리기 + 모두 보이게 맞추기
+  useEffect(() => {
+    if (!api) return;
+    const { naver, map } = api;
+    markers.current.forEach((m) => m.setMap(null));
+    markers.current.clear();
+    const pinned = places.filter((p) => p.lat != null && p.lng != null);
+    for (const p of pinned) {
+      const marker = new naver.maps.Marker({
+        position: new naver.maps.LatLng(p.lat!, p.lng!),
+        map,
+        title: p.name,
+        icon: pinIcon(naver, false),
+      });
+      naver.maps.Event.addListener(marker, "click", () => onSelectRef.current(p.id));
+      markers.current.set(p.id, marker);
+    }
+    if (pinned.length === 1) {
+      map.setCenter(new naver.maps.LatLng(pinned[0].lat!, pinned[0].lng!));
+      map.setZoom(16);
+    } else if (pinned.length > 1) {
+      const lats = pinned.map((p) => p.lat!);
+      const lngs = pinned.map((p) => p.lng!);
+      map.fitBounds(
+        new naver.maps.LatLngBounds(
+          new naver.maps.LatLng(Math.min(...lats), Math.min(...lngs)),
+          new naver.maps.LatLng(Math.max(...lats), Math.max(...lngs)),
+        ),
+        { top: 40, right: 40, bottom: 40, left: 40 },
+      );
+    }
+  }, [api, places]);
+
+  // 고른 장소 강조 + 그쪽으로 옮기기
+  useEffect(() => {
+    if (!api) return;
+    const { naver, map } = api;
+    markers.current.forEach((m, id) => {
+      m.setIcon(pinIcon(naver, id === selected));
+      m.setZIndex(id === selected ? 10 : 1);
+    });
+    const p = places.find((x) => x.id === selected);
+    if (p?.lat != null && p.lng != null) {
+      map.panTo(new naver.maps.LatLng(p.lat, p.lng));
+      if (map.getZoom() < 14) map.setZoom(16, true);
+    }
+  }, [api, places, selected]);
+
+  if (failed) {
+    return <p className={styles.mapError}>네이버 지도를 불러오지 못했어요. 아래 목록에서 장소를 확인해 주세요.</p>;
+  }
+  return <div ref={boxRef} className={styles.mapCanvas} role="region" aria-label="국내 장소 지도" />;
+}

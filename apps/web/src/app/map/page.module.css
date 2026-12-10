@@ -1,0 +1,88 @@
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-xs);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--ob-type-title-lg-font-size);
+  font-weight: var(--ob-type-title-lg-font-weight);
+  line-height: var(--ob-type-title-lg-line-height);
+  letter-spacing: var(--ob-type-title-lg-letter-spacing);
+}
+
+.desc {
+  margin: 0;
+  color: var(--ob-color-fg-secondary);
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: var(--ob-type-body-sm-line-height);
+}
+
+.save {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+  padding: var(--ob-space-lg);
+  border-radius: var(--ob-radius-card);
+  background: var(--ob-color-bg-surface);
+  box-shadow: var(--ob-elevation-1);
+}
+
+.saveTitle {
+  margin: 0;
+  font-size: var(--ob-type-title-xs-font-size);
+  font-weight: var(--ob-type-title-xs-font-weight);
+  line-height: var(--ob-type-title-xs-line-height);
+}
+
+.saveList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-xs);
+}
+
+.saveRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-sm);
+}
+
+.saveName {
+  font-size: var(--ob-type-body-md-font-size);
+  line-height: var(--ob-type-body-md-line-height);
+}
+
+.saveLinks {
+  display: flex;
+  gap: var(--ob-space-xs);
+}
+
+.saveLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ob-size-touch-min);
+  padding: 0 var(--ob-space-md);
+  border-radius: var(--ob-radius-full);
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-accent);
+  font-size: var(--ob-type-label-md-font-size);
+  font-weight: var(--ob-type-label-md-font-weight);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .saveLink:hover {
+    background: var(--ob-color-bg-accent-subtle-pressed);
+  }
+}
+
+.saveLink:focus-visible {
+  outline: var(--ob-focus-ring-width) solid var(--ob-color-border-focus);
+  outline-offset: var(--ob-focus-ring-offset);
+}

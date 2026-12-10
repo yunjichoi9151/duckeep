@@ -1,0 +1,251 @@
+"use client";
+
+// 지도 페이지의 핀 지도와 장소 목록. 핀을 누르면 아래 목록의 그 장소로 옮겨 간다.
+// 국내(기본)는 네이버 지도, 해외는 구글 지도로 보여 준다. 키가 없으면 지도 없이 목록만 보여 준다.
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useSeoulToday } from "@/lib/use-seoul-today";
+import Link from "next/link";
+import { APIProvider, AdvancedMarker, Map, Pin, useMap } from "@vis.gl/react-google-maps";
+import { Badge, Switch, Tabs, Tag, TagGroup, TextButton } from "@otbon/react";
+import { formatDay, periodStatus, PLACE_KIND_LABEL } from "@duckeep/shared";
+import type { MapList, MapPlace } from "@/lib/content";
+import { ExternalIcon, MapPinIcon } from "@/components/icons";
+import { hasNaverMap, NaverPinMap } from "./naver-pin-map";
+import styles from "./place-map.module.css";
+
+const API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? "";
+const MAP_ID = process.env.NEXT_PUBLIC_GOOGLE_MAP_ID || "DEMO_MAP_ID";
+const noSubscribe = () => () => {};
+
+/** 옷본 토큰 색을 지도 핀에 쓴다(지도 API는 CSS 변수를 못 읽어 값을 꺼내 넘긴다) */
+type PinColors = { bg: string; border: string; glyph: string };
+let colorCache: PinColors | null = null;
+function useTokenColors(): PinColors | null {
+  return useSyncExternalStore(
+    noSubscribe,
+    () => {
+      if (!colorCache) {
+        const cs = getComputedStyle(document.documentElement);
+        const v = (name: string) => cs.getPropertyValue(name).trim();
+        colorCache = { bg: v("--ob-color-bg-accent"), border: v("--ob-color-bg-accent-pressed"), glyph: v("--ob-color-fg-on-accent") };
+      }
+      return colorCache;
+    },
+    () => null,
+  );
+}
+
+type Region = "kr" | "abroad";
+const inRegion = (p: MapPlace, region: Region) => (region === "kr" ? p.country === "KR" : p.country !== "KR");
+
+export function PlaceMap({ places, lists }: { places: MapPlace[]; lists: MapList[] }) {
+  const today = useSeoulToday();
+  const [region, setRegion] = useState<Region>("kr");
+  const [listId, setListId] = useState<number | "all">("all");
+  const [hideEnded, setHideEnded] = useState(true);
+  const [selected, setSelected] = useState<number | null>(null);
+  const cardRefs = useRef(new globalThis.Map<number, HTMLLIElement>());
+
+  const visible = useMemo(
+    () =>
+      places.filter((p) => {
+        if (!inRegion(p, region)) return false;
+        if (listId !== "all" && p.listId !== listId) return false;
+        if (hideEnded && today && periodStatus(p.startsOn, p.endsOn, today)?.state === "ended") return false;
+        return true;
+      }),
+    [places, region, listId, hideEnded, today],
+  );
+  const pinned = visible.filter((p) => p.lat != null && p.lng != null);
+  // 지금 고른 지역에 장소가 있는 저장 목록만 칩으로 보여 준다
+  const regionLists = lists.filter((l) => places.some((p) => p.listId === l.id && inRegion(p, region)));
+  const regionCount = (r: Region) => places.filter((p) => inRegion(p, r)).length;
+  const showMap = region === "kr" ? hasNaverMap : !!API_KEY;
+
+  const select = (id: number) => {
+    setSelected(id);
+    cardRefs.current.get(id)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+
+  return (
+    <div className={styles.wrap}>
+      <Tabs
+        accessibilityLabel="지역"
+        items={[
+          { id: "kr", label: "국내", count: regionCount("kr") },
+          { id: "abroad", label: "해외", count: regionCount("abroad") },
+        ]}
+        selectedId={region}
+        onChange={(id) => {
+          setRegion(id as Region);
+          setListId("all");
+          setSelected(null);
+        }}
+        className={styles.tabs}
+      />
+
+      {regionLists.length ? (
+        <TagGroup
+          label="목록"
+          selectionMode="single"
+          disallowEmptySelection
+          selectedKeys={[String(listId)]}
+          onSelectionChange={(keys) => {
+            const key = [...keys][0];
+            setListId(key === "all" || key == null ? "all" : Number(key));
+            setSelected(null);
+          }}
+        >
+          <Tag id="all">전체</Tag>
+          {regionLists.map((l) => (
+            <Tag key={l.id} id={String(l.id)}>
+              {l.name}
+            </Tag>
+          ))}
+        </TagGroup>
+      ) : null}
+
+      {showMap ? (
+        <div className={styles.map}>
+          {region === "kr" ? (
+            <NaverPinMap places={pinned} selected={selected} onSelect={select} />
+          ) : (
+            <APIProvider apiKey={API_KEY} language="ko">
+              <PinMap places={pinned} selected={selected} onSelect={select} />
+            </APIProvider>
+          )}
+        </div>
+      ) : null}
+
+      <div className={styles.listHead}>
+        <span className={styles.count}>장소 {visible.length}곳</span>
+        <Switch isSelected={!hideEnded} onChange={(v) => setHideEnded(!v)}>
+          끝난 곳도 보기
+        </Switch>
+      </div>
+
+      {visible.length ? (
+        <ul className={styles.list}>
+          {visible.map((p) => {
+            const status = today ? periodStatus(p.startsOn, p.endsOn, today) : null;
+            const period = p.startsOn || p.endsOn ? `${formatDay(p.startsOn) ?? ""} ~ ${formatDay(p.endsOn) ?? ""}` : null;
+            return (
+              <li
+                key={p.id}
+                ref={(el) => {
+                  if (el) cardRefs.current.set(p.id, el);
+                  else cardRefs.current.delete(p.id);
+                }}
+                className={`${styles.card} ${selected === p.id ? styles.selected : ""} ${status?.state === "ended" ? styles.ended : ""}`}
+              >
+                <div className={styles.cardHead}>
+                  <h2 className={styles.name}>{p.name}</h2>
+                  <span className={styles.badges}>
+                    <Badge>{PLACE_KIND_LABEL[p.kind]}</Badge>
+                    {status ? (
+                      <Badge tone={status.state === "ongoing" ? "success" : status.state === "upcoming" ? "info" : "neutral"}>
+                        {status.label}
+                      </Badge>
+                    ) : null}
+                  </span>
+                </div>
+                {p.address ? <p className={styles.sub}>{p.address}</p> : null}
+                {period ? <p className={styles.sub}>{period}</p> : null}
+                {p.posts.length ? (
+                  <ul className={styles.posts} aria-label="소개한 게시물">
+                    {p.posts.map((post) => (
+                      <li key={post.id}>
+                        <Link href={post.href} className={styles.postLink}>
+                          {post.label ? <span className={styles.postLabel}>{post.label}</span> : null}
+                          {post.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                <div className={styles.actions}>
+                  {p.naverUrl ? (
+                    <TextButton href={p.naverUrl} isExternal size="sm" iconEnd={<ExternalIcon />}>
+                      네이버지도
+                    </TextButton>
+                  ) : null}
+                  {p.googleUrl ? (
+                    <TextButton href={p.googleUrl} isExternal size="sm" iconEnd={<ExternalIcon />}>
+                      구글맵
+                    </TextButton>
+                  ) : null}
+                  {showMap && p.lat != null ? (
+                    <TextButton variant="neutral" size="sm" iconStart={<MapPinIcon />} onPress={() => setSelected(p.id)}>
+                      지도에서 보기
+                    </TextButton>
+                  ) : null}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className={styles.empty}>
+          {regionCount(region) ? "조건에 맞는 장소가 없어요." : region === "kr" ? "아직 소개한 국내 장소가 없어요." : "아직 소개한 해외 장소가 없어요."}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function PinMap({ places, selected, onSelect }: { places: MapPlace[]; selected: number | null; onSelect: (id: number) => void }) {
+  const colors = useTokenColors();
+  const map = useMap();
+
+  // 고른 장소로 지도를 옮긴다
+  useEffect(() => {
+    const p = places.find((x) => x.id === selected);
+    if (map && p?.lat != null && p.lng != null) {
+      map.panTo({ lat: p.lat, lng: p.lng });
+      if ((map.getZoom() ?? 0) < 14) map.setZoom(15);
+    }
+  }, [map, places, selected]);
+
+  // 보이는 장소가 바뀌면 모두 들어오게 맞춘다
+  useEffect(() => {
+    if (!map || !places.length) return;
+    if (places.length === 1) {
+      map.setCenter({ lat: places[0].lat!, lng: places[0].lng! });
+      map.setZoom(15);
+      return;
+    }
+    const lats = places.map((p) => p.lat!);
+    const lngs = places.map((p) => p.lng!);
+    map.fitBounds(
+      { north: Math.max(...lats), south: Math.min(...lats), east: Math.max(...lngs), west: Math.min(...lngs) },
+      40,
+    );
+  }, [map, places]);
+
+  return (
+    <Map
+      mapId={MAP_ID}
+      // 해외 지도(구글)는 장소가 아직 없을 때 일본 전체가 보이게(덕질 여행지로 가장 많이 가는 곳)
+      defaultCenter={{ lat: 36.2, lng: 138.25 }}
+      defaultZoom={5}
+      gestureHandling="cooperative"
+      disableDefaultUI
+      zoomControl
+      clickableIcons={false}
+      className={styles.mapCanvas}
+    >
+      {places.map((p) => (
+        <AdvancedMarker key={p.id} position={{ lat: p.lat!, lng: p.lng! }} title={p.name} onClick={() => onSelect(p.id)} zIndex={selected === p.id ? 10 : 1}>
+          {colors ? (
+            <Pin
+              background={colors.bg}
+              borderColor={colors.border}
+              glyphColor={colors.glyph}
+              scale={selected === p.id ? 1.3 : 1}
+            />
+          ) : null}
+        </AdvancedMarker>
+      ))}
+    </Map>
+  );
+}
