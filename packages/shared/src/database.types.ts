@@ -1,0 +1,637 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.18"
+  }
+  public: {
+    Tables: {
+      events: {
+        Row: {
+          created_at: string
+          id: number
+          item_id: number | null
+          kind: Database["public"]["Enums"]["event_kind"]
+          post_id: number | null
+          query: string | null
+          result_count: number | null
+          source: Database["public"]["Enums"]["event_source"]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          item_id?: number | null
+          kind: Database["public"]["Enums"]["event_kind"]
+          post_id?: number | null
+          query?: string | null
+          result_count?: number | null
+          source?: Database["public"]["Enums"]["event_source"]
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          item_id?: number | null
+          kind?: Database["public"]["Enums"]["event_kind"]
+          post_id?: number | null
+          query?: string | null
+          result_count?: number | null
+          source?: Database["public"]["Enums"]["event_source"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inquiries: {
+        Row: {
+          created_at: string
+          id: number
+          kind: string
+          message: string
+          page_path: string | null
+          reply_to: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          kind?: string
+          message: string
+          page_path?: string | null
+          reply_to?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          kind?: string
+          message?: string
+          page_path?: string | null
+          reply_to?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      items: {
+        Row: {
+          body: string
+          copy_texts: string[]
+          created_at: string
+          currency: string
+          disclosure: Database["public"]["Enums"]["disclosure"]
+          id: number
+          image_path: string | null
+          kind: Database["public"]["Enums"]["item_kind"]
+          link_checked_at: string | null
+          link_status: string | null
+          note: string
+          place_id: number | null
+          post_id: number
+          price: number | null
+          price_checked_on: string | null
+          seller: string | null
+          sort_order: number
+          status: Database["public"]["Enums"]["item_status"]
+          title: string
+          updated_at: string
+          url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          copy_texts?: string[]
+          created_at?: string
+          currency?: string
+          disclosure?: Database["public"]["Enums"]["disclosure"]
+          id?: never
+          image_path?: string | null
+          kind: Database["public"]["Enums"]["item_kind"]
+          link_checked_at?: string | null
+          link_status?: string | null
+          note?: string
+          place_id?: number | null
+          post_id: number
+          price?: number | null
+          price_checked_on?: string | null
+          seller?: string | null
+          sort_order?: number
+          status?: Database["public"]["Enums"]["item_status"]
+          title: string
+          updated_at?: string
+          url?: string | null
+        }
+        Update: {
+          body?: string
+          copy_texts?: string[]
+          created_at?: string
+          currency?: string
+          disclosure?: Database["public"]["Enums"]["disclosure"]
+          id?: never
+          image_path?: string | null
+          kind?: Database["public"]["Enums"]["item_kind"]
+          link_checked_at?: string | null
+          link_status?: string | null
+          note?: string
+          place_id?: number | null
+          post_id?: number
+          price?: number | null
+          price_checked_on?: string | null
+          seller?: string | null
+          sort_order?: number
+          status?: Database["public"]["Enums"]["item_status"]
+          title?: string
+          updated_at?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "items_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "places"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "items_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      map_lists: {
+        Row: {
+          created_at: string
+          google_url: string | null
+          id: number
+          name: string
+          naver_url: string | null
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          google_url?: string | null
+          id?: never
+          name: string
+          naver_url?: string | null
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          google_url?: string | null
+          id?: never
+          name?: string
+          naver_url?: string | null
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      places: {
+        Row: {
+          address: string
+          country: string
+          created_at: string
+          ends_on: string | null
+          google_url: string | null
+          id: number
+          kind: Database["public"]["Enums"]["place_kind"]
+          lat: number | null
+          lng: number | null
+          map_list_id: number | null
+          name: string
+          naver_url: string | null
+          saved_to_list: boolean
+          starts_on: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          country?: string
+          created_at?: string
+          ends_on?: string | null
+          google_url?: string | null
+          id?: never
+          kind?: Database["public"]["Enums"]["place_kind"]
+          lat?: number | null
+          lng?: number | null
+          map_list_id?: number | null
+          name: string
+          naver_url?: string | null
+          saved_to_list?: boolean
+          starts_on?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          country?: string
+          created_at?: string
+          ends_on?: string | null
+          google_url?: string | null
+          id?: never
+          kind?: Database["public"]["Enums"]["place_kind"]
+          lat?: number | null
+          lng?: number | null
+          map_list_id?: number | null
+          name?: string
+          naver_url?: string | null
+          saved_to_list?: boolean
+          starts_on?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "places_map_list_id_fkey"
+            columns: ["map_list_id"]
+            isOneToOne: false
+            referencedRelation: "map_lists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      post_tags: {
+        Row: {
+          post_id: number
+          tag_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          post_id: number
+          tag_id: number
+        }
+        Update: {
+          post_id?: number
+          tag_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_tags_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "post_tags_tag_id_fkey"
+            columns: ["tag_id"]
+            isOneToOne: false
+            referencedRelation: "tags"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      posts: {
+        Row: {
+          card_paths: string[]
+          cover_path: string | null
+          cover_thumb_path: string | null
+          created_at: string
+          id: number
+          number: number | null
+          published_at: string | null
+          series_id: number
+          slug: string | null
+          source_url: string | null
+          status: Database["public"]["Enums"]["post_status"]
+          summary: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          card_paths?: string[]
+          cover_path?: string | null
+          cover_thumb_path?: string | null
+          created_at?: string
+          id?: never
+          number?: number | null
+          published_at?: string | null
+          series_id: number
+          slug?: string | null
+          source_url?: string | null
+          status?: Database["public"]["Enums"]["post_status"]
+          summary?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          card_paths?: string[]
+          cover_path?: string | null
+          cover_thumb_path?: string | null
+          created_at?: string
+          id?: never
+          number?: number | null
+          published_at?: string | null
+          series_id?: number
+          slug?: string | null
+          source_url?: string | null
+          status?: Database["public"]["Enums"]["post_status"]
+          summary?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "posts_series_id_fkey"
+            columns: ["series_id"]
+            isOneToOne: false
+            referencedRelation: "series"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      series: {
+        Row: {
+          created_at: string
+          id: number
+          is_active: boolean
+          name: string
+          number_format: string | null
+          slug: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          is_active?: boolean
+          name: string
+          number_format?: string | null
+          slug: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          is_active?: boolean
+          name?: string
+          number_format?: string | null
+          slug?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      site_profile: {
+        Row: {
+          affiliate_notice: string
+          avatar_path: string | null
+          bio: string
+          id: number
+          links: NonNullable<Json>
+          name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          affiliate_notice?: string
+          avatar_path?: string | null
+          bio?: string
+          id?: number
+          links?: NonNullable<Json>
+          name?: string
+          updated_at?: string
+        }
+        Update: {
+          affiliate_notice?: string
+          avatar_path?: string | null
+          bio?: string
+          id?: number
+          links?: NonNullable<Json>
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      tags: {
+        Row: {
+          aliases: string[]
+          created_at: string
+          id: number
+          kind: Database["public"]["Enums"]["tag_kind"]
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          aliases?: string[]
+          created_at?: string
+          id?: never
+          kind?: Database["public"]["Enums"]["tag_kind"]
+          name: string
+        }
+        Update: {
+          aliases?: string[]
+          created_at?: string
+          id?: never
+          kind?: Database["public"]["Enums"]["tag_kind"]
+          name?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_live_post: {
+        Args: { p_published_at: string; p_status: Database["public"]["Enums"]["post_status"] }
+        Returns: boolean
+      }
+      next_publish_at: { Args: Record<PropertyKey, never>; Returns: string }
+      search_posts: {
+        Args: { q: string }
+        Returns: {
+          card_paths: string[]
+          cover_path: string | null
+          cover_thumb_path: string | null
+          created_at: string
+          id: number
+          number: number | null
+          published_at: string | null
+          series_id: number
+          slug: string | null
+          source_url: string | null
+          status: Database["public"]["Enums"]["post_status"]
+          summary: string
+          title: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "posts"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+    }
+    Enums: {
+      disclosure: "none" | "affiliate" | "sponsored"
+      event_kind: "view" | "click" | "search"
+      event_source: "threads" | "instagram" | "direct" | "other"
+      item_kind: "product" | "place" | "link" | "info"
+      item_status: "active" | "sold_out" | "ended"
+      place_kind: "popup" | "cafe" | "shop" | "exhibition" | "other"
+      post_status: "draft" | "published" | "hidden"
+      tag_kind: "character" | "work" | "brand" | "other"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      disclosure: ["none", "affiliate", "sponsored"],
+      event_kind: ["view", "click", "search"],
+      event_source: ["threads", "instagram", "direct", "other"],
+      item_kind: ["product", "place", "link", "info"],
+      item_status: ["active", "sold_out", "ended"],
+      place_kind: ["popup", "cafe", "shop", "exhibition", "other"],
+      post_status: ["draft", "published", "hidden"],
+      tag_kind: ["character", "work", "brand", "other"],
+    },
+  },
+} as const
