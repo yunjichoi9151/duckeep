@@ -1,0 +1,356 @@
+// 방문자 화면이 읽는 공개 데이터. 결과를 캐시해 두고, 운영자가 저장하면 CONTENT_TAG로 새로 고친다.
+import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import { formatPostNumber, parseNumberQuery, parsePostKey, postPath } from "@duckeep/shared";
+import { selectPost, toPostDetail, type PostDetail } from "@/lib/post";
+import { CONTENT_TAG, createPublicClient, mediaUrl } from "@/lib/supabase/public";
+
+type CacheProfile = { stale: number; revalidate: number; expire: number };
+/** Next의 "hours" 프로필과 같은 값(5분·1시간·1일) */
+const HOURS: CacheProfile = { stale: 300, revalidate: 3600, expire: 86400 };
+
+/**
+ * 공개 화면 캐시 시간. 보통 1시간이지만, 한 시간 안에 예약 공개가 있으면 그 시각에 바로 새로 읽게 줄인다
+ * (예약한 게시물이 SNS에 올린 시각에 맞춰 보이도록).
+ */
+async function contentLife(): Promise<CacheProfile> {
+  const { data } = await createPublicClient().rpc("next_publish_at");
+  if (!data) return HOURS;
+  const secs = Math.ceil((Date.parse(data) - Date.now()) / 1000);
+  if (!Number.isFinite(secs) || secs >= 3600) return HOURS;
+  const wait = Math.max(secs, 1);
+  return { stale: 30, revalidate: wait, expire: wait + 1 };
+}
+
+type CardRow = {
+  id: number;
+  number: number | null;
+  slug: string | null;
+  title: string;
+  summary: string;
+  cover_path: string | null;
+  cover_thumb_path?: string | null;
+  published_at: string | null;
+};
+type CardSeries = { slug: string; name: string; number_format: string | null };
+
+/** 게시물 한 줄 → 목록 카드 */
+function toPostCard(p: CardRow, s: CardSeries): PostCard {
+  const coverUrl = mediaUrl(p.cover_path);
+  return {
+    id: p.id,
+    href: postPath(s.slug, p),
+    title: p.title,
+    summary: p.summary,
+    label: formatPostNumber(s.number_format, p.number),
+    seriesName: s.name,
+    coverUrl,
+    thumbUrl: mediaUrl(p.cover_thumb_path) ?? coverUrl,
+    publishedAt: p.published_at,
+  };
+}
+
+const CARD_COLUMNS = "id, number, slug, title, summary, cover_path, cover_thumb_path, published_at";
+
+export type SiteProfile = {
+  name: string;
+  bio: string;
+  avatarUrl: string | null;
+  links: { label: string; url: string }[];
+  affiliateNotice: string;
+};
+
+export async function getSiteProfile(): Promise<SiteProfile> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife("hours");
+
+  const supabase = createPublicClient();
+  const { data } = await supabase.from("site_profile").select("name, bio, avatar_path, links, affiliate_notice").eq("id", 1).maybeSingle();
+  const links = Array.isArray(data?.links)
+    ? (data.links as unknown[]).filter(
+        (l): l is { label: string; url: string } =>
+          typeof l === "object" && l !== null && typeof (l as { label?: unknown }).label === "string" && typeof (l as { url?: unknown }).url === "string",
+      )
+    : [];
+  return {
+    name: data?.name ?? "Duckeep",
+    bio: data?.bio ?? "",
+    avatarUrl: mediaUrl(data?.avatar_path),
+    links,
+    affiliateNotice: data?.affiliate_notice ?? "",
+  };
+}
+
+export type PostCard = {
+  id: number;
+  href: string;
+  title: string;
+  summary: string;
+  label: string | null;
+  seriesName: string;
+  coverUrl: string | null;
+  /** 목록용 작은 사진(없으면 대표 사진) */
+  thumbUrl: string | null;
+  publishedAt: string | null;
+};
+
+export async function getLatestPosts(limit = 12): Promise<PostCard[]> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife(await contentLife());
+
+  const supabase = createPublicClient();
+  const { data } = await supabase
+    .from("posts")
+    .select(`${CARD_COLUMNS}, series!inner(slug, name, number_format)`)
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
+    .limit(limit);
+
+  return (data ?? []).map((p) => toPostCard(p, p.series));
+}
+
+/** 게시물 하나. 공개된 것만. 없으면 null */
+export async function getPost(seriesSlug: string, key: string): Promise<PostDetail | null> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+
+  const parsed = parsePostKey(key);
+  const { data } =
+    parsed && /^[a-z][a-z0-9-]{0,19}$/.test(seriesSlug)
+      ? await selectPost(createPublicClient(), { seriesSlug, ...parsed })
+      : { data: null };
+  // 없는 게시물은 짧게만 기억한다(예약 공개·막 공개한 게시물이 "없음"으로 오래 남지 않게)
+  cacheLife(data ? await contentLife() : { stale: 30, revalidate: 30, expire: 60 });
+  return data ? toPostDetail(data) : null;
+}
+
+/** 빌드 때 미리 만들어 둘 게시물 주소. 최근 공개 게시물 50개 */
+export async function getRecentPostParams(): Promise<{ series: string; key: string }[]> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife(await contentLife());
+
+  const { data } = await createPublicClient()
+    .from("posts")
+    .select("number, slug, series!inner(slug)")
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
+    .limit(50);
+  return (data ?? []).map((p) => ({ series: p.series.slug, key: String(p.number ?? p.slug) }));
+}
+
+export type SearchResult = {
+  posts: PostCard[];
+  tags: { id: number; name: string }[];
+  /** 검색어가 번호(예: 3, #003, 덕질템 3)면 그 번호의 게시물들 */
+  numbered: PostCard[];
+};
+
+/** 검색. 게시물(제목·요약·태그·아이템)과, 이름이 맞는 태그 */
+export async function searchContent(query: string): Promise<SearchResult> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife("minutes");
+
+  const q = query.trim().slice(0, 100);
+  if (!q) return { posts: [], tags: [], numbered: [] };
+  const supabase = createPublicClient();
+  const escaped = q.replace(/[\\%_]/g, (c) => `\\${c}`);
+
+  const byNumber = parseNumberQuery(q);
+  const [postsRes, tagsRes, seriesRes, numberRes] = await Promise.all([
+    supabase.rpc("search_posts", { q }),
+    supabase.from("tags").select("id, name").ilike("name", `%${escaped}%`).order("name").limit(10),
+    supabase.from("series").select("id, slug, name, number_format"),
+    byNumber
+      ? supabase.from("posts").select(`${CARD_COLUMNS}, series_id`).eq("status", "published").eq("number", byNumber.number).limit(20)
+      : Promise.resolve({ data: [] as (CardRow & { series_id: number })[] }),
+  ]);
+
+  const series = new Map((seriesRes.data ?? []).map((s) => [s.id, s]));
+  const posts: PostCard[] = (postsRes.data ?? []).flatMap((p) => {
+    const s = series.get(p.series_id);
+    return s ? [toPostCard(p, s)] : [];
+  });
+
+  // 번호 검색: 앞에 시리즈 이름(또는 번호 표기의 앞부분)을 썼으면 그 시리즈만
+  let numbered: PostCard[] = [];
+  if (byNumber) {
+    const prefix = byNumber.prefix.replace(/\s+/g, "").toLowerCase();
+    const matchesSeries = (s: CardSeries) => {
+      if (!prefix) return true;
+      const names = [s.name, s.slug, s.number_format?.split("{n}")[0] ?? ""].map((n) => n.replace(/[\s#]+/g, "").toLowerCase());
+      return names.some((n) => n && (n.includes(prefix) || prefix.includes(n)));
+    };
+    numbered = (numberRes.data ?? []).flatMap((p) => {
+      const s = series.get(p.series_id);
+      return s && s.number_format && matchesSeries(s) ? [toPostCard(p, s)] : [];
+    });
+  }
+  return { posts, tags: tagsRes.data ?? [], numbered };
+}
+
+export type MapPlace = {
+  id: number;
+  name: string;
+  address: string;
+  lat: number | null;
+  lng: number | null;
+  country: string;
+  kind: "popup" | "cafe" | "shop" | "exhibition" | "other";
+  startsOn: string | null;
+  endsOn: string | null;
+  naverUrl: string | null;
+  googleUrl: string | null;
+  listId: number | null;
+  posts: { id: number; href: string; title: string; label: string | null }[];
+};
+
+export type MapList = { id: number; name: string; googleUrl: string | null; naverUrl: string | null };
+
+/** 지도 페이지: 공개 게시물에 쓰인 장소(RLS가 거른다)와 지역·주제별 저장 목록 */
+export async function getMapData(): Promise<{ places: MapPlace[]; lists: MapList[] }> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife(await contentLife());
+
+  const supabase = createPublicClient();
+  const [placesRes, listsRes] = await Promise.all([
+    supabase
+      .from("places")
+      .select(
+        "id, name, address, lat, lng, country, kind, starts_on, ends_on, naver_url, google_url, map_list_id, items(posts(id, number, slug, title, status, published_at, series(slug, number_format)))",
+      )
+      .order("created_at", { ascending: false }),
+    supabase.from("map_lists").select("id, name, google_url, naver_url").order("sort_order").order("id"),
+  ]);
+
+  const places: MapPlace[] = (placesRes.data ?? []).map((p) => {
+    const seen = new Set<number>();
+    const posts = (p.items ?? []).flatMap((i) => {
+      const post = i.posts;
+      if (!post || post.status !== "published" || !post.series || seen.has(post.id)) return [];
+      seen.add(post.id);
+      return [
+        {
+          id: post.id,
+          href: postPath(post.series.slug, post),
+          title: post.title,
+          label: formatPostNumber(post.series.number_format, post.number),
+        },
+      ];
+    });
+    return {
+      id: p.id,
+      name: p.name,
+      address: p.address,
+      lat: p.lat,
+      lng: p.lng,
+      country: p.country,
+      kind: p.kind,
+      startsOn: p.starts_on,
+      endsOn: p.ends_on,
+      naverUrl: p.naver_url,
+      googleUrl: p.google_url,
+      listId: p.map_list_id,
+      posts,
+    };
+  });
+
+  return {
+    places,
+    lists: (listsRes.data ?? []).map((l) => ({ id: l.id, name: l.name, googleUrl: l.google_url, naverUrl: l.naver_url })),
+  };
+}
+
+export type SeriesSummary = { slug: string; name: string; count: number };
+
+/** 공개 게시물이 있는 시리즈 목록(홈의 시리즈 바로가기) */
+export async function getSeriesList(): Promise<SeriesSummary[]> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife(await contentLife());
+
+  const { data } = await createPublicClient()
+    .from("series")
+    .select("slug, name, sort_order, posts(count)")
+    .eq("is_active", true)
+    .eq("posts.status", "published")
+    .order("sort_order");
+  return (data ?? [])
+    .map((s) => ({ slug: s.slug, name: s.name, count: s.posts[0]?.count ?? 0 }))
+    .filter((s) => s.count > 0);
+}
+
+/** 시리즈 하나와 그 공개 게시물(최신순) */
+export async function getSeriesPosts(slug: string): Promise<{ name: string; posts: PostCard[] } | null> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife(await contentLife());
+
+  if (!/^[a-z][a-z0-9-]{0,19}$/.test(slug)) return null;
+  const supabase = createPublicClient();
+  const { data: series } = await supabase.from("series").select("id, slug, name, number_format").eq("slug", slug).maybeSingle();
+  if (!series) return null;
+  const { data } = await supabase
+    .from("posts")
+    .select(CARD_COLUMNS)
+    .eq("series_id", series.id)
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
+    .limit(200);
+  return {
+    name: series.name,
+    posts: (data ?? []).map((p) => toPostCard(p, series)),
+  };
+}
+
+/** 사이트맵용: 공개 게시물 주소와 수정 시각 */
+export async function getSitemapPosts(): Promise<{ path: string; updatedAt: string }[]> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife(await contentLife());
+
+  const { data } = await createPublicClient()
+    .from("posts")
+    .select("number, slug, updated_at, series!inner(slug)")
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
+    .limit(5000);
+  return (data ?? []).map((p) => ({ path: postPath(p.series.slug, p), updatedAt: p.updated_at }));
+}
+
+/** 태그 하나와 그 태그가 붙은 공개 게시물(최신순). 태그가 없으면 null */
+export async function getTagPosts(name: string): Promise<{ name: string; aliases: string[]; posts: PostCard[] } | null> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife(await contentLife());
+
+  const tagName = name.trim().slice(0, 40);
+  if (!tagName) return null;
+  const supabase = createPublicClient();
+  const { data: tag } = await supabase.from("tags").select("id, name, aliases").eq("name", tagName).maybeSingle();
+  if (!tag) return null;
+  const { data } = await supabase
+    .from("posts")
+    .select(`${CARD_COLUMNS}, series!inner(slug, name, number_format), post_tags!inner(tag_id)`)
+    .eq("status", "published")
+    .eq("post_tags.tag_id", tag.id)
+    .order("published_at", { ascending: false })
+    .limit(200);
+  return { name: tag.name, aliases: tag.aliases ?? [], posts: (data ?? []).map((p) => toPostCard(p, p.series)) };
+}
+
+/** 빌드 때 미리 만들어 둘 태그 주소(게시물이 많은 태그 위주) */
+export async function getPopularTagNames(): Promise<string[]> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife(await contentLife());
+
+  const { data } = await createPublicClient().from("post_tags").select("tags(name)").limit(500);
+  const counts = new Map<string, number>();
+  for (const r of data ?? []) if (r.tags) counts.set(r.tags.name, (counts.get(r.tags.name) ?? 0) + 1);
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 30).map(([n]) => n);
+}

@@ -1,0 +1,26 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-md);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--ob-type-title-xs-font-size);
+  font-weight: var(--ob-type-title-xs-font-weight);
+  line-height: var(--ob-type-title-xs-line-height);
+}
+
+.heroMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ob-space-xs);
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-caption-font-size);
+  line-height: var(--ob-type-caption-line-height);
+}
+
+.empty {
+  background: var(--ob-color-bg-surface);
+  border-radius: var(--ob-radius-card);
+}

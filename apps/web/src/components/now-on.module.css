@@ -1,0 +1,53 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--ob-type-title-xs-font-size);
+  font-weight: var(--ob-type-title-xs-font-weight);
+  line-height: var(--ob-type-title-xs-line-height);
+}
+
+/* 옆으로 넘기는 줄. 화면 끝까지 붙여서 더 있다는 걸 보이게 한다 */
+.row {
+  list-style: none;
+  margin: 0 calc(var(--ob-layout-margin-mobile) * -1);
+  padding: var(--ob-space-2xs) var(--ob-layout-margin-mobile);
+  display: flex;
+  gap: var(--ob-space-sm);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--ob-layout-margin-mobile);
+  scrollbar-width: none;
+}
+
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+/* 한 장 반이 보이는 폭: 옆에 카드가 더 있다는 걸 알린다 */
+.item {
+  flex: 0 0 72%;
+  scroll-snap-align: start;
+}
+
+.badges {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-xs);
+}
+
+.kind {
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-caption-font-size);
+  line-height: var(--ob-type-caption-line-height);
+}

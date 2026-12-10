@@ -1,0 +1,42 @@
+/* 페이지 바탕. 색·간격·글자는 옷본 토큰(--ob-*)만 쓴다. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* 다크 모드를 쓰지 않는다. layout.tsx의 data-mode="light"와 짝 */
+  color-scheme: light;
+  /* 스크롤바 자리를 늘 둔다. 긴 페이지(스크롤바 있음)와 짧은 페이지(없음)에서
+     가운데 정렬된 머리글·바닥글이 좌우로 움직이지 않게. 스크롤바가 화면 위에 겹치는 기기(폰·맥 기본)에서는 차이가 없다 */
+  overflow-y: scroll;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  /* 링크 모음 페이지 느낌: 브랜드(초록)가 살짝 섞인 옅은 바탕 위에 흰 카드 */
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-default);
+  font-family: var(--ob-font-family-sans);
+  -webkit-font-smoothing: antialiased;
+  /* 한국어가 단어 중간에서 끊기지 않게(장식/장 X). 아주 긴 영문 주소는 넘칠 때만 끊는다 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* 제목·짧은 소개가 마지막 줄에 한 단어만 남지 않게 줄 길이를 고르게 */
+h1,
+h2,
+h3,
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+}
+
+/* 포커스 표시는 옷본 컴포넌트가 각자 그린다. 여기서 전체(:focus-visible)에 걸면 입력칸 안쪽에 테두리가 겹친다.
+   직접 만든 링크·버튼에만 각 CSS 모듈에서 :focus-visible을 준다. */

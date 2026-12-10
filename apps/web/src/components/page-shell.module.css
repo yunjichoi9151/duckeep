@@ -1,0 +1,117 @@
+/* 링크 모음 페이지처럼 폰 한 화면 폭(약 480px)으로 좁게 둔다 */
+.shell {
+  /* 바탕이 연한 초록이라, 회색 면을 쓰는 옷본 칩·회색 버튼은 흰 면으로 바꿔 띄운다 */
+  --ob-tag-color-bg: var(--ob-color-bg-surface);
+  --ob-tag-color-fg: var(--ob-color-fg-accent);
+  --ob-button-neutral-bg: var(--ob-color-bg-surface);
+  max-width: calc(var(--ob-space-3xl) * 10);
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main {
+  flex: 1;
+  padding: var(--ob-space-lg) var(--ob-layout-margin-mobile) var(--ob-space-3xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-xl);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--ob-space-sm) var(--ob-layout-margin-mobile);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ob-space-sm);
+  font: var(--ob-type-title-sm-font-weight) var(--ob-type-title-sm-font-size) / var(--ob-type-title-sm-line-height) var(--ob-font-family-sans);
+  letter-spacing: var(--ob-type-title-sm-letter-spacing);
+  color: var(--ob-color-fg-accent);
+  text-decoration: none;
+}
+
+/* 로고 그림. 크기는 작은 아이콘 버튼과 같게 */
+.logoMark {
+  width: var(--ob-size-control-sm);
+  height: var(--ob-size-control-sm);
+}
+
+.footer {
+  padding: var(--ob-space-xl) var(--ob-layout-margin-mobile) var(--ob-space-2xl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ob-space-sm);
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-caption-font-size);
+  line-height: var(--ob-type-caption-line-height);
+}
+
+.footerLinks {
+  display: flex;
+  gap: var(--ob-space-lg);
+}
+
+.logo:focus-visible {
+  outline: var(--ob-focus-ring-width) solid var(--ob-color-border-focus);
+  outline-offset: var(--ob-focus-ring-offset);
+}
+
+/* 흰 알약 막대 안에 아이콘 + 이름. 바탕(연한 초록) 위에 떠서 누를 수 있는 것으로 보인다 */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-2xs);
+  padding: var(--ob-space-xs);
+  border-radius: var(--ob-radius-full);
+  background: var(--ob-color-bg-surface);
+  box-shadow: var(--ob-elevation-1);
+}
+
+.navItem {
+  display: inline-flex;
+  align-items: center;
+  /* 아이콘과 이름 사이 6px, 칸 양옆 12px: 글자와 아이콘이 붙어 보이지 않게 */
+  gap: calc(var(--ob-space-xs) + var(--ob-space-2xs));
+  min-height: var(--ob-size-control-sm);
+  padding: 0 var(--ob-space-md);
+  border-radius: var(--ob-radius-full);
+  color: var(--ob-color-fg-default);
+  font-size: var(--ob-type-label-sm-font-size);
+  font-weight: var(--ob-type-label-sm-font-weight);
+  line-height: var(--ob-type-label-sm-line-height);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--ob-motion-duration-fast) var(--ob-motion-easing-standard);
+}
+
+.navIcon {
+  display: inline-flex;
+  font-size: var(--ob-size-icon-sm);
+}
+
+@media (hover: hover) {
+  .navItem:hover {
+    background: var(--ob-color-state-hover);
+  }
+}
+
+.navItem:active {
+  background: var(--ob-color-state-pressed);
+}
+
+.navItem[aria-current="page"] {
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-accent);
+}
+
+.navItem:focus-visible {
+  outline: var(--ob-focus-ring-width) solid var(--ob-color-border-focus);
+  outline-offset: var(--ob-focus-ring-offset);
+}
