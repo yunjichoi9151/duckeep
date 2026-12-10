@@ -1,0 +1,201 @@
+// 게시물 번호·주소·유입 경로처럼 화면과 서버가 똑같이 따라야 하는 규칙입니다.
+
+/** "덕질템 #{n}" + 1 → "덕질템 #001". 번호 표기가 없는 시리즈는 null */
+export function formatPostNumber(numberFormat: string | null, number: number | null): string | null {
+  if (!numberFormat || number == null) return null;
+  return numberFormat.replace("{n}", String(number).padStart(3, "0"));
+}
+
+/** 게시물 주소. 번호가 있으면 /pick/1, 없으면 /note/짧은이름 */
+export function postPath(seriesSlug: string, post: { number: number | null; slug: string | null }): string {
+  return `/${seriesSlug}/${post.number ?? post.slug}`;
+}
+
+export type EventSource = "threads" | "instagram" | "direct" | "other";
+
+/** 어디서 들어왔는지. utm_source를 먼저 보고, 없으면 Referer 주소의 도메인을 본다 */
+export function detectSource(utmSource: string | null | undefined, referer: string | null | undefined): EventSource {
+  const s = (utmSource ?? "").toLowerCase();
+  if (s.startsWith("threads")) return "threads";
+  if (s === "ig" || s.startsWith("insta")) return "instagram";
+  if (!referer) return s ? "other" : "direct";
+  try {
+    const host = new URL(referer).hostname;
+    if (/(^|\.)threads\.(net|com)$/.test(host)) return "threads";
+    if (/(^|\.)instagram\.com$/.test(host) || host === "l.instagram.com") return "instagram";
+    return "other";
+  } catch {
+    return "other";
+  }
+}
+
+/** 로그인 뒤 돌아갈 경로가 우리 사이트 안쪽인지 확인한다. 외부 주소로 튕겨 나가는 것을 막는다 */
+export function safeNextPath(next: string | null | undefined, fallback = "/"): string {
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
+  return next;
+}
+
+/** 토큰 claims의 app_metadata에 운영자 표시가 있는지. app_metadata는 사용자가 바꿀 수 없다 */
+export function isAdminClaims(claims: { app_metadata?: unknown } | null | undefined): boolean {
+  const meta = claims?.app_metadata as { role?: unknown } | undefined;
+  return meta?.role === "admin";
+}
+
+/** 게시물 주소의 두 번째 칸. 숫자면 회차 번호, 아니면 짧은 이름(한 장 정보) */
+export function parsePostKey(key: string): { number: number } | { slug: string } | null {
+  const decoded = decodeURIComponent(key);
+  if (/^[1-9][0-9]{0,5}$/.test(decoded)) return { number: Number(decoded) };
+  if (/^[a-z0-9][a-z0-9-]{0,59}$/.test(decoded)) return { slug: decoded };
+  return null;
+}
+
+export const CURRENCIES = ["KRW", "JPY", "USD", "CNY", "TWD"] as const;
+export type Currency = (typeof CURRENCIES)[number];
+export const CURRENCY_LABEL: Record<Currency, string> = { KRW: "원", JPY: "엔", USD: "달러", CNY: "위안", TWD: "대만 달러" };
+
+/** 12900 → "12,900원", 엔화면 "¥1,650" */
+export function formatPrice(price: number | null | undefined, currency: string = "KRW"): string | null {
+  if (price == null) return null;
+  const n = price.toLocaleString("ko-KR");
+  switch (currency) {
+    case "JPY":
+      return `¥${n}`;
+    case "USD":
+      return `$${n}`;
+    case "CNY":
+      return `${n}위안`;
+    case "TWD":
+      return `NT$${n}`;
+    default:
+      return `${n}원`;
+  }
+}
+
+/** 가격 확인한 지 오래됐나(기본 30일). today는 "2026-12-10" */
+export function isPriceStale(checkedOn: string | null | undefined, today: string, days = 30): boolean {
+  if (!checkedOn) return false;
+  const a = Date.parse(`${checkedOn.slice(0, 10)}T00:00:00Z`);
+  const b = Date.parse(`${today}T00:00:00Z`);
+  return Number.isFinite(a) && Number.isFinite(b) && b - a > days * 86400000;
+}
+
+/**
+ * 검색어가 게시물 번호인가. "3", "#003", "덕질템 3", "덕질템 #003", "장소#1" → { prefix, number }.
+ * prefix는 번호 앞의 글자(시리즈 이름 등, 없으면 "")
+ */
+export function parseNumberQuery(q: string): { prefix: string; number: number } | null {
+  const m = /^(.*?)\s*(?:#|no\.?\s*)?0*([1-9][0-9]{0,5})\s*(?:번|회)?$/i.exec(q.trim());
+  if (!m) return null;
+  const prefix = m[1].trim();
+  // "우사기2"처럼 이름 끝에 숫자가 붙은 건 번호로 보지 않는다: 앞 글자가 있으면 #이나 띄어쓰기가 있어야 한다
+  if (prefix && !/[#\s]/.test(q.trim().slice(prefix.length))) return null;
+  return { prefix, number: Number(m[2]) };
+}
+
+/** "2026-12-10" → "12월 10일" (withYear면 "2026년 12월 10일"). 시간 값은 앞 10자리 날짜만 본다 */
+export function formatDay(date: string | null | undefined, withYear = false): string | null {
+  if (!date) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(date);
+  if (!m) return null;
+  const [, y, mo, d] = m;
+  const md = `${Number(mo)}월 ${Number(d)}일`;
+  return withYear ? `${y}년 ${md}` : md;
+}
+
+/** 시각(ISO) → 서울 기준 날짜 "2026-12-10" */
+export function toSeoulDate(iso: string): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date(iso));
+}
+
+export type PeriodStatus = { label: string; state: "upcoming" | "ongoing" | "ended" };
+
+/** 팝업·전시 기간 표시. today는 "2026-12-10"(서울 기준). 기간이 없으면 null */
+export function periodStatus(startsOn: string | null, endsOn: string | null, today: string): PeriodStatus | null {
+  if (!startsOn && !endsOn) return null;
+  const day = (d: string) => Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)));
+  const t = day(today);
+  if (endsOn && day(endsOn) < t) return { label: "종료", state: "ended" };
+  if (startsOn && day(startsOn) > t) {
+    const left = Math.round((day(startsOn) - t) / 86400000);
+    return { label: `D-${left}`, state: "upcoming" };
+  }
+  if (endsOn) {
+    const left = Math.round((day(endsOn) - t) / 86400000);
+    return { label: left === 0 ? "오늘까지" : `진행 중 · ${left}일 남음`, state: "ongoing" };
+  }
+  return { label: "진행 중", state: "ongoing" };
+}
+
+export const PLACE_KIND_LABEL = { popup: "팝업", cafe: "카페", shop: "샵", exhibition: "전시", other: "기타" } as const;
+
+/** 구글맵 공유 주소에서 좌표를 찾는다(@위도,경도 · !3d위도!4d경도 · q=위도,경도). 없으면 null */
+export function coordsFromGoogleMapsUrl(url: string): { lat: number; lng: number } | null {
+  const patterns = [/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/, /@(-?\d+\.\d+),(-?\d+\.\d+)/, /[?&](?:q|ll|query|center)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i];
+  for (const re of patterns) {
+    const m = re.exec(url);
+    if (m) {
+      const lat = Number(m[1]);
+      const lng = Number(m[2]);
+      if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { lat, lng };
+    }
+  }
+  return null;
+}
+
+/** 웹 메르카토르(EPSG:3857, 미터) → 위도·경도. 예전 네이버지도 주소가 이 값을 쓴다 */
+function fromMercator(x: number, y: number) {
+  const lng = (x / 20037508.34) * 180;
+  const lat = (Math.atan(Math.exp((y / 20037508.34) * Math.PI)) * 360) / Math.PI - 90;
+  return { lat, lng };
+}
+
+/** 네이버지도 주소에서 좌표를 찾는다(lng=…&lat=… · c=경도,위도 · c=미터좌표). 없으면 null */
+export function coordsFromNaverMapUrl(url: string): { lat: number; lng: number } | null {
+  const ll = /[?&]lng=(-?\d+\.\d+)[^#]*?[?&]lat=(-?\d+\.\d+)/.exec(url) ?? null;
+  if (ll) return { lat: Number(ll[2]), lng: Number(ll[1]) };
+  const latFirst = /[?&]lat=(-?\d+\.\d+)[^#]*?[?&]lng=(-?\d+\.\d+)/.exec(url);
+  if (latFirst) return { lat: Number(latFirst[1]), lng: Number(latFirst[2]) };
+  const c = /[?&]c=(-?\d+(?:\.\d+)?)(?:,|%2C)(-?\d+(?:\.\d+)?)/i.exec(url);
+  if (c) {
+    const a = Number(c[1]);
+    const b = Number(c[2]);
+    if (Math.abs(a) <= 180 && Math.abs(b) <= 90 && !(a === 15 && b === 0)) return { lat: b, lng: a };
+    if (Math.abs(a) > 1000 && Math.abs(b) > 1000) return fromMercator(a, b);
+  }
+  return null;
+}
+
+/** 지도 링크 종류에 맞춰 좌표를 찾는다 */
+export function coordsFromMapUrl(url: string): { lat: number; lng: number } | null {
+  return /naver\.(com|me)/.test(url) ? coordsFromNaverMapUrl(url) : coordsFromGoogleMapsUrl(url);
+}
+
+/** 쿠팡 파트너스 링크인지(쿠팡은 정해진 대가성 문구를 게시물 첫머리에 요구한다) */
+export function isCoupangUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  try {
+    return /(^|\.)(coupang\.com|coupa\.ng)$/.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
+/** 쿠팡 파트너스 링크인가(파트너스에서 만든 짧은 링크). 이런 링크는 제휴 표시가 꼭 필요하다 */
+export function isCoupangPartnersUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  try {
+    const u = new URL(url);
+    return u.hostname === "link.coupang.com" || u.hostname === "coupa.ng" || /[?&](lptag|subId|traceid)=/i.test(u.search) && /(^|\.)coupang\.com$/.test(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/** 쿠팡 파트너스가 안내하는 대가성 문구 */
+export const COUPANG_NOTICE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+
+/** 목록용 작은 사진 경로. "posts/abc.webp" → "thumbs/abc.webp" */
+export function thumbPathOf(path: string): string {
+  const base = path.split("/").pop() ?? path;
+  return `thumbs/${base.replace(/\.[a-z0-9]+$/i, "")}.webp`;
+}
