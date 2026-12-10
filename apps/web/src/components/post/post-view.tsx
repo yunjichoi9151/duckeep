@@ -1,0 +1,274 @@
+// 게시물 화면 본문. 방문자 게시물 페이지와 관리자 미리보기가 같은 것을 쓴다.
+import Link from "next/link";
+import { Badge, Tag, TagGroup, TextButton } from "@otbon/react";
+import { COUPANG_NOTICE, formatDay, formatPrice, toSeoulDate } from "@duckeep/shared";
+import type { ItemView, PostDetail } from "@/lib/post";
+import { ChevronRightIcon, ExternalIcon, MapPinIcon } from "@/components/icons";
+import { CardGallery } from "./card-gallery";
+import { CopyChip } from "./copy-chip";
+import { PriceAge } from "./price-age";
+import { OutLink } from "./out-link";
+import { SaveButton } from "./save-button";
+import { ShareButton } from "./share-button";
+import { PeriodBadge } from "./period-badge";
+import styles from "./post-view.module.css";
+
+type Props = {
+  post: PostDetail;
+  /** 사이트 정보의 제휴 안내 문구(쿠팡 말고 다른 제휴 링크에 쓴다) */
+  affiliateNotice: string;
+  /** 미리보기면 링크를 눌러도 클릭 수를 세지 않는다 */
+  isPreview?: boolean;
+};
+
+export function PostView({ post, affiliateNotice, isPreview = false }: Props) {
+  const sourceLabel = post.sourceUrl ? sourceName(post.sourceUrl) : null;
+
+  return (
+    <article className={styles.post}>
+      {post.cardUrls.length > 1 ? (
+        <CardGallery urls={post.cardUrls} title={post.title} />
+      ) : post.coverUrl ? (
+        // 카드뉴스 첫 장
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={post.coverUrl} alt="" className={styles.cover} />
+      ) : null}
+
+      <header className={styles.header}>
+        <p className={styles.meta}>
+          <Link href={post.seriesHref} className={styles.seriesLink}>
+            {post.label ?? post.seriesName}
+          </Link>
+          {post.publishedAt ? <span>{formatDay(toSeoulDate(post.publishedAt), true)}</span> : null}
+        </p>
+        <h1 className={styles.title}>{post.title}</h1>
+      </header>
+
+      {/* 광고 안내. 제목 바로 아래, 접거나 흐리게 하지 않는다(공정위 지침). 해당하는 문구만 붙인다 */}
+      {post.hasCoupang || post.hasOtherAffiliate || post.hasSponsored ? (
+        <aside className={styles.notice} aria-label="광고 안내">
+          <Badge tone="warning">{post.hasSponsored ? "광고·협찬" : "광고"}</Badge>
+          <div className={styles.noticeText}>
+            {post.hasCoupang ? <p>{COUPANG_NOTICE}</p> : null}
+            {post.hasOtherAffiliate && affiliateNotice ? <p>{affiliateNotice}</p> : null}
+            {post.hasSponsored ? <p>이 게시물에는 협찬받은 상품이 있어요.</p> : null}
+          </div>
+        </aside>
+      ) : null}
+
+      {post.summary ? <p className={styles.summary}>{post.summary}</p> : null}
+
+      {post.tags.length ? (
+        <TagGroup label="태그">
+          {post.tags.map((t) => (
+            <Tag key={t.id} id={t.id} href={`/tag/${encodeURIComponent(t.name)}`}>
+              {`#${t.name}`}
+            </Tag>
+          ))}
+        </TagGroup>
+      ) : null}
+
+      <div className={styles.actions}>
+        {isPreview ? null : (
+          <SaveButton post={{ id: post.id, href: post.href, title: post.title, label: post.label, thumbUrl: post.thumbUrl }} />
+        )}
+        <ShareButton title={post.title} path={post.href} />
+        {post.sourceUrl ? (
+          <TextButton href={post.sourceUrl} isExternal variant="neutral" size="sm" iconEnd={<ExternalIcon />}>
+            {sourceLabel ? `${sourceLabel}에서 원본 보기` : "원본 게시물 보기"}
+          </TextButton>
+        ) : null}
+      </div>
+
+      {post.items.length ? (
+        <ul className={styles.items} aria-label="소개한 것">
+          {post.items.map((item) => (
+            <li key={item.id}>
+              <ItemBlock item={item} link={{ postId: post.id, isPreview }} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={styles.empty}>아직 정리 중이에요.</p>
+      )}
+
+      <p className={styles.footnote}>
+        {post.items.some((i) => i.kind === "product" && i.price != null) ? "가격은 적어 둔 날짜 기준이에요. 판매처에서 바뀔 수 있어요. " : ""}
+        정보가 바뀌었거나 틀렸다면{" "}
+        <TextButton href={`/contact?page=${encodeURIComponent(post.href)}`} isInline variant="neutral">
+          알려 주세요
+        </TextButton>
+        .
+      </p>
+    </article>
+  );
+}
+
+type LinkContext = { postId: number; isPreview: boolean };
+
+function ItemBlock({ item, link }: { item: ItemView; link: LinkContext }) {
+  switch (item.kind) {
+    case "product":
+      return <ProductItem item={item} link={link} />;
+    case "link":
+      return <LinkItem item={item} link={link} />;
+    case "info":
+      return <InfoItem item={item} />;
+    case "place":
+      return <PlaceItem item={item} />;
+  }
+}
+
+function ItemBadges({ item }: { item: ItemView }) {
+  const badges = [];
+  if (item.disclosure === "affiliate") badges.push(<Badge key="d">제휴</Badge>);
+  if (item.disclosure === "sponsored") badges.push(<Badge key="d">협찬</Badge>);
+  if (item.status === "sold_out") badges.push(<Badge key="s" tone="danger">품절</Badge>);
+  if (item.status === "ended") badges.push(<Badge key="s" tone="danger">판매 종료</Badge>);
+  return badges.length ? <span className={styles.badges}>{badges}</span> : null;
+}
+
+/** 링크가 있으면 바깥 링크로, 없으면 그냥 상자로 */
+function ItemBox({ item, link, className, children }: { item: ItemView; link: LinkContext; className: string; children: React.ReactNode }) {
+  if (!item.url) return <div className={className}>{children}</div>;
+  return (
+    <OutLink
+      href={item.url}
+      postId={link.postId}
+      itemId={item.id}
+      isSponsored={item.disclosure !== "none"}
+      isPreview={link.isPreview}
+      className={`${className} ${styles.pressable}`}
+    >
+      {children}
+    </OutLink>
+  );
+}
+
+function ProductItem({ item, link }: { item: ItemView; link: LinkContext }) {
+  const price = formatPrice(item.price, item.currency);
+  const checked = formatDay(item.priceCheckedOn);
+  const inactive = item.status !== "active";
+  return (
+    <ItemBox item={item} link={link} className={`${styles.product} ${inactive ? styles.inactive : ""}`}>
+      {item.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={item.imageUrl} alt="" className={styles.thumb} loading="lazy" />
+      ) : (
+        <span className={styles.thumbEmpty} aria-hidden="true" />
+      )}
+      <span className={styles.productBody}>
+        <span className={styles.itemTitle}>{item.title}</span>
+        {price ? (
+          <span className={styles.price}>
+            {price}
+            {checked ? <span className={styles.priceDate}> · {checked} 기준</span> : null}
+          </span>
+        ) : null}
+        {price && !inactive ? <PriceAge checkedOn={item.priceCheckedOn} /> : null}
+        {item.seller ? <span className={styles.sub}>{item.seller}</span> : null}
+        {item.note ? <span className={styles.note}>{item.note}</span> : null}
+        <ItemBadges item={item} />
+      </span>
+    </ItemBox>
+  );
+}
+
+function LinkItem({ item, link }: { item: ItemView; link: LinkContext }) {
+  const site = item.seller || (item.url ? hostOf(item.url) : null);
+  return (
+    <ItemBox item={item} link={link} className={styles.link}>
+      <span className={styles.linkBody}>
+        <span className={styles.itemTitle}>{item.title}</span>
+        {site ? <span className={styles.sub}>{site}</span> : null}
+        {item.note ? <span className={styles.note}>{item.note}</span> : null}
+        <ItemBadges item={item} />
+      </span>
+      {item.url ? (
+        <span className={styles.chevron}>
+          <ChevronRightIcon />
+        </span>
+      ) : null}
+    </ItemBox>
+  );
+}
+
+function InfoItem({ item }: { item: ItemView }) {
+  return (
+    <section className={styles.info} aria-label={item.title}>
+      {item.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={item.imageUrl} alt="" className={styles.infoImage} loading="lazy" />
+      ) : null}
+      <h2 className={styles.infoTitle}>{item.title}</h2>
+      {item.body ? <p className={styles.infoBody}>{item.body}</p> : null}
+      {item.copyTexts.length ? (
+        <div className={styles.copyList}>
+          <span className={styles.sub}>눌러서 복사</span>
+          {item.copyTexts.map((t) => (
+            <CopyChip key={t} text={t} />
+          ))}
+        </div>
+      ) : null}
+      {item.note ? <p className={styles.note}>{item.note}</p> : null}
+    </section>
+  );
+}
+
+function PlaceItem({ item }: { item: ItemView }) {
+  const place = item.place;
+  if (!place) return null;
+  const period =
+    place.startsOn || place.endsOn
+      ? `${formatDay(place.startsOn) ?? ""} ~ ${formatDay(place.endsOn) ?? ""}`.trim()
+      : null;
+  return (
+    <section className={styles.place} aria-label={place.name}>
+      {item.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={item.imageUrl} alt="" className={styles.infoImage} loading="lazy" />
+      ) : null}
+      <h2 className={styles.infoTitle}>
+        <span className={styles.pin}>
+          <MapPinIcon />
+        </span>
+        {item.title || place.name}
+      </h2>
+      {place.address ? <p className={styles.sub}>{place.address}</p> : null}
+      {period ? (
+        <p className={`${styles.sub} ${styles.period}`}>
+          <span>{period}</span>
+          <PeriodBadge startsOn={place.startsOn} endsOn={place.endsOn} />
+        </p>
+      ) : null}
+      {item.note ? <p className={styles.note}>{item.note}</p> : null}
+      <div className={styles.actions}>
+        {place.naverUrl ? (
+          <TextButton href={place.naverUrl} isExternal size="sm" iconEnd={<ExternalIcon />}>
+            네이버지도
+          </TextButton>
+        ) : null}
+        {place.googleUrl ? (
+          <TextButton href={place.googleUrl} isExternal size="sm" iconEnd={<ExternalIcon />}>
+            구글맵
+          </TextButton>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+function hostOf(url: string): string | null {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return null;
+  }
+}
+
+function sourceName(url: string): string | null {
+  const host = hostOf(url) ?? "";
+  if (/threads\.(net|com)$/.test(host)) return "스레드";
+  if (/instagram\.com$/.test(host)) return "인스타그램";
+  return null;
+}

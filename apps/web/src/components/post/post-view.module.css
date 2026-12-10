@@ -1,0 +1,294 @@
+.post {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-lg);
+}
+
+/* 카드뉴스 첫 장은 세로로 길어서 3:2로 잘라 보여 준다(제목이 있는 위쪽 기준) */
+.cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: var(--ob-radius-card);
+  background: var(--ob-color-bg-surface);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-xs);
+}
+
+.meta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ob-space-sm);
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-body-xs-font-size);
+  line-height: var(--ob-type-body-xs-line-height);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--ob-type-title-lg-font-size);
+  font-weight: var(--ob-type-title-lg-font-weight);
+  line-height: var(--ob-type-title-lg-line-height);
+  letter-spacing: var(--ob-type-title-lg-letter-spacing);
+}
+
+/* 제휴·협찬 안내. 제목 바로 아래, 접거나 흐리게 하지 않는다 */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ob-space-sm);
+  padding: var(--ob-space-md);
+  border-radius: var(--ob-radius-card);
+  background: var(--ob-color-bg-warning-subtle);
+  color: var(--ob-color-fg-default);
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: var(--ob-type-body-sm-line-height);
+}
+
+.noticeText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-2xs);
+}
+
+.notice p {
+  margin: 0;
+}
+
+.summary {
+  margin: 0;
+  color: var(--ob-color-fg-secondary);
+  font-size: var(--ob-type-body-reading-font-size);
+  line-height: var(--ob-type-body-reading-line-height);
+  white-space: pre-line;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ob-space-md);
+}
+
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+}
+
+.empty {
+  margin: 0;
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-body-sm-font-size);
+}
+
+/* 누를 수 있는 아이템 카드 공통 */
+.pressable {
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--ob-motion-duration-fast);
+}
+
+@media (hover: hover) {
+  .pressable:hover {
+    box-shadow: inset 0 0 0 100vmax var(--ob-color-state-hover);
+  }
+}
+
+.pressable:active {
+  box-shadow: inset 0 0 0 100vmax var(--ob-color-state-pressed);
+}
+
+.pressable:focus-visible {
+  outline: var(--ob-focus-ring-width) solid var(--ob-color-border-focus);
+  outline-offset: var(--ob-focus-ring-offset);
+}
+
+.product,
+.link {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ob-space-md);
+  padding: var(--ob-space-md);
+  border-radius: var(--ob-radius-card);
+  background: var(--ob-color-bg-surface);
+  overflow: hidden;
+}
+
+.link {
+  align-items: center;
+  min-height: var(--ob-size-touch-min);
+}
+
+.inactive .thumb,
+.inactive .itemTitle,
+.inactive .price {
+  opacity: 0.6;
+}
+
+.thumb,
+.thumbEmpty {
+  flex: none;
+  width: calc(var(--ob-space-3xl) + var(--ob-space-md));
+  aspect-ratio: 1 / 1;
+  border-radius: var(--ob-radius-thumbnail);
+  object-fit: cover;
+  background: var(--ob-color-bg-subtle);
+}
+
+.productBody,
+.linkBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-2xs);
+}
+
+.itemTitle {
+  font-size: var(--ob-type-body-lg-font-size);
+  line-height: var(--ob-type-body-lg-line-height);
+  font-weight: var(--ob-type-label-lg-font-weight);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.price {
+  font-size: var(--ob-type-title-sm-font-size);
+  font-weight: var(--ob-type-title-sm-font-weight);
+  line-height: var(--ob-type-title-sm-line-height);
+}
+
+.priceDate {
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-body-xs-font-size);
+  font-weight: var(--ob-type-body-xs-font-weight);
+}
+
+.sub {
+  margin: 0;
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-body-xs-font-size);
+  line-height: var(--ob-type-body-xs-line-height);
+}
+
+.note {
+  margin: 0;
+  color: var(--ob-color-fg-secondary);
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: var(--ob-type-body-sm-line-height);
+  white-space: pre-line;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ob-space-xs);
+  margin-top: var(--ob-space-2xs);
+}
+
+.chevron {
+  flex: none;
+  display: inline-flex;
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-size-icon-md);
+}
+
+.info,
+.place {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+  padding: var(--ob-space-lg);
+  border-radius: var(--ob-radius-card);
+  background: var(--ob-color-bg-surface);
+}
+
+.infoImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--ob-radius-thumbnail);
+}
+
+.infoTitle {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-xs);
+  font-size: var(--ob-type-title-sm-font-size);
+  font-weight: var(--ob-type-title-sm-font-weight);
+  line-height: var(--ob-type-title-sm-line-height);
+}
+
+.pin {
+  display: inline-flex;
+  color: var(--ob-color-fg-accent);
+  font-size: var(--ob-size-icon-sm);
+}
+
+.infoBody {
+  margin: 0;
+  font-size: var(--ob-type-body-reading-font-size);
+  line-height: var(--ob-type-body-reading-line-height);
+  white-space: pre-line;
+}
+
+.copyList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-xs);
+}
+
+
+
+
+
+
+
+.seriesLink {
+  color: var(--ob-color-fg-accent);
+  font-weight: var(--ob-type-label-md-font-weight);
+  text-decoration: none;
+}
+
+.seriesLink:hover {
+  text-decoration: underline;
+}
+
+.seriesLink:focus-visible {
+  outline: var(--ob-focus-ring-width) solid var(--ob-color-border-focus);
+  outline-offset: var(--ob-focus-ring-offset);
+}
+
+.footnote {
+  margin: 0;
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-body-xs-font-size);
+  line-height: var(--ob-type-body-xs-line-height);
+}
+
+.period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ob-space-xs);
+}
+
+.stale {
+  color: var(--ob-color-fg-warning);
+  font-size: var(--ob-type-caption-font-size);
+}

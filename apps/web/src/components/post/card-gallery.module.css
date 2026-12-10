@@ -1,0 +1,76 @@
+.gallery {
+  position: relative;
+  border-radius: var(--ob-radius-card);
+  overflow: hidden;
+  background: var(--ob-color-bg-surface);
+}
+
+.track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.track:focus-visible {
+  outline: var(--ob-focus-ring-width) solid var(--ob-color-border-focus);
+  outline-offset: calc(var(--ob-focus-ring-width) * -1);
+}
+
+.slide {
+  flex: 0 0 100%;
+  margin: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* 카드뉴스는 보통 4:5. 비율이 달라도 잘리지 않게 담는다 */
+.image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+}
+
+/* 몇 번째 장인지. 사진 위라 진한 바탕(inverse)에 밝은 글자 */
+.counter {
+  position: absolute;
+  top: var(--ob-space-sm);
+  right: var(--ob-space-sm);
+  padding: var(--ob-space-2xs) var(--ob-space-sm);
+  border-radius: var(--ob-radius-full);
+  background: var(--ob-color-bg-inverse);
+  color: var(--ob-color-fg-inverse);
+  font-size: var(--ob-type-caption-font-size);
+  line-height: var(--ob-type-caption-line-height);
+  font-variant-numeric: tabular-nums;
+  opacity: var(--ob-opacity-64);
+}
+
+.nav {
+  position: absolute;
+  top: 50%;
+  display: none;
+  transform: translateY(-50%);
+  border-radius: var(--ob-radius-full);
+  box-shadow: var(--ob-elevation-2);
+}
+
+.prev {
+  left: var(--ob-space-sm);
+}
+
+.next {
+  right: var(--ob-space-sm);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav {
+    display: block;
+  }
+}

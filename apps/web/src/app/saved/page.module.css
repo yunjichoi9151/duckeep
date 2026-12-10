@@ -1,0 +1,19 @@
+.title {
+  margin: 0;
+  font-size: var(--ob-type-title-lg-font-size);
+  font-weight: var(--ob-type-title-lg-font-weight);
+  line-height: var(--ob-type-title-lg-line-height);
+  letter-spacing: var(--ob-type-title-lg-letter-spacing);
+}
+
+.empty {
+  background: var(--ob-color-bg-surface);
+  border-radius: var(--ob-radius-card);
+}
+
+.note {
+  margin: 0;
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-caption-font-size);
+  line-height: var(--ob-type-caption-line-height);
+}
