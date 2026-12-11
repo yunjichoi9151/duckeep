@@ -32,10 +32,13 @@ export function TagInput({ name, allTags, defaultTags }: { name: string; allTags
       <div
         className={styles.rowEnd}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.nativeEvent.isComposing) {
-            e.preventDefault();
-            add(draft);
-          }
+          if (e.key !== "Enter") return;
+          // 엔터는 언제나 막는다(안 막으면 게시물 폼이 저장된다). 한글을 치는 중에 누른 엔터는
+          // 글자를 마저 붙이는 데 쓰이므로, 조합이 끝난 다음 입력칸에 남은 글자로 태그를 단다
+          e.preventDefault();
+          const input = e.target as HTMLInputElement;
+          if (e.nativeEvent.isComposing || e.keyCode === 229) setTimeout(() => add(input.value), 0);
+          else add(input.value);
         }}
       >
         <TextField
