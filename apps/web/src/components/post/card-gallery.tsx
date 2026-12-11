@@ -1,6 +1,6 @@
 "use client";
 
-// 카드뉴스 넘겨 보기. 옆으로 밀면 한 장씩 넘어가고, 오른쪽 위에 몇 번째 장인지 보인다.
+// 카드뉴스 넘겨 보기. 옆으로 밀면 한 장씩 넘어가고, 사진 아래 점으로 몇 번째 장인지 보인다.
 import { useRef, useState } from "react";
 import { IconButton } from "@otbon/react";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
@@ -39,20 +39,26 @@ export function CardGallery({ urls, title }: { urls: string[]; title: string }) 
           </figure>
         ))}
       </div>
-      <span className={styles.counter} aria-live="polite">
-        {index + 1} / {urls.length}
-      </span>
       {/* 마우스가 있는 화면에서만 보이는 화살표(폰은 손가락으로 민다) */}
       {index > 0 ? (
         <span className={`${styles.nav} ${styles.prev}`}>
-          <IconButton icon={<ChevronLeftIcon />} accessibilityLabel="이전 장" variant="neutral" onPress={() => go(index - 1)} />
+          <IconButton icon={<ChevronLeftIcon />} accessibilityLabel="이전 장" variant="outline" size="sm" onPress={() => go(index - 1)} />
         </span>
       ) : null}
       {index < urls.length - 1 ? (
         <span className={`${styles.nav} ${styles.next}`}>
-          <IconButton icon={<ChevronRightIcon />} accessibilityLabel="다음 장" variant="neutral" onPress={() => go(index + 1)} />
+          <IconButton icon={<ChevronRightIcon />} accessibilityLabel="다음 장" variant="outline" size="sm" onPress={() => go(index + 1)} />
         </span>
       ) : null}
+      {/* 몇 번째 장인지. 카드 그림 위에 겹치지 않게 사진 아래에 점으로 둔다 */}
+      <div className={styles.dots} aria-hidden="true">
+        {urls.map((url, i) => (
+          <span key={url} className={i === index ? `${styles.dot} ${styles.dotActive}` : styles.dot} />
+        ))}
+      </div>
+      <span className={styles.srOnly} aria-live="polite">
+        {urls.length}장 중 {index + 1}번째
+      </span>
     </section>
   );
 }

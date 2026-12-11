@@ -37,28 +37,49 @@
   object-fit: contain;
 }
 
-/* 몇 번째 장인지. 사진 위라 진한 바탕(inverse)에 밝은 글자 */
-.counter {
-  position: absolute;
-  top: var(--ob-space-sm);
-  right: var(--ob-space-sm);
-  padding: var(--ob-space-2xs) var(--ob-space-sm);
-  border-radius: var(--ob-radius-full);
-  background: var(--ob-color-bg-inverse);
-  color: var(--ob-color-fg-inverse);
-  font-size: var(--ob-type-caption-font-size);
-  line-height: var(--ob-type-caption-line-height);
-  font-variant-numeric: tabular-nums;
-  opacity: var(--ob-opacity-64);
+/* 몇 번째 장인지. 지금 장은 길게, 나머지는 작은 점 */
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: var(--ob-space-2xs);
+  padding: var(--ob-space-sm) 0;
 }
 
-.nav {
+.dot {
+  width: var(--ob-space-xs);
+  height: var(--ob-space-xs);
+  border-radius: var(--ob-radius-full);
+  background: var(--ob-color-border-strong);
+  transition: width var(--ob-motion-duration-fast) var(--ob-motion-easing-standard);
+}
+
+.dotActive {
+  width: var(--ob-space-md);
+  background: var(--ob-color-bg-accent);
+}
+
+.srOnly {
   position: absolute;
-  top: 50%;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 넘기기 화살표: 카드 그림을 가리지 않게 작고 둥글게, 마우스를 올렸을 때만 나타난다.
+   위치는 점 줄을 뺀 사진 높이의 가운데 */
+.nav {
+  --ob-icon-button-radius: var(--ob-radius-full);
+  position: absolute;
+  top: calc((100% - var(--ob-space-xs) - var(--ob-space-sm) * 2) / 2);
   display: none;
   transform: translateY(-50%);
   border-radius: var(--ob-radius-full);
-  box-shadow: var(--ob-elevation-2);
+  background: var(--ob-color-bg-surface-raised);
+  box-shadow: var(--ob-elevation-1);
+  opacity: 0;
+  transition: opacity var(--ob-motion-duration-fast) var(--ob-motion-easing-standard);
 }
 
 .prev {
@@ -72,5 +93,17 @@
 @media (hover: hover) and (pointer: fine) {
   .nav {
     display: block;
+  }
+
+  .gallery:hover .nav,
+  .gallery:focus-within .nav {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot,
+  .nav {
+    transition: none;
   }
 }
