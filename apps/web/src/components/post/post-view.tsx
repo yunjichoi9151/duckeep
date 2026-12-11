@@ -28,10 +28,10 @@ export function PostView({ post, affiliateNotice, isPreview = false }: Props) {
     <article className={styles.post}>
       {post.cardUrls.length > 1 ? (
         <CardGallery urls={post.cardUrls} title={post.title} />
-      ) : post.coverUrl ? (
-        // 카드뉴스 첫 장
+      ) : post.cardUrls[0] ?? post.coverUrl ? (
+        // 카드뉴스가 한 장뿐이거나 대표 사진만 있을 때. 자르지 않고 원래 비율 그대로 보여 준다
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={post.coverUrl} alt="" className={styles.cover} />
+        <img src={post.cardUrls[0] ?? post.coverUrl ?? ""} alt="" className={styles.cover} />
       ) : null}
 
       <header className={styles.header}>
@@ -88,9 +88,7 @@ export function PostView({ post, affiliateNotice, isPreview = false }: Props) {
             </li>
           ))}
         </ul>
-      ) : (
-        <p className={styles.empty}>아직 정리 중이에요.</p>
-      )}
+      ) : null}
 
       <p className={styles.footnote}>
         {post.items.some((i) => i.kind === "product" && i.price != null) ? "가격은 적어 둔 날짜 기준이에요. 판매처에서 바뀔 수 있어요. " : ""}
