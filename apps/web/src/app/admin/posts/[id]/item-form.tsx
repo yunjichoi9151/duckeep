@@ -4,7 +4,8 @@
 import { useEffect, useState, useTransition } from "react";
 import { Button, Select, TextArea, TextButton, TextField } from "@otbon/react";
 import { CURRENCIES, CURRENCY_LABEL, isCoupangPartnersUrl, isCoupangUrl, type Tables } from "@duckeep/shared";
-import { loadLinkPreview, saveItem } from "@/app/admin/actions";
+import { convertCoupangLink, loadLinkPreview, saveItem } from "@/app/admin/actions";
+import { CoupangSearch, type PickedCoupangProduct } from "./coupang-search";
 import { FormStatus } from "@/components/form/form-status";
 import { ImageField } from "@/components/admin/image-field";
 import { useFormAction } from "@/components/form/use-form-action";
@@ -34,6 +35,7 @@ export function ItemForm({
   places,
   initialKind = "product",
   initialPlaceId,
+  coupangReady = false,
   onDone,
   onSaved,
 }: {
@@ -43,6 +45,8 @@ export function ItemForm({
   initialKind?: ItemKind;
   /** 새 장소 아이템에 미리 골라 둘 장소 */
   initialPlaceId?: number;
+  /** 쿠팡 파트너스 API 키가 있는지(있으면 링크 변환·상품 찾기를 쓴다) */
+  coupangReady?: boolean;
   /** 닫기(취소) */
   onDone: () => void;
   /** 저장에 성공했을 때. 없으면 닫는다 */
@@ -54,6 +58,8 @@ export function ItemForm({
   const [title, setTitle] = useState(item?.title ?? "");
   const [seller, setSeller] = useState(item?.seller ?? "");
   const [imagePath, setImagePath] = useState<string | null>(item?.image_path ?? null);
+  const [price, setPrice] = useState(item?.price != null ? String(item.price) : "");
+  const [searching, setSearching] = useState(false);
   const [loadMessage, setLoadMessage] = useState<string | null>(null);
   const [disclosure, setDisclosure] = useState<string>(item?.disclosure ?? "none");
   // 쿠팡 파트너스 링크를 넣으면 광고 표시를 "제휴"로 자동으로 바꾼다
@@ -81,10 +87,31 @@ export function ItemForm({
   const load = () =>
     startLoading(async () => {
       setLoadMessage(null);
-      // 쿠팡은 자동 접속을 막아 두어(봇 차단) 서버에서 열 수 없다. 헛걸음하지 않고 바로 안내한다
-      if (isCoupangUrl(url.trim())) {
+      // 쿠팡은 자동 접속을 막아 두어(봇 차단) 페이지를 열 수 없다. 공식 파트너스 API가 있으면 링크만 바꾼다
+      const u = url.trim();
+      if (isCoupangUrl(u)) {
         if (!seller) setSeller("쿠팡");
-        setLoadMessage("쿠팡은 자동 불러오기를 막아 두었어요. 이름·가격은 직접 쓰고, 사진은 쿠팡에서 복사해 사진 칸에 붙여넣어(⌘V) 주세요");
+        const fill = " 이름·가격은 직접 쓰거나 'Coupang에서 찾기'로 고르고, 사진은 쿠팡에서 복사해 사진 칸에 붙여넣어(⌘V) 주세요";
+        if (isCoupangPartnersUrl(u)) {
+          setDisclosure("affiliate");
+          setLoadMessage(`파트너스 링크예요. 광고 표시를 "제휴"로 했어요.${coupangReady ? fill.replace("'Coupang에서 찾기'", "'쿠팡에서 찾기'") : fill.replace(" 'Coupang에서 찾기'로 고르고,", "")}`);
+          return;
+        }
+        if (!coupangReady) {
+          setLoadMessage(
+            "일반 쿠팡 주소라 이대로는 수수료가 생기지 않아요. 쿠팡 파트너스 사이트의 '상품 링크 생성'에서 만든 링크(link.coupang.com/a/…)를 붙여 주세요. 최종 승인 뒤 API 키를 넣으면 자동으로 바꿔 드려요",
+          );
+          return;
+        }
+        const converted = await convertCoupangLink(u);
+        if (!converted.ok) {
+          setLoadMessage(converted.message);
+          return;
+        }
+        setUrl(converted.data);
+        setLoadedUrl(converted.data);
+        setDisclosure("affiliate");
+        setLoadMessage(`내 파트너스 링크로 바꿨어요.${fill.replace("'Coupang에서 찾기'", "'쿠팡에서 찾기'")}`);
         return;
       }
       const result = await loadLinkPreview(url.trim());
@@ -157,6 +184,32 @@ export function ItemForm({
               {loadMessage}
             </p>
           ) : null}
+          {kind === "product" && coupangReady && !searching ? (
+            <div className={formStyles.row}>
+              <Button variant="secondary" size="sm" onPress={() => setSearching(true)}>
+                쿠팡에서 찾기
+              </Button>
+            </div>
+          ) : null}
+          {kind === "product" && coupangReady && searching ? (
+            <CoupangSearch
+              initialKeyword={title}
+              onClose={() => setSearching(false)}
+              onPick={(p: PickedCoupangProduct) => {
+                setUrl(p.url);
+                setLoadedUrl(p.url);
+                setTitle(p.name.slice(0, 80));
+                setPrice(String(p.price));
+                setSeller("쿠팡");
+                setDisclosure("affiliate");
+                if (p.imagePath) setImagePath(p.imagePath);
+                setSearching(false);
+                setLoadMessage(
+                  p.imagePath ? "골랐어요. 이름이 길면 줄여 주세요" : "골랐어요. 사진을 가져오지 못해서, 쿠팡에서 복사해 붙여넣어(⌘V) 주세요",
+                );
+              }}
+            />
+          ) : null}
         </div>
       ) : (
         <input type="hidden" name="url" value="" />
@@ -184,7 +237,8 @@ export function ItemForm({
               label="가격"
               name="price"
               inputMode="numeric"
-              defaultValue={item?.price != null ? String(item.price) : ""}
+              value={price}
+              onChange={setPrice}
               placeholder="12900"
               isInvalid={!!err("price")}
               errorMessage={err("price")}

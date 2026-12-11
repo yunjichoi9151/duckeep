@@ -28,12 +28,14 @@ export function ItemsEditor({
   items,
   places,
   newPlaceId,
+  coupangReady,
 }: {
   postId: number;
   items: Tables<"items">[];
   places: PlaceOption[];
   /** 방금 등록하고 돌아온 장소 */
   newPlaceId?: number;
+  coupangReady: boolean;
 }) {
   const [editing, setEditing] = useState<number | "new" | "reuse" | null>(newPlaceId ? "new" : null);
   const [newKind, setNewKind] = useState<ItemKind>(newPlaceId ? "place" : "product");
@@ -84,6 +86,7 @@ export function ItemsEditor({
           places={places}
           initialKind={newKind}
           initialPlaceId={newKind === "place" && formRound === 0 ? newPlaceId : undefined}
+          coupangReady={coupangReady}
           onDone={close}
           onSaved={nextForm}
         />
@@ -97,7 +100,7 @@ export function ItemsEditor({
             return (
               <li key={item.id} className={styles.item}>
                 {editing === item.id ? (
-                  <ItemForm postId={postId} item={item} places={places} onDone={close} />
+                  <ItemForm postId={postId} item={item} places={places} coupangReady={coupangReady} onDone={close} />
                 ) : (
                   <div className={styles.row}>
                     {image ? (
