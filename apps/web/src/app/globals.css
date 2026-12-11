@@ -46,3 +46,9 @@ a {
 .ob-Tag-remove {
   position: relative;
 }
+
+/* 옷본 0.1.1 plain 카드 제목은 보통 굵기라 아래 시리즈 이름과 구분이 안 된다.
+   옷본 원본은 semibold로 고쳤으니, 새 버전으로 올리면 이 줄을 지운다 */
+.ob-Card-root[data-variant="plain"] .ob-Card-title {
+  font-weight: var(--ob-font-weight-semibold);
+}
