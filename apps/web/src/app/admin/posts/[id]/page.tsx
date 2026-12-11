@@ -33,7 +33,7 @@ export default async function EditPostPage({
     getPostForEdit(id),
     listSeries(),
     nextNumbers(),
-    listTagNames(),
+    listTagNames(id),
     listPlaces(),
   ]);
   if (!post) notFound();

@@ -139,6 +139,14 @@ async function saveTags(supabase: Supabase, postId: number, names: string[]) {
   const ids = (tags ?? []).map((t) => t.id);
   await supabase.from("post_tags").delete().eq("post_id", postId);
   if (ids.length) await supabase.from("post_tags").insert(ids.map((tag_id) => ({ post_id: postId, tag_id })));
+  await removeUnusedTags(supabase);
+}
+
+/** 어느 게시물에도 달리지 않은 태그는 지운다. 게시물에서 뺀 태그가 "예전에 쓴 태그"·태그 페이지에 남지 않게 */
+async function removeUnusedTags(supabase: Supabase) {
+  const { data } = await supabase.from("tags").select("id, post_tags(post_id)");
+  const unused = (data ?? []).filter((t) => !t.post_tags.length).map((t) => t.id);
+  if (unused.length) await supabase.from("tags").delete().in("id", unused);
 }
 
 export async function createPost(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -231,6 +239,7 @@ export async function deletePost(id: number) {
   const { error } = await supabase.from("posts").delete().eq("id", id);
   if (error) throw new Error("삭제하지 못했어요");
   await removeMedia(supabase, [...postMedia(data), ...data.items.map((i) => i.image_path)]);
+  await removeUnusedTags(supabase);
   updateTag(CONTENT_TAG);
   redirect("/admin/posts");
 }

@@ -74,10 +74,12 @@ export async function getPostForEdit(id: number): Promise<AdminPost | null> {
   };
 }
 
-export async function listTagNames(): Promise<string[]> {
+/** "예전에 쓴 태그"로 보여 줄 이름. 다른 게시물에 달려 있는 태그만 준다.
+ *  고치는 게시물(exceptPostId)에만 달린 태그는 빼서, 그 게시물에서 지운 태그가 다시 권해지지 않게 한다 */
+export async function listTagNames(exceptPostId?: number): Promise<string[]> {
   const supabase = await createClient();
-  const { data } = await supabase.from("tags").select("name").order("name");
-  return (data ?? []).map((t) => t.name);
+  const { data } = await supabase.from("tags").select("name, post_tags(post_id)").order("name");
+  return (data ?? []).filter((t) => t.post_tags.some((pt) => pt.post_id !== exceptPostId)).map((t) => t.name);
 }
 
 export async function getProfileForEdit() {
