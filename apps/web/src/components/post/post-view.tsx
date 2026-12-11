@@ -158,7 +158,8 @@ function ProductItem({ item, link }: { item: ItemView; link: LinkContext }) {
         <span className={styles.thumbEmpty} aria-hidden="true" />
       )}
       <span className={styles.productBody}>
-        <span className={styles.itemTitle}>{item.title}</span>
+        {item.seller ? <span className={styles.seller}>{item.seller}</span> : null}
+        <span className={styles.productTitle}>{item.title}</span>
         {price ? (
           <span className={styles.price}>
             {price}
@@ -166,8 +167,7 @@ function ProductItem({ item, link }: { item: ItemView; link: LinkContext }) {
           </span>
         ) : null}
         {price && !inactive ? <PriceAge checkedOn={item.priceCheckedOn} /> : null}
-        {item.seller ? <span className={styles.sub}>{item.seller}</span> : null}
-        {item.note ? <span className={styles.note}>{item.note}</span> : null}
+        {item.note ? <span className={`${styles.note} ${styles.productNote}`}>{item.note}</span> : null}
         <ItemBadges item={item} />
       </span>
     </ItemBox>
