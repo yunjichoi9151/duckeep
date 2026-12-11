@@ -4,6 +4,8 @@ import { AdminShell } from "@/components/admin/admin-shell";
 import { ButtonLink } from "@/components/admin/button-link";
 import { PlusIcon } from "@/components/icons";
 import { requireAdmin } from "@/lib/admin";
+import { isCoupangApiReady } from "@/lib/coupang";
+import { ConvertCoupangButton } from "./convert-coupang";
 import { countNewInquiries, countPostsByStatus, getTodo } from "@/lib/admin-data";
 import { STATUS_LABEL } from "./posts/status";
 import { formatDay } from "@duckeep/shared";
@@ -41,7 +43,7 @@ export default async function AdminHome() {
     countNewInquiries(),
     getTodo(),
   ]);
-  const hasTodo = todo.staleCount > 0 || todo.brokenCount > 0 || newInquiries > 0;
+  const hasTodo = todo.staleCount > 0 || todo.brokenCount > 0 || todo.plainCoupang.length > 0 || newInquiries > 0;
 
   return (
     <AdminShell
@@ -100,6 +102,24 @@ export default async function AdminHome() {
                 <TextButton href={"/admin/links"} variant="neutral" isInline>
                   지난 점검에서 끊긴 링크 {todo.brokenCount}개 고치기
                 </TextButton>
+              </li>
+            ) : null}
+            {todo.plainCoupang.length ? (
+              <li>
+                <span>
+                  수수료가 안 생기는 일반 쿠팡 주소 {todo.plainCoupang.length}개
+                  {isCoupangApiReady() ? null : " · 파트너스 사이트에서 만든 링크로 바꿔 주세요"}
+                </span>
+                <ul className={styles.todoSub}>
+                  {todo.plainCoupang.slice(0, 5).map((i) => (
+                    <li key={i.itemId}>
+                      <TextButton href={`/admin/posts/${i.postId}`} variant="neutral" isInline>
+                        {i.title}
+                      </TextButton>
+                    </li>
+                  ))}
+                </ul>
+                {isCoupangApiReady() ? <ConvertCoupangButton /> : null}
               </li>
             ) : null}
             {todo.staleCount ? (
