@@ -40,3 +40,9 @@ a {
 
 /* 포커스 표시는 옷본 컴포넌트가 각자 그린다. 여기서 전체(:focus-visible)에 걸면 입력칸 안쪽에 테두리가 겹친다.
    직접 만든 링크·버튼에만 각 CSS 모듈에서 :focus-visible을 준다. */
+
+/* 옷본 0.1.1 태그의 지우기(X) 버튼이 알약의 넓힌 누르는 영역(::before)에 덮여 눌리지 않는다.
+   옷본 원본은 고쳤으니(Tag .remove에 position: relative), 새 버전으로 올리면 이 줄을 지운다 */
+.ob-Tag-remove {
+  position: relative;
+}
