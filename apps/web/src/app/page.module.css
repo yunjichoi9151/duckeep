@@ -24,3 +24,9 @@
   background: var(--ob-color-bg-surface);
   border-radius: var(--ob-radius-card);
 }
+
+/* 홈의 시리즈 바로가기: 연한 초록 바탕 위에서 눈에 띄게 진한 초록 칩 + 흰 글자 */
+.seriesChips {
+  --ob-tag-color-bg: var(--ob-color-bg-accent);
+  --ob-tag-color-fg: var(--ob-color-fg-on-accent);
+}

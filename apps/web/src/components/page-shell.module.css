@@ -13,7 +13,8 @@
 
 .main {
   flex: 1;
-  padding: var(--ob-space-lg) var(--ob-layout-margin-mobile) var(--ob-space-3xl);
+  /* 위 여백은 머리글 아래 여백(space-md)이 맡는다. 머리글 위·아래 간격이 같게 */
+  padding: 0 var(--ob-layout-margin-mobile) var(--ob-space-3xl);
   display: flex;
   flex-direction: column;
   gap: var(--ob-space-xl);
@@ -23,7 +24,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--ob-space-sm) var(--ob-layout-margin-mobile);
+  padding: var(--ob-space-md) var(--ob-layout-margin-mobile);
 }
 
 .logo {

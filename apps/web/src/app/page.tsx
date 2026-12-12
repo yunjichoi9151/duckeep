@@ -23,13 +23,15 @@ export default async function HomePage() {
 
       {/* 시리즈 바로가기. 게시물이 쌓이면 시리즈별로 모아 본다 */}
       {series.length > 1 ? (
-        <TagGroup label="시리즈">
-          {series.map((s) => (
-            <Tag key={s.slug} id={s.slug} href={`/${s.slug}`}>
-              {`${s.name} ${s.count}`}
-            </Tag>
-          ))}
-        </TagGroup>
+        <div className={styles.seriesChips}>
+          <TagGroup label="시리즈">
+            {series.map((s) => (
+              <Tag key={s.slug} id={s.slug} href={`/${s.slug}`}>
+                {`${s.name} ${s.count}`}
+              </Tag>
+            ))}
+          </TagGroup>
+        </div>
       ) : null}
 
       {latest ? (
