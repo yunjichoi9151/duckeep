@@ -40,3 +40,9 @@ a {
 
 /* 포커스 표시는 옷본 컴포넌트가 각자 그린다. 여기서 전체(:focus-visible)에 걸면 입력칸 안쪽에 테두리가 겹친다.
    직접 만든 링크·버튼에만 각 CSS 모듈에서 :focus-visible을 준다. */
+
+/* 옷본 0.4.0 Switch: 설명이 없어도 설명 줄(2행)이 남아, 라벨이 위 줄 가운데에 서서 스위치보다 약 4px 높다.
+   설명이 없을 때는 한 줄 격자로 만든다. docs/otbon-feedback.md */
+.ob-Switch-field:not(:has(.ob-Switch-description)) {
+  grid-template-areas: "label track";
+}
