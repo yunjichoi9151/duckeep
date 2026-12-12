@@ -2,11 +2,12 @@
 
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { RouterProvider } from "react-aria-components";
-import { ToastProvider } from "@otbon/react";
+import { I18nProvider } from "react-aria-components";
+import { RouterProvider, ToastProvider } from "@otbon/react";
 
 // 옷본 컴포넌트의 링크(Card·Tag·ListItem·TextButton의 href)는 react-aria가 그린다.
-// RouterProvider로 Next 라우터를 넘겨 주면 페이지 전체를 다시 불러오지 않고 Next 방식으로 이동한다.
+// 옷본이 내보내는 RouterProvider로 Next 라우터를 넘겨 주면 페이지 전체를 다시 불러오지 않고 Next 방식으로 이동한다.
+// 링크에 Next 이동 옵션(scroll 등)을 넘길 수 있게 타입만 넓힌다(react-aria-components는 타입 때문에 직접 의존)
 declare module "react-aria-components" {
   interface RouterConfig {
     routerOptions: NonNullable<Parameters<ReturnType<typeof useRouter>["push"]>[1]>;
@@ -16,8 +17,11 @@ declare module "react-aria-components" {
 export function Providers({ children }: { children: ReactNode }) {
   const router = useRouter();
   return (
-    <RouterProvider navigate={router.push}>
-      <ToastProvider>{children}</ToastProvider>
-    </RouterProvider>
+    // 날짜·시간 입력은 브라우저 언어를 따라가서, 한국어 사이트답게 늘 한국어 표기(2026. 12. 12. · 오전 11:00)로 고정한다
+    <I18nProvider locale="ko-KR">
+      <RouterProvider navigate={router.push}>
+        <ToastProvider>{children}</ToastProvider>
+      </RouterProvider>
+    </I18nProvider>
   );
 }

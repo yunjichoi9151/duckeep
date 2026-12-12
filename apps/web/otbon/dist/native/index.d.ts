@@ -137,6 +137,7 @@ export type OtbonNativeTokens = {
       readonly infoSubtle: string;
       readonly accentStrong: string;
       readonly selected: string;
+      readonly thumb: string;
       readonly shimmer: string;
       readonly accent: string;
       readonly accentHover: string;
@@ -339,6 +340,7 @@ export type OtbonNativeTokens = {
       readonly enter: readonly number[];
       readonly exit: readonly number[];
     };
+    readonly pressedScale: number;
   };
   readonly type: {
     readonly displayLg: {
@@ -586,6 +588,34 @@ export type OtbonNativeTokens = {
     };
     readonly fontWeight: string;
   };
+  readonly fab: {
+    readonly size: number;
+    readonly icon: number;
+    readonly extendedHeight: number;
+    readonly extendedPaddingX: number;
+    readonly extendedIcon: number;
+    readonly extendedGap: number;
+    readonly labelType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly offset: number;
+    readonly elevation: string;
+    readonly color: {
+      readonly bg: string;
+      readonly bgPressed: string;
+      readonly fg: string;
+      readonly neutralBg: string;
+      readonly neutralFg: string;
+    };
+  };
+  readonly splitButton: {
+    readonly divider: number;
+    readonly arrowWidth: number;
+  };
   readonly badge: {
     readonly height: number;
     readonly paddingX: number;
@@ -696,6 +726,229 @@ export type OtbonNativeTokens = {
       readonly thick: string;
     };
   };
+  readonly rating: {
+    readonly size: {
+      readonly sm: {
+        readonly icon: number;
+        readonly gap: number;
+      };
+      readonly md: {
+        readonly icon: number;
+        readonly gap: number;
+      };
+      readonly lg: {
+        readonly icon: number;
+        readonly gap: number;
+      };
+    };
+    readonly valueType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly countType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly color: {
+      readonly fill: string;
+      readonly empty: string;
+      readonly value: string;
+      readonly count: string;
+    };
+  };
+  readonly accordion: {
+    readonly paddingX: number;
+    readonly paddingY: number;
+    readonly gap: number;
+    readonly icon: number;
+    readonly titleType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly descriptionType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly contentType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly separatedGap: number;
+    readonly separatedRadius: number;
+    readonly duration: number;
+    readonly color: {
+      readonly title: string;
+      readonly description: string;
+      readonly content: string;
+      readonly icon: string;
+      readonly divider: string;
+      readonly border: string;
+    };
+  };
+  readonly carousel: {
+    readonly radius: number;
+    readonly gap: number;
+    readonly peek: number;
+    readonly dot: number;
+    readonly dotActive: number;
+    readonly dotGap: number;
+    readonly counterPaddingX: number;
+    readonly counterPaddingY: number;
+    readonly counterType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly arrow: number;
+    readonly arrowElevation: string;
+    readonly duration: number;
+    readonly color: {
+      readonly dot: string;
+      readonly dotActive: string;
+      readonly dotOnMedia: string;
+      readonly dotActiveOnMedia: string;
+      readonly counterBg: string;
+      readonly counterFg: string;
+      readonly arrowBg: string;
+      readonly arrowFg: string;
+    };
+  };
+  readonly timeline: {
+    readonly dot: number;
+    readonly line: number;
+    readonly gap: number;
+    readonly itemGap: number;
+    readonly titleType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly descriptionType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly timeType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly color: {
+      readonly dot: string;
+      readonly dotActive: string;
+      readonly line: string;
+      readonly title: string;
+      readonly titlePast: string;
+      readonly description: string;
+      readonly time: string;
+    };
+  };
+  readonly table: {
+    readonly radius: number;
+    readonly paddingX: number;
+    readonly headPaddingY: number;
+    readonly headHeight: number;
+    readonly cellPaddingY: number;
+    readonly headType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly cellType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly sortIcon: number;
+    readonly color: {
+      readonly head: string;
+      readonly cell: string;
+      readonly border: string;
+      readonly divider: string;
+      readonly rowSelected: string;
+      readonly bg: string;
+    };
+  };
+  readonly fileUpload: {
+    readonly tile: number;
+    readonly radius: number;
+    readonly gap: number;
+    readonly icon: number;
+    readonly countType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly remove: number;
+    readonly rowHeight: number;
+    readonly rowPaddingX: number;
+    readonly thumb: number;
+    readonly thumbRadius: number;
+    readonly nameType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly metaType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly dropzoneHeight: number;
+    readonly dropzoneType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly color: {
+      readonly border: string;
+      readonly borderDragging: string;
+      readonly bgDragging: string;
+      readonly icon: string;
+      readonly count: string;
+      readonly name: string;
+      readonly meta: string;
+      readonly thumbBg: string;
+      readonly removeBg: string;
+      readonly removeFg: string;
+      readonly error: string;
+    };
+  };
   readonly toast: {
     readonly radius: number;
     readonly paddingX: number;
@@ -794,6 +1047,70 @@ export type OtbonNativeTokens = {
       readonly body: string;
     };
   };
+  readonly banner: {
+    readonly radius: number;
+    readonly padding: number;
+    readonly gap: number;
+    readonly icon: number;
+    readonly titleType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly descriptionType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly color: {
+      readonly title: string;
+      readonly description: string;
+      readonly neutral: {
+        readonly bg: string;
+        readonly icon: string;
+      };
+      readonly info: {
+        readonly bg: string;
+        readonly icon: string;
+      };
+      readonly success: {
+        readonly bg: string;
+        readonly icon: string;
+      };
+      readonly warning: {
+        readonly bg: string;
+        readonly icon: string;
+      };
+      readonly danger: {
+        readonly bg: string;
+        readonly icon: string;
+      };
+    };
+  };
+  readonly progressBar: {
+    readonly size: {
+      readonly sm: number;
+      readonly md: number;
+      readonly lg: number;
+    };
+    readonly labelType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly color: {
+      readonly track: string;
+      readonly fill: string;
+      readonly label: string;
+    };
+    readonly duration: number;
+  };
   readonly iconButton: {
     readonly radius: number;
     readonly size: {
@@ -884,6 +1201,149 @@ export type OtbonNativeTokens = {
       readonly letterSpacing: number;
     };
   };
+  readonly searchField: {
+    readonly height: number;
+    readonly radius: number;
+    readonly paddingX: number;
+    readonly gap: number;
+    readonly icon: number;
+    readonly bg: string;
+    readonly iconColor: string;
+    readonly valueType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+  };
+  readonly otp: {
+    readonly cellWidth: number;
+    readonly cellHeight: number;
+    readonly radius: number;
+    readonly gap: number;
+    readonly valueType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly color: {
+      readonly bg: string;
+      readonly fg: string;
+      readonly border: string;
+      readonly borderFocus: string;
+      readonly borderError: string;
+      readonly caret: string;
+    };
+  };
+  readonly calendar: {
+    readonly cell: number;
+    readonly day: number;
+    readonly padding: number;
+    readonly headerHeight: number;
+    readonly weekdayHeight: number;
+    readonly titleType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly weekdayType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly dayType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly color: {
+      readonly title: string;
+      readonly weekday: string;
+      readonly day: string;
+      readonly dayOutside: string;
+      readonly today: string;
+      readonly selectedBg: string;
+      readonly selectedFg: string;
+    };
+  };
+  readonly timePicker: {
+    readonly itemHeight: number;
+    readonly columnWidth: number;
+    readonly gap: number;
+    readonly itemRadius: number;
+    readonly itemType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly color: {
+      readonly item: string;
+      readonly itemDisabled: string;
+      readonly selectedBg: string;
+      readonly selectedFg: string;
+    };
+  };
+  readonly quantityPicker: {
+    readonly size: {
+      readonly sm: {
+        readonly height: number;
+        readonly radius: number;
+        readonly icon: number;
+        readonly valueType: {
+          readonly fontFamily: string;
+          readonly fontSize: number;
+          readonly fontWeight: string;
+          readonly lineHeight: number;
+          readonly letterSpacing: number;
+        };
+      };
+      readonly md: {
+        readonly height: number;
+        readonly radius: number;
+        readonly icon: number;
+        readonly valueType: {
+          readonly fontFamily: string;
+          readonly fontSize: number;
+          readonly fontWeight: string;
+          readonly lineHeight: number;
+          readonly letterSpacing: number;
+        };
+      };
+      readonly lg: {
+        readonly height: number;
+        readonly radius: number;
+        readonly icon: number;
+        readonly valueType: {
+          readonly fontFamily: string;
+          readonly fontSize: number;
+          readonly fontWeight: string;
+          readonly lineHeight: number;
+          readonly letterSpacing: number;
+        };
+      };
+    };
+    readonly valueMinWidth: number;
+    readonly valuePaddingX: number;
+    readonly color: {
+      readonly bg: string;
+      readonly border: string;
+      readonly borderInvalid: string;
+      readonly value: string;
+      readonly icon: string;
+      readonly disabled: string;
+    };
+  };
   readonly topBar: {
     readonly height: number;
     readonly heightDesktop: number;
@@ -951,6 +1411,119 @@ export type OtbonNativeTokens = {
       readonly fgSelected: string;
       readonly indicator: string;
       readonly border: string;
+    };
+  };
+  readonly stepper: {
+    readonly indicator: number;
+    readonly indicatorType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly check: number;
+    readonly connector: number;
+    readonly gap: number;
+    readonly labelType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly titleType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly descriptionType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly color: {
+      readonly indicator: string;
+      readonly indicatorFg: string;
+      readonly indicatorActive: string;
+      readonly indicatorActiveFg: string;
+      readonly connector: string;
+      readonly connectorDone: string;
+      readonly label: string;
+      readonly labelActive: string;
+      readonly description: string;
+    };
+  };
+  readonly pagination: {
+    readonly item: number;
+    readonly radius: number;
+    readonly gap: number;
+    readonly icon: number;
+    readonly type: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly color: {
+      readonly fg: string;
+      readonly fgSelected: string;
+      readonly bgSelected: string;
+      readonly fgDisabled: string;
+    };
+  };
+  readonly breadcrumb: {
+    readonly type: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly gap: number;
+    readonly separator: number;
+    readonly color: {
+      readonly link: string;
+      readonly current: string;
+      readonly separator: string;
+    };
+  };
+  readonly sideNav: {
+    readonly width: number;
+    readonly paddingX: number;
+    readonly itemHeight: number;
+    readonly itemPaddingX: number;
+    readonly itemRadius: number;
+    readonly itemGap: number;
+    readonly indent: number;
+    readonly icon: number;
+    readonly chevron: number;
+    readonly sectionGap: number;
+    readonly type: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly sectionType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly color: {
+      readonly fg: string;
+      readonly fgCurrent: string;
+      readonly bgCurrent: string;
+      readonly section: string;
+      readonly icon: string;
     };
   };
   readonly bottomSheet: {
@@ -1035,6 +1608,55 @@ export type OtbonNativeTokens = {
       readonly section: string;
     };
   };
+  readonly popover: {
+    readonly radius: number;
+    readonly padding: number;
+    readonly minWidth: number;
+    readonly maxWidth: number;
+    readonly offset: number;
+    readonly gap: number;
+    readonly titleType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly descriptionType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly elevation: string;
+    readonly color: {
+      readonly bg: string;
+      readonly border: string;
+      readonly title: string;
+      readonly description: string;
+    };
+  };
+  readonly drawer: {
+    readonly width: number;
+    readonly widthWide: number;
+    readonly paddingX: number;
+    readonly headerHeight: number;
+    readonly titleType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly duration: number;
+    readonly elevation: string;
+    readonly color: {
+      readonly bg: string;
+      readonly overlay: string;
+      readonly title: string;
+    };
+  };
   readonly selection: {
     readonly box: number;
     readonly borderWidth: number;
@@ -1077,6 +1699,80 @@ export type OtbonNativeTokens = {
       readonly thumbOn: string;
       readonly trackDisabled: string;
       readonly thumbDisabled: string;
+    };
+  };
+  readonly segmentedControl: {
+    readonly padding: number;
+    readonly size: {
+      readonly sm: {
+        readonly height: number;
+        readonly radius: number;
+        readonly type: {
+          readonly fontFamily: string;
+          readonly fontSize: number;
+          readonly fontWeight: string;
+          readonly lineHeight: number;
+          readonly letterSpacing: number;
+        };
+      };
+      readonly md: {
+        readonly height: number;
+        readonly radius: number;
+        readonly type: {
+          readonly fontFamily: string;
+          readonly fontSize: number;
+          readonly fontWeight: string;
+          readonly lineHeight: number;
+          readonly letterSpacing: number;
+        };
+      };
+      readonly lg: {
+        readonly height: number;
+        readonly radius: number;
+        readonly type: {
+          readonly fontFamily: string;
+          readonly fontSize: number;
+          readonly fontWeight: string;
+          readonly lineHeight: number;
+          readonly letterSpacing: number;
+        };
+      };
+    };
+    readonly color: {
+      readonly track: string;
+      readonly thumb: string;
+      readonly fg: string;
+      readonly fgSelected: string;
+    };
+    readonly elevation: string;
+  };
+  readonly slider: {
+    readonly height: number;
+    readonly trackHeight: number;
+    readonly thumb: number;
+    readonly thumbElevation: string;
+    readonly markType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly labelType: {
+      readonly fontFamily: string;
+      readonly fontSize: number;
+      readonly fontWeight: string;
+      readonly lineHeight: number;
+      readonly letterSpacing: number;
+    };
+    readonly color: {
+      readonly track: string;
+      readonly fill: string;
+      readonly thumb: string;
+      readonly thumbBorder: string;
+      readonly fillDisabled: string;
+      readonly mark: string;
+      readonly label: string;
     };
   };
   readonly textButton: {

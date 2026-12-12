@@ -137,6 +137,7 @@ export const vars = {
       "infoSubtle": "var(--ob-color-bg-info-subtle)",
       "accentStrong": "var(--ob-color-bg-accent-strong)",
       "selected": "var(--ob-color-bg-selected)",
+      "thumb": "var(--ob-color-bg-thumb)",
       "shimmer": "var(--ob-color-bg-shimmer)",
       "accent": "var(--ob-color-bg-accent)",
       "accentHover": "var(--ob-color-bg-accent-hover)",
@@ -338,7 +339,8 @@ export const vars = {
       "standard": "var(--ob-motion-easing-standard)",
       "enter": "var(--ob-motion-easing-enter)",
       "exit": "var(--ob-motion-easing-exit)"
-    }
+    },
+    "pressedScale": "var(--ob-motion-pressed-scale)"
   },
   "layout": {
     "breakpoint": {
@@ -465,6 +467,34 @@ export const vars = {
     },
     "fontWeight": "var(--ob-button-font-weight)"
   },
+  "fab": {
+    "size": "var(--ob-fab-size)",
+    "icon": "var(--ob-fab-icon)",
+    "extendedHeight": "var(--ob-fab-extended-height)",
+    "extendedPaddingX": "var(--ob-fab-extended-padding-x)",
+    "extendedIcon": "var(--ob-fab-extended-icon)",
+    "extendedGap": "var(--ob-fab-extended-gap)",
+    "offset": "var(--ob-fab-offset)",
+    "elevation": "var(--ob-fab-elevation)",
+    "color": {
+      "bg": "var(--ob-fab-color-bg)",
+      "bgPressed": "var(--ob-fab-color-bg-pressed)",
+      "fg": "var(--ob-fab-color-fg)",
+      "neutralBg": "var(--ob-fab-color-neutral-bg)",
+      "neutralFg": "var(--ob-fab-color-neutral-fg)"
+    },
+    "labelType": {
+      "fontFamily": "var(--ob-fab-label-type-font-family)",
+      "fontSize": "var(--ob-fab-label-type-font-size)",
+      "fontWeight": "var(--ob-fab-label-type-font-weight)",
+      "lineHeight": "var(--ob-fab-label-type-line-height)",
+      "letterSpacing": "var(--ob-fab-label-type-letter-spacing)"
+    }
+  },
+  "splitButton": {
+    "divider": "var(--ob-split-button-divider)",
+    "arrowWidth": "var(--ob-split-button-arrow-width)"
+  },
   "badge": {
     "height": "var(--ob-badge-height)",
     "paddingX": "var(--ob-badge-padding-x)",
@@ -575,6 +605,229 @@ export const vars = {
       "thick": "var(--ob-divider-color-thick)"
     }
   },
+  "rating": {
+    "size": {
+      "sm": {
+        "icon": "var(--ob-rating-size-sm-icon)",
+        "gap": "var(--ob-rating-size-sm-gap)"
+      },
+      "md": {
+        "icon": "var(--ob-rating-size-md-icon)",
+        "gap": "var(--ob-rating-size-md-gap)"
+      },
+      "lg": {
+        "icon": "var(--ob-rating-size-lg-icon)",
+        "gap": "var(--ob-rating-size-lg-gap)"
+      }
+    },
+    "color": {
+      "fill": "var(--ob-rating-color-fill)",
+      "empty": "var(--ob-rating-color-empty)",
+      "value": "var(--ob-rating-color-value)",
+      "count": "var(--ob-rating-color-count)"
+    },
+    "valueType": {
+      "fontFamily": "var(--ob-rating-value-type-font-family)",
+      "fontSize": "var(--ob-rating-value-type-font-size)",
+      "fontWeight": "var(--ob-rating-value-type-font-weight)",
+      "lineHeight": "var(--ob-rating-value-type-line-height)",
+      "letterSpacing": "var(--ob-rating-value-type-letter-spacing)"
+    },
+    "countType": {
+      "fontFamily": "var(--ob-rating-count-type-font-family)",
+      "fontSize": "var(--ob-rating-count-type-font-size)",
+      "fontWeight": "var(--ob-rating-count-type-font-weight)",
+      "lineHeight": "var(--ob-rating-count-type-line-height)",
+      "letterSpacing": "var(--ob-rating-count-type-letter-spacing)"
+    }
+  },
+  "accordion": {
+    "paddingX": "var(--ob-accordion-padding-x)",
+    "paddingY": "var(--ob-accordion-padding-y)",
+    "gap": "var(--ob-accordion-gap)",
+    "icon": "var(--ob-accordion-icon)",
+    "separatedGap": "var(--ob-accordion-separated-gap)",
+    "separatedRadius": "var(--ob-accordion-separated-radius)",
+    "duration": "var(--ob-accordion-duration)",
+    "color": {
+      "title": "var(--ob-accordion-color-title)",
+      "description": "var(--ob-accordion-color-description)",
+      "content": "var(--ob-accordion-color-content)",
+      "icon": "var(--ob-accordion-color-icon)",
+      "divider": "var(--ob-accordion-color-divider)",
+      "border": "var(--ob-accordion-color-border)"
+    },
+    "titleType": {
+      "fontFamily": "var(--ob-accordion-title-type-font-family)",
+      "fontSize": "var(--ob-accordion-title-type-font-size)",
+      "fontWeight": "var(--ob-accordion-title-type-font-weight)",
+      "lineHeight": "var(--ob-accordion-title-type-line-height)",
+      "letterSpacing": "var(--ob-accordion-title-type-letter-spacing)"
+    },
+    "descriptionType": {
+      "fontFamily": "var(--ob-accordion-description-type-font-family)",
+      "fontSize": "var(--ob-accordion-description-type-font-size)",
+      "fontWeight": "var(--ob-accordion-description-type-font-weight)",
+      "lineHeight": "var(--ob-accordion-description-type-line-height)",
+      "letterSpacing": "var(--ob-accordion-description-type-letter-spacing)"
+    },
+    "contentType": {
+      "fontFamily": "var(--ob-accordion-content-type-font-family)",
+      "fontSize": "var(--ob-accordion-content-type-font-size)",
+      "fontWeight": "var(--ob-accordion-content-type-font-weight)",
+      "lineHeight": "var(--ob-accordion-content-type-line-height)",
+      "letterSpacing": "var(--ob-accordion-content-type-letter-spacing)"
+    }
+  },
+  "carousel": {
+    "radius": "var(--ob-carousel-radius)",
+    "gap": "var(--ob-carousel-gap)",
+    "peek": "var(--ob-carousel-peek)",
+    "dot": "var(--ob-carousel-dot)",
+    "dotActive": "var(--ob-carousel-dot-active)",
+    "dotGap": "var(--ob-carousel-dot-gap)",
+    "counterPaddingX": "var(--ob-carousel-counter-padding-x)",
+    "counterPaddingY": "var(--ob-carousel-counter-padding-y)",
+    "arrow": "var(--ob-carousel-arrow)",
+    "arrowElevation": "var(--ob-carousel-arrow-elevation)",
+    "duration": "var(--ob-carousel-duration)",
+    "color": {
+      "dot": "var(--ob-carousel-color-dot)",
+      "dotActive": "var(--ob-carousel-color-dot-active)",
+      "dotOnMedia": "var(--ob-carousel-color-dot-on-media)",
+      "dotActiveOnMedia": "var(--ob-carousel-color-dot-active-on-media)",
+      "counterBg": "var(--ob-carousel-color-counter-bg)",
+      "counterFg": "var(--ob-carousel-color-counter-fg)",
+      "arrowBg": "var(--ob-carousel-color-arrow-bg)",
+      "arrowFg": "var(--ob-carousel-color-arrow-fg)"
+    },
+    "counterType": {
+      "fontFamily": "var(--ob-carousel-counter-type-font-family)",
+      "fontSize": "var(--ob-carousel-counter-type-font-size)",
+      "fontWeight": "var(--ob-carousel-counter-type-font-weight)",
+      "lineHeight": "var(--ob-carousel-counter-type-line-height)",
+      "letterSpacing": "var(--ob-carousel-counter-type-letter-spacing)"
+    }
+  },
+  "timeline": {
+    "dot": "var(--ob-timeline-dot)",
+    "line": "var(--ob-timeline-line)",
+    "gap": "var(--ob-timeline-gap)",
+    "itemGap": "var(--ob-timeline-item-gap)",
+    "color": {
+      "dot": "var(--ob-timeline-color-dot)",
+      "dotActive": "var(--ob-timeline-color-dot-active)",
+      "line": "var(--ob-timeline-color-line)",
+      "title": "var(--ob-timeline-color-title)",
+      "titlePast": "var(--ob-timeline-color-title-past)",
+      "description": "var(--ob-timeline-color-description)",
+      "time": "var(--ob-timeline-color-time)"
+    },
+    "titleType": {
+      "fontFamily": "var(--ob-timeline-title-type-font-family)",
+      "fontSize": "var(--ob-timeline-title-type-font-size)",
+      "fontWeight": "var(--ob-timeline-title-type-font-weight)",
+      "lineHeight": "var(--ob-timeline-title-type-line-height)",
+      "letterSpacing": "var(--ob-timeline-title-type-letter-spacing)"
+    },
+    "descriptionType": {
+      "fontFamily": "var(--ob-timeline-description-type-font-family)",
+      "fontSize": "var(--ob-timeline-description-type-font-size)",
+      "fontWeight": "var(--ob-timeline-description-type-font-weight)",
+      "lineHeight": "var(--ob-timeline-description-type-line-height)",
+      "letterSpacing": "var(--ob-timeline-description-type-letter-spacing)"
+    },
+    "timeType": {
+      "fontFamily": "var(--ob-timeline-time-type-font-family)",
+      "fontSize": "var(--ob-timeline-time-type-font-size)",
+      "fontWeight": "var(--ob-timeline-time-type-font-weight)",
+      "lineHeight": "var(--ob-timeline-time-type-line-height)",
+      "letterSpacing": "var(--ob-timeline-time-type-letter-spacing)"
+    }
+  },
+  "table": {
+    "radius": "var(--ob-table-radius)",
+    "paddingX": "var(--ob-table-padding-x)",
+    "headPaddingY": "var(--ob-table-head-padding-y)",
+    "headHeight": "var(--ob-table-head-height)",
+    "cellPaddingY": "var(--ob-table-cell-padding-y)",
+    "sortIcon": "var(--ob-table-sort-icon)",
+    "color": {
+      "head": "var(--ob-table-color-head)",
+      "cell": "var(--ob-table-color-cell)",
+      "border": "var(--ob-table-color-border)",
+      "divider": "var(--ob-table-color-divider)",
+      "rowSelected": "var(--ob-table-color-row-selected)",
+      "bg": "var(--ob-table-color-bg)"
+    },
+    "headType": {
+      "fontFamily": "var(--ob-table-head-type-font-family)",
+      "fontSize": "var(--ob-table-head-type-font-size)",
+      "fontWeight": "var(--ob-table-head-type-font-weight)",
+      "lineHeight": "var(--ob-table-head-type-line-height)",
+      "letterSpacing": "var(--ob-table-head-type-letter-spacing)"
+    },
+    "cellType": {
+      "fontFamily": "var(--ob-table-cell-type-font-family)",
+      "fontSize": "var(--ob-table-cell-type-font-size)",
+      "fontWeight": "var(--ob-table-cell-type-font-weight)",
+      "lineHeight": "var(--ob-table-cell-type-line-height)",
+      "letterSpacing": "var(--ob-table-cell-type-letter-spacing)"
+    }
+  },
+  "fileUpload": {
+    "tile": "var(--ob-file-upload-tile)",
+    "radius": "var(--ob-file-upload-radius)",
+    "gap": "var(--ob-file-upload-gap)",
+    "icon": "var(--ob-file-upload-icon)",
+    "remove": "var(--ob-file-upload-remove)",
+    "rowHeight": "var(--ob-file-upload-row-height)",
+    "rowPaddingX": "var(--ob-file-upload-row-padding-x)",
+    "thumb": "var(--ob-file-upload-thumb)",
+    "thumbRadius": "var(--ob-file-upload-thumb-radius)",
+    "dropzoneHeight": "var(--ob-file-upload-dropzone-height)",
+    "color": {
+      "border": "var(--ob-file-upload-color-border)",
+      "borderDragging": "var(--ob-file-upload-color-border-dragging)",
+      "bgDragging": "var(--ob-file-upload-color-bg-dragging)",
+      "icon": "var(--ob-file-upload-color-icon)",
+      "count": "var(--ob-file-upload-color-count)",
+      "name": "var(--ob-file-upload-color-name)",
+      "meta": "var(--ob-file-upload-color-meta)",
+      "thumbBg": "var(--ob-file-upload-color-thumb-bg)",
+      "removeBg": "var(--ob-file-upload-color-remove-bg)",
+      "removeFg": "var(--ob-file-upload-color-remove-fg)",
+      "error": "var(--ob-file-upload-color-error)"
+    },
+    "countType": {
+      "fontFamily": "var(--ob-file-upload-count-type-font-family)",
+      "fontSize": "var(--ob-file-upload-count-type-font-size)",
+      "fontWeight": "var(--ob-file-upload-count-type-font-weight)",
+      "lineHeight": "var(--ob-file-upload-count-type-line-height)",
+      "letterSpacing": "var(--ob-file-upload-count-type-letter-spacing)"
+    },
+    "nameType": {
+      "fontFamily": "var(--ob-file-upload-name-type-font-family)",
+      "fontSize": "var(--ob-file-upload-name-type-font-size)",
+      "fontWeight": "var(--ob-file-upload-name-type-font-weight)",
+      "lineHeight": "var(--ob-file-upload-name-type-line-height)",
+      "letterSpacing": "var(--ob-file-upload-name-type-letter-spacing)"
+    },
+    "metaType": {
+      "fontFamily": "var(--ob-file-upload-meta-type-font-family)",
+      "fontSize": "var(--ob-file-upload-meta-type-font-size)",
+      "fontWeight": "var(--ob-file-upload-meta-type-font-weight)",
+      "lineHeight": "var(--ob-file-upload-meta-type-line-height)",
+      "letterSpacing": "var(--ob-file-upload-meta-type-letter-spacing)"
+    },
+    "dropzoneType": {
+      "fontFamily": "var(--ob-file-upload-dropzone-type-font-family)",
+      "fontSize": "var(--ob-file-upload-dropzone-type-font-size)",
+      "fontWeight": "var(--ob-file-upload-dropzone-type-font-weight)",
+      "lineHeight": "var(--ob-file-upload-dropzone-type-line-height)",
+      "letterSpacing": "var(--ob-file-upload-dropzone-type-letter-spacing)"
+    }
+  },
   "toast": {
     "radius": "var(--ob-toast-radius)",
     "paddingX": "var(--ob-toast-padding-x)",
@@ -673,6 +926,70 @@ export const vars = {
       "letterSpacing": "var(--ob-empty-state-body-type-letter-spacing)"
     }
   },
+  "banner": {
+    "radius": "var(--ob-banner-radius)",
+    "padding": "var(--ob-banner-padding)",
+    "gap": "var(--ob-banner-gap)",
+    "icon": "var(--ob-banner-icon)",
+    "color": {
+      "title": "var(--ob-banner-color-title)",
+      "description": "var(--ob-banner-color-description)",
+      "neutral": {
+        "bg": "var(--ob-banner-color-neutral-bg)",
+        "icon": "var(--ob-banner-color-neutral-icon)"
+      },
+      "info": {
+        "bg": "var(--ob-banner-color-info-bg)",
+        "icon": "var(--ob-banner-color-info-icon)"
+      },
+      "success": {
+        "bg": "var(--ob-banner-color-success-bg)",
+        "icon": "var(--ob-banner-color-success-icon)"
+      },
+      "warning": {
+        "bg": "var(--ob-banner-color-warning-bg)",
+        "icon": "var(--ob-banner-color-warning-icon)"
+      },
+      "danger": {
+        "bg": "var(--ob-banner-color-danger-bg)",
+        "icon": "var(--ob-banner-color-danger-icon)"
+      }
+    },
+    "titleType": {
+      "fontFamily": "var(--ob-banner-title-type-font-family)",
+      "fontSize": "var(--ob-banner-title-type-font-size)",
+      "fontWeight": "var(--ob-banner-title-type-font-weight)",
+      "lineHeight": "var(--ob-banner-title-type-line-height)",
+      "letterSpacing": "var(--ob-banner-title-type-letter-spacing)"
+    },
+    "descriptionType": {
+      "fontFamily": "var(--ob-banner-description-type-font-family)",
+      "fontSize": "var(--ob-banner-description-type-font-size)",
+      "fontWeight": "var(--ob-banner-description-type-font-weight)",
+      "lineHeight": "var(--ob-banner-description-type-line-height)",
+      "letterSpacing": "var(--ob-banner-description-type-letter-spacing)"
+    }
+  },
+  "progressBar": {
+    "size": {
+      "sm": "var(--ob-progress-bar-size-sm)",
+      "md": "var(--ob-progress-bar-size-md)",
+      "lg": "var(--ob-progress-bar-size-lg)"
+    },
+    "color": {
+      "track": "var(--ob-progress-bar-color-track)",
+      "fill": "var(--ob-progress-bar-color-fill)",
+      "label": "var(--ob-progress-bar-color-label)"
+    },
+    "duration": "var(--ob-progress-bar-duration)",
+    "labelType": {
+      "fontFamily": "var(--ob-progress-bar-label-type-font-family)",
+      "fontSize": "var(--ob-progress-bar-label-type-font-size)",
+      "fontWeight": "var(--ob-progress-bar-label-type-font-weight)",
+      "lineHeight": "var(--ob-progress-bar-label-type-line-height)",
+      "letterSpacing": "var(--ob-progress-bar-label-type-letter-spacing)"
+    }
+  },
   "iconButton": {
     "radius": "var(--ob-icon-button-radius)",
     "size": {
@@ -763,6 +1080,149 @@ export const vars = {
       "letterSpacing": "var(--ob-input-value-type-letter-spacing)"
     }
   },
+  "searchField": {
+    "height": "var(--ob-search-field-height)",
+    "radius": "var(--ob-search-field-radius)",
+    "paddingX": "var(--ob-search-field-padding-x)",
+    "gap": "var(--ob-search-field-gap)",
+    "icon": "var(--ob-search-field-icon)",
+    "bg": "var(--ob-search-field-bg)",
+    "iconColor": "var(--ob-search-field-icon-color)",
+    "valueType": {
+      "fontFamily": "var(--ob-search-field-value-type-font-family)",
+      "fontSize": "var(--ob-search-field-value-type-font-size)",
+      "fontWeight": "var(--ob-search-field-value-type-font-weight)",
+      "lineHeight": "var(--ob-search-field-value-type-line-height)",
+      "letterSpacing": "var(--ob-search-field-value-type-letter-spacing)"
+    }
+  },
+  "otp": {
+    "cellWidth": "var(--ob-otp-cell-width)",
+    "cellHeight": "var(--ob-otp-cell-height)",
+    "radius": "var(--ob-otp-radius)",
+    "gap": "var(--ob-otp-gap)",
+    "color": {
+      "bg": "var(--ob-otp-color-bg)",
+      "fg": "var(--ob-otp-color-fg)",
+      "border": "var(--ob-otp-color-border)",
+      "borderFocus": "var(--ob-otp-color-border-focus)",
+      "borderError": "var(--ob-otp-color-border-error)",
+      "caret": "var(--ob-otp-color-caret)"
+    },
+    "valueType": {
+      "fontFamily": "var(--ob-otp-value-type-font-family)",
+      "fontSize": "var(--ob-otp-value-type-font-size)",
+      "fontWeight": "var(--ob-otp-value-type-font-weight)",
+      "lineHeight": "var(--ob-otp-value-type-line-height)",
+      "letterSpacing": "var(--ob-otp-value-type-letter-spacing)"
+    }
+  },
+  "calendar": {
+    "cell": "var(--ob-calendar-cell)",
+    "day": "var(--ob-calendar-day)",
+    "padding": "var(--ob-calendar-padding)",
+    "headerHeight": "var(--ob-calendar-header-height)",
+    "weekdayHeight": "var(--ob-calendar-weekday-height)",
+    "color": {
+      "title": "var(--ob-calendar-color-title)",
+      "weekday": "var(--ob-calendar-color-weekday)",
+      "day": "var(--ob-calendar-color-day)",
+      "dayOutside": "var(--ob-calendar-color-day-outside)",
+      "today": "var(--ob-calendar-color-today)",
+      "selectedBg": "var(--ob-calendar-color-selected-bg)",
+      "selectedFg": "var(--ob-calendar-color-selected-fg)"
+    },
+    "titleType": {
+      "fontFamily": "var(--ob-calendar-title-type-font-family)",
+      "fontSize": "var(--ob-calendar-title-type-font-size)",
+      "fontWeight": "var(--ob-calendar-title-type-font-weight)",
+      "lineHeight": "var(--ob-calendar-title-type-line-height)",
+      "letterSpacing": "var(--ob-calendar-title-type-letter-spacing)"
+    },
+    "weekdayType": {
+      "fontFamily": "var(--ob-calendar-weekday-type-font-family)",
+      "fontSize": "var(--ob-calendar-weekday-type-font-size)",
+      "fontWeight": "var(--ob-calendar-weekday-type-font-weight)",
+      "lineHeight": "var(--ob-calendar-weekday-type-line-height)",
+      "letterSpacing": "var(--ob-calendar-weekday-type-letter-spacing)"
+    },
+    "dayType": {
+      "fontFamily": "var(--ob-calendar-day-type-font-family)",
+      "fontSize": "var(--ob-calendar-day-type-font-size)",
+      "fontWeight": "var(--ob-calendar-day-type-font-weight)",
+      "lineHeight": "var(--ob-calendar-day-type-line-height)",
+      "letterSpacing": "var(--ob-calendar-day-type-letter-spacing)"
+    }
+  },
+  "timePicker": {
+    "itemHeight": "var(--ob-time-picker-item-height)",
+    "columnWidth": "var(--ob-time-picker-column-width)",
+    "gap": "var(--ob-time-picker-gap)",
+    "itemRadius": "var(--ob-time-picker-item-radius)",
+    "color": {
+      "item": "var(--ob-time-picker-color-item)",
+      "itemDisabled": "var(--ob-time-picker-color-item-disabled)",
+      "selectedBg": "var(--ob-time-picker-color-selected-bg)",
+      "selectedFg": "var(--ob-time-picker-color-selected-fg)"
+    },
+    "itemType": {
+      "fontFamily": "var(--ob-time-picker-item-type-font-family)",
+      "fontSize": "var(--ob-time-picker-item-type-font-size)",
+      "fontWeight": "var(--ob-time-picker-item-type-font-weight)",
+      "lineHeight": "var(--ob-time-picker-item-type-line-height)",
+      "letterSpacing": "var(--ob-time-picker-item-type-letter-spacing)"
+    }
+  },
+  "quantityPicker": {
+    "size": {
+      "sm": {
+        "height": "var(--ob-quantity-picker-size-sm-height)",
+        "radius": "var(--ob-quantity-picker-size-sm-radius)",
+        "icon": "var(--ob-quantity-picker-size-sm-icon)",
+        "valueType": {
+          "fontFamily": "var(--ob-quantity-picker-size-sm-value-type-font-family)",
+          "fontSize": "var(--ob-quantity-picker-size-sm-value-type-font-size)",
+          "fontWeight": "var(--ob-quantity-picker-size-sm-value-type-font-weight)",
+          "lineHeight": "var(--ob-quantity-picker-size-sm-value-type-line-height)",
+          "letterSpacing": "var(--ob-quantity-picker-size-sm-value-type-letter-spacing)"
+        }
+      },
+      "md": {
+        "height": "var(--ob-quantity-picker-size-md-height)",
+        "radius": "var(--ob-quantity-picker-size-md-radius)",
+        "icon": "var(--ob-quantity-picker-size-md-icon)",
+        "valueType": {
+          "fontFamily": "var(--ob-quantity-picker-size-md-value-type-font-family)",
+          "fontSize": "var(--ob-quantity-picker-size-md-value-type-font-size)",
+          "fontWeight": "var(--ob-quantity-picker-size-md-value-type-font-weight)",
+          "lineHeight": "var(--ob-quantity-picker-size-md-value-type-line-height)",
+          "letterSpacing": "var(--ob-quantity-picker-size-md-value-type-letter-spacing)"
+        }
+      },
+      "lg": {
+        "height": "var(--ob-quantity-picker-size-lg-height)",
+        "radius": "var(--ob-quantity-picker-size-lg-radius)",
+        "icon": "var(--ob-quantity-picker-size-lg-icon)",
+        "valueType": {
+          "fontFamily": "var(--ob-quantity-picker-size-lg-value-type-font-family)",
+          "fontSize": "var(--ob-quantity-picker-size-lg-value-type-font-size)",
+          "fontWeight": "var(--ob-quantity-picker-size-lg-value-type-font-weight)",
+          "lineHeight": "var(--ob-quantity-picker-size-lg-value-type-line-height)",
+          "letterSpacing": "var(--ob-quantity-picker-size-lg-value-type-letter-spacing)"
+        }
+      }
+    },
+    "valueMinWidth": "var(--ob-quantity-picker-value-min-width)",
+    "valuePaddingX": "var(--ob-quantity-picker-value-padding-x)",
+    "color": {
+      "bg": "var(--ob-quantity-picker-color-bg)",
+      "border": "var(--ob-quantity-picker-color-border)",
+      "borderInvalid": "var(--ob-quantity-picker-color-border-invalid)",
+      "value": "var(--ob-quantity-picker-color-value)",
+      "icon": "var(--ob-quantity-picker-color-icon)",
+      "disabled": "var(--ob-quantity-picker-color-disabled)"
+    }
+  },
   "topBar": {
     "height": "var(--ob-top-bar-height)",
     "heightDesktop": "var(--ob-top-bar-height-desktop)",
@@ -830,6 +1290,119 @@ export const vars = {
       "fontWeight": "var(--ob-tabs-type-sm-font-weight)",
       "lineHeight": "var(--ob-tabs-type-sm-line-height)",
       "letterSpacing": "var(--ob-tabs-type-sm-letter-spacing)"
+    }
+  },
+  "stepper": {
+    "indicator": "var(--ob-stepper-indicator)",
+    "check": "var(--ob-stepper-check)",
+    "connector": "var(--ob-stepper-connector)",
+    "gap": "var(--ob-stepper-gap)",
+    "color": {
+      "indicator": "var(--ob-stepper-color-indicator)",
+      "indicatorFg": "var(--ob-stepper-color-indicator-fg)",
+      "indicatorActive": "var(--ob-stepper-color-indicator-active)",
+      "indicatorActiveFg": "var(--ob-stepper-color-indicator-active-fg)",
+      "connector": "var(--ob-stepper-color-connector)",
+      "connectorDone": "var(--ob-stepper-color-connector-done)",
+      "label": "var(--ob-stepper-color-label)",
+      "labelActive": "var(--ob-stepper-color-label-active)",
+      "description": "var(--ob-stepper-color-description)"
+    },
+    "indicatorType": {
+      "fontFamily": "var(--ob-stepper-indicator-type-font-family)",
+      "fontSize": "var(--ob-stepper-indicator-type-font-size)",
+      "fontWeight": "var(--ob-stepper-indicator-type-font-weight)",
+      "lineHeight": "var(--ob-stepper-indicator-type-line-height)",
+      "letterSpacing": "var(--ob-stepper-indicator-type-letter-spacing)"
+    },
+    "labelType": {
+      "fontFamily": "var(--ob-stepper-label-type-font-family)",
+      "fontSize": "var(--ob-stepper-label-type-font-size)",
+      "fontWeight": "var(--ob-stepper-label-type-font-weight)",
+      "lineHeight": "var(--ob-stepper-label-type-line-height)",
+      "letterSpacing": "var(--ob-stepper-label-type-letter-spacing)"
+    },
+    "titleType": {
+      "fontFamily": "var(--ob-stepper-title-type-font-family)",
+      "fontSize": "var(--ob-stepper-title-type-font-size)",
+      "fontWeight": "var(--ob-stepper-title-type-font-weight)",
+      "lineHeight": "var(--ob-stepper-title-type-line-height)",
+      "letterSpacing": "var(--ob-stepper-title-type-letter-spacing)"
+    },
+    "descriptionType": {
+      "fontFamily": "var(--ob-stepper-description-type-font-family)",
+      "fontSize": "var(--ob-stepper-description-type-font-size)",
+      "fontWeight": "var(--ob-stepper-description-type-font-weight)",
+      "lineHeight": "var(--ob-stepper-description-type-line-height)",
+      "letterSpacing": "var(--ob-stepper-description-type-letter-spacing)"
+    }
+  },
+  "pagination": {
+    "item": "var(--ob-pagination-item)",
+    "radius": "var(--ob-pagination-radius)",
+    "gap": "var(--ob-pagination-gap)",
+    "icon": "var(--ob-pagination-icon)",
+    "color": {
+      "fg": "var(--ob-pagination-color-fg)",
+      "fgSelected": "var(--ob-pagination-color-fg-selected)",
+      "bgSelected": "var(--ob-pagination-color-bg-selected)",
+      "fgDisabled": "var(--ob-pagination-color-fg-disabled)"
+    },
+    "type": {
+      "fontFamily": "var(--ob-pagination-type-font-family)",
+      "fontSize": "var(--ob-pagination-type-font-size)",
+      "fontWeight": "var(--ob-pagination-type-font-weight)",
+      "lineHeight": "var(--ob-pagination-type-line-height)",
+      "letterSpacing": "var(--ob-pagination-type-letter-spacing)"
+    }
+  },
+  "breadcrumb": {
+    "gap": "var(--ob-breadcrumb-gap)",
+    "separator": "var(--ob-breadcrumb-separator)",
+    "color": {
+      "link": "var(--ob-breadcrumb-color-link)",
+      "current": "var(--ob-breadcrumb-color-current)",
+      "separator": "var(--ob-breadcrumb-color-separator)"
+    },
+    "type": {
+      "fontFamily": "var(--ob-breadcrumb-type-font-family)",
+      "fontSize": "var(--ob-breadcrumb-type-font-size)",
+      "fontWeight": "var(--ob-breadcrumb-type-font-weight)",
+      "lineHeight": "var(--ob-breadcrumb-type-line-height)",
+      "letterSpacing": "var(--ob-breadcrumb-type-letter-spacing)"
+    }
+  },
+  "sideNav": {
+    "width": "var(--ob-side-nav-width)",
+    "paddingX": "var(--ob-side-nav-padding-x)",
+    "itemHeight": "var(--ob-side-nav-item-height)",
+    "itemPaddingX": "var(--ob-side-nav-item-padding-x)",
+    "itemRadius": "var(--ob-side-nav-item-radius)",
+    "itemGap": "var(--ob-side-nav-item-gap)",
+    "indent": "var(--ob-side-nav-indent)",
+    "icon": "var(--ob-side-nav-icon)",
+    "chevron": "var(--ob-side-nav-chevron)",
+    "sectionGap": "var(--ob-side-nav-section-gap)",
+    "color": {
+      "fg": "var(--ob-side-nav-color-fg)",
+      "fgCurrent": "var(--ob-side-nav-color-fg-current)",
+      "bgCurrent": "var(--ob-side-nav-color-bg-current)",
+      "section": "var(--ob-side-nav-color-section)",
+      "icon": "var(--ob-side-nav-color-icon)"
+    },
+    "type": {
+      "fontFamily": "var(--ob-side-nav-type-font-family)",
+      "fontSize": "var(--ob-side-nav-type-font-size)",
+      "fontWeight": "var(--ob-side-nav-type-font-weight)",
+      "lineHeight": "var(--ob-side-nav-type-line-height)",
+      "letterSpacing": "var(--ob-side-nav-type-letter-spacing)"
+    },
+    "sectionType": {
+      "fontFamily": "var(--ob-side-nav-section-type-font-family)",
+      "fontSize": "var(--ob-side-nav-section-type-font-size)",
+      "fontWeight": "var(--ob-side-nav-section-type-font-weight)",
+      "lineHeight": "var(--ob-side-nav-section-type-line-height)",
+      "letterSpacing": "var(--ob-side-nav-section-type-letter-spacing)"
     }
   },
   "bottomSheet": {
@@ -914,6 +1487,55 @@ export const vars = {
       "letterSpacing": "var(--ob-menu-section-type-letter-spacing)"
     }
   },
+  "popover": {
+    "radius": "var(--ob-popover-radius)",
+    "padding": "var(--ob-popover-padding)",
+    "minWidth": "var(--ob-popover-min-width)",
+    "maxWidth": "var(--ob-popover-max-width)",
+    "offset": "var(--ob-popover-offset)",
+    "gap": "var(--ob-popover-gap)",
+    "elevation": "var(--ob-popover-elevation)",
+    "color": {
+      "bg": "var(--ob-popover-color-bg)",
+      "border": "var(--ob-popover-color-border)",
+      "title": "var(--ob-popover-color-title)",
+      "description": "var(--ob-popover-color-description)"
+    },
+    "titleType": {
+      "fontFamily": "var(--ob-popover-title-type-font-family)",
+      "fontSize": "var(--ob-popover-title-type-font-size)",
+      "fontWeight": "var(--ob-popover-title-type-font-weight)",
+      "lineHeight": "var(--ob-popover-title-type-line-height)",
+      "letterSpacing": "var(--ob-popover-title-type-letter-spacing)"
+    },
+    "descriptionType": {
+      "fontFamily": "var(--ob-popover-description-type-font-family)",
+      "fontSize": "var(--ob-popover-description-type-font-size)",
+      "fontWeight": "var(--ob-popover-description-type-font-weight)",
+      "lineHeight": "var(--ob-popover-description-type-line-height)",
+      "letterSpacing": "var(--ob-popover-description-type-letter-spacing)"
+    }
+  },
+  "drawer": {
+    "width": "var(--ob-drawer-width)",
+    "widthWide": "var(--ob-drawer-width-wide)",
+    "paddingX": "var(--ob-drawer-padding-x)",
+    "headerHeight": "var(--ob-drawer-header-height)",
+    "duration": "var(--ob-drawer-duration)",
+    "elevation": "var(--ob-drawer-elevation)",
+    "color": {
+      "bg": "var(--ob-drawer-color-bg)",
+      "overlay": "var(--ob-drawer-color-overlay)",
+      "title": "var(--ob-drawer-color-title)"
+    },
+    "titleType": {
+      "fontFamily": "var(--ob-drawer-title-type-font-family)",
+      "fontSize": "var(--ob-drawer-title-type-font-size)",
+      "fontWeight": "var(--ob-drawer-title-type-font-weight)",
+      "lineHeight": "var(--ob-drawer-title-type-line-height)",
+      "letterSpacing": "var(--ob-drawer-title-type-letter-spacing)"
+    }
+  },
   "selection": {
     "box": "var(--ob-selection-box)",
     "borderWidth": "var(--ob-selection-border-width)",
@@ -956,6 +1578,80 @@ export const vars = {
       "thumbOn": "var(--ob-switch-color-thumb-on)",
       "trackDisabled": "var(--ob-switch-color-track-disabled)",
       "thumbDisabled": "var(--ob-switch-color-thumb-disabled)"
+    }
+  },
+  "segmentedControl": {
+    "padding": "var(--ob-segmented-control-padding)",
+    "size": {
+      "sm": {
+        "height": "var(--ob-segmented-control-size-sm-height)",
+        "radius": "var(--ob-segmented-control-size-sm-radius)",
+        "type": {
+          "fontFamily": "var(--ob-segmented-control-size-sm-type-font-family)",
+          "fontSize": "var(--ob-segmented-control-size-sm-type-font-size)",
+          "fontWeight": "var(--ob-segmented-control-size-sm-type-font-weight)",
+          "lineHeight": "var(--ob-segmented-control-size-sm-type-line-height)",
+          "letterSpacing": "var(--ob-segmented-control-size-sm-type-letter-spacing)"
+        }
+      },
+      "md": {
+        "height": "var(--ob-segmented-control-size-md-height)",
+        "radius": "var(--ob-segmented-control-size-md-radius)",
+        "type": {
+          "fontFamily": "var(--ob-segmented-control-size-md-type-font-family)",
+          "fontSize": "var(--ob-segmented-control-size-md-type-font-size)",
+          "fontWeight": "var(--ob-segmented-control-size-md-type-font-weight)",
+          "lineHeight": "var(--ob-segmented-control-size-md-type-line-height)",
+          "letterSpacing": "var(--ob-segmented-control-size-md-type-letter-spacing)"
+        }
+      },
+      "lg": {
+        "height": "var(--ob-segmented-control-size-lg-height)",
+        "radius": "var(--ob-segmented-control-size-lg-radius)",
+        "type": {
+          "fontFamily": "var(--ob-segmented-control-size-lg-type-font-family)",
+          "fontSize": "var(--ob-segmented-control-size-lg-type-font-size)",
+          "fontWeight": "var(--ob-segmented-control-size-lg-type-font-weight)",
+          "lineHeight": "var(--ob-segmented-control-size-lg-type-line-height)",
+          "letterSpacing": "var(--ob-segmented-control-size-lg-type-letter-spacing)"
+        }
+      }
+    },
+    "color": {
+      "track": "var(--ob-segmented-control-color-track)",
+      "thumb": "var(--ob-segmented-control-color-thumb)",
+      "fg": "var(--ob-segmented-control-color-fg)",
+      "fgSelected": "var(--ob-segmented-control-color-fg-selected)"
+    },
+    "elevation": "var(--ob-segmented-control-elevation)"
+  },
+  "slider": {
+    "height": "var(--ob-slider-height)",
+    "trackHeight": "var(--ob-slider-track-height)",
+    "thumb": "var(--ob-slider-thumb)",
+    "thumbElevation": "var(--ob-slider-thumb-elevation)",
+    "color": {
+      "track": "var(--ob-slider-color-track)",
+      "fill": "var(--ob-slider-color-fill)",
+      "thumb": "var(--ob-slider-color-thumb)",
+      "thumbBorder": "var(--ob-slider-color-thumb-border)",
+      "fillDisabled": "var(--ob-slider-color-fill-disabled)",
+      "mark": "var(--ob-slider-color-mark)",
+      "label": "var(--ob-slider-color-label)"
+    },
+    "markType": {
+      "fontFamily": "var(--ob-slider-mark-type-font-family)",
+      "fontSize": "var(--ob-slider-mark-type-font-size)",
+      "fontWeight": "var(--ob-slider-mark-type-font-weight)",
+      "lineHeight": "var(--ob-slider-mark-type-line-height)",
+      "letterSpacing": "var(--ob-slider-mark-type-letter-spacing)"
+    },
+    "labelType": {
+      "fontFamily": "var(--ob-slider-label-type-font-family)",
+      "fontSize": "var(--ob-slider-label-type-font-size)",
+      "fontWeight": "var(--ob-slider-label-type-font-weight)",
+      "lineHeight": "var(--ob-slider-label-type-line-height)",
+      "letterSpacing": "var(--ob-slider-label-type-letter-spacing)"
     }
   },
   "textButton": {

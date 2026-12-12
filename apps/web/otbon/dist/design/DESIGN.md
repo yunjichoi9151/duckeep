@@ -19,6 +19,7 @@ colors:
   bg-info-subtle: "#eff8ff"
   bg-accent-strong: "#0c721b"
   bg-selected: "#eceded"
+  bg-thumb: "#ffffff"
   bg-shimmer: "#ffffff"
   bg-accent: "#4caf50"
   bg-accent-hover: "#248c2d"
@@ -276,7 +277,7 @@ components:
   list-item:
     typography: "{typography.body-lg}"
     height: "56px"
-    padding: "12px 16px"
+    padding: "12px 20px"
   toast:
     backgroundColor: "{colors.bg-inverse}"
     textColor: "{colors.fg-inverse}"
@@ -361,6 +362,7 @@ components:
 | `bg-info-subtle` | #eff8ff | #001c4b |  |
 | `bg-accent-strong` | #0c721b | #74c575 | 작은 컨트롤(체크박스·스위치·탭 표시줄)의 브랜드 색. 바탕 대비 3:1 이상이 보장되는 단계 |
 | `bg-selected` | #eceded | #56585b | 고른 항목의 연한 면(사이드 내비 등). 진한 선택은 bg.inverse |
+| `bg-thumb` | #ffffff | #56585b | 연한 면(bg.subtle) 위에 떠 있는 손잡이(SegmentedControl·Slider). 다크에서는 바탕보다 밝게 |
 | `bg-shimmer` | #ffffff | #56585b | Skeleton 위를 지나가는 밝은 띠. 바탕(bg.subtle)보다 밝다 |
 | `bg-accent` | #4caf50 | #4caf50 | 브랜드 색 배경 (주요 버튼 등). 입력한 브랜드 색 그대로 |
 | `bg-accent-hover` | #248c2d | #248c2d |  |
@@ -440,10 +442,10 @@ components:
 ## Layout
 
 - 간격 단계: `2xs` 2px, `xs` 4px, `sm` 8px, `md` 12px, `lg` 16px, `xl` 24px, `2xl` 32px, `3xl` 48px. 이 값 밖의 간격을 만들지 않는다.
-- 화면 좌우 여백: 모바일 16px, 태블릿 24px, 데스크톱 32px. 내용 최대 너비 1200px(넓게 1280px, 폼·글 640px).
+- 화면 좌우 여백: 모바일 20px, 태블릿 24px, 데스크톱 32px. 내용 최대 너비 1200px(넓게 1280px, 폼·글 640px).
 - 열: 모바일 4, 태블릿 8, 데스크톱 12. 카드 그리드는 데스크톱 4열이 기본.
 - 누르는 영역은 최소 44px×44px. 보이는 크기가 작으면 누르는 영역만 넓힌다.
-- 목록 한 줄은 최소 56px, 위아래 12px·좌우 16px. 줄 사이에 구분선을 넣지 않는 것이 기본(여백으로 나눈다).
+- 목록 한 줄은 최소 56px, 위아래 12px·좌우 20px. 줄 사이에 구분선을 넣지 않는 것이 기본(여백으로 나눈다).
 
 ## Elevation & Depth
 
@@ -481,10 +483,14 @@ components:
 - 확인 창 제목은 질문("글을 삭제할까요?"), 본문은 무엇이 일어나는지("삭제한 글은 되돌릴 수 없어요").
 - 오류는 무엇이 잘못됐는지와 어떻게 하면 되는지를 함께("이미 쓰는 닉네임이에요").
 - 빈 화면: 제목은 상황("아직 찜한 굿즈가 없어요"), 설명은 다음 행동("마음에 드는 굿즈에 ♡를 눌러 보세요").
+- 사용자가 한 일로(능동형) 쓴다: "주문을 취소했어요"(O), "주문이 취소되었어요"(X). 안 되는 것보다 할 수 있는 것을 먼저: "본인 인증을 하면 송금할 수 있어요".
+- 명사를 늘어놓지 않고 쉬운 말로: "본인 인증 진행 필요"(X) → "본인 인증을 해 주세요". 기재·수령·불가 대신 쓰기·받기·할 수 없어요.
+- 완료 알림은 과거형으로 짧게("저장했어요"), 결과가 화면에 바로 보이면 알리지 않는다.
+- 숫자: 금액 `129,000원`, 날짜 올해면 `12월 10일`, 시간 `오후 2:14`, 최근 일 `방금`·`5분 전`·`어제`.
 
 ## Components
 
-이름·props는 웹(`@otbon/react`)·앱(`@otbon/react-native`)이 같다. 스펙 전문은 저장소의 `docs/specs/*.md`.
+이름·props는 웹(`@otbon/react`)·앱(`@otbon/react-native`)이 같다.
 
 - **Button**: 변형 primary(브랜드 면) · secondary(브랜드 연한 면) · neutral(회색 면, 확인 창의 '취소') · outline · ghost · danger. 크기 sm 32 · md 40 · lg 48 · xl 56(하단 고정). 한 화면에 primary는 하나.
 - **TextField**: 라벨은 입력창 위(14 medium), 도움말·오류는 아래(13). 포커스는 안쪽 2px 파랑, 오류는 빨강 테두리 + 아이콘 + 문구. 검색창은 테두리 없는 회색 면.

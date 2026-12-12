@@ -12,7 +12,9 @@ export function PostList({ posts, label = "게시물" }: { posts: PostCard[]; la
           {/* 목록은 작은 사진(가로 480px). 작은 사진이 없는 예전 게시물은 대표 사진 */}
           {p.thumbUrl ? <CardMedia src={p.thumbUrl} aspectRatio="1 / 1" /> : null}
           <CardBody>
-            <CardTitle level={3}>{p.title}</CardTitle>
+            <CardTitle level={3} isStrong>
+              {p.title}
+            </CardTitle>
             <CardMeta>{p.label ?? p.seriesName}</CardMeta>
           </CardBody>
         </Card>

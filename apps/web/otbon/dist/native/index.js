@@ -138,6 +138,7 @@ export const light = {
       "infoSubtle": "#eff8ff",
       "accentStrong": "#0c721b",
       "selected": "#eceded",
+      "thumb": "#ffffff",
       "shimmer": "#ffffff",
       "accent": "#4caf50",
       "accentHover": "#248c2d",
@@ -369,7 +370,8 @@ export const light = {
         1,
         1
       ]
-    }
+    },
+    "pressedScale": 0.97
   },
   "type": {
     "displayLg": {
@@ -505,7 +507,7 @@ export const light = {
       "narrow": 640
     },
     "margin": {
-      "mobile": 16,
+      "mobile": 20,
       "tablet": 24,
       "desktop": 32
     },
@@ -617,6 +619,34 @@ export const light = {
     },
     "fontWeight": "600"
   },
+  "fab": {
+    "size": 56,
+    "icon": 24,
+    "extendedHeight": 48,
+    "extendedPaddingX": 20,
+    "extendedIcon": 20,
+    "extendedGap": 4,
+    "labelType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 16,
+      "fontWeight": "700",
+      "lineHeight": 22,
+      "letterSpacing": -0.2
+    },
+    "offset": 16,
+    "elevation": "0px 12px 32px 0px rgba(0, 0, 0, 0.16)",
+    "color": {
+      "bg": "#4caf50",
+      "bgPressed": "#0c721b",
+      "fg": "#ffffff",
+      "neutralBg": "#ffffff",
+      "neutralFg": "#303233"
+    }
+  },
+  "splitButton": {
+    "divider": 2,
+    "arrowWidth": 40
+  },
   "badge": {
     "height": 20,
     "paddingX": 6,
@@ -696,7 +726,7 @@ export const light = {
   "listItem": {
     "minHeight": 56,
     "minHeightCompact": 48,
-    "paddingX": 16,
+    "paddingX": 20,
     "paddingY": 12,
     "gap": 12,
     "titleType": {
@@ -725,6 +755,229 @@ export const light = {
     "color": {
       "default": "#eceded",
       "thick": "#f6f7f7"
+    }
+  },
+  "rating": {
+    "size": {
+      "sm": {
+        "icon": 16,
+        "gap": 0
+      },
+      "md": {
+        "icon": 24,
+        "gap": 4
+      },
+      "lg": {
+        "icon": 32,
+        "gap": 6
+      }
+    },
+    "valueType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "500",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "countType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "400",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "color": {
+      "fill": "#cf9e15",
+      "empty": "#dadbdc",
+      "value": "#303233",
+      "count": "#6b6d70"
+    }
+  },
+  "accordion": {
+    "paddingX": 16,
+    "paddingY": 16,
+    "gap": 12,
+    "icon": 20,
+    "titleType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 16,
+      "fontWeight": "500",
+      "lineHeight": 22,
+      "letterSpacing": -0.2
+    },
+    "descriptionType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 13,
+      "fontWeight": "400",
+      "lineHeight": 18,
+      "letterSpacing": -0.1
+    },
+    "contentType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 15,
+      "fontWeight": "400",
+      "lineHeight": 21,
+      "letterSpacing": -0.2
+    },
+    "separatedGap": 12,
+    "separatedRadius": 14,
+    "duration": 300,
+    "color": {
+      "title": "#303233",
+      "description": "#6b6d70",
+      "content": "#56585b",
+      "icon": "#6b6d70",
+      "divider": "#eceded",
+      "border": "#dadbdc"
+    }
+  },
+  "carousel": {
+    "radius": 16,
+    "gap": 8,
+    "peek": 16,
+    "dot": 6,
+    "dotActive": 16,
+    "dotGap": 6,
+    "counterPaddingX": 8,
+    "counterPaddingY": 2,
+    "counterType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 12,
+      "fontWeight": "500",
+      "lineHeight": 17,
+      "letterSpacing": 0
+    },
+    "arrow": 40,
+    "arrowElevation": "0px 0px 0px 1px rgba(0, 0, 0, 0.06), 0px 4px 12px 0px rgba(0, 0, 0, 0.12)",
+    "duration": 200,
+    "color": {
+      "dot": "#898b8e",
+      "dotActive": "#303233",
+      "dotOnMedia": "rgba(255, 255, 255, 0.52)",
+      "dotActiveOnMedia": "#ffffff",
+      "counterBg": "rgba(0, 0, 0, 0.4)",
+      "counterFg": "#ffffff",
+      "arrowBg": "#ffffff",
+      "arrowFg": "#303233"
+    }
+  },
+  "timeline": {
+    "dot": 10,
+    "line": 2,
+    "gap": 12,
+    "itemGap": 16,
+    "titleType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 15,
+      "fontWeight": "500",
+      "lineHeight": 21,
+      "letterSpacing": -0.2
+    },
+    "descriptionType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "400",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "timeType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 12,
+      "fontWeight": "400",
+      "lineHeight": 17,
+      "letterSpacing": 0
+    },
+    "color": {
+      "dot": "#898b8e",
+      "dotActive": "#0c721b",
+      "line": "#dadbdc",
+      "title": "#303233",
+      "titlePast": "#56585b",
+      "description": "#56585b",
+      "time": "#6b6d70"
+    }
+  },
+  "table": {
+    "radius": 14,
+    "paddingX": 16,
+    "headPaddingY": 8,
+    "headHeight": 44,
+    "cellPaddingY": 12,
+    "headType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "500",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "cellType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 15,
+      "fontWeight": "400",
+      "lineHeight": 21,
+      "letterSpacing": -0.2
+    },
+    "sortIcon": 16,
+    "color": {
+      "head": "#56585b",
+      "cell": "#303233",
+      "border": "#dadbdc",
+      "divider": "#eceded",
+      "rowSelected": "#eceded",
+      "bg": "#ffffff"
+    }
+  },
+  "fileUpload": {
+    "tile": 80,
+    "radius": 14,
+    "gap": 8,
+    "icon": 24,
+    "countType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 12,
+      "fontWeight": "400",
+      "lineHeight": 17,
+      "letterSpacing": 0
+    },
+    "remove": 24,
+    "rowHeight": 56,
+    "rowPaddingX": 12,
+    "thumb": 40,
+    "thumbRadius": 8,
+    "nameType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "500",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "metaType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 12,
+      "fontWeight": "400",
+      "lineHeight": 17,
+      "letterSpacing": 0
+    },
+    "dropzoneHeight": 96,
+    "dropzoneType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "400",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "color": {
+      "border": "#dadbdc",
+      "borderDragging": "#2e86ff",
+      "bgDragging": "#eceded",
+      "icon": "#6b6d70",
+      "count": "#56585b",
+      "name": "#303233",
+      "meta": "#6b6d70",
+      "thumbBg": "#f6f7f7",
+      "removeBg": "rgba(0, 0, 0, 0.6)",
+      "removeFg": "#ffffff",
+      "error": "#c71f2a"
     }
   },
   "toast": {
@@ -825,6 +1078,70 @@ export const light = {
       "body": "#6b6d70"
     }
   },
+  "banner": {
+    "radius": 14,
+    "padding": 12,
+    "gap": 12,
+    "icon": 20,
+    "titleType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 15,
+      "fontWeight": "500",
+      "lineHeight": 21,
+      "letterSpacing": -0.2
+    },
+    "descriptionType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "400",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "color": {
+      "title": "#303233",
+      "description": "#56585b",
+      "neutral": {
+        "bg": "#f6f7f7",
+        "icon": "#56585b"
+      },
+      "info": {
+        "bg": "#eff8ff",
+        "icon": "#0050bb"
+      },
+      "success": {
+        "bg": "#effaf2",
+        "icon": "#006d29"
+      },
+      "warning": {
+        "bg": "#fff4ec",
+        "icon": "#943600"
+      },
+      "danger": {
+        "bg": "#fff2f0",
+        "icon": "#a7051a"
+      }
+    }
+  },
+  "progressBar": {
+    "size": {
+      "sm": 2,
+      "md": 4,
+      "lg": 8
+    },
+    "labelType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "500",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "color": {
+      "track": "#dadbdc",
+      "fill": "#0c721b",
+      "label": "#56585b"
+    },
+    "duration": 300
+  },
   "iconButton": {
     "radius": 10,
     "size": {
@@ -915,6 +1232,149 @@ export const light = {
       "letterSpacing": -0.2
     }
   },
+  "searchField": {
+    "height": 44,
+    "radius": 14,
+    "paddingX": 12,
+    "gap": 8,
+    "icon": 20,
+    "bg": "#f6f7f7",
+    "iconColor": "#6b6d70",
+    "valueType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 16,
+      "fontWeight": "400",
+      "lineHeight": 22,
+      "letterSpacing": -0.2
+    }
+  },
+  "otp": {
+    "cellWidth": 48,
+    "cellHeight": 56,
+    "radius": 14,
+    "gap": 8,
+    "valueType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 22,
+      "fontWeight": "700",
+      "lineHeight": 29,
+      "letterSpacing": -0.5
+    },
+    "color": {
+      "bg": "#ffffff",
+      "fg": "#303233",
+      "border": "#dadbdc",
+      "borderFocus": "#2e86ff",
+      "borderError": "#c71f2a",
+      "caret": "#2e86ff"
+    }
+  },
+  "calendar": {
+    "cell": 44,
+    "day": 40,
+    "padding": 12,
+    "headerHeight": 48,
+    "weekdayHeight": 32,
+    "titleType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 16,
+      "fontWeight": "700",
+      "lineHeight": 22,
+      "letterSpacing": -0.2
+    },
+    "weekdayType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 12,
+      "fontWeight": "500",
+      "lineHeight": 17,
+      "letterSpacing": 0
+    },
+    "dayType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 15,
+      "fontWeight": "500",
+      "lineHeight": 21,
+      "letterSpacing": -0.2
+    },
+    "color": {
+      "title": "#303233",
+      "weekday": "#6b6d70",
+      "day": "#303233",
+      "dayOutside": "#a4a6a9",
+      "today": "#0c721b",
+      "selectedBg": "#0c721b",
+      "selectedFg": "#ffffff"
+    }
+  },
+  "timePicker": {
+    "itemHeight": 44,
+    "columnWidth": 64,
+    "gap": 8,
+    "itemRadius": 10,
+    "itemType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 15,
+      "fontWeight": "500",
+      "lineHeight": 21,
+      "letterSpacing": -0.2
+    },
+    "color": {
+      "item": "#303233",
+      "itemDisabled": "#a4a6a9",
+      "selectedBg": "#eceded",
+      "selectedFg": "#303233"
+    }
+  },
+  "quantityPicker": {
+    "size": {
+      "sm": {
+        "height": 32,
+        "radius": 10,
+        "icon": 16,
+        "valueType": {
+          "fontFamily": "Pretendard",
+          "fontSize": 14,
+          "fontWeight": "500",
+          "lineHeight": 19,
+          "letterSpacing": -0.2
+        }
+      },
+      "md": {
+        "height": 40,
+        "radius": 10,
+        "icon": 16,
+        "valueType": {
+          "fontFamily": "Pretendard",
+          "fontSize": 15,
+          "fontWeight": "500",
+          "lineHeight": 21,
+          "letterSpacing": -0.2
+        }
+      },
+      "lg": {
+        "height": 48,
+        "radius": 14,
+        "icon": 20,
+        "valueType": {
+          "fontFamily": "Pretendard",
+          "fontSize": 16,
+          "fontWeight": "500",
+          "lineHeight": 22,
+          "letterSpacing": -0.2
+        }
+      }
+    },
+    "valueMinWidth": 32,
+    "valuePaddingX": 4,
+    "color": {
+      "bg": "#ffffff",
+      "border": "#dadbdc",
+      "borderInvalid": "#c71f2a",
+      "value": "#303233",
+      "icon": "#303233",
+      "disabled": "#a4a6a9"
+    }
+  },
   "topBar": {
     "height": 56,
     "heightDesktop": 64,
@@ -982,6 +1442,119 @@ export const light = {
       "fgSelected": "#303233",
       "indicator": "#303233",
       "border": "#eceded"
+    }
+  },
+  "stepper": {
+    "indicator": 24,
+    "indicatorType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 12,
+      "fontWeight": "500",
+      "lineHeight": 17,
+      "letterSpacing": 0
+    },
+    "check": 16,
+    "connector": 2,
+    "gap": 8,
+    "labelType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 13,
+      "fontWeight": "400",
+      "lineHeight": 18,
+      "letterSpacing": -0.1
+    },
+    "titleType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 15,
+      "fontWeight": "500",
+      "lineHeight": 21,
+      "letterSpacing": -0.2
+    },
+    "descriptionType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "400",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "color": {
+      "indicator": "#f6f7f7",
+      "indicatorFg": "#6b6d70",
+      "indicatorActive": "#0c721b",
+      "indicatorActiveFg": "#ffffff",
+      "connector": "#dadbdc",
+      "connectorDone": "#0c721b",
+      "label": "#6b6d70",
+      "labelActive": "#303233",
+      "description": "#56585b"
+    }
+  },
+  "pagination": {
+    "item": 40,
+    "radius": 10,
+    "gap": 4,
+    "icon": 16,
+    "type": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "500",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "color": {
+      "fg": "#56585b",
+      "fgSelected": "#303233",
+      "bgSelected": "#eceded",
+      "fgDisabled": "#a4a6a9"
+    }
+  },
+  "breadcrumb": {
+    "type": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "400",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "gap": 4,
+    "separator": 12,
+    "color": {
+      "link": "#56585b",
+      "current": "#303233",
+      "separator": "#898b8e"
+    }
+  },
+  "sideNav": {
+    "width": 240,
+    "paddingX": 8,
+    "itemHeight": 36,
+    "itemPaddingX": 12,
+    "itemRadius": 10,
+    "itemGap": 2,
+    "indent": 28,
+    "icon": 20,
+    "chevron": 16,
+    "sectionGap": 16,
+    "type": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "400",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "sectionType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 12,
+      "fontWeight": "500",
+      "lineHeight": 17,
+      "letterSpacing": 0
+    },
+    "color": {
+      "fg": "#56585b",
+      "fgCurrent": "#303233",
+      "bgCurrent": "#eceded",
+      "section": "#6b6d70",
+      "icon": "#6b6d70"
     }
   },
   "bottomSheet": {
@@ -1066,6 +1639,55 @@ export const light = {
       "section": "#6b6d70"
     }
   },
+  "popover": {
+    "radius": 16,
+    "padding": 16,
+    "minWidth": 200,
+    "maxWidth": 320,
+    "offset": 8,
+    "gap": 4,
+    "titleType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 16,
+      "fontWeight": "700",
+      "lineHeight": 22,
+      "letterSpacing": -0.2
+    },
+    "descriptionType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "400",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "elevation": "0px 0px 0px 1px rgba(0, 0, 0, 0.06), 0px 4px 12px 0px rgba(0, 0, 0, 0.12)",
+    "color": {
+      "bg": "#ffffff",
+      "border": "#eceded",
+      "title": "#303233",
+      "description": "#56585b"
+    }
+  },
+  "drawer": {
+    "width": 320,
+    "widthWide": 480,
+    "paddingX": 20,
+    "headerHeight": 56,
+    "titleType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 18,
+      "fontWeight": "700",
+      "lineHeight": 25,
+      "letterSpacing": -0.3
+    },
+    "duration": 200,
+    "elevation": "0px 12px 32px 0px rgba(0, 0, 0, 0.16)",
+    "color": {
+      "bg": "#ffffff",
+      "overlay": "rgba(0, 0, 0, 0.5)",
+      "title": "#303233"
+    }
+  },
   "selection": {
     "box": 20,
     "borderWidth": 1,
@@ -1108,6 +1730,80 @@ export const light = {
       "thumbOn": "#ffffff",
       "trackDisabled": "#f6f7f7",
       "thumbDisabled": "#a4a6a9"
+    }
+  },
+  "segmentedControl": {
+    "padding": 4,
+    "size": {
+      "sm": {
+        "height": 32,
+        "radius": 10,
+        "type": {
+          "fontFamily": "Pretendard",
+          "fontSize": 14,
+          "fontWeight": "500",
+          "lineHeight": 19,
+          "letterSpacing": -0.2
+        }
+      },
+      "md": {
+        "height": 40,
+        "radius": 10,
+        "type": {
+          "fontFamily": "Pretendard",
+          "fontSize": 15,
+          "fontWeight": "500",
+          "lineHeight": 21,
+          "letterSpacing": -0.2
+        }
+      },
+      "lg": {
+        "height": 48,
+        "radius": 14,
+        "type": {
+          "fontFamily": "Pretendard",
+          "fontSize": 17,
+          "fontWeight": "500",
+          "lineHeight": 23,
+          "letterSpacing": -0.2
+        }
+      }
+    },
+    "color": {
+      "track": "#f6f7f7",
+      "thumb": "#ffffff",
+      "fg": "#6b6d70",
+      "fgSelected": "#303233"
+    },
+    "elevation": "0px 0px 0px 1px rgba(0, 0, 0, 0.06), 0px 1px 4px 0px rgba(0, 0, 0, 0.08)"
+  },
+  "slider": {
+    "height": 44,
+    "trackHeight": 4,
+    "thumb": 24,
+    "thumbElevation": "0px 0px 0px 1px rgba(0, 0, 0, 0.06), 0px 4px 12px 0px rgba(0, 0, 0, 0.12)",
+    "markType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 13,
+      "fontWeight": "400",
+      "lineHeight": 18,
+      "letterSpacing": -0.1
+    },
+    "labelType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "500",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "color": {
+      "track": "#dadbdc",
+      "fill": "#0c721b",
+      "thumb": "#ffffff",
+      "thumbBorder": "#dadbdc",
+      "fillDisabled": "#a4a6a9",
+      "mark": "#6b6d70",
+      "label": "#56585b"
     }
   },
   "textButton": {
@@ -1285,6 +1981,7 @@ export const dark = {
       "infoSubtle": "#001c4b",
       "accentStrong": "#74c575",
       "selected": "#56585b",
+      "thumb": "#56585b",
       "shimmer": "#56585b",
       "accent": "#4caf50",
       "accentHover": "#248c2d",
@@ -1516,7 +2213,8 @@ export const dark = {
         1,
         1
       ]
-    }
+    },
+    "pressedScale": 0.97
   },
   "type": {
     "displayLg": {
@@ -1652,7 +2350,7 @@ export const dark = {
       "narrow": 640
     },
     "margin": {
-      "mobile": 16,
+      "mobile": 20,
       "tablet": 24,
       "desktop": 32
     },
@@ -1764,6 +2462,34 @@ export const dark = {
     },
     "fontWeight": "600"
   },
+  "fab": {
+    "size": 56,
+    "icon": 24,
+    "extendedHeight": 48,
+    "extendedPaddingX": 20,
+    "extendedIcon": 20,
+    "extendedGap": 4,
+    "labelType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 16,
+      "fontWeight": "700",
+      "lineHeight": 22,
+      "letterSpacing": -0.2
+    },
+    "offset": 16,
+    "elevation": "0px 12px 32px 0px rgba(0, 0, 0, 0.56)",
+    "color": {
+      "bg": "#4caf50",
+      "bgPressed": "#0c721b",
+      "fg": "#ffffff",
+      "neutralBg": "#444547",
+      "neutralFg": "#f6f7f7"
+    }
+  },
+  "splitButton": {
+    "divider": 2,
+    "arrowWidth": 40
+  },
   "badge": {
     "height": 20,
     "paddingX": 6,
@@ -1843,7 +2569,7 @@ export const dark = {
   "listItem": {
     "minHeight": 56,
     "minHeightCompact": 48,
-    "paddingX": 16,
+    "paddingX": 20,
     "paddingY": 12,
     "gap": 12,
     "titleType": {
@@ -1872,6 +2598,229 @@ export const dark = {
     "color": {
       "default": "#444547",
       "thick": "#444547"
+    }
+  },
+  "rating": {
+    "size": {
+      "sm": {
+        "icon": 16,
+        "gap": 0
+      },
+      "md": {
+        "icon": 24,
+        "gap": 4
+      },
+      "lg": {
+        "icon": 32,
+        "gap": 6
+      }
+    },
+    "valueType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "500",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "countType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "400",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "color": {
+      "fill": "#cf9e15",
+      "empty": "#56585b",
+      "value": "#f6f7f7",
+      "count": "#c1c2c4"
+    }
+  },
+  "accordion": {
+    "paddingX": 16,
+    "paddingY": 16,
+    "gap": 12,
+    "icon": 20,
+    "titleType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 16,
+      "fontWeight": "500",
+      "lineHeight": 22,
+      "letterSpacing": -0.2
+    },
+    "descriptionType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 13,
+      "fontWeight": "400",
+      "lineHeight": 18,
+      "letterSpacing": -0.1
+    },
+    "contentType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 15,
+      "fontWeight": "400",
+      "lineHeight": 21,
+      "letterSpacing": -0.2
+    },
+    "separatedGap": 12,
+    "separatedRadius": 14,
+    "duration": 300,
+    "color": {
+      "title": "#f6f7f7",
+      "description": "#c1c2c4",
+      "content": "#dadbdc",
+      "icon": "#c1c2c4",
+      "divider": "#444547",
+      "border": "#56585b"
+    }
+  },
+  "carousel": {
+    "radius": 16,
+    "gap": 8,
+    "peek": 16,
+    "dot": 6,
+    "dotActive": 16,
+    "dotGap": 6,
+    "counterPaddingX": 8,
+    "counterPaddingY": 2,
+    "counterType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 12,
+      "fontWeight": "500",
+      "lineHeight": 17,
+      "letterSpacing": 0
+    },
+    "arrow": 40,
+    "arrowElevation": "0px 4px 12px 0px rgba(0, 0, 0, 0.48)",
+    "duration": 200,
+    "color": {
+      "dot": "#a4a6a9",
+      "dotActive": "#f6f7f7",
+      "dotOnMedia": "rgba(255, 255, 255, 0.52)",
+      "dotActiveOnMedia": "#ffffff",
+      "counterBg": "rgba(0, 0, 0, 0.4)",
+      "counterFg": "#ffffff",
+      "arrowBg": "#444547",
+      "arrowFg": "#f6f7f7"
+    }
+  },
+  "timeline": {
+    "dot": 10,
+    "line": 2,
+    "gap": 12,
+    "itemGap": 16,
+    "titleType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 15,
+      "fontWeight": "500",
+      "lineHeight": 21,
+      "letterSpacing": -0.2
+    },
+    "descriptionType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "400",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "timeType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 12,
+      "fontWeight": "400",
+      "lineHeight": 17,
+      "letterSpacing": 0
+    },
+    "color": {
+      "dot": "#a4a6a9",
+      "dotActive": "#74c575",
+      "line": "#56585b",
+      "title": "#f6f7f7",
+      "titlePast": "#dadbdc",
+      "description": "#dadbdc",
+      "time": "#c1c2c4"
+    }
+  },
+  "table": {
+    "radius": 14,
+    "paddingX": 16,
+    "headPaddingY": 8,
+    "headHeight": 44,
+    "cellPaddingY": 12,
+    "headType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "500",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "cellType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 15,
+      "fontWeight": "400",
+      "lineHeight": 21,
+      "letterSpacing": -0.2
+    },
+    "sortIcon": 16,
+    "color": {
+      "head": "#dadbdc",
+      "cell": "#f6f7f7",
+      "border": "#56585b",
+      "divider": "#444547",
+      "rowSelected": "#56585b",
+      "bg": "#303233"
+    }
+  },
+  "fileUpload": {
+    "tile": 80,
+    "radius": 14,
+    "gap": 8,
+    "icon": 24,
+    "countType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 12,
+      "fontWeight": "400",
+      "lineHeight": 17,
+      "letterSpacing": 0
+    },
+    "remove": 24,
+    "rowHeight": 56,
+    "rowPaddingX": 12,
+    "thumb": 40,
+    "thumbRadius": 8,
+    "nameType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "500",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "metaType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 12,
+      "fontWeight": "400",
+      "lineHeight": 17,
+      "letterSpacing": 0
+    },
+    "dropzoneHeight": 96,
+    "dropzoneType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "400",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "color": {
+      "border": "#56585b",
+      "borderDragging": "#60a6ff",
+      "bgDragging": "#56585b",
+      "icon": "#c1c2c4",
+      "count": "#dadbdc",
+      "name": "#f6f7f7",
+      "meta": "#c1c2c4",
+      "thumbBg": "#444547",
+      "removeBg": "rgba(0, 0, 0, 0.6)",
+      "removeFg": "#ffffff",
+      "error": "#eb4848"
     }
   },
   "toast": {
@@ -1972,6 +2921,70 @@ export const dark = {
       "body": "#c1c2c4"
     }
   },
+  "banner": {
+    "radius": 14,
+    "padding": 12,
+    "gap": 12,
+    "icon": 20,
+    "titleType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 15,
+      "fontWeight": "500",
+      "lineHeight": 21,
+      "letterSpacing": -0.2
+    },
+    "descriptionType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "400",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "color": {
+      "title": "#f6f7f7",
+      "description": "#dadbdc",
+      "neutral": {
+        "bg": "#444547",
+        "icon": "#dadbdc"
+      },
+      "info": {
+        "bg": "#001c4b",
+        "icon": "#94c4ff"
+      },
+      "success": {
+        "bg": "#00290b",
+        "icon": "#91d5a3"
+      },
+      "warning": {
+        "bg": "#3d0c00",
+        "icon": "#fdad80"
+      },
+      "danger": {
+        "bg": "#420105",
+        "icon": "#ffc7c0"
+      }
+    }
+  },
+  "progressBar": {
+    "size": {
+      "sm": 2,
+      "md": 4,
+      "lg": 8
+    },
+    "labelType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "500",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "color": {
+      "track": "#56585b",
+      "fill": "#74c575",
+      "label": "#dadbdc"
+    },
+    "duration": 300
+  },
   "iconButton": {
     "radius": 10,
     "size": {
@@ -2062,6 +3075,149 @@ export const dark = {
       "letterSpacing": -0.2
     }
   },
+  "searchField": {
+    "height": 44,
+    "radius": 14,
+    "paddingX": 12,
+    "gap": 8,
+    "icon": 20,
+    "bg": "#444547",
+    "iconColor": "#c1c2c4",
+    "valueType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 16,
+      "fontWeight": "400",
+      "lineHeight": 22,
+      "letterSpacing": -0.2
+    }
+  },
+  "otp": {
+    "cellWidth": 48,
+    "cellHeight": 56,
+    "radius": 14,
+    "gap": 8,
+    "valueType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 22,
+      "fontWeight": "700",
+      "lineHeight": 29,
+      "letterSpacing": -0.5
+    },
+    "color": {
+      "bg": "#303233",
+      "fg": "#f6f7f7",
+      "border": "#56585b",
+      "borderFocus": "#60a6ff",
+      "borderError": "#eb4848",
+      "caret": "#60a6ff"
+    }
+  },
+  "calendar": {
+    "cell": 44,
+    "day": 40,
+    "padding": 12,
+    "headerHeight": 48,
+    "weekdayHeight": 32,
+    "titleType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 16,
+      "fontWeight": "700",
+      "lineHeight": 22,
+      "letterSpacing": -0.2
+    },
+    "weekdayType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 12,
+      "fontWeight": "500",
+      "lineHeight": 17,
+      "letterSpacing": 0
+    },
+    "dayType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 15,
+      "fontWeight": "500",
+      "lineHeight": 21,
+      "letterSpacing": -0.2
+    },
+    "color": {
+      "title": "#f6f7f7",
+      "weekday": "#c1c2c4",
+      "day": "#f6f7f7",
+      "dayOutside": "#6b6d70",
+      "today": "#74c575",
+      "selectedBg": "#74c575",
+      "selectedFg": "#1e1f20"
+    }
+  },
+  "timePicker": {
+    "itemHeight": 44,
+    "columnWidth": 64,
+    "gap": 8,
+    "itemRadius": 10,
+    "itemType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 15,
+      "fontWeight": "500",
+      "lineHeight": 21,
+      "letterSpacing": -0.2
+    },
+    "color": {
+      "item": "#f6f7f7",
+      "itemDisabled": "#6b6d70",
+      "selectedBg": "#56585b",
+      "selectedFg": "#f6f7f7"
+    }
+  },
+  "quantityPicker": {
+    "size": {
+      "sm": {
+        "height": 32,
+        "radius": 10,
+        "icon": 16,
+        "valueType": {
+          "fontFamily": "Pretendard",
+          "fontSize": 14,
+          "fontWeight": "500",
+          "lineHeight": 19,
+          "letterSpacing": -0.2
+        }
+      },
+      "md": {
+        "height": 40,
+        "radius": 10,
+        "icon": 16,
+        "valueType": {
+          "fontFamily": "Pretendard",
+          "fontSize": 15,
+          "fontWeight": "500",
+          "lineHeight": 21,
+          "letterSpacing": -0.2
+        }
+      },
+      "lg": {
+        "height": 48,
+        "radius": 14,
+        "icon": 20,
+        "valueType": {
+          "fontFamily": "Pretendard",
+          "fontSize": 16,
+          "fontWeight": "500",
+          "lineHeight": 22,
+          "letterSpacing": -0.2
+        }
+      }
+    },
+    "valueMinWidth": 32,
+    "valuePaddingX": 4,
+    "color": {
+      "bg": "#303233",
+      "border": "#56585b",
+      "borderInvalid": "#eb4848",
+      "value": "#f6f7f7",
+      "icon": "#f6f7f7",
+      "disabled": "#6b6d70"
+    }
+  },
   "topBar": {
     "height": 56,
     "heightDesktop": 64,
@@ -2129,6 +3285,119 @@ export const dark = {
       "fgSelected": "#f6f7f7",
       "indicator": "#f6f7f7",
       "border": "#444547"
+    }
+  },
+  "stepper": {
+    "indicator": 24,
+    "indicatorType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 12,
+      "fontWeight": "500",
+      "lineHeight": 17,
+      "letterSpacing": 0
+    },
+    "check": 16,
+    "connector": 2,
+    "gap": 8,
+    "labelType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 13,
+      "fontWeight": "400",
+      "lineHeight": 18,
+      "letterSpacing": -0.1
+    },
+    "titleType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 15,
+      "fontWeight": "500",
+      "lineHeight": 21,
+      "letterSpacing": -0.2
+    },
+    "descriptionType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "400",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "color": {
+      "indicator": "#444547",
+      "indicatorFg": "#c1c2c4",
+      "indicatorActive": "#74c575",
+      "indicatorActiveFg": "#1e1f20",
+      "connector": "#56585b",
+      "connectorDone": "#74c575",
+      "label": "#c1c2c4",
+      "labelActive": "#f6f7f7",
+      "description": "#dadbdc"
+    }
+  },
+  "pagination": {
+    "item": 40,
+    "radius": 10,
+    "gap": 4,
+    "icon": 16,
+    "type": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "500",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "color": {
+      "fg": "#dadbdc",
+      "fgSelected": "#f6f7f7",
+      "bgSelected": "#56585b",
+      "fgDisabled": "#6b6d70"
+    }
+  },
+  "breadcrumb": {
+    "type": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "400",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "gap": 4,
+    "separator": 12,
+    "color": {
+      "link": "#dadbdc",
+      "current": "#f6f7f7",
+      "separator": "#a4a6a9"
+    }
+  },
+  "sideNav": {
+    "width": 240,
+    "paddingX": 8,
+    "itemHeight": 36,
+    "itemPaddingX": 12,
+    "itemRadius": 10,
+    "itemGap": 2,
+    "indent": 28,
+    "icon": 20,
+    "chevron": 16,
+    "sectionGap": 16,
+    "type": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "400",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "sectionType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 12,
+      "fontWeight": "500",
+      "lineHeight": 17,
+      "letterSpacing": 0
+    },
+    "color": {
+      "fg": "#dadbdc",
+      "fgCurrent": "#f6f7f7",
+      "bgCurrent": "#56585b",
+      "section": "#c1c2c4",
+      "icon": "#c1c2c4"
     }
   },
   "bottomSheet": {
@@ -2213,6 +3482,55 @@ export const dark = {
       "section": "#c1c2c4"
     }
   },
+  "popover": {
+    "radius": 16,
+    "padding": 16,
+    "minWidth": 200,
+    "maxWidth": 320,
+    "offset": 8,
+    "gap": 4,
+    "titleType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 16,
+      "fontWeight": "700",
+      "lineHeight": 22,
+      "letterSpacing": -0.2
+    },
+    "descriptionType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "400",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "elevation": "0px 4px 12px 0px rgba(0, 0, 0, 0.48)",
+    "color": {
+      "bg": "#444547",
+      "border": "#444547",
+      "title": "#f6f7f7",
+      "description": "#dadbdc"
+    }
+  },
+  "drawer": {
+    "width": 320,
+    "widthWide": 480,
+    "paddingX": 20,
+    "headerHeight": 56,
+    "titleType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 18,
+      "fontWeight": "700",
+      "lineHeight": 25,
+      "letterSpacing": -0.3
+    },
+    "duration": 200,
+    "elevation": "0px 12px 32px 0px rgba(0, 0, 0, 0.56)",
+    "color": {
+      "bg": "#444547",
+      "overlay": "rgba(0, 0, 0, 0.64)",
+      "title": "#f6f7f7"
+    }
+  },
   "selection": {
     "box": 20,
     "borderWidth": 1,
@@ -2255,6 +3573,80 @@ export const dark = {
       "thumbOn": "#1e1f20",
       "trackDisabled": "#444547",
       "thumbDisabled": "#6b6d70"
+    }
+  },
+  "segmentedControl": {
+    "padding": 4,
+    "size": {
+      "sm": {
+        "height": 32,
+        "radius": 10,
+        "type": {
+          "fontFamily": "Pretendard",
+          "fontSize": 14,
+          "fontWeight": "500",
+          "lineHeight": 19,
+          "letterSpacing": -0.2
+        }
+      },
+      "md": {
+        "height": 40,
+        "radius": 10,
+        "type": {
+          "fontFamily": "Pretendard",
+          "fontSize": 15,
+          "fontWeight": "500",
+          "lineHeight": 21,
+          "letterSpacing": -0.2
+        }
+      },
+      "lg": {
+        "height": 48,
+        "radius": 14,
+        "type": {
+          "fontFamily": "Pretendard",
+          "fontSize": 17,
+          "fontWeight": "500",
+          "lineHeight": 23,
+          "letterSpacing": -0.2
+        }
+      }
+    },
+    "color": {
+      "track": "#444547",
+      "thumb": "#56585b",
+      "fg": "#c1c2c4",
+      "fgSelected": "#f6f7f7"
+    },
+    "elevation": "0px 1px 3px 0px rgba(0, 0, 0, 0.4)"
+  },
+  "slider": {
+    "height": 44,
+    "trackHeight": 4,
+    "thumb": 24,
+    "thumbElevation": "0px 4px 12px 0px rgba(0, 0, 0, 0.48)",
+    "markType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 13,
+      "fontWeight": "400",
+      "lineHeight": 18,
+      "letterSpacing": -0.1
+    },
+    "labelType": {
+      "fontFamily": "Pretendard",
+      "fontSize": 14,
+      "fontWeight": "500",
+      "lineHeight": 19,
+      "letterSpacing": -0.2
+    },
+    "color": {
+      "track": "#56585b",
+      "fill": "#74c575",
+      "thumb": "#56585b",
+      "thumbBorder": "#56585b",
+      "fillDisabled": "#6b6d70",
+      "mark": "#c1c2c4",
+      "label": "#dadbdc"
     }
   },
   "textButton": {

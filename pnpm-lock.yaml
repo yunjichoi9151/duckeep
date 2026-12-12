@@ -188,8 +188,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/shared
       '@otbon/react':
-        specifier: 0.1.1
-        version: 0.1.1(@types/react@19.3.0)(culori@4.0.2)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(style-dictionary@5.8.0)
+        specifier: 0.4.0
+        version: 0.4.0(@types/react@19.3.0)(culori@4.0.2)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(style-dictionary@5.8.0)
       '@supabase/ssr':
         specifier: ^0.12.7
         version: 0.12.7(@supabase/supabase-js@2.119.0)
@@ -222,8 +222,8 @@ importers:
         version: 16.40.0
     devDependencies:
       '@otbon/cli':
-        specifier: 0.1.1
-        version: 0.1.1
+        specifier: 0.4.0
+        version: 0.4.0
       '@types/node':
         specifier: ^20
         version: 20.19.43
@@ -786,19 +786,19 @@ packages:
     resolution: {integrity: sha512-nn5ozdjYQpUCZlWGuxcJY/KpxkWQs4DcbMCmKojjyrYDEAGy4Ce19NN4v5MduafTwJlbKc99UA8YhSVqq9yPZA==}
     engines: {node: '>=12.4.0'}
 
-  '@otbon/cli@0.1.1':
-    resolution: {integrity: sha512-f29DnNH3tkh5kt2Az+ot/XC/vt7hCLRBcG+Goa10nbx8pN/i4TbaxUlZ/tRL06iXKaJfopyH5O8Ahu5bhlBj9g==}
+  '@otbon/cli@0.4.0':
+    resolution: {integrity: sha512-iV4vbqt0N6O5ACFur5Bejq6vZvNbTB0gupcRI/vGGncrKNxfWNprSBZzN55N4hWze17hkgKD3xdDOoMk5aA+vA==}
     engines: {node: '>=22'}
     hasBin: true
 
-  '@otbon/react@0.1.1':
-    resolution: {integrity: sha512-dzqhegtw6zpfRki7rp+LuzgaEszzDOivy9FmuNb+XNvvI5PJYDTgrGz+Q5L/PCOBFKroHe+vFwrIUh+Wtr08dw==}
+  '@otbon/react@0.4.0':
+    resolution: {integrity: sha512-kExYNTArODhcbhwuVLH3RBZx4u84dItnK6K+rgzxqfcYgqyDLo6wLYUBSv4DAalK3XlvW1mxFGEtAjoizJBoEg==}
     peerDependencies:
       react: '>=19'
       react-dom: '>=19'
 
-  '@otbon/tokens@0.1.1':
-    resolution: {integrity: sha512-afS3KPSf9rjXYC1UajJpJ70wz5YcloqX89pSSM1c7VuH2alegb3LBI1DFybdF8PmARGqVWmN14h+ohsaW3DlwQ==}
+  '@otbon/tokens@0.4.0':
+    resolution: {integrity: sha512-XkGM1EZVZjxZbNZtCBywvr/evTs7qgO10UWOSZySf95w3WIE2rt2LropXUAV2WYh+cXw0ZtEyTvMUfzfBpIWvw==}
     engines: {node: '>=22'}
     peerDependencies:
       culori: ^4.0.2
@@ -3030,16 +3030,17 @@ snapshots:
 
   '@nolyfill/is-core-module@1.0.39': {}
 
-  '@otbon/cli@0.1.1':
+  '@otbon/cli@0.4.0':
     dependencies:
       '@clack/prompts': 1.9.0
-      '@otbon/tokens': 0.1.1(culori@4.0.2)(style-dictionary@5.8.0)
+      '@otbon/tokens': 0.4.0(culori@4.0.2)(style-dictionary@5.8.0)
       culori: 4.0.2
       style-dictionary: 5.8.0
 
-  '@otbon/react@0.1.1(@types/react@19.3.0)(culori@4.0.2)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(style-dictionary@5.8.0)':
+  '@otbon/react@0.4.0(@types/react@19.3.0)(culori@4.0.2)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(style-dictionary@5.8.0)':
     dependencies:
-      '@otbon/tokens': 0.1.1(culori@4.0.2)(style-dictionary@5.8.0)
+      '@internationalized/date': 3.12.4
+      '@otbon/tokens': 0.4.0(culori@4.0.2)(style-dictionary@5.8.0)
       react: 19.3.0
       react-aria-components: 1.23.0(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       react-dom: 19.3.0(react@19.3.0)
@@ -3048,7 +3049,7 @@ snapshots:
       - culori
       - style-dictionary
 
-  '@otbon/tokens@0.1.1(culori@4.0.2)(style-dictionary@5.8.0)':
+  '@otbon/tokens@0.4.0(culori@4.0.2)(style-dictionary@5.8.0)':
     optionalDependencies:
       culori: 4.0.2
       style-dictionary: 5.8.0

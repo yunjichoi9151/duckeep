@@ -137,6 +137,7 @@ export declare const vars: {
       readonly infoSubtle: string;
       readonly accentStrong: string;
       readonly selected: string;
+      readonly thumb: string;
       readonly shimmer: string;
       readonly accent: string;
       readonly accentHover: string;
@@ -339,6 +340,7 @@ export declare const vars: {
       readonly enter: string;
       readonly exit: string;
     };
+    readonly pressedScale: string;
   };
   readonly layout: {
     readonly breakpoint: {
@@ -465,6 +467,34 @@ export declare const vars: {
     };
     readonly fontWeight: string;
   };
+  readonly fab: {
+    readonly size: string;
+    readonly icon: string;
+    readonly extendedHeight: string;
+    readonly extendedPaddingX: string;
+    readonly extendedIcon: string;
+    readonly extendedGap: string;
+    readonly offset: string;
+    readonly elevation: string;
+    readonly color: {
+      readonly bg: string;
+      readonly bgPressed: string;
+      readonly fg: string;
+      readonly neutralBg: string;
+      readonly neutralFg: string;
+    };
+    readonly labelType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+  };
+  readonly splitButton: {
+    readonly divider: string;
+    readonly arrowWidth: string;
+  };
   readonly badge: {
     readonly height: string;
     readonly paddingX: string;
@@ -575,6 +605,229 @@ export declare const vars: {
       readonly thick: string;
     };
   };
+  readonly rating: {
+    readonly size: {
+      readonly sm: {
+        readonly icon: string;
+        readonly gap: string;
+      };
+      readonly md: {
+        readonly icon: string;
+        readonly gap: string;
+      };
+      readonly lg: {
+        readonly icon: string;
+        readonly gap: string;
+      };
+    };
+    readonly color: {
+      readonly fill: string;
+      readonly empty: string;
+      readonly value: string;
+      readonly count: string;
+    };
+    readonly valueType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+    readonly countType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+  };
+  readonly accordion: {
+    readonly paddingX: string;
+    readonly paddingY: string;
+    readonly gap: string;
+    readonly icon: string;
+    readonly separatedGap: string;
+    readonly separatedRadius: string;
+    readonly duration: string;
+    readonly color: {
+      readonly title: string;
+      readonly description: string;
+      readonly content: string;
+      readonly icon: string;
+      readonly divider: string;
+      readonly border: string;
+    };
+    readonly titleType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+    readonly descriptionType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+    readonly contentType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+  };
+  readonly carousel: {
+    readonly radius: string;
+    readonly gap: string;
+    readonly peek: string;
+    readonly dot: string;
+    readonly dotActive: string;
+    readonly dotGap: string;
+    readonly counterPaddingX: string;
+    readonly counterPaddingY: string;
+    readonly arrow: string;
+    readonly arrowElevation: string;
+    readonly duration: string;
+    readonly color: {
+      readonly dot: string;
+      readonly dotActive: string;
+      readonly dotOnMedia: string;
+      readonly dotActiveOnMedia: string;
+      readonly counterBg: string;
+      readonly counterFg: string;
+      readonly arrowBg: string;
+      readonly arrowFg: string;
+    };
+    readonly counterType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+  };
+  readonly timeline: {
+    readonly dot: string;
+    readonly line: string;
+    readonly gap: string;
+    readonly itemGap: string;
+    readonly color: {
+      readonly dot: string;
+      readonly dotActive: string;
+      readonly line: string;
+      readonly title: string;
+      readonly titlePast: string;
+      readonly description: string;
+      readonly time: string;
+    };
+    readonly titleType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+    readonly descriptionType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+    readonly timeType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+  };
+  readonly table: {
+    readonly radius: string;
+    readonly paddingX: string;
+    readonly headPaddingY: string;
+    readonly headHeight: string;
+    readonly cellPaddingY: string;
+    readonly sortIcon: string;
+    readonly color: {
+      readonly head: string;
+      readonly cell: string;
+      readonly border: string;
+      readonly divider: string;
+      readonly rowSelected: string;
+      readonly bg: string;
+    };
+    readonly headType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+    readonly cellType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+  };
+  readonly fileUpload: {
+    readonly tile: string;
+    readonly radius: string;
+    readonly gap: string;
+    readonly icon: string;
+    readonly remove: string;
+    readonly rowHeight: string;
+    readonly rowPaddingX: string;
+    readonly thumb: string;
+    readonly thumbRadius: string;
+    readonly dropzoneHeight: string;
+    readonly color: {
+      readonly border: string;
+      readonly borderDragging: string;
+      readonly bgDragging: string;
+      readonly icon: string;
+      readonly count: string;
+      readonly name: string;
+      readonly meta: string;
+      readonly thumbBg: string;
+      readonly removeBg: string;
+      readonly removeFg: string;
+      readonly error: string;
+    };
+    readonly countType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+    readonly nameType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+    readonly metaType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+    readonly dropzoneType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+  };
   readonly toast: {
     readonly radius: string;
     readonly paddingX: string;
@@ -673,6 +926,70 @@ export declare const vars: {
       readonly letterSpacing: string;
     };
   };
+  readonly banner: {
+    readonly radius: string;
+    readonly padding: string;
+    readonly gap: string;
+    readonly icon: string;
+    readonly color: {
+      readonly title: string;
+      readonly description: string;
+      readonly neutral: {
+        readonly bg: string;
+        readonly icon: string;
+      };
+      readonly info: {
+        readonly bg: string;
+        readonly icon: string;
+      };
+      readonly success: {
+        readonly bg: string;
+        readonly icon: string;
+      };
+      readonly warning: {
+        readonly bg: string;
+        readonly icon: string;
+      };
+      readonly danger: {
+        readonly bg: string;
+        readonly icon: string;
+      };
+    };
+    readonly titleType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+    readonly descriptionType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+  };
+  readonly progressBar: {
+    readonly size: {
+      readonly sm: string;
+      readonly md: string;
+      readonly lg: string;
+    };
+    readonly color: {
+      readonly track: string;
+      readonly fill: string;
+      readonly label: string;
+    };
+    readonly duration: string;
+    readonly labelType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+  };
   readonly iconButton: {
     readonly radius: string;
     readonly size: {
@@ -763,6 +1080,149 @@ export declare const vars: {
       readonly letterSpacing: string;
     };
   };
+  readonly searchField: {
+    readonly height: string;
+    readonly radius: string;
+    readonly paddingX: string;
+    readonly gap: string;
+    readonly icon: string;
+    readonly bg: string;
+    readonly iconColor: string;
+    readonly valueType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+  };
+  readonly otp: {
+    readonly cellWidth: string;
+    readonly cellHeight: string;
+    readonly radius: string;
+    readonly gap: string;
+    readonly color: {
+      readonly bg: string;
+      readonly fg: string;
+      readonly border: string;
+      readonly borderFocus: string;
+      readonly borderError: string;
+      readonly caret: string;
+    };
+    readonly valueType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+  };
+  readonly calendar: {
+    readonly cell: string;
+    readonly day: string;
+    readonly padding: string;
+    readonly headerHeight: string;
+    readonly weekdayHeight: string;
+    readonly color: {
+      readonly title: string;
+      readonly weekday: string;
+      readonly day: string;
+      readonly dayOutside: string;
+      readonly today: string;
+      readonly selectedBg: string;
+      readonly selectedFg: string;
+    };
+    readonly titleType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+    readonly weekdayType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+    readonly dayType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+  };
+  readonly timePicker: {
+    readonly itemHeight: string;
+    readonly columnWidth: string;
+    readonly gap: string;
+    readonly itemRadius: string;
+    readonly color: {
+      readonly item: string;
+      readonly itemDisabled: string;
+      readonly selectedBg: string;
+      readonly selectedFg: string;
+    };
+    readonly itemType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+  };
+  readonly quantityPicker: {
+    readonly size: {
+      readonly sm: {
+        readonly height: string;
+        readonly radius: string;
+        readonly icon: string;
+        readonly valueType: {
+          readonly fontFamily: string;
+          readonly fontSize: string;
+          readonly fontWeight: string;
+          readonly lineHeight: string;
+          readonly letterSpacing: string;
+        };
+      };
+      readonly md: {
+        readonly height: string;
+        readonly radius: string;
+        readonly icon: string;
+        readonly valueType: {
+          readonly fontFamily: string;
+          readonly fontSize: string;
+          readonly fontWeight: string;
+          readonly lineHeight: string;
+          readonly letterSpacing: string;
+        };
+      };
+      readonly lg: {
+        readonly height: string;
+        readonly radius: string;
+        readonly icon: string;
+        readonly valueType: {
+          readonly fontFamily: string;
+          readonly fontSize: string;
+          readonly fontWeight: string;
+          readonly lineHeight: string;
+          readonly letterSpacing: string;
+        };
+      };
+    };
+    readonly valueMinWidth: string;
+    readonly valuePaddingX: string;
+    readonly color: {
+      readonly bg: string;
+      readonly border: string;
+      readonly borderInvalid: string;
+      readonly value: string;
+      readonly icon: string;
+      readonly disabled: string;
+    };
+  };
   readonly topBar: {
     readonly height: string;
     readonly heightDesktop: string;
@@ -825,6 +1285,119 @@ export declare const vars: {
       readonly letterSpacing: string;
     };
     readonly typeSm: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+  };
+  readonly stepper: {
+    readonly indicator: string;
+    readonly check: string;
+    readonly connector: string;
+    readonly gap: string;
+    readonly color: {
+      readonly indicator: string;
+      readonly indicatorFg: string;
+      readonly indicatorActive: string;
+      readonly indicatorActiveFg: string;
+      readonly connector: string;
+      readonly connectorDone: string;
+      readonly label: string;
+      readonly labelActive: string;
+      readonly description: string;
+    };
+    readonly indicatorType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+    readonly labelType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+    readonly titleType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+    readonly descriptionType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+  };
+  readonly pagination: {
+    readonly item: string;
+    readonly radius: string;
+    readonly gap: string;
+    readonly icon: string;
+    readonly color: {
+      readonly fg: string;
+      readonly fgSelected: string;
+      readonly bgSelected: string;
+      readonly fgDisabled: string;
+    };
+    readonly type: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+  };
+  readonly breadcrumb: {
+    readonly gap: string;
+    readonly separator: string;
+    readonly color: {
+      readonly link: string;
+      readonly current: string;
+      readonly separator: string;
+    };
+    readonly type: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+  };
+  readonly sideNav: {
+    readonly width: string;
+    readonly paddingX: string;
+    readonly itemHeight: string;
+    readonly itemPaddingX: string;
+    readonly itemRadius: string;
+    readonly itemGap: string;
+    readonly indent: string;
+    readonly icon: string;
+    readonly chevron: string;
+    readonly sectionGap: string;
+    readonly color: {
+      readonly fg: string;
+      readonly fgCurrent: string;
+      readonly bgCurrent: string;
+      readonly section: string;
+      readonly icon: string;
+    };
+    readonly type: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+    readonly sectionType: {
       readonly fontFamily: string;
       readonly fontSize: string;
       readonly fontWeight: string;
@@ -914,6 +1487,55 @@ export declare const vars: {
       readonly letterSpacing: string;
     };
   };
+  readonly popover: {
+    readonly radius: string;
+    readonly padding: string;
+    readonly minWidth: string;
+    readonly maxWidth: string;
+    readonly offset: string;
+    readonly gap: string;
+    readonly elevation: string;
+    readonly color: {
+      readonly bg: string;
+      readonly border: string;
+      readonly title: string;
+      readonly description: string;
+    };
+    readonly titleType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+    readonly descriptionType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+  };
+  readonly drawer: {
+    readonly width: string;
+    readonly widthWide: string;
+    readonly paddingX: string;
+    readonly headerHeight: string;
+    readonly duration: string;
+    readonly elevation: string;
+    readonly color: {
+      readonly bg: string;
+      readonly overlay: string;
+      readonly title: string;
+    };
+    readonly titleType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+  };
   readonly selection: {
     readonly box: string;
     readonly borderWidth: string;
@@ -956,6 +1578,80 @@ export declare const vars: {
       readonly thumbOn: string;
       readonly trackDisabled: string;
       readonly thumbDisabled: string;
+    };
+  };
+  readonly segmentedControl: {
+    readonly padding: string;
+    readonly size: {
+      readonly sm: {
+        readonly height: string;
+        readonly radius: string;
+        readonly type: {
+          readonly fontFamily: string;
+          readonly fontSize: string;
+          readonly fontWeight: string;
+          readonly lineHeight: string;
+          readonly letterSpacing: string;
+        };
+      };
+      readonly md: {
+        readonly height: string;
+        readonly radius: string;
+        readonly type: {
+          readonly fontFamily: string;
+          readonly fontSize: string;
+          readonly fontWeight: string;
+          readonly lineHeight: string;
+          readonly letterSpacing: string;
+        };
+      };
+      readonly lg: {
+        readonly height: string;
+        readonly radius: string;
+        readonly type: {
+          readonly fontFamily: string;
+          readonly fontSize: string;
+          readonly fontWeight: string;
+          readonly lineHeight: string;
+          readonly letterSpacing: string;
+        };
+      };
+    };
+    readonly color: {
+      readonly track: string;
+      readonly thumb: string;
+      readonly fg: string;
+      readonly fgSelected: string;
+    };
+    readonly elevation: string;
+  };
+  readonly slider: {
+    readonly height: string;
+    readonly trackHeight: string;
+    readonly thumb: string;
+    readonly thumbElevation: string;
+    readonly color: {
+      readonly track: string;
+      readonly fill: string;
+      readonly thumb: string;
+      readonly thumbBorder: string;
+      readonly fillDisabled: string;
+      readonly mark: string;
+      readonly label: string;
+    };
+    readonly markType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
+    };
+    readonly labelType: {
+      readonly fontFamily: string;
+      readonly fontSize: string;
+      readonly fontWeight: string;
+      readonly lineHeight: string;
+      readonly letterSpacing: string;
     };
   };
   readonly textButton: {

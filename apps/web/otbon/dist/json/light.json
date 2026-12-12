@@ -1426,6 +1426,20 @@
     "ref": "color.gray.100",
     "description": "고른 항목의 연한 면(사이드 내비 등). 진한 선택은 bg.inverse"
   },
+  "color.bg.thumb": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "ref": "color.white",
+    "description": "연한 면(bg.subtle) 위에 떠 있는 손잡이(SegmentedControl·Slider). 다크에서는 바탕보다 밝게"
+  },
   "color.bg.shimmer": {
     "type": "color",
     "value": {
@@ -2718,6 +2732,11 @@
     ],
     "ref": "easing.exit"
   },
+  "motion.pressed-scale": {
+    "type": "number",
+    "value": 0.97,
+    "description": "누르는 동안 버튼·칩이 작아지는 비율. 토스 0.96, Seed 2px 줄임(40px 버튼 0.95), 원티드는 줄이지 않음. 토스보다 한 단계 약하게"
+  },
   "type.display-lg": {
     "type": "typography",
     "value": {
@@ -3245,10 +3264,11 @@
   "layout.margin.mobile": {
     "type": "dimension",
     "value": {
-      "value": 16,
+      "value": 20,
       "unit": "px"
     },
-    "ref": "space.lg"
+    "ref": "dimension.20",
+    "description": "모바일 가장자리 여백. 토스·원티드 20, 뱅크샐러드 24, 오늘의집·Seed 16 (2026-12-10 실측)"
   },
   "layout.margin.tablet": {
     "type": "dimension",
@@ -3975,6 +3995,212 @@
     "ref": "font-weight.semibold",
     "description": "버튼 글자는 크기와 관계없이 굵게(ADR-0008: 브랜드 색 위 글자 가독성)"
   },
+  "fab.size": {
+    "type": "dimension",
+    "value": {
+      "value": 56,
+      "unit": "px"
+    },
+    "ref": "dimension.56",
+    "description": "Seed 56"
+  },
+  "fab.icon": {
+    "type": "dimension",
+    "value": {
+      "value": 24,
+      "unit": "px"
+    },
+    "ref": "size.icon.lg",
+    "description": "Seed 24"
+  },
+  "fab.extended-height": {
+    "type": "dimension",
+    "value": {
+      "value": 48,
+      "unit": "px"
+    },
+    "ref": "dimension.48",
+    "description": "Seed extended 48"
+  },
+  "fab.extended-padding-x": {
+    "type": "dimension",
+    "value": {
+      "value": 20,
+      "unit": "px"
+    },
+    "ref": "dimension.20",
+    "description": "Seed 18"
+  },
+  "fab.extended-icon": {
+    "type": "dimension",
+    "value": {
+      "value": 20,
+      "unit": "px"
+    },
+    "ref": "size.icon.md"
+  },
+  "fab.extended-gap": {
+    "type": "dimension",
+    "value": {
+      "value": 4,
+      "unit": "px"
+    },
+    "ref": "space.xs"
+  },
+  "fab.label-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 16,
+        "unit": "px"
+      },
+      "fontWeight": 700,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.title-sm",
+    "description": "16 bold. Seed t5 bold"
+  },
+  "fab.offset": {
+    "type": "dimension",
+    "value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "ref": "space.lg",
+    "description": "화면 끝에서"
+  },
+  "fab.elevation": {
+    "type": "shadow",
+    "value": {
+      "color": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0.16,
+        "hex": "#000000"
+      },
+      "offsetX": {
+        "value": 0,
+        "unit": "px"
+      },
+      "offsetY": {
+        "value": 12,
+        "unit": "px"
+      },
+      "blur": {
+        "value": 32,
+        "unit": "px"
+      },
+      "spread": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "ref": "elevation.3"
+  },
+  "fab.color.bg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.298,
+        0.6863,
+        0.3137
+      ],
+      "hex": "#4caf50"
+    },
+    "ref": "color.bg.accent"
+  },
+  "fab.color.bg-pressed": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0471,
+        0.4471,
+        0.1059
+      ],
+      "hex": "#0c721b"
+    },
+    "ref": "color.bg.accent-pressed"
+  },
+  "fab.color.fg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "ref": "color.fg.on-accent"
+  },
+  "fab.color.neutral-bg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "ref": "color.bg.surface-raised",
+    "description": "Seed layerFloating: 브랜드 색이 화면에 이미 많을 때"
+  },
+  "fab.color.neutral-fg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default"
+  },
+  "split-button.divider": {
+    "type": "dimension",
+    "value": {
+      "value": 2,
+      "unit": "px"
+    },
+    "ref": "dimension.2",
+    "description": "두 칸 사이 틈"
+  },
+  "split-button.arrow-width": {
+    "type": "dimension",
+    "value": {
+      "value": 40,
+      "unit": "px"
+    },
+    "ref": "size.control.md",
+    "description": "오른쪽 ▾ 칸. sm은 size.control.sm"
+  },
   "badge.height": {
     "type": "dimension",
     "value": {
@@ -4514,10 +4740,11 @@
   "list-item.padding-x": {
     "type": "dimension",
     "value": {
-      "value": 16,
+      "value": 20,
       "unit": "px"
     },
-    "ref": "space.lg"
+    "ref": "layout.margin.mobile",
+    "description": "화면 가장자리 여백과 같게(Seed list-item = global-gutter)"
   },
   "list-item.padding-y": {
     "type": "dimension",
@@ -4671,6 +4898,1417 @@
       "hex": "#f6f7f7"
     },
     "ref": "color.bg.subtle"
+  },
+  "rating.size.sm.icon": {
+    "type": "dimension",
+    "value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "ref": "dimension.16"
+  },
+  "rating.size.sm.gap": {
+    "type": "dimension",
+    "value": {
+      "value": 0,
+      "unit": "px"
+    },
+    "ref": "dimension.0"
+  },
+  "rating.size.md.icon": {
+    "type": "dimension",
+    "value": {
+      "value": 24,
+      "unit": "px"
+    },
+    "ref": "dimension.24"
+  },
+  "rating.size.md.gap": {
+    "type": "dimension",
+    "value": {
+      "value": 4,
+      "unit": "px"
+    },
+    "ref": "dimension.4"
+  },
+  "rating.size.lg.icon": {
+    "type": "dimension",
+    "value": {
+      "value": 32,
+      "unit": "px"
+    },
+    "ref": "dimension.32"
+  },
+  "rating.size.lg.gap": {
+    "type": "dimension",
+    "value": {
+      "value": 6,
+      "unit": "px"
+    },
+    "ref": "dimension.6"
+  },
+  "rating.value-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 14,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-md"
+  },
+  "rating.count-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 14,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.body-sm"
+  },
+  "rating.color.fill": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8118,
+        0.6196,
+        0.0824
+      ],
+      "hex": "#cf9e15"
+    },
+    "ref": "color.yellow.400",
+    "description": "별 노랑. 토스 yellow400(#FFD158)보다 진한 옷본 yellow.400"
+  },
+  "rating.color.empty": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8549,
+        0.8588,
+        0.8627
+      ],
+      "hex": "#dadbdc"
+    },
+    "ref": "color.border.default"
+  },
+  "rating.color.value": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default"
+  },
+  "rating.color.count": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4196,
+        0.4275,
+        0.4392
+      ],
+      "hex": "#6b6d70"
+    },
+    "ref": "color.fg.tertiary"
+  },
+  "accordion.padding-x": {
+    "type": "dimension",
+    "value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "ref": "space.lg",
+    "description": "토스 24(왼쪽), Seed 화면 여백"
+  },
+  "accordion.padding-y": {
+    "type": "dimension",
+    "value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "ref": "space.lg",
+    "description": "토스·Seed medium 16 → 한 줄 56"
+  },
+  "accordion.gap": {
+    "type": "dimension",
+    "value": {
+      "value": 12,
+      "unit": "px"
+    },
+    "ref": "space.md"
+  },
+  "accordion.icon": {
+    "type": "dimension",
+    "value": {
+      "value": 20,
+      "unit": "px"
+    },
+    "ref": "size.icon.md",
+    "description": "펼침 화살표. Seed 20, 토스 24"
+  },
+  "accordion.title-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 16,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-xl",
+    "description": "16 medium. Seed t5 medium, 토스 17/500"
+  },
+  "accordion.description-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 13,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.1,
+        "unit": "px"
+      }
+    },
+    "ref": "type.body-xs"
+  },
+  "accordion.content-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 15,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.body-md",
+    "description": "토스 15/22.5"
+  },
+  "accordion.separated-gap": {
+    "type": "dimension",
+    "value": {
+      "value": 12,
+      "unit": "px"
+    },
+    "ref": "space.md",
+    "description": "Seed separated medium 12"
+  },
+  "accordion.separated-radius": {
+    "type": "dimension",
+    "value": {
+      "value": 14,
+      "unit": "px"
+    },
+    "ref": "radius.control-lg"
+  },
+  "accordion.duration": {
+    "type": "duration",
+    "value": {
+      "value": 300,
+      "unit": "ms"
+    },
+    "ref": "motion.duration.slow",
+    "description": "Seed d6, 원티드 0.3s"
+  },
+  "accordion.color.title": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default"
+  },
+  "accordion.color.description": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4196,
+        0.4275,
+        0.4392
+      ],
+      "hex": "#6b6d70"
+    },
+    "ref": "color.fg.tertiary"
+  },
+  "accordion.color.content": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3373,
+        0.3451,
+        0.3569
+      ],
+      "hex": "#56585b"
+    },
+    "ref": "color.fg.secondary"
+  },
+  "accordion.color.icon": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4196,
+        0.4275,
+        0.4392
+      ],
+      "hex": "#6b6d70"
+    },
+    "ref": "color.fg.tertiary"
+  },
+  "accordion.color.divider": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9255,
+        0.9294,
+        0.9294
+      ],
+      "hex": "#eceded"
+    },
+    "ref": "color.border.subtle"
+  },
+  "accordion.color.border": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8549,
+        0.8588,
+        0.8627
+      ],
+      "hex": "#dadbdc"
+    },
+    "ref": "color.border.default",
+    "description": "separated 테두리(Seed stroke neutral-weak)"
+  },
+  "carousel.radius": {
+    "type": "dimension",
+    "value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "ref": "radius.card"
+  },
+  "carousel.gap": {
+    "type": "dimension",
+    "value": {
+      "value": 8,
+      "unit": "px"
+    },
+    "ref": "space.sm",
+    "description": "슬라이드 사이"
+  },
+  "carousel.peek": {
+    "type": "dimension",
+    "value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "ref": "space.lg",
+    "description": "다음 슬라이드가 보이는 폭(여러 장 보기)"
+  },
+  "carousel.dot": {
+    "type": "dimension",
+    "value": {
+      "value": 6,
+      "unit": "px"
+    },
+    "ref": "dimension.6",
+    "description": "원티드 small 8·medium 10보다 작게: 사진 위에서 덜 가린다"
+  },
+  "carousel.dot-active": {
+    "type": "dimension",
+    "value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "ref": "dimension.16",
+    "description": "지금 장은 길쭉한 알약"
+  },
+  "carousel.dot-gap": {
+    "type": "dimension",
+    "value": {
+      "value": 6,
+      "unit": "px"
+    },
+    "ref": "dimension.6"
+  },
+  "carousel.counter-padding-x": {
+    "type": "dimension",
+    "value": {
+      "value": 8,
+      "unit": "px"
+    },
+    "ref": "space.sm",
+    "description": "오늘의집 8"
+  },
+  "carousel.counter-padding-y": {
+    "type": "dimension",
+    "value": {
+      "value": 2,
+      "unit": "px"
+    },
+    "ref": "dimension.2"
+  },
+  "carousel.counter-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 12,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-sm",
+    "description": "오늘의집 12"
+  },
+  "carousel.arrow": {
+    "type": "dimension",
+    "value": {
+      "value": 40,
+      "unit": "px"
+    },
+    "ref": "size.control.md",
+    "description": "오늘의집 48 흰 원 + 그림자"
+  },
+  "carousel.arrow-elevation": {
+    "type": "shadow",
+    "value": [
+      {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.06,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 0,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 1,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.12,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 4,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 12,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    ],
+    "ref": "elevation.2"
+  },
+  "carousel.duration": {
+    "type": "duration",
+    "value": {
+      "value": 200,
+      "unit": "ms"
+    },
+    "ref": "motion.duration.normal"
+  },
+  "carousel.color.dot": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.5373,
+        0.5451,
+        0.5569
+      ],
+      "hex": "#898b8e"
+    },
+    "ref": "color.border.strong"
+  },
+  "carousel.color.dot-active": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default"
+  },
+  "carousel.color.dot-on-media": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "alpha": 0.52,
+      "hex": "#ffffff"
+    },
+    "description": "사진 위 점(원티드 흰색 52%)"
+  },
+  "carousel.color.dot-active-on-media": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "ref": "color.white"
+  },
+  "carousel.color.counter-bg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0,
+        0,
+        0
+      ],
+      "alpha": 0.4,
+      "hex": "#000000"
+    },
+    "description": "오늘의집 검정 40%"
+  },
+  "carousel.color.counter-fg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "ref": "color.white"
+  },
+  "carousel.color.arrow-bg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "ref": "color.bg.surface-raised"
+  },
+  "carousel.color.arrow-fg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default"
+  },
+  "timeline.dot": {
+    "type": "dimension",
+    "value": {
+      "value": 10,
+      "unit": "px"
+    },
+    "ref": "dimension.10"
+  },
+  "timeline.line": {
+    "type": "dimension",
+    "value": {
+      "value": 2,
+      "unit": "px"
+    },
+    "ref": "dimension.2",
+    "description": "토스 Stepper 선 2"
+  },
+  "timeline.gap": {
+    "type": "dimension",
+    "value": {
+      "value": 12,
+      "unit": "px"
+    },
+    "ref": "space.md",
+    "description": "점과 글자 사이"
+  },
+  "timeline.item-gap": {
+    "type": "dimension",
+    "value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "ref": "space.lg",
+    "description": "항목 사이"
+  },
+  "timeline.title-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 15,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-lg"
+  },
+  "timeline.description-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 14,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.body-sm"
+  },
+  "timeline.time-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 12,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "ref": "type.caption"
+  },
+  "timeline.color.dot": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.5373,
+        0.5451,
+        0.5569
+      ],
+      "hex": "#898b8e"
+    },
+    "ref": "color.border.strong"
+  },
+  "timeline.color.dot-active": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0471,
+        0.4471,
+        0.1059
+      ],
+      "hex": "#0c721b"
+    },
+    "ref": "color.bg.accent-strong"
+  },
+  "timeline.color.line": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8549,
+        0.8588,
+        0.8627
+      ],
+      "hex": "#dadbdc"
+    },
+    "ref": "color.border.default"
+  },
+  "timeline.color.title": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default"
+  },
+  "timeline.color.title-past": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3373,
+        0.3451,
+        0.3569
+      ],
+      "hex": "#56585b"
+    },
+    "ref": "color.fg.secondary"
+  },
+  "timeline.color.description": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3373,
+        0.3451,
+        0.3569
+      ],
+      "hex": "#56585b"
+    },
+    "ref": "color.fg.secondary"
+  },
+  "timeline.color.time": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4196,
+        0.4275,
+        0.4392
+      ],
+      "hex": "#6b6d70"
+    },
+    "ref": "color.fg.tertiary"
+  },
+  "table.radius": {
+    "type": "dimension",
+    "value": {
+      "value": 14,
+      "unit": "px"
+    },
+    "ref": "radius.control-lg",
+    "description": "원티드 12"
+  },
+  "table.padding-x": {
+    "type": "dimension",
+    "value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "ref": "space.lg",
+    "description": "원티드 20"
+  },
+  "table.head-padding-y": {
+    "type": "dimension",
+    "value": {
+      "value": 8,
+      "unit": "px"
+    },
+    "ref": "space.sm",
+    "description": "원티드 8"
+  },
+  "table.head-height": {
+    "type": "dimension",
+    "value": {
+      "value": 44,
+      "unit": "px"
+    },
+    "ref": "size.touch-min",
+    "description": "원티드 44"
+  },
+  "table.cell-padding-y": {
+    "type": "dimension",
+    "value": {
+      "value": 12,
+      "unit": "px"
+    },
+    "ref": "space.md",
+    "description": "원티드 16보다 촘촘하게"
+  },
+  "table.head-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 14,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-md",
+    "description": "원티드 label2 bold"
+  },
+  "table.cell-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 15,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.body-md",
+    "description": "원티드 body1, 토스 TableRow 16"
+  },
+  "table.sort-icon": {
+    "type": "dimension",
+    "value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "ref": "size.icon.sm"
+  },
+  "table.color.head": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3373,
+        0.3451,
+        0.3569
+      ],
+      "hex": "#56585b"
+    },
+    "ref": "color.fg.secondary"
+  },
+  "table.color.cell": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default"
+  },
+  "table.color.border": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8549,
+        0.8588,
+        0.8627
+      ],
+      "hex": "#dadbdc"
+    },
+    "ref": "color.border.default",
+    "description": "바깥 테두리"
+  },
+  "table.color.divider": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9255,
+        0.9294,
+        0.9294
+      ],
+      "hex": "#eceded"
+    },
+    "ref": "color.border.subtle",
+    "description": "줄 사이"
+  },
+  "table.color.row-selected": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9255,
+        0.9294,
+        0.9294
+      ],
+      "hex": "#eceded"
+    },
+    "ref": "color.bg.selected"
+  },
+  "table.color.bg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "ref": "color.bg.surface"
+  },
+  "file-upload.tile": {
+    "type": "dimension",
+    "value": {
+      "value": 80,
+      "unit": "px"
+    },
+    "ref": "dimension.80",
+    "description": "Seed attachment 80"
+  },
+  "file-upload.radius": {
+    "type": "dimension",
+    "value": {
+      "value": 14,
+      "unit": "px"
+    },
+    "ref": "radius.control-lg",
+    "description": "Seed r3(12)"
+  },
+  "file-upload.gap": {
+    "type": "dimension",
+    "value": {
+      "value": 8,
+      "unit": "px"
+    },
+    "ref": "space.sm",
+    "description": "Seed 8"
+  },
+  "file-upload.icon": {
+    "type": "dimension",
+    "value": {
+      "value": 24,
+      "unit": "px"
+    },
+    "ref": "size.icon.lg",
+    "description": "Seed 24"
+  },
+  "file-upload.count-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 12,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "ref": "type.caption",
+    "description": "Seed t2"
+  },
+  "file-upload.remove": {
+    "type": "dimension",
+    "value": {
+      "value": 24,
+      "unit": "px"
+    },
+    "ref": "dimension.24",
+    "description": "사진 칸 위 ✕(Seed 24)"
+  },
+  "file-upload.row-height": {
+    "type": "dimension",
+    "value": {
+      "value": 56,
+      "unit": "px"
+    },
+    "ref": "dimension.56",
+    "description": "파일 줄"
+  },
+  "file-upload.row-padding-x": {
+    "type": "dimension",
+    "value": {
+      "value": 12,
+      "unit": "px"
+    },
+    "ref": "space.md"
+  },
+  "file-upload.thumb": {
+    "type": "dimension",
+    "value": {
+      "value": 40,
+      "unit": "px"
+    },
+    "ref": "dimension.40"
+  },
+  "file-upload.thumb-radius": {
+    "type": "dimension",
+    "value": {
+      "value": 8,
+      "unit": "px"
+    },
+    "ref": "radius.thumbnail"
+  },
+  "file-upload.name-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 14,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-md"
+  },
+  "file-upload.meta-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 12,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "ref": "type.caption"
+  },
+  "file-upload.dropzone-height": {
+    "type": "dimension",
+    "value": {
+      "value": 96,
+      "unit": "px"
+    },
+    "ref": "dimension.96",
+    "description": "Seed 120보다 낮게(웹)"
+  },
+  "file-upload.dropzone-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 14,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.body-sm"
+  },
+  "file-upload.color.border": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8549,
+        0.8588,
+        0.8627
+      ],
+      "hex": "#dadbdc"
+    },
+    "ref": "color.border.default"
+  },
+  "file-upload.color.border-dragging": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1804,
+        0.5255,
+        1
+      ],
+      "hex": "#2e86ff"
+    },
+    "ref": "color.border.focus"
+  },
+  "file-upload.color.bg-dragging": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9255,
+        0.9294,
+        0.9294
+      ],
+      "hex": "#eceded"
+    },
+    "ref": "color.bg.selected"
+  },
+  "file-upload.color.icon": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4196,
+        0.4275,
+        0.4392
+      ],
+      "hex": "#6b6d70"
+    },
+    "ref": "color.fg.tertiary"
+  },
+  "file-upload.color.count": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3373,
+        0.3451,
+        0.3569
+      ],
+      "hex": "#56585b"
+    },
+    "ref": "color.fg.secondary"
+  },
+  "file-upload.color.name": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default"
+  },
+  "file-upload.color.meta": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4196,
+        0.4275,
+        0.4392
+      ],
+      "hex": "#6b6d70"
+    },
+    "ref": "color.fg.tertiary"
+  },
+  "file-upload.color.thumb-bg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9647,
+        0.9686,
+        0.9686
+      ],
+      "hex": "#f6f7f7"
+    },
+    "ref": "color.bg.subtle"
+  },
+  "file-upload.color.remove-bg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0,
+        0,
+        0
+      ],
+      "alpha": 0.6,
+      "hex": "#000000"
+    },
+    "description": "사진 위 ✕ 바탕"
+  },
+  "file-upload.color.remove-fg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "ref": "color.white"
+  },
+  "file-upload.color.error": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.7804,
+        0.1216,
+        0.1647
+      ],
+      "hex": "#c71f2a"
+    },
+    "ref": "color.border.danger"
   },
   "toast.radius": {
     "type": "dimension",
@@ -5253,6 +6891,360 @@
     },
     "ref": "color.fg.tertiary"
   },
+  "banner.radius": {
+    "type": "dimension",
+    "value": {
+      "value": 14,
+      "unit": "px"
+    },
+    "ref": "radius.control-lg",
+    "description": "원티드 12, Seed 10. Toast와 같은 단계"
+  },
+  "banner.padding": {
+    "type": "dimension",
+    "value": {
+      "value": 12,
+      "unit": "px"
+    },
+    "ref": "space.md",
+    "description": "원티드 12, Seed 14"
+  },
+  "banner.gap": {
+    "type": "dimension",
+    "value": {
+      "value": 12,
+      "unit": "px"
+    },
+    "ref": "space.md",
+    "description": "아이콘과 글 사이. Seed 12"
+  },
+  "banner.icon": {
+    "type": "dimension",
+    "value": {
+      "value": 20,
+      "unit": "px"
+    },
+    "ref": "size.icon.md"
+  },
+  "banner.title-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 15,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-lg",
+    "description": "원티드 15 medium"
+  },
+  "banner.description-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 14,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.body-sm",
+    "description": "원티드 14 회색"
+  },
+  "banner.color.title": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default"
+  },
+  "banner.color.description": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3373,
+        0.3451,
+        0.3569
+      ],
+      "hex": "#56585b"
+    },
+    "ref": "color.fg.secondary"
+  },
+  "banner.color.neutral.bg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9647,
+        0.9686,
+        0.9686
+      ],
+      "hex": "#f6f7f7"
+    },
+    "ref": "color.bg.subtle"
+  },
+  "banner.color.neutral.icon": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3373,
+        0.3451,
+        0.3569
+      ],
+      "hex": "#56585b"
+    },
+    "ref": "color.fg.secondary"
+  },
+  "banner.color.info.bg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9373,
+        0.9725,
+        1
+      ],
+      "hex": "#eff8ff"
+    },
+    "ref": "color.bg.info-subtle"
+  },
+  "banner.color.info.icon": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0,
+        0.3137,
+        0.7333
+      ],
+      "hex": "#0050bb"
+    },
+    "ref": "color.fg.info"
+  },
+  "banner.color.success.bg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9373,
+        0.9804,
+        0.949
+      ],
+      "hex": "#effaf2"
+    },
+    "ref": "color.bg.success-subtle"
+  },
+  "banner.color.success.icon": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0,
+        0.4275,
+        0.1608
+      ],
+      "hex": "#006d29"
+    },
+    "ref": "color.fg.success"
+  },
+  "banner.color.warning.bg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        0.9569,
+        0.9255
+      ],
+      "hex": "#fff4ec"
+    },
+    "ref": "color.bg.warning-subtle"
+  },
+  "banner.color.warning.icon": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.5804,
+        0.2118,
+        0
+      ],
+      "hex": "#943600"
+    },
+    "ref": "color.fg.warning"
+  },
+  "banner.color.danger.bg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        0.949,
+        0.9412
+      ],
+      "hex": "#fff2f0"
+    },
+    "ref": "color.bg.danger-subtle"
+  },
+  "banner.color.danger.icon": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.6549,
+        0.0196,
+        0.102
+      ],
+      "hex": "#a7051a"
+    },
+    "ref": "color.fg.danger"
+  },
+  "progress-bar.size.sm": {
+    "type": "dimension",
+    "value": {
+      "value": 2,
+      "unit": "px"
+    },
+    "ref": "dimension.2",
+    "description": "토스 light 2, 원티드 2"
+  },
+  "progress-bar.size.md": {
+    "type": "dimension",
+    "value": {
+      "value": 4,
+      "unit": "px"
+    },
+    "ref": "dimension.4",
+    "description": "토스 normal 5를 4px 격자에 맞춤"
+  },
+  "progress-bar.size.lg": {
+    "type": "dimension",
+    "value": {
+      "value": 8,
+      "unit": "px"
+    },
+    "ref": "dimension.8",
+    "description": "토스 bold 8"
+  },
+  "progress-bar.label-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 14,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-md"
+  },
+  "progress-bar.color.track": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8549,
+        0.8588,
+        0.8627
+      ],
+      "hex": "#dadbdc"
+    },
+    "ref": "color.border.default",
+    "description": "토스 회색 200"
+  },
+  "progress-bar.color.fill": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0471,
+        0.4471,
+        0.1059
+      ],
+      "hex": "#0c721b"
+    },
+    "ref": "color.bg.accent-strong",
+    "description": "작은 표시는 바탕 대비가 보장되는 브랜드 단계(스펙 README)"
+  },
+  "progress-bar.color.label": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3373,
+        0.3451,
+        0.3569
+      ],
+      "hex": "#56585b"
+    },
+    "ref": "color.fg.secondary"
+  },
+  "progress-bar.duration": {
+    "type": "duration",
+    "value": {
+      "value": 300,
+      "unit": "ms"
+    },
+    "ref": "motion.duration.slow",
+    "description": "토스 500ms, 원티드 200ms"
+  },
   "icon-button.radius": {
     "type": "dimension",
     "value": {
@@ -5713,6 +7705,839 @@
     "ref": "type.body-lg",
     "description": "입력 글자 16px. 웹 iOS Safari는 16px 미만 입력창에 포커스하면 화면을 확대한다"
   },
+  "search-field.height": {
+    "type": "dimension",
+    "value": {
+      "value": 44,
+      "unit": "px"
+    },
+    "ref": "dimension.44",
+    "description": "토스 44, Seed 44, 원티드 40·48"
+  },
+  "search-field.radius": {
+    "type": "dimension",
+    "value": {
+      "value": 14,
+      "unit": "px"
+    },
+    "ref": "input.search.radius",
+    "description": "토스·원티드 12, Seed 10. TextField search와 같게 둔다"
+  },
+  "search-field.padding-x": {
+    "type": "dimension",
+    "value": {
+      "value": 12,
+      "unit": "px"
+    },
+    "ref": "space.md",
+    "description": "토스 10, 원티드 8+4, Seed 16"
+  },
+  "search-field.gap": {
+    "type": "dimension",
+    "value": {
+      "value": 8,
+      "unit": "px"
+    },
+    "ref": "space.sm"
+  },
+  "search-field.icon": {
+    "type": "dimension",
+    "value": {
+      "value": 20,
+      "unit": "px"
+    },
+    "ref": "size.icon.md",
+    "description": "원티드 18~20, Seed 20, 토스 24"
+  },
+  "search-field.bg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9647,
+        0.9686,
+        0.9686
+      ],
+      "hex": "#f6f7f7"
+    },
+    "ref": "input.search.bg",
+    "description": "토스 남색 5%, 원티드·Seed 연한 회색 면"
+  },
+  "search-field.icon-color": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4196,
+        0.4275,
+        0.4392
+      ],
+      "hex": "#6b6d70"
+    },
+    "ref": "color.fg.tertiary",
+    "description": "토스 회색 600"
+  },
+  "search-field.value-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 16,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "input.value-type",
+    "description": "토스 16"
+  },
+  "otp.cell-width": {
+    "type": "dimension",
+    "value": {
+      "value": 48,
+      "unit": "px"
+    },
+    "ref": "dimension.48"
+  },
+  "otp.cell-height": {
+    "type": "dimension",
+    "value": {
+      "value": 56,
+      "unit": "px"
+    },
+    "ref": "dimension.56",
+    "description": "Seed large 52보다 조금 크게: 숫자 한 자를 크게 보인다"
+  },
+  "otp.radius": {
+    "type": "dimension",
+    "value": {
+      "value": 14,
+      "unit": "px"
+    },
+    "ref": "radius.control-lg"
+  },
+  "otp.gap": {
+    "type": "dimension",
+    "value": {
+      "value": 8,
+      "unit": "px"
+    },
+    "ref": "space.sm"
+  },
+  "otp.value-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 22,
+        "unit": "px"
+      },
+      "fontWeight": 700,
+      "lineHeight": 1.3,
+      "letterSpacing": {
+        "value": -0.5,
+        "unit": "px"
+      }
+    },
+    "ref": "type.title-lg"
+  },
+  "otp.color.bg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "ref": "input.default.bg"
+  },
+  "otp.color.fg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "input.default.fg"
+  },
+  "otp.color.border": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8549,
+        0.8588,
+        0.8627
+      ],
+      "hex": "#dadbdc"
+    },
+    "ref": "input.default.border"
+  },
+  "otp.color.border-focus": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1804,
+        0.5255,
+        1
+      ],
+      "hex": "#2e86ff"
+    },
+    "ref": "input.default.border-focus"
+  },
+  "otp.color.border-error": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.7804,
+        0.1216,
+        0.1647
+      ],
+      "hex": "#c71f2a"
+    },
+    "ref": "input.default.border-error"
+  },
+  "otp.color.caret": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1804,
+        0.5255,
+        1
+      ],
+      "hex": "#2e86ff"
+    },
+    "ref": "color.border.focus"
+  },
+  "calendar.cell": {
+    "type": "dimension",
+    "value": {
+      "value": 44,
+      "unit": "px"
+    },
+    "ref": "size.touch-min",
+    "description": "Seed 48, 원티드 36"
+  },
+  "calendar.day": {
+    "type": "dimension",
+    "value": {
+      "value": 40,
+      "unit": "px"
+    },
+    "ref": "dimension.40",
+    "description": "날짜 원(Seed 42)"
+  },
+  "calendar.padding": {
+    "type": "dimension",
+    "value": {
+      "value": 12,
+      "unit": "px"
+    },
+    "ref": "space.md",
+    "description": "원티드 12"
+  },
+  "calendar.header-height": {
+    "type": "dimension",
+    "value": {
+      "value": 48,
+      "unit": "px"
+    },
+    "ref": "dimension.48",
+    "description": "Seed 48"
+  },
+  "calendar.weekday-height": {
+    "type": "dimension",
+    "value": {
+      "value": 32,
+      "unit": "px"
+    },
+    "ref": "dimension.32"
+  },
+  "calendar.title-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 16,
+        "unit": "px"
+      },
+      "fontWeight": 700,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.title-sm",
+    "description": "Seed t5 bold"
+  },
+  "calendar.weekday-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 12,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-sm"
+  },
+  "calendar.day-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 15,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-lg",
+    "description": "Seed t5 medium, 원티드 label2 medium"
+  },
+  "calendar.color.title": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default"
+  },
+  "calendar.color.weekday": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4196,
+        0.4275,
+        0.4392
+      ],
+      "hex": "#6b6d70"
+    },
+    "ref": "color.fg.tertiary"
+  },
+  "calendar.color.day": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default"
+  },
+  "calendar.color.day-outside": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.6431,
+        0.651,
+        0.6627
+      ],
+      "hex": "#a4a6a9"
+    },
+    "ref": "color.fg.disabled"
+  },
+  "calendar.color.today": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0471,
+        0.4471,
+        0.1059
+      ],
+      "hex": "#0c721b"
+    },
+    "ref": "color.fg.accent",
+    "description": "원티드: 오늘은 브랜드 글자"
+  },
+  "calendar.color.selected-bg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0471,
+        0.4471,
+        0.1059
+      ],
+      "hex": "#0c721b"
+    },
+    "ref": "color.bg.accent-strong"
+  },
+  "calendar.color.selected-fg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "ref": "color.fg.on-accent-strong"
+  },
+  "time-picker.item-height": {
+    "type": "dimension",
+    "value": {
+      "value": 44,
+      "unit": "px"
+    },
+    "ref": "size.touch-min",
+    "description": "Seed time-picker 44"
+  },
+  "time-picker.column-width": {
+    "type": "dimension",
+    "value": {
+      "value": 64,
+      "unit": "px"
+    },
+    "ref": "dimension.64",
+    "description": "원티드 TimeView 열 60"
+  },
+  "time-picker.gap": {
+    "type": "dimension",
+    "value": {
+      "value": 8,
+      "unit": "px"
+    },
+    "ref": "space.sm",
+    "description": "원티드 좌우 8"
+  },
+  "time-picker.item-radius": {
+    "type": "dimension",
+    "value": {
+      "value": 10,
+      "unit": "px"
+    },
+    "ref": "radius.control",
+    "description": "Seed r2 8, 원티드 8"
+  },
+  "time-picker.item-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 15,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-lg",
+    "description": "달력 날짜와 같다"
+  },
+  "time-picker.color.item": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default"
+  },
+  "time-picker.color.item-disabled": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.6431,
+        0.651,
+        0.6627
+      ],
+      "hex": "#a4a6a9"
+    },
+    "ref": "color.fg.disabled"
+  },
+  "time-picker.color.selected-bg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9255,
+        0.9294,
+        0.9294
+      ],
+      "hex": "#eceded"
+    },
+    "ref": "color.bg.selected",
+    "description": "Seed 선택 띠 bg.neutral-weak(옅은 회색)"
+  },
+  "time-picker.color.selected-fg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default"
+  },
+  "quantity-picker.size.sm.height": {
+    "type": "dimension",
+    "value": {
+      "value": 32,
+      "unit": "px"
+    },
+    "ref": "size.control.sm"
+  },
+  "quantity-picker.size.sm.radius": {
+    "type": "dimension",
+    "value": {
+      "value": 10,
+      "unit": "px"
+    },
+    "ref": "radius.control"
+  },
+  "quantity-picker.size.sm.icon": {
+    "type": "dimension",
+    "value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "ref": "size.icon.sm"
+  },
+  "quantity-picker.size.sm.value-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 14,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-md"
+  },
+  "quantity-picker.size.md.height": {
+    "type": "dimension",
+    "value": {
+      "value": 40,
+      "unit": "px"
+    },
+    "ref": "size.control.md"
+  },
+  "quantity-picker.size.md.radius": {
+    "type": "dimension",
+    "value": {
+      "value": 10,
+      "unit": "px"
+    },
+    "ref": "radius.control"
+  },
+  "quantity-picker.size.md.icon": {
+    "type": "dimension",
+    "value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "ref": "size.icon.sm"
+  },
+  "quantity-picker.size.md.value-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 15,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-lg"
+  },
+  "quantity-picker.size.lg.height": {
+    "type": "dimension",
+    "value": {
+      "value": 48,
+      "unit": "px"
+    },
+    "ref": "size.control.lg"
+  },
+  "quantity-picker.size.lg.radius": {
+    "type": "dimension",
+    "value": {
+      "value": 14,
+      "unit": "px"
+    },
+    "ref": "radius.control-lg"
+  },
+  "quantity-picker.size.lg.icon": {
+    "type": "dimension",
+    "value": {
+      "value": 20,
+      "unit": "px"
+    },
+    "ref": "size.icon.md"
+  },
+  "quantity-picker.size.lg.value-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 16,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-xl"
+  },
+  "quantity-picker.value-min-width": {
+    "type": "dimension",
+    "value": {
+      "value": 32,
+      "unit": "px"
+    },
+    "ref": "dimension.32",
+    "description": "세 자리까지 흔들리지 않게"
+  },
+  "quantity-picker.value-padding-x": {
+    "type": "dimension",
+    "value": {
+      "value": 4,
+      "unit": "px"
+    },
+    "ref": "space.xs",
+    "description": "Seed 8의 절반: 버튼이 이미 여백을 갖는다"
+  },
+  "quantity-picker.color.bg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "ref": "input.default.bg"
+  },
+  "quantity-picker.color.border": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8549,
+        0.8588,
+        0.8627
+      ],
+      "hex": "#dadbdc"
+    },
+    "ref": "input.default.border",
+    "description": "Seed stroke.neutral-weak 1px, TextField와 같다"
+  },
+  "quantity-picker.color.border-invalid": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.7804,
+        0.1216,
+        0.1647
+      ],
+      "hex": "#c71f2a"
+    },
+    "ref": "input.default.border-error"
+  },
+  "quantity-picker.color.value": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default"
+  },
+  "quantity-picker.color.icon": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default"
+  },
+  "quantity-picker.color.disabled": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.6431,
+        0.651,
+        0.6627
+      ],
+      "hex": "#a4a6a9"
+    },
+    "ref": "color.fg.disabled"
+  },
   "top-bar.height": {
     "type": "dimension",
     "value": {
@@ -6094,6 +8919,685 @@
       "hex": "#eceded"
     },
     "ref": "color.border.subtle"
+  },
+  "stepper.indicator": {
+    "type": "dimension",
+    "value": {
+      "value": 24,
+      "unit": "px"
+    },
+    "ref": "dimension.24",
+    "description": "원티드 20, 토스 아이콘형 22"
+  },
+  "stepper.indicator-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 12,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-sm"
+  },
+  "stepper.check": {
+    "type": "dimension",
+    "value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "ref": "size.icon.sm"
+  },
+  "stepper.connector": {
+    "type": "dimension",
+    "value": {
+      "value": 2,
+      "unit": "px"
+    },
+    "ref": "dimension.2"
+  },
+  "stepper.gap": {
+    "type": "dimension",
+    "value": {
+      "value": 8,
+      "unit": "px"
+    },
+    "ref": "space.sm",
+    "description": "표시와 글자 사이"
+  },
+  "stepper.label-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 13,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.1,
+        "unit": "px"
+      }
+    },
+    "ref": "type.body-xs",
+    "description": "가로. 토스 13/600"
+  },
+  "stepper.title-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 15,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-lg",
+    "description": "세로 단계 제목"
+  },
+  "stepper.description-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 14,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.body-sm"
+  },
+  "stepper.color.indicator": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9647,
+        0.9686,
+        0.9686
+      ],
+      "hex": "#f6f7f7"
+    },
+    "ref": "color.bg.subtle"
+  },
+  "stepper.color.indicator-fg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4196,
+        0.4275,
+        0.4392
+      ],
+      "hex": "#6b6d70"
+    },
+    "ref": "color.fg.tertiary"
+  },
+  "stepper.color.indicator-active": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0471,
+        0.4471,
+        0.1059
+      ],
+      "hex": "#0c721b"
+    },
+    "ref": "color.bg.accent-strong"
+  },
+  "stepper.color.indicator-active-fg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "ref": "color.fg.on-accent-strong"
+  },
+  "stepper.color.connector": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8549,
+        0.8588,
+        0.8627
+      ],
+      "hex": "#dadbdc"
+    },
+    "ref": "color.border.default"
+  },
+  "stepper.color.connector-done": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0471,
+        0.4471,
+        0.1059
+      ],
+      "hex": "#0c721b"
+    },
+    "ref": "color.bg.accent-strong"
+  },
+  "stepper.color.label": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4196,
+        0.4275,
+        0.4392
+      ],
+      "hex": "#6b6d70"
+    },
+    "ref": "color.fg.tertiary"
+  },
+  "stepper.color.label-active": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default"
+  },
+  "stepper.color.description": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3373,
+        0.3451,
+        0.3569
+      ],
+      "hex": "#56585b"
+    },
+    "ref": "color.fg.secondary"
+  },
+  "pagination.item": {
+    "type": "dimension",
+    "value": {
+      "value": 40,
+      "unit": "px"
+    },
+    "ref": "size.control.md",
+    "description": "Seed 40"
+  },
+  "pagination.radius": {
+    "type": "dimension",
+    "value": {
+      "value": 10,
+      "unit": "px"
+    },
+    "ref": "radius.control",
+    "description": "Seed r2(8)"
+  },
+  "pagination.gap": {
+    "type": "dimension",
+    "value": {
+      "value": 4,
+      "unit": "px"
+    },
+    "ref": "space.xs"
+  },
+  "pagination.icon": {
+    "type": "dimension",
+    "value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "ref": "size.icon.sm",
+    "description": "Seed 16"
+  },
+  "pagination.type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 14,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-md",
+    "description": "14. Seed t4 bold, 원티드 body2"
+  },
+  "pagination.color.fg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3373,
+        0.3451,
+        0.3569
+      ],
+      "hex": "#56585b"
+    },
+    "ref": "color.fg.secondary"
+  },
+  "pagination.color.fg-selected": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default"
+  },
+  "pagination.color.bg-selected": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9255,
+        0.9294,
+        0.9294
+      ],
+      "hex": "#eceded"
+    },
+    "ref": "color.bg.selected",
+    "description": "원티드처럼 옅은 면 + 진한 글자. Seed는 검정 면"
+  },
+  "pagination.color.fg-disabled": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.6431,
+        0.651,
+        0.6627
+      ],
+      "hex": "#a4a6a9"
+    },
+    "ref": "color.fg.disabled"
+  },
+  "breadcrumb.type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 14,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.body-sm",
+    "description": "오늘의집 15/18. 본문보다 한 단계 작게"
+  },
+  "breadcrumb.gap": {
+    "type": "dimension",
+    "value": {
+      "value": 4,
+      "unit": "px"
+    },
+    "ref": "space.xs",
+    "description": "오늘의집 5"
+  },
+  "breadcrumb.separator": {
+    "type": "dimension",
+    "value": {
+      "value": 12,
+      "unit": "px"
+    },
+    "ref": "dimension.12",
+    "description": "오늘의집 10"
+  },
+  "breadcrumb.color.link": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3373,
+        0.3451,
+        0.3569
+      ],
+      "hex": "#56585b"
+    },
+    "ref": "color.fg.secondary"
+  },
+  "breadcrumb.color.current": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default"
+  },
+  "breadcrumb.color.separator": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.5373,
+        0.5451,
+        0.5569
+      ],
+      "hex": "#898b8e"
+    },
+    "ref": "color.border.strong",
+    "description": "꾸밈. 오늘의집 #bdbdbd"
+  },
+  "side-nav.width": {
+    "type": "dimension",
+    "value": {
+      "value": 240,
+      "unit": "px"
+    },
+    "description": "토스페이먼츠 개발자센터 236"
+  },
+  "side-nav.padding-x": {
+    "type": "dimension",
+    "value": {
+      "value": 8,
+      "unit": "px"
+    },
+    "ref": "space.sm",
+    "description": "토스페이먼츠 8"
+  },
+  "side-nav.item-height": {
+    "type": "dimension",
+    "value": {
+      "value": 36,
+      "unit": "px"
+    },
+    "ref": "dimension.36",
+    "description": "토스페이먼츠 34"
+  },
+  "side-nav.item-padding-x": {
+    "type": "dimension",
+    "value": {
+      "value": 12,
+      "unit": "px"
+    },
+    "ref": "space.md",
+    "description": "토스페이먼츠 12"
+  },
+  "side-nav.item-radius": {
+    "type": "dimension",
+    "value": {
+      "value": 10,
+      "unit": "px"
+    },
+    "ref": "radius.control",
+    "description": "토스페이먼츠 10"
+  },
+  "side-nav.item-gap": {
+    "type": "dimension",
+    "value": {
+      "value": 2,
+      "unit": "px"
+    },
+    "ref": "dimension.2",
+    "description": "토스페이먼츠 1"
+  },
+  "side-nav.indent": {
+    "type": "dimension",
+    "value": {
+      "value": 28,
+      "unit": "px"
+    },
+    "ref": "dimension.28",
+    "description": "하위 항목 왼쪽 여백(토스페이먼츠 28)"
+  },
+  "side-nav.icon": {
+    "type": "dimension",
+    "value": {
+      "value": 20,
+      "unit": "px"
+    },
+    "ref": "size.icon.md"
+  },
+  "side-nav.chevron": {
+    "type": "dimension",
+    "value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "ref": "size.icon.sm",
+    "description": "토스페이먼츠 16"
+  },
+  "side-nav.section-gap": {
+    "type": "dimension",
+    "value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "ref": "space.lg"
+  },
+  "side-nav.type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 14,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.body-sm",
+    "description": "토스페이먼츠 14/500"
+  },
+  "side-nav.section-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 12,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-sm"
+  },
+  "side-nav.color.fg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3373,
+        0.3451,
+        0.3569
+      ],
+      "hex": "#56585b"
+    },
+    "ref": "color.fg.secondary"
+  },
+  "side-nav.color.fg-current": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default"
+  },
+  "side-nav.color.bg-current": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9255,
+        0.9294,
+        0.9294
+      ],
+      "hex": "#eceded"
+    },
+    "ref": "color.bg.selected",
+    "description": "토스페이먼츠 네이비 5%"
+  },
+  "side-nav.color.section": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4196,
+        0.4275,
+        0.4392
+      ],
+      "hex": "#6b6d70"
+    },
+    "ref": "color.fg.tertiary"
+  },
+  "side-nav.color.icon": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4196,
+        0.4275,
+        0.4392
+      ],
+      "hex": "#6b6d70"
+    },
+    "ref": "color.fg.tertiary"
   },
   "bottom-sheet.radius": {
     "type": "dimension",
@@ -6692,6 +10196,372 @@
     },
     "ref": "color.fg.tertiary"
   },
+  "popover.radius": {
+    "type": "dimension",
+    "value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "ref": "radius.16",
+    "description": "원티드 12(기본)·16(직접 꾸밈), Seed 20"
+  },
+  "popover.padding": {
+    "type": "dimension",
+    "value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "ref": "space.lg",
+    "description": "원티드 직접 꾸밈 16"
+  },
+  "popover.min-width": {
+    "type": "dimension",
+    "value": {
+      "value": 200,
+      "unit": "px"
+    },
+    "description": "Menu와 같음"
+  },
+  "popover.max-width": {
+    "type": "dimension",
+    "value": {
+      "value": 320,
+      "unit": "px"
+    },
+    "description": "원티드 360, Seed 480보다 좁게: 화면 안의 짧은 설명"
+  },
+  "popover.offset": {
+    "type": "dimension",
+    "value": {
+      "value": 8,
+      "unit": "px"
+    },
+    "ref": "space.sm",
+    "description": "원티드 10, Seed 8"
+  },
+  "popover.gap": {
+    "type": "dimension",
+    "value": {
+      "value": 4,
+      "unit": "px"
+    },
+    "ref": "space.xs",
+    "description": "제목과 설명 사이"
+  },
+  "popover.title-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 16,
+        "unit": "px"
+      },
+      "fontWeight": 700,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.title-sm",
+    "description": "16 bold. 원티드 15 bold"
+  },
+  "popover.description-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 14,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.body-sm"
+  },
+  "popover.elevation": {
+    "type": "shadow",
+    "value": [
+      {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.06,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 0,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 1,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.12,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 4,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 12,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    ],
+    "ref": "elevation.2"
+  },
+  "popover.color.bg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "ref": "color.bg.surface-raised"
+  },
+  "popover.color.border": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9255,
+        0.9294,
+        0.9294
+      ],
+      "hex": "#eceded"
+    },
+    "ref": "color.border.subtle"
+  },
+  "popover.color.title": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default"
+  },
+  "popover.color.description": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3373,
+        0.3451,
+        0.3569
+      ],
+      "hex": "#56585b"
+    },
+    "ref": "color.fg.secondary"
+  },
+  "drawer.width": {
+    "type": "dimension",
+    "value": {
+      "value": 320,
+      "unit": "px"
+    },
+    "description": "앱·좁은 웹. 화면의 85%를 넘지 않는다(Seed 80%)"
+  },
+  "drawer.width-wide": {
+    "type": "dimension",
+    "value": {
+      "value": 480,
+      "unit": "px"
+    },
+    "description": "넓은 웹(Seed small 480)"
+  },
+  "drawer.padding-x": {
+    "type": "dimension",
+    "value": {
+      "value": 20,
+      "unit": "px"
+    },
+    "ref": "dimension.20",
+    "description": "BottomSheet와 같음(Seed 24)"
+  },
+  "drawer.header-height": {
+    "type": "dimension",
+    "value": {
+      "value": 56,
+      "unit": "px"
+    },
+    "ref": "dimension.56",
+    "description": "TopBar와 같은 높이"
+  },
+  "drawer.title-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 18,
+        "unit": "px"
+      },
+      "fontWeight": 700,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.3,
+        "unit": "px"
+      }
+    },
+    "ref": "type.title-md",
+    "description": "18 bold. Seed t8"
+  },
+  "drawer.duration": {
+    "type": "duration",
+    "value": {
+      "value": 200,
+      "unit": "ms"
+    },
+    "ref": "motion.duration.normal"
+  },
+  "drawer.elevation": {
+    "type": "shadow",
+    "value": {
+      "color": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0.16,
+        "hex": "#000000"
+      },
+      "offsetX": {
+        "value": 0,
+        "unit": "px"
+      },
+      "offsetY": {
+        "value": 12,
+        "unit": "px"
+      },
+      "blur": {
+        "value": 32,
+        "unit": "px"
+      },
+      "spread": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "ref": "elevation.3"
+  },
+  "drawer.color.bg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "ref": "color.bg.surface-raised"
+  },
+  "drawer.color.overlay": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0,
+        0,
+        0
+      ],
+      "alpha": 0.5,
+      "hex": "#000000"
+    },
+    "ref": "color.bg.overlay"
+  },
+  "drawer.color.title": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default"
+  },
   "selection.box": {
     "type": "dimension",
     "value": {
@@ -6969,6 +10839,509 @@
       "hex": "#a4a6a9"
     },
     "ref": "color.fg.disabled"
+  },
+  "segmented-control.padding": {
+    "type": "dimension",
+    "value": {
+      "value": 4,
+      "unit": "px"
+    },
+    "ref": "space.xs",
+    "description": "토스 4·5, 원티드 4, Seed 4"
+  },
+  "segmented-control.size.sm.height": {
+    "type": "dimension",
+    "value": {
+      "value": 32,
+      "unit": "px"
+    },
+    "ref": "size.control.sm"
+  },
+  "segmented-control.size.sm.radius": {
+    "type": "dimension",
+    "value": {
+      "value": 10,
+      "unit": "px"
+    },
+    "ref": "radius.control",
+    "description": "원티드 32→10"
+  },
+  "segmented-control.size.sm.type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 14,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-md"
+  },
+  "segmented-control.size.md.height": {
+    "type": "dimension",
+    "value": {
+      "value": 40,
+      "unit": "px"
+    },
+    "ref": "size.control.md"
+  },
+  "segmented-control.size.md.radius": {
+    "type": "dimension",
+    "value": {
+      "value": 10,
+      "unit": "px"
+    },
+    "ref": "radius.control",
+    "description": "원티드 40→12"
+  },
+  "segmented-control.size.md.type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 15,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-lg",
+    "description": "원티드 15 medium"
+  },
+  "segmented-control.size.lg.height": {
+    "type": "dimension",
+    "value": {
+      "value": 48,
+      "unit": "px"
+    },
+    "ref": "size.control.lg"
+  },
+  "segmented-control.size.lg.radius": {
+    "type": "dimension",
+    "value": {
+      "value": 14,
+      "unit": "px"
+    },
+    "ref": "radius.control-lg",
+    "description": "토스·원티드 48→14"
+  },
+  "segmented-control.size.lg.type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 17,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-2xl",
+    "description": "토스 17"
+  },
+  "segmented-control.color.track": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9647,
+        0.9686,
+        0.9686
+      ],
+      "hex": "#f6f7f7"
+    },
+    "ref": "color.bg.subtle",
+    "description": "토스 남색 5%, 원티드 회색 면"
+  },
+  "segmented-control.color.thumb": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "ref": "color.bg.thumb",
+    "description": "흰 손잡이 + 옅은 그림자(토스·원티드). 다크는 바탕보다 밝은 회색"
+  },
+  "segmented-control.color.fg": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4196,
+        0.4275,
+        0.4392
+      ],
+      "hex": "#6b6d70"
+    },
+    "ref": "color.fg.tertiary",
+    "description": "토스 회색 600, 굵기 500"
+  },
+  "segmented-control.color.fg-selected": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.1961,
+        0.2
+      ],
+      "hex": "#303233"
+    },
+    "ref": "color.fg.default",
+    "description": "굵기 600"
+  },
+  "segmented-control.elevation": {
+    "type": "shadow",
+    "value": [
+      {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.06,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 0,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 1,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.08,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 4,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    ],
+    "ref": "elevation.1",
+    "description": "토스 0 1 2 9%, 원티드 xsmall"
+  },
+  "slider.height": {
+    "type": "dimension",
+    "value": {
+      "value": 44,
+      "unit": "px"
+    },
+    "ref": "size.touch-min",
+    "description": "누르는 영역. 토스 40, Seed 26"
+  },
+  "slider.track-height": {
+    "type": "dimension",
+    "value": {
+      "value": 4,
+      "unit": "px"
+    },
+    "ref": "dimension.4",
+    "description": "Seed·원티드 4, 토스 5"
+  },
+  "slider.thumb": {
+    "type": "dimension",
+    "value": {
+      "value": 24,
+      "unit": "px"
+    },
+    "ref": "dimension.24",
+    "description": "토스 24, Seed·원티드 20"
+  },
+  "slider.thumb-elevation": {
+    "type": "shadow",
+    "value": [
+      {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.06,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 0,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 1,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.12,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 4,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 12,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    ],
+    "ref": "elevation.2"
+  },
+  "slider.mark-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 13,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.1,
+        "unit": "px"
+      }
+    },
+    "ref": "type.body-xs",
+    "description": "눈금 글자. 토스 13/500, Seed 13"
+  },
+  "slider.label-type": {
+    "type": "typography",
+    "value": {
+      "fontFamily": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "system-ui",
+        "Roboto",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 14,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "lineHeight": 1.375,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      }
+    },
+    "ref": "type.label-md"
+  },
+  "slider.color.track": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8549,
+        0.8588,
+        0.8627
+      ],
+      "hex": "#dadbdc"
+    },
+    "ref": "color.border.default"
+  },
+  "slider.color.fill": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0471,
+        0.4471,
+        0.1059
+      ],
+      "hex": "#0c721b"
+    },
+    "ref": "color.bg.accent-strong"
+  },
+  "slider.color.thumb": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "ref": "color.bg.thumb",
+    "description": "흰 손잡이 + 그림자(토스). 다크는 바탕보다 밝은 회색"
+  },
+  "slider.color.thumb-border": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8549,
+        0.8588,
+        0.8627
+      ],
+      "hex": "#dadbdc"
+    },
+    "ref": "color.border.default"
+  },
+  "slider.color.fill-disabled": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.6431,
+        0.651,
+        0.6627
+      ],
+      "hex": "#a4a6a9"
+    },
+    "ref": "color.fg.disabled"
+  },
+  "slider.color.mark": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4196,
+        0.4275,
+        0.4392
+      ],
+      "hex": "#6b6d70"
+    },
+    "ref": "color.fg.tertiary"
+  },
+  "slider.color.label": {
+    "type": "color",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3373,
+        0.3451,
+        0.3569
+      ],
+      "hex": "#56585b"
+    },
+    "ref": "color.fg.secondary"
   },
   "text-button.accent.fg": {
     "type": "color",
