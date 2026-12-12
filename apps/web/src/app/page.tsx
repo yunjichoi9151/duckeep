@@ -45,7 +45,6 @@ export default async function HomePage() {
               <CardBody>
                 <span className={styles.heroMeta}>
                   <Badge tone="accent">NEW</Badge>
-                  {latest.label ?? latest.seriesName}
                 </span>
                 <CardTitle level={3}>{latest.title}</CardTitle>
                 {latest.summary ? <CardMeta>{latest.summary}</CardMeta> : null}

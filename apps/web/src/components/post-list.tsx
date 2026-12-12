@@ -1,6 +1,6 @@
-// 게시물 카드 목록. 링크 모음 페이지처럼 한 줄에 세 개, 정사각형 사진 아래 제목.
+// 게시물 카드 목록. 링크 모음 페이지처럼 한 줄에 세 개, 정사각형 사진 아래 제목만(시리즈 이름은 넣지 않는다).
 // 옷본 Card(plain: 상자 없이 사진 + 글)를 그대로 쓴다. 홈·검색·시리즈·태그·찜이 함께 쓴다.
-import { Card, CardBody, CardMedia, CardMeta, CardTitle } from "@otbon/react";
+import { Card, CardBody, CardMedia, CardTitle } from "@otbon/react";
 import type { PostCard } from "@/lib/content";
 import styles from "./post-list.module.css";
 
@@ -15,7 +15,6 @@ export function PostList({ posts, label = "게시물" }: { posts: PostCard[]; la
             <CardTitle level={3} isStrong>
               {p.title}
             </CardTitle>
-            <CardMeta>{p.label ?? p.seriesName}</CardMeta>
           </CardBody>
         </Card>
       ))}
