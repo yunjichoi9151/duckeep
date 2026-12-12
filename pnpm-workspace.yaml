@@ -7,7 +7,8 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
 
+# 옷본은 직접 만들어 배포하는 패키지라, 새 버전을 하루 기다리지 않고 바로 받는다
 minimumReleaseAgeExclude:
-  - "@otbon/react@0.1.1"
-  - "@otbon/tokens@0.1.1"
-  - "@otbon/cli@0.1.1"
+  - "@otbon/react@0.4.0"
+  - "@otbon/tokens@0.4.0"
+  - "@otbon/cli@0.4.0"
