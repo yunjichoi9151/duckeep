@@ -35,8 +35,6 @@ export function PostForm({ series, nextNumbers, allTags, post }: Props) {
     if (!isEdit && value) setNumber(String(nextNumbers[Number(value)] ?? 1));
   };
 
-  const preview = current?.number_format && number ? current.number_format.replace("{n}", number.padStart(3, "0")) : null;
-
   return (
     <form className={formStyles.form} onSubmit={onSubmit} onInput={onInput} noValidate>
       {post ? <input type="hidden" name="id" value={post.id} /> : null}
@@ -52,16 +50,8 @@ export function PostForm({ series, nextNumbers, allTags, post }: Props) {
           errorMessage={err("series_id")}
         />
         {current?.number_format ? (
-          <TextField
-            label="회차 번호"
-            name="number"
-            inputMode="numeric"
-            value={number}
-            onChange={(v) => setNumber(v.replace(/\D/g, "").slice(0, 6))}
-            description={preview ? `${preview} · 주소 /${current.slug}/${number}` : undefined}
-            isInvalid={!!err("number")}
-            errorMessage={err("number")}
-          />
+          // 번호는 화면에 보이지 않고 주소(/시리즈/번호)에만 쓴다. 새 게시물은 다음 번호를 자동으로 단다
+          <input type="hidden" name="number" value={number} />
         ) : (
           <TextField
             label="짧은 이름"

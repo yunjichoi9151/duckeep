@@ -1,6 +1,6 @@
 // 게시물 한 개를 화면에 그릴 모양으로 바꾼다. 방문자 화면(공개 연결)과 미리보기(운영자 연결)가 함께 쓴다.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { formatPostNumber, isCoupangUrl, postPath, type Database, type Enums } from "@duckeep/shared";
+import { isCoupangUrl, postPath, type Database, type Enums } from "@duckeep/shared";
 import { mediaUrl } from "@/lib/supabase/public";
 
 export const POST_SELECT = `
@@ -99,7 +99,7 @@ export function toPostDetail(row: NonNullable<Awaited<ReturnType<typeof selectPo
     href: postPath(row.series.slug, row),
     title: row.title,
     summary: row.summary,
-    label: formatPostNumber(row.series.number_format, row.number),
+    label: null,
     seriesName: row.series.name,
     seriesHref: `/${row.series.slug}`,
     coverUrl: mediaUrl(row.cover_path),

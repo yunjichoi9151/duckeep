@@ -31,7 +31,8 @@ export function SavedList() {
           href: p.href,
           title: p.title,
           summary: "",
-          label: p.label,
+          // 예전에 찜한 항목에 남은 "굿즈 #002" 같은 번호는 떼고 보여 준다
+          label: p.label?.replace(/\s*#\d+$/, "") ?? null,
           seriesName: "",
           coverUrl: p.thumbUrl,
           thumbUrl: p.thumbUrl,

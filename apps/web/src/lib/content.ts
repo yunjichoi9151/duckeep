@@ -1,7 +1,7 @@
 // 방문자 화면이 읽는 공개 데이터. 결과를 캐시해 두고, 운영자가 저장하면 CONTENT_TAG로 새로 고친다.
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { formatPostNumber, parseNumberQuery, parsePostKey, postPath } from "@duckeep/shared";
+import { parsePostKey, postPath } from "@duckeep/shared";
 import { selectPost, toPostDetail, type PostDetail } from "@/lib/post";
 import { CONTENT_TAG, createPublicClient, mediaUrl } from "@/lib/supabase/public";
 
@@ -42,7 +42,8 @@ function toPostCard(p: CardRow, s: CardSeries): PostCard {
     href: postPath(s.slug, p),
     title: p.title,
     summary: p.summary,
-    label: formatPostNumber(s.number_format, p.number),
+    // 번호는 주소에만 쓰고 화면에는 보이지 않는다
+    label: null,
     seriesName: s.name,
     coverUrl,
     thumbUrl: mediaUrl(p.cover_thumb_path) ?? coverUrl,
@@ -144,8 +145,6 @@ export async function getRecentPostParams(): Promise<{ series: string; key: stri
 export type SearchResult = {
   posts: PostCard[];
   tags: { id: number; name: string }[];
-  /** 검색어가 번호(예: 3, #003, 덕질템 3)면 그 번호의 게시물들 */
-  numbered: PostCard[];
 };
 
 /** 검색. 게시물(제목·요약·태그·아이템)과, 이름이 맞는 태그 */
@@ -155,18 +154,14 @@ export async function searchContent(query: string): Promise<SearchResult> {
   cacheLife("minutes");
 
   const q = query.trim().slice(0, 100);
-  if (!q) return { posts: [], tags: [], numbered: [] };
+  if (!q) return { posts: [], tags: [] };
   const supabase = createPublicClient();
   const escaped = q.replace(/[\\%_]/g, (c) => `\\${c}`);
 
-  const byNumber = parseNumberQuery(q);
-  const [postsRes, tagsRes, seriesRes, numberRes] = await Promise.all([
+  const [postsRes, tagsRes, seriesRes] = await Promise.all([
     supabase.rpc("search_posts", { q }),
     supabase.from("tags").select("id, name").ilike("name", `%${escaped}%`).order("name").limit(10),
     supabase.from("series").select("id, slug, name, number_format"),
-    byNumber
-      ? supabase.from("posts").select(`${CARD_COLUMNS}, series_id`).eq("status", "published").eq("number", byNumber.number).limit(20)
-      : Promise.resolve({ data: [] as (CardRow & { series_id: number })[] }),
   ]);
 
   const series = new Map((seriesRes.data ?? []).map((s) => [s.id, s]));
@@ -174,22 +169,7 @@ export async function searchContent(query: string): Promise<SearchResult> {
     const s = series.get(p.series_id);
     return s ? [toPostCard(p, s)] : [];
   });
-
-  // 번호 검색: 앞에 시리즈 이름(또는 번호 표기의 앞부분)을 썼으면 그 시리즈만
-  let numbered: PostCard[] = [];
-  if (byNumber) {
-    const prefix = byNumber.prefix.replace(/\s+/g, "").toLowerCase();
-    const matchesSeries = (s: CardSeries) => {
-      if (!prefix) return true;
-      const names = [s.name, s.slug, s.number_format?.split("{n}")[0] ?? ""].map((n) => n.replace(/[\s#]+/g, "").toLowerCase());
-      return names.some((n) => n && (n.includes(prefix) || prefix.includes(n)));
-    };
-    numbered = (numberRes.data ?? []).flatMap((p) => {
-      const s = series.get(p.series_id);
-      return s && s.number_format && matchesSeries(s) ? [toPostCard(p, s)] : [];
-    });
-  }
-  return { posts, tags: tagsRes.data ?? [], numbered };
+  return { posts, tags: tagsRes.data ?? [] };
 }
 
 export type MapPlace = {
@@ -238,7 +218,7 @@ export async function getMapData(): Promise<{ places: MapPlace[]; lists: MapList
           id: post.id,
           href: postPath(post.series.slug, post),
           title: post.title,
-          label: formatPostNumber(post.series.number_format, post.number),
+          label: null,
         },
       ];
     });

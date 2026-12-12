@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return data ? { title: data.name, description: `${data.name} 게시물 ${data.posts.length}개` } : {};
 }
 
-// 시리즈 목록(예: /pick → 덕질템 전체). 홈의 시리즈 칩과 게시물 화면의 번호에서 들어온다.
+// 시리즈 목록(예: /pick → 덕질템 전체). 홈의 시리즈 칩과 게시물 화면의 시리즈 이름에서 들어온다.
 export default function SeriesPage({ params }: { params: Promise<Params> }) {
   return (
     <PageShell>

@@ -1,7 +1,7 @@
 // 관리자 화면이 읽는 데이터. 운영자 로그인 연결로 읽어서 초안·숨김까지 보인다(RLS의 is_admin).
 // 캐시하지 않는다. 고친 내용이 바로 보여야 한다.
 import "server-only";
-import { formatPostNumber, isCoupangPartnersUrl, isCoupangUrl, type Tables } from "@duckeep/shared";
+import { isCoupangPartnersUrl, isCoupangUrl, type Tables } from "@duckeep/shared";
 import { createClient } from "@/lib/supabase/server";
 import { mediaUrl } from "@/lib/supabase/public";
 import { viewStatus, type ViewStatus } from "@/app/admin/posts/status";
@@ -47,7 +47,7 @@ export async function listPosts(): Promise<AdminPostRow[]> {
   return (data ?? []).map((p) => ({
     id: p.id,
     title: p.title,
-    label: formatPostNumber(p.series.number_format, p.number) ?? `${p.series.name} · ${p.slug ?? ""}`,
+    label: p.series.name,
     status: viewStatus(p.status, p.published_at, now),
     publishedAt: p.published_at,
     coverUrl: mediaUrl(p.cover_thumb_path) ?? mediaUrl(p.cover_path),
@@ -164,7 +164,7 @@ export async function getStats(days = 30): Promise<Stats> {
     .map((p) => ({
       id: p.id,
       title: p.title,
-      label: (p.series && formatPostNumber(p.series.number_format, p.number)) ?? p.series?.name ?? "",
+      label: p.series?.name ?? "",
       views: postViews.get(p.id) ?? 0,
       clicks: postClicks.get(p.id) ?? 0,
     }))

@@ -464,13 +464,11 @@ export async function saveSeries(_prev: ActionState, fd: FormData): Promise<Acti
   const name = text(fd, "name", 60);
   if (!name) errors.name = "이름을 넣어 주세요";
   else if (name.length > 30) errors.name = "30자까지 쓸 수 있어요";
-  const numberFormat = optionalText(fd, "number_format", 40);
-  if (numberFormat && !numberFormat.includes("{n}")) errors.number_format = "번호 자리에 {n}을 넣어 주세요 (예: 덕질템 #{n})";
   if (Object.keys(errors).length) return { ok: false, errors };
 
   const { error } = await supabase
     .from("series")
-    .update({ name, number_format: numberFormat, is_active: fd.get("is_active") != null })
+    .update({ name, is_active: fd.get("is_active") != null })
     .eq("id", id);
   if (error) return { ok: false, message: "저장하지 못했어요" };
   changed();

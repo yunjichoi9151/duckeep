@@ -14,7 +14,7 @@ export function SearchForm({ defaultValue, autoFocus }: { defaultValue?: string;
         type="search"
         size="lg"
         defaultValue={defaultValue}
-        placeholder="캐릭터·작품 이름이나 번호로 찾기"
+        placeholder="캐릭터·작품 이름으로 찾기"
         iconStart={<SearchIcon />}
         autoFocus={autoFocus}
         autoComplete="off"

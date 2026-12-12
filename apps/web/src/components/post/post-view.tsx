@@ -70,7 +70,7 @@ export function PostView({ post, affiliateNotice, isPreview = false }: Props) {
 
       <div className={styles.actions}>
         {isPreview ? null : (
-          <SaveButton post={{ id: post.id, href: post.href, title: post.title, label: post.label, thumbUrl: post.thumbUrl }} />
+          <SaveButton post={{ id: post.id, href: post.href, title: post.title, label: post.seriesName, thumbUrl: post.thumbUrl }} />
         )}
         <ShareButton title={post.title} path={post.href} />
         {post.sourceUrl ? (
