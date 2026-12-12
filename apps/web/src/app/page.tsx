@@ -27,7 +27,7 @@ export default async function HomePage() {
           <TagGroup label="시리즈">
             {series.map((s) => (
               <Tag key={s.slug} id={s.slug} href={`/${s.slug}`}>
-                {`${s.name} ${s.count}`}
+                {s.name}
               </Tag>
             ))}
           </TagGroup>

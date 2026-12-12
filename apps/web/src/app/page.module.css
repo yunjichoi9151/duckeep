@@ -25,8 +25,29 @@
   border-radius: var(--ob-radius-card);
 }
 
-/* 홈의 시리즈 바로가기: 연한 초록 바탕 위에서 눈에 띄게 진한 초록 칩 + 흰 글자 */
-.seriesChips {
-  --ob-tag-color-bg: var(--ob-color-bg-accent);
-  --ob-tag-color-fg: var(--ob-color-fg-on-accent);
+/* 홈의 시리즈 바로가기: 연한 초록 바탕 위에 반투명 흰 유리 + 아주 옅은 초록 그라데이션.
+   테두리·윗선 빛으로 떠 보이게 하고, 글자는 브랜드 초록. 눌렀을 때 덮는 색은 그라데이션 위에 겹친다 */
+.seriesChips :global(.ob-Tag-tag) {
+  --chip-tint: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ob-color-bg-surface) 90%, transparent),
+    color-mix(in srgb, var(--ob-color-brand-100) 75%, transparent)
+  );
+  background-color: transparent;
+  background-image: var(--chip-tint);
+  border: var(--ob-border-width-default) solid color-mix(in srgb, var(--ob-color-border-accent) 20%, transparent);
+  box-shadow:
+    0 1px 3px color-mix(in srgb, var(--ob-color-brand-700) 10%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--ob-color-bg-surface) 90%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--ob-color-fg-accent);
+  font-weight: var(--ob-font-weight-semibold);
+}
+
+.seriesChips :global(.ob-Tag-tag[data-hovered]) {
+  background-image: linear-gradient(var(--ob-color-state-hover) 0 0), var(--chip-tint);
+}
+
+.seriesChips :global(.ob-Tag-tag[data-pressed]) {
+  background-image: linear-gradient(var(--ob-color-state-pressed) 0 0), var(--chip-tint);
 }
