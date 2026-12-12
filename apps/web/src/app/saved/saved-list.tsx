@@ -1,7 +1,6 @@
 "use client";
 
-import { EmptyState, TextButton } from "@otbon/react";
-import { ButtonLink } from "@/components/admin/button-link";
+import { Button, EmptyState, TextButton } from "@otbon/react";
 import { PostList } from "@/components/post-list";
 import { removeSaved, useSavedPosts } from "@/lib/saved";
 import styles from "./page.module.css";
@@ -15,9 +14,9 @@ export function SavedList() {
           title="아직 찜한 게시물이 없어요"
           description="게시물 화면의 ‘찜’을 누르면 여기에 모여요. 이 휴대폰(브라우저)에만 저장돼요."
           action={
-            <ButtonLink href="/" variant="outline">
+            <Button href="/" variant="outline">
               게시물 보러 가기
-            </ButtonLink>
+            </Button>
           }
         />
       </div>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Badge, Button, List, ListItem, TextButton } from "@otbon/react";
 import { AdminShell } from "@/components/admin/admin-shell";
-import { ButtonLink } from "@/components/admin/button-link";
 import { PlusIcon } from "@/components/icons";
 import { requireAdmin } from "@/lib/admin";
 import { isCoupangApiReady } from "@/lib/coupang";
@@ -58,9 +57,9 @@ export default async function AdminHome() {
     >
       <p className={styles.who}>{admin.email ?? "운영자"} 계정으로 로그인했어요.</p>
 
-      <ButtonLink href="/admin/posts/new" iconStart={<PlusIcon />}>
+      <Button href="/admin/posts/new" iconStart={<PlusIcon />}>
         새 게시물 만들기
-      </ButtonLink>
+      </Button>
 
       <ul className={styles.stats} aria-label="등록한 것">
         <li className={styles.stat}>

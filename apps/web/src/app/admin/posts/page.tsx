@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { Avatar, Badge, EmptyState, List, ListItem } from "@otbon/react";
+import { Avatar, Badge, Button, EmptyState, List, ListItem } from "@otbon/react";
 import { AdminShell } from "@/components/admin/admin-shell";
-import { ButtonLink } from "@/components/admin/button-link";
 import { PlusIcon } from "@/components/icons";
 import { requireAdmin } from "@/lib/admin";
 import { listPosts } from "@/lib/admin-data";
@@ -19,9 +18,9 @@ export default async function AdminPostsPage() {
       title="게시물"
       back={{ href: "/admin", label: "관리" }}
       end={
-        <ButtonLink href="/admin/posts/new" iconStart={<PlusIcon />}>
+        <Button href="/admin/posts/new" iconStart={<PlusIcon />}>
           새 게시물
-        </ButtonLink>
+        </Button>
       }
     >
       {posts.length ? (
@@ -45,7 +44,7 @@ export default async function AdminPostsPage() {
         <EmptyState
           title="아직 게시물이 없어요"
           description="카드뉴스를 만들면서 초안을 함께 만들어 두세요."
-          action={<ButtonLink href="/admin/posts/new">첫 게시물 만들기</ButtonLink>}
+          action={<Button href="/admin/posts/new">첫 게시물 만들기</Button>}
         />
       )}
     </AdminShell>

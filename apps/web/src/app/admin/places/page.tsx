@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { Badge, EmptyState, List, ListItem } from "@otbon/react";
+import { Badge, Button, EmptyState, List, ListItem } from "@otbon/react";
 import { PLACE_KIND_LABEL } from "@duckeep/shared";
 import { AdminShell } from "@/components/admin/admin-shell";
-import { ButtonLink } from "@/components/admin/button-link";
 import { PlusIcon } from "@/components/icons";
 import { requireAdmin } from "@/lib/admin";
 import { listPlaces } from "@/lib/admin-data";
@@ -20,9 +19,9 @@ export default async function AdminPlacesPage() {
       title="장소"
       back={{ href: "/admin", label: "관리" }}
       end={
-        <ButtonLink href="/admin/places/new" iconStart={<PlusIcon />}>
+        <Button href="/admin/places/new" iconStart={<PlusIcon />}>
           새 장소
-        </ButtonLink>
+        </Button>
       }
     >
       <p className={styles.note}>
@@ -51,7 +50,7 @@ export default async function AdminPlacesPage() {
         <EmptyState
           title="아직 등록한 장소가 없어요"
           description="장소를 등록하면 게시물에 넣을 수 있고, 지도에 핀이 생겨요."
-          action={<ButtonLink href="/admin/places/new">첫 장소 등록</ButtonLink>}
+          action={<Button href="/admin/places/new">첫 장소 등록</Button>}
         />
       )}
     </AdminShell>

@@ -3,9 +3,8 @@
 // 게시물 고치기 화면 위쪽: 공개 상태와 바로 쓰는 버튼(공개·예약 공개, SNS용 주소 복사, 미리보기).
 // 주소는 SNS별로 출처 표시(utm_source)를 붙여 복사한다. 통계에서 어느 SNS로 들어왔는지 보인다.
 import { useState, useTransition } from "react";
-import { Badge, Button, toast } from "@otbon/react";
+import { Badge, Button, DatePicker, TimePicker, toast } from "@otbon/react";
 import { schedulePost, setPostStatus } from "@/app/admin/actions";
-import { ButtonLink } from "@/components/admin/button-link";
 import { CalendarIcon, CopyIcon } from "@/components/icons";
 import { formatSeoulDateTime, STATUS_LABEL, STATUS_TONE, type ViewStatus } from "../status";
 import styles from "./page.module.css";
@@ -77,9 +76,9 @@ export function StatusBar({ id, status, publishedAt, publicPath, itemCount }: Pr
           <Badge tone={STATUS_TONE[status]}>{STATUS_LABEL[status]}</Badge>
           {status === "scheduled" && publishedAt ? `${formatSeoulDateTime(publishedAt)}에 공개돼요` : STATUS_TEXT[status]}
         </span>
-        <ButtonLink href={`/admin/posts/${id}/preview`} variant="outline">
+        <Button href={`/admin/posts/${id}/preview`} variant="outline">
           미리보기
-        </ButtonLink>
+        </Button>
       </div>
 
       <div className={styles.barActions}>
@@ -127,9 +126,9 @@ export function StatusBar({ id, status, publishedAt, publicPath, itemCount }: Pr
         {status === "published" ? (
           <>
             {publicPath ? (
-              <ButtonLink href={publicPath} variant="outline" isExternal>
+              <Button href={publicPath} variant="outline" isExternal>
                 공개 화면
-              </ButtonLink>
+              </Button>
             ) : null}
             <Button variant="ghost" onPress={() => run(() => setPostStatus(id, "hidden"))} isPending={pending}>
               숨기기
@@ -146,11 +145,23 @@ export function StatusBar({ id, status, publishedAt, publicPath, itemCount }: Pr
 
       {scheduling ? (
         <div className={styles.schedule}>
-          {/* 옷본 입력칸에는 날짜·시간 종류가 없어 기기 기본 입력칸을 옷본 입력칸 모양으로 쓴다 */}
-          <label className={styles.dateField}>
-            <span className={styles.dateLabel}>공개할 날짜·시간 (한국 시간)</span>
-            <input type="datetime-local" className={styles.dateInput} value={when} step={60} onChange={(e) => setWhen(e.target.value)} />
-          </label>
+          {/* 날짜·시간은 'YYYY-MM-DDTHH:mm' 하나로 들고 있다가 두 칸으로 나눠 보여 준다 */}
+          <div className={styles.dateRow}>
+            <DatePicker
+              label="공개할 날짜"
+              value={when.slice(0, 10) || null}
+              minValue={defaultWhen().slice(0, 10)}
+              onChange={(d) => d && setWhen(`${d}T${when.slice(11, 16) || "09:00"}`)}
+              className={styles.dateCell}
+            />
+            <TimePicker
+              label="시간 (한국 시간)"
+              value={when.slice(11, 16) || null}
+              minuteStep={10}
+              onChange={(t) => t && setWhen(`${when.slice(0, 10)}T${t}`)}
+              className={styles.dateCell}
+            />
+          </div>
           <div className={styles.barActions}>
             <Button onPress={() => run(() => schedulePost(id, when), () => setScheduling(false))} isPending={pending}>
               이때 공개

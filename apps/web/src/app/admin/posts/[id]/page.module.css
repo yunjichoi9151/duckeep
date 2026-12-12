@@ -63,38 +63,14 @@
   border-top: var(--ob-border-width-default) solid var(--ob-color-border-subtle);
 }
 
-.dateField {
+/* 공개 예약: 날짜와 시간을 나란히(좁으면 아래로) */
+.dateRow {
   display: flex;
-  flex-direction: column;
-  gap: var(--ob-input-label-gap);
+  flex-wrap: wrap;
+  gap: var(--ob-space-sm);
 }
 
-.dateLabel {
-  color: var(--ob-input-label-fg);
-  font-size: var(--ob-input-label-type-font-size);
-  font-weight: var(--ob-input-label-type-font-weight);
-  line-height: var(--ob-input-label-type-line-height);
-}
-
-.dateInput {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: var(--ob-input-size-md-height);
-  padding: 0 var(--ob-input-padding-x);
-  border: var(--ob-border-width-default) solid var(--ob-input-default-border);
-  border-radius: var(--ob-input-size-md-radius);
-  background: var(--ob-input-default-bg);
-  color: var(--ob-input-default-fg);
-  font-family: var(--ob-input-value-type-font-family);
-  font-size: var(--ob-input-value-type-font-size);
-}
-
-.dateInput:hover {
-  border-color: var(--ob-input-default-border-hover);
-}
-
-.dateInput:focus-visible {
-  outline: none;
-  border-color: var(--ob-input-default-border-focus);
-  box-shadow: 0 0 0 var(--ob-focus-ring-width) var(--ob-color-border-focus);
+.dateCell {
+  flex: 1 1 10rem;
+  min-width: 0;
 }
