@@ -141,10 +141,11 @@
 
 
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ob-space-md);
-  margin-top: var(--ob-space-2xs);
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--ob-space-xs);
+  margin-top: var(--ob-space-xs);
 }
 
 .empty {

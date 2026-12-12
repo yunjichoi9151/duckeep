@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { useSeoulToday } from "@/lib/use-seoul-today";
 import Link from "next/link";
 import { APIProvider, AdvancedMarker, Map, Pin, useMap } from "@vis.gl/react-google-maps";
-import { Badge, Switch, Tabs, Tag, TagGroup, TextButton } from "@otbon/react";
+import { Badge, Button, Switch, Tabs, Tag, TagGroup } from "@otbon/react";
 import { formatDay, periodStatus, PLACE_KIND_LABEL } from "@duckeep/shared";
 import type { MapList, MapPlace } from "@/lib/content";
 import { ChevronRightIcon, ExternalIcon, MapPinIcon } from "@/components/icons";
@@ -45,6 +45,14 @@ export function PlaceMap({ places, lists }: { places: MapPlace[]; lists: MapList
   const [hideEnded, setHideEnded] = useState(true);
   const [selected, setSelected] = useState<number | null>(null);
   const cardRefs = useRef(new globalThis.Map<number, HTMLLIElement>());
+  const mapRef = useRef<HTMLDivElement>(null);
+
+  // 카드의 "위치 보기": 위 지도에서 그 핀을 고르고, 지도가 보이게 올린다
+  const showOnMap = (id: number) => {
+    setSelected(id);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    mapRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+  };
 
   const visible = useMemo(
     () =>
@@ -106,7 +114,7 @@ export function PlaceMap({ places, lists }: { places: MapPlace[]; lists: MapList
       ) : null}
 
       {showMap ? (
-        <div className={styles.map}>
+        <div className={styles.map} ref={mapRef}>
           {region === "kr" ? (
             <NaverPinMap places={pinned} selected={selected} onSelect={select} />
           ) : (
@@ -161,21 +169,22 @@ export function PlaceMap({ places, lists }: { places: MapPlace[]; lists: MapList
                     ))}
                   </ul>
                 ) : null}
+                {/* 이 페이지 지도에서 보기(채운 버튼) / 지도 앱으로 길찾기(테두리 버튼). 글자만으로 뜻이 갈리게 한다 */}
                 <div className={styles.actions}>
+                  {showMap && p.lat != null ? (
+                    <Button variant="secondary" size="sm" iconStart={<MapPinIcon />} onPress={() => showOnMap(p.id)} isFullWidth>
+                      위치 보기
+                    </Button>
+                  ) : null}
                   {p.naverUrl ? (
-                    <TextButton href={p.naverUrl} isExternal size="sm" iconEnd={<ExternalIcon />}>
-                      네이버지도
-                    </TextButton>
+                    <Button href={p.naverUrl} isExternal variant="outline" size="sm" iconEnd={<ExternalIcon />} isFullWidth>
+                      네이버지도로 길찾기
+                    </Button>
                   ) : null}
                   {p.googleUrl ? (
-                    <TextButton href={p.googleUrl} isExternal size="sm" iconEnd={<ExternalIcon />}>
-                      구글맵
-                    </TextButton>
-                  ) : null}
-                  {showMap && p.lat != null ? (
-                    <TextButton variant="neutral" size="sm" iconStart={<MapPinIcon />} onPress={() => setSelected(p.id)}>
-                      지도에서 보기
-                    </TextButton>
+                    <Button href={p.googleUrl} isExternal variant="outline" size="sm" iconEnd={<ExternalIcon />} isFullWidth>
+                      구글맵으로 길찾기
+                    </Button>
                   ) : null}
                 </div>
               </li>
