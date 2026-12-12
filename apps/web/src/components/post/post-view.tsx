@@ -107,7 +107,12 @@ type LinkContext = { postId: number; isPreview: boolean };
 function ItemBlock({ item, link }: { item: ItemView; link: LinkContext }) {
   switch (item.kind) {
     case "product":
-      return <ProductItem item={item} link={link} />;
+      return (
+        <>
+          <ProductItem item={item} link={link} />
+          <CopyList texts={item.copyTexts} />
+        </>
+      );
     case "link":
       return <LinkItem item={item} link={link} />;
     case "info":
@@ -115,6 +120,20 @@ function ItemBlock({ item, link }: { item: ItemView; link: LinkContext }) {
     case "place":
       return <PlaceItem item={item} />;
   }
+}
+
+/** 복사용 문구(일본어 검색어 등). 정보 아이템 안, 또는 굿즈 상자 바로 아래에 둔다.
+ *  굿즈 상자는 통째로 링크라서 그 밖에 둬야 눌러도 판매처로 넘어가지 않는다 */
+function CopyList({ texts }: { texts: string[] }) {
+  if (!texts.length) return null;
+  return (
+    <div className={styles.copyList}>
+      <span className={styles.sub}>눌러서 복사</span>
+      {texts.map((t) => (
+        <CopyChip key={t} text={t} />
+      ))}
+    </div>
+  );
 }
 
 function ItemBadges({ item }: { item: ItemView }) {
@@ -200,14 +219,7 @@ function InfoItem({ item }: { item: ItemView }) {
       ) : null}
       <h2 className={styles.infoTitle}>{item.title}</h2>
       {item.body ? <p className={styles.infoBody}>{item.body}</p> : null}
-      {item.copyTexts.length ? (
-        <div className={styles.copyList}>
-          <span className={styles.sub}>눌러서 복사</span>
-          {item.copyTexts.map((t) => (
-            <CopyChip key={t} text={t} />
-          ))}
-        </div>
-      ) : null}
+      <CopyList texts={item.copyTexts} />
       {item.note ? <p className={styles.note}>{item.note}</p> : null}
     </section>
   );

@@ -277,17 +277,19 @@ export function ItemForm({
         />
       ) : null}
 
-      {kind === "info" ? (
-        <>
-          <TextArea label="내용" name="body" defaultValue={item?.body ?? ""} minRows={4} maxLength={3000} />
-          <TextArea
-            label="복사용 문구"
-            name="copy_texts"
-            defaultValue={item?.copy_texts.join("\n") ?? ""}
-            minRows={2}
-            description="한 줄에 하나씩. 방문자가 누르면 복사돼요 (예: 일본어 검색어)"
-          />
-        </>
+      {kind === "info" ? <TextArea label="내용" name="body" defaultValue={item?.body ?? ""} minRows={4} maxLength={3000} /> : null}
+      {kind === "info" || kind === "product" ? (
+        <TextArea
+          label="복사용 문구"
+          name="copy_texts"
+          defaultValue={item?.copy_texts.join("\n") ?? ""}
+          minRows={2}
+          description={
+            kind === "product"
+              ? "한 줄에 하나씩. 굿즈 아래에 칩으로 보이고 누르면 복사돼요 (예: 일본어 상품명·검색어)"
+              : "한 줄에 하나씩. 방문자가 누르면 복사돼요 (예: 일본어 검색어)"
+          }
+        />
       ) : null}
 
       <TextArea label="한 줄 메모" name="note" defaultValue={item?.note ?? ""} maxLength={300} minRows={1} />

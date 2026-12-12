@@ -84,6 +84,12 @@
   gap: var(--ob-space-sm);
 }
 
+/* 굿즈 상자 아래에 복사 칩이 붙을 때 둘 사이를 띄운다 */
+.items > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-xs);
+}
 
 /* 누를 수 있는 아이템 카드 공통 */
 .pressable {

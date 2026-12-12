@@ -318,7 +318,7 @@ export async function saveItem(_prev: ActionState, fd: FormData): Promise<Action
     seller: kind === "info" || kind === "place" ? null : optionalText(fd, "seller", 40),
     body: kind === "info" ? text(fd, "body", 3000) : "",
     copy_texts:
-      kind === "info"
+      kind === "info" || kind === "product"
         ? text(fd, "copy_texts", 2000)
             .split("\n")
             .map((s) => s.trim())
