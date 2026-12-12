@@ -39,8 +39,8 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--ob-space-xs);
-  padding: var(--ob-space-lg);
+  gap: var(--ob-space-2xs);
+  padding: var(--ob-space-md) var(--ob-space-lg);
   border-radius: var(--ob-radius-card);
   background: var(--ob-color-bg-surface);
   box-shadow: var(--ob-elevation-1);
@@ -52,55 +52,86 @@
 }
 
 .ended .name,
-.ended .sub {
+.ended .meta,
+.ended .address {
   color: var(--ob-color-fg-tertiary);
 }
 
 .cardHead {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
+  justify-content: space-between;
   gap: var(--ob-space-sm);
 }
 
 .name {
   margin: 0;
-  font-size: var(--ob-type-title-sm-font-size);
-  font-weight: var(--ob-type-title-sm-font-weight);
-  line-height: var(--ob-type-title-sm-line-height);
+  min-width: 0;
+  font-size: var(--ob-type-title-xs-font-size);
+  font-weight: var(--ob-type-title-xs-font-weight);
+  line-height: var(--ob-type-title-xs-line-height);
 }
 
-.badges {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: var(--ob-space-xs);
-}
 
-.sub {
+/* 종류·기간: 이름 바로 아래 한 줄 */
+.meta {
   margin: 0;
   color: var(--ob-color-fg-secondary);
   font-size: var(--ob-type-body-sm-font-size);
   line-height: var(--ob-type-body-sm-line-height);
 }
 
+/* 주소: 길면 한 줄로 줄인다(자세한 건 지도 링크에서) */
+.address {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-body-xs-font-size);
+  line-height: var(--ob-type-body-xs-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .posts {
   list-style: none;
   margin: var(--ob-space-xs) 0 0;
-  padding: 0;
+  padding: var(--ob-space-xs) 0 0;
+  border-top: var(--ob-border-width-default) solid var(--ob-color-border-subtle);
   display: flex;
   flex-direction: column;
-  gap: var(--ob-space-2xs);
 }
 
+/* 소개한 게시물: 줄 전체가 링크, 오른쪽 화살표 */
 .postLink {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--ob-space-xs);
   min-height: var(--ob-size-touch-min);
   color: var(--ob-color-fg-default);
   font-size: var(--ob-type-body-sm-font-size);
-  text-decoration: underline;
-  text-underline-offset: var(--ob-space-2xs);
+  text-decoration: none;
+}
+
+.postLink > svg {
+  flex: none;
+  width: var(--ob-size-icon-sm);
+  height: var(--ob-size-icon-sm);
+  color: var(--ob-color-fg-tertiary);
+}
+
+@media (hover: hover) {
+  .postLink:hover .postTitle {
+    text-decoration: underline;
+    text-underline-offset: var(--ob-space-2xs);
+  }
+}
+
+.postTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .postLink:focus-visible {
@@ -108,15 +139,12 @@
   outline-offset: var(--ob-focus-ring-offset);
 }
 
-.postLabel {
-  color: var(--ob-color-fg-accent);
-  font-weight: var(--ob-type-label-md-font-weight);
-}
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--ob-space-md);
+  margin-top: var(--ob-space-2xs);
 }
 
 .empty {

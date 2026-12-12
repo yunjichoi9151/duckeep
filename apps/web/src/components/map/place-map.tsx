@@ -9,7 +9,7 @@ import { APIProvider, AdvancedMarker, Map, Pin, useMap } from "@vis.gl/react-goo
 import { Badge, Switch, Tabs, Tag, TagGroup, TextButton } from "@otbon/react";
 import { formatDay, periodStatus, PLACE_KIND_LABEL } from "@duckeep/shared";
 import type { MapList, MapPlace } from "@/lib/content";
-import { ExternalIcon, MapPinIcon } from "@/components/icons";
+import { ChevronRightIcon, ExternalIcon, MapPinIcon } from "@/components/icons";
 import { hasNaverMap, NaverPinMap } from "./naver-pin-map";
 import styles from "./place-map.module.css";
 
@@ -138,26 +138,24 @@ export function PlaceMap({ places, lists }: { places: MapPlace[]; lists: MapList
                 }}
                 className={`${styles.card} ${selected === p.id ? styles.selected : ""} ${status?.state === "ended" ? styles.ended : ""}`}
               >
+                {/* 이름과 상태 → 종류·기간 한 줄 → 주소 → 소개한 글. 나머지는 지도 링크로 넘긴다 */}
                 <div className={styles.cardHead}>
                   <h2 className={styles.name}>{p.name}</h2>
-                  <span className={styles.badges}>
-                    <Badge>{PLACE_KIND_LABEL[p.kind]}</Badge>
-                    {status ? (
-                      <Badge tone={status.state === "ongoing" ? "success" : status.state === "upcoming" ? "info" : "neutral"}>
-                        {status.label}
-                      </Badge>
-                    ) : null}
-                  </span>
+                  {status ? (
+                    <Badge tone={status.state === "ongoing" ? "success" : status.state === "upcoming" ? "info" : "neutral"}>
+                      {status.label.replace("진행 중 · ", "")}
+                    </Badge>
+                  ) : null}
                 </div>
-                {p.address ? <p className={styles.sub}>{p.address}</p> : null}
-                {period ? <p className={styles.sub}>{period}</p> : null}
+                <p className={styles.meta}>{[PLACE_KIND_LABEL[p.kind], period].filter(Boolean).join(" · ")}</p>
+                {p.address ? <p className={styles.address}>{p.address}</p> : null}
                 {p.posts.length ? (
                   <ul className={styles.posts} aria-label="소개한 게시물">
                     {p.posts.map((post) => (
                       <li key={post.id}>
                         <Link href={post.href} className={styles.postLink}>
-                          {post.label ? <span className={styles.postLabel}>{post.label}</span> : null}
-                          {post.title}
+                          <span className={styles.postTitle}>{post.title}</span>
+                          <ChevronRightIcon />
                         </Link>
                       </li>
                     ))}
