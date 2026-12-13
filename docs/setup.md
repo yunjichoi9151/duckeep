@@ -28,8 +28,8 @@ Authentication > **Sign In / Providers**
 - 카카오·Google 등 소셜 로그인은 쓰지 않으므로 꺼 둔다
 
 Authentication > **URL Configuration**
-- Site URL: 개발 중 `http://localhost:3000`, 배포 후 `https://duckeep.com`
-- Redirect URLs에 추가: `http://localhost:3000/**` (배포 후 `https://duckeep.com/**`도)
+- Site URL: 개발 중 `http://localhost:3000`, 배포 후 `https://www.duckeep.com`
+- Redirect URLs에 추가: `http://localhost:3000/**` (배포 후 `https://www.duckeep.com/**`, `https://duckeep.com/**`도)
   - 로그인 메일의 링크가 `/admin/auth/callback`으로 돌아오려면 이 주소가 허용돼야 한다
 
 메일 템플릿은 고치지 않는다. 기본 메일 서버를 쓰는 동안에는 템플릿이 잠겨 있고, 기본 "Sign in" 링크로 로그인한다.
@@ -56,13 +56,13 @@ where email = '운영자@이메일';
 - 네이버 지도(지도 페이지 "국내" 탭, 기본 탭)와 주소로 좌표 찾기: 키가 없으면 국내는 목록만 보인다. 넣는 법:
   1. 네이버 클라우드 플랫폼(ncloud.com)에 가입·로그인한다. 대표 계정 1개에 한해 지도 무료 이용량이 있다.
   2. 콘솔 > Services > AI·NAVER API(Application Service) > Maps > Application 등록.
-  3. 이름 `duckeep`, API 선택: **Dynamic Map**과 **Geocoding**, 서비스 환경 Web 서비스 URL: `http://localhost:3000`, `https://duckeep.com`.
+  3. 이름 `duckeep`, API 선택: **Dynamic Map**과 **Geocoding**, 서비스 환경 Web 서비스 URL: `http://localhost:3000`, `https://duckeep.com`, `https://www.duckeep.com`.
   4. 등록한 Application의 인증 정보에서 Client ID → `.env.local`의 `NEXT_PUBLIC_NAVER_MAP_KEY_ID`, Client Secret → `NAVER_MAP_KEY`(비밀, 서버 전용).
   5. 콘솔의 이용 한도 설정에서 일/월 상한을 걸어 둔다(무료 이용량 안으로).
 - 구글 지도(지도 페이지의 핀 지도): 키가 없으면 지도 없이 장소 목록만 보인다. 넣는 법:
   1. Google Cloud 콘솔에서 프로젝트를 만들고 결제 계정을 연결한다(월 무료 한도 안에서는 0원).
   2. API 및 서비스 > 라이브러리에서 **Maps JavaScript API**를 켠다.
-  3. 사용자 인증 정보 > API 키 만들기 → 키 제한: 애플리케이션 제한 "웹사이트"에 `http://localhost:3000/*`, `https://duckeep.com/*`, API 제한은 Maps JavaScript API만.
+  3. 사용자 인증 정보 > API 키 만들기 → 키 제한: 애플리케이션 제한 "웹사이트"에 `http://localhost:3000/*`, `https://duckeep.com/*`, `https://www.duckeep.com/*`, API 제한은 Maps JavaScript API만.
   4. Google Maps Platform > 지도 관리(Map Management)에서 JavaScript·벡터 지도 ID를 만든다.
   5. `.env.local`의 `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, `NEXT_PUBLIC_GOOGLE_MAP_ID`에 넣고 개발 서버를 다시 켠다. 배포할 때는 Vercel 환경 변수에도 넣는다.
 - 쿠팡 파트너스: 키가 없어도 파트너스 사이트에서 만든 링크(`link.coupang.com/a/…`)를 아이템 주소에 붙이면 수익이 잡힌다. 자동 변환·상품 찾기를 켜려면:
@@ -70,4 +70,4 @@ where email = '운영자@이메일';
   2. `.env.local`(배포 때는 Vercel 환경 변수)에 `COUPANG_ACCESS_KEY`, `COUPANG_SECRET_KEY`를 넣는다. 둘 다 비밀, 서버 전용이라 `NEXT_PUBLIC_`을 붙이지 않는다. 필요하면 `COUPANG_SUB_ID`도.
   3. 개발 서버를 다시 켜고 관리 > 프로필·시리즈에서 "API 연결됨"을 확인한다.
   4. 쿠팡은 호출이 많으면 키를 막을 수 있어서, 코드에서 한 시간에 20번까지만 부른다.
-- 배포: Vercel에 `apps/web`을 연결하고 환경 변수를 넣는다. 도메인 duckeep.com 연결.
+- 배포: Vercel에 `apps/web`을 연결하고 환경 변수를 넣는다. 도메인 www.duckeep.com 연결(duckeep.com은 www로 넘김).
