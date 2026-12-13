@@ -7,6 +7,7 @@
 | 2026-12-11 | Tag | 넓힌 누르는 영역이 지우기(X) 버튼 클릭을 가로챈다 | `globals.css`에서 X 버튼을 위로 올림 → 0.4.0으로 올리며 지움 | 0.4.0에서 고침 |
 | 2026-12-11 | Card(plain) | 제목이 메타 글자와 굵기가 같아 구분이 약하다 | `globals.css`에서 목록 카드 제목을 굵게 → 0.4.0으로 올리며 지우고 `CardTitle isStrong`으로 | 0.4.0에서 `CardTitle isStrong` 추가(글 카드 제목 semibold). 옷본 기본값은 상품 카드 기준이라 그대로 |
 | 2026-12-12 | Switch | 설명(description)이 없어도 설명 줄(2행)이 남아, 라벨이 위 줄 가운데에 서서 스위치보다 약 4px 높다 | `globals.css`에서 설명이 없을 때 한 줄 격자로(`grid-template-areas: "label track"`) | |
+| 2026-12-13 | TextField | `onSubmit`(Enter)가 Enter의 기본 동작(폼 제출)을 막지 않고 이벤트도 받지 않아 막을 방법이 없다. react-aria가 키 이벤트를 위로 올려 보내지 않아 감싼 요소의 `onKeyDown`도 불리지 않는다. 한글 입력 조합 중 Enter도 구분하지 않는다 | 태그 입력·쿠팡 상품 찾기에서 감싼 요소의 `onKeyDownCapture`로 Enter를 막고 직접 처리 | |
 
 ## 0.4.0으로 올리며 옷본 것으로 바꾼 것 (2026-12-12)
 

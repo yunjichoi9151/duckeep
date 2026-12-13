@@ -50,7 +50,8 @@ export function CoupangSearch({
       {/* 바깥이 아이템 폼이라 폼을 겹칠 수 없어서, Enter는 여기서 받아 찾기로 돌린다(폼 저장이 되지 않게) */}
       <div
         className={formStyles.rowEnd}
-        onKeyDown={(e) => {
+        // 캡처 단계에서 받는다(옷본 TextField가 키 이벤트를 위로 올려 보내지 않는다)
+        onKeyDownCapture={(e) => {
           if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") {
             e.preventDefault();
             if (keyword.trim().length >= 2) search();

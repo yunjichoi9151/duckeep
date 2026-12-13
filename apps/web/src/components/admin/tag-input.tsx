@@ -31,8 +31,10 @@ export function TagInput({ name, allTags, defaultTags }: { name: string; allTags
       <input type="hidden" name={name} value={JSON.stringify(tags)} />
       <div
         className={styles.rowEnd}
-        onKeyDown={(e) => {
-          if (e.key !== "Enter") return;
+        // 캡처 단계에서 받는다. 옷본 TextField(react-aria)는 키 이벤트가 위로 올라오지 않게 막고,
+        // Enter의 기본 동작(폼 저장)도 막지 않아서, 올라오는 단계(onKeyDown)로는 받을 수 없다
+        onKeyDownCapture={(e) => {
+          if (e.key !== "Enter" || (e.target as HTMLElement).tagName !== "INPUT") return;
           // 엔터는 언제나 막는다(안 막으면 게시물 폼이 저장된다). 한글을 치는 중에 누른 엔터는
           // 글자를 마저 붙이는 데 쓰이므로, 조합이 끝난 다음 입력칸에 남은 글자로 태그를 단다
           e.preventDefault();
