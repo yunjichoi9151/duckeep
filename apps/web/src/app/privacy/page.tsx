@@ -10,7 +10,7 @@ export default function PrivacyPage() {
     <PageShell>
       <article className={styles.article}>
         <h1>개인정보 처리방침</h1>
-        <p className={styles.updated}>최종 수정 2026년 12월 10일 · 정식 공개 전 초안</p>
+        <p className={styles.updated}>시행 2026년 12월 13일</p>
 
         <h2>1. 모으는 정보</h2>
         <p>Duckeep은 회원가입이 없어 이름·연락처 같은 개인정보를 받지 않습니다. 서비스를 고치는 데 쓰려고 아래 기록만 남깁니다.</p>
