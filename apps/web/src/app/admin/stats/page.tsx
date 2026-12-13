@@ -4,6 +4,7 @@ import { AdminShell } from "@/components/admin/admin-shell";
 import { requireAdmin } from "@/lib/admin";
 import { getStats } from "@/lib/admin-data";
 import adminStyles from "../admin.module.css";
+import { PeriodPicker } from "./period-picker";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "통계", robots: { index: false, follow: false } };
@@ -11,56 +12,115 @@ export const instant = false;
 
 const SOURCE_LABEL: Record<string, string> = { threads: "스레드", instagram: "인스타그램", direct: "직접 들어옴", other: "기타" };
 
-export default async function StatsPage() {
+const PAGE_LABEL: Record<string, string> = {
+  home: "홈",
+  map: "장소 지도",
+  post: "게시물",
+  series: "시리즈 목록",
+  search: "검색",
+  saved: "찜 목록",
+  tag: "태그",
+  other: "기타",
+};
+
+const PERIODS = [7, 30, 90];
+
+const percent = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);
+
+/** "2026-12-13" → "12.13" */
+const shortDate = (date: string) => date.slice(5).replace("-", ".");
+
+export default async function StatsPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
   await requireAdmin();
-  const stats = await getStats(30);
-  const totalViews = stats.totals.view;
+  const asked = Number((await searchParams).days);
+  const stats = await getStats(PERIODS.includes(asked) ? asked : 30);
+  const sourceTotal = stats.sources.reduce((sum, s) => sum + s.count, 0);
+  const landingTotal = stats.landings.reduce((sum, l) => sum + l.count, 0);
+  const dailyMax = Math.max(1, ...stats.daily.map((d) => d.visits));
 
   return (
     <AdminShell title="통계" back={{ href: "/admin", label: "관리" }}>
       {!stats.recording ? (
         <p className={styles.warn} role="note">
-          지금은 기록이 쌓이지 않고 있어요. <code>.env.local</code>에 <code>SUPABASE_SECRET_KEY</code>를 넣고 개발 서버를 다시 켜 주세요
-          (docs/setup.md 참고).
+          이 서버에서는 기록을 남기지 않아요. 실제 사이트(운영 배포)에서만 기록하고, 개발 서버·미리보기 배포·로그인한 운영자의 방문은 세지 않아요.
         </p>
       ) : null}
-      <p className={styles.caption}>최근 {stats.days}일</p>
+      <div className={styles.periodRow}>
+        <p className={styles.caption}>최근 {stats.days}일 · 운영자 방문 제외</p>
+        <PeriodPicker days={stats.days} />
+      </div>
 
       <ul className={adminStyles.stats} aria-label="합계">
-        <li className={adminStyles.stat}>
-          <span className={adminStyles.statValue}>{stats.totals.view}</span>
-          <span className={adminStyles.statLabel}>게시물 방문</span>
-        </li>
-        <li className={adminStyles.stat}>
-          <span className={adminStyles.statValue}>{stats.totals.click}</span>
-          <span className={adminStyles.statLabel}>링크 클릭</span>
-        </li>
-        <li className={adminStyles.stat}>
-          <span className={adminStyles.statValue}>{stats.totals.search}</span>
-          <span className={adminStyles.statLabel}>검색</span>
-        </li>
+        {(
+          [
+            ["visit", "방문"],
+            ["view", "게시물 조회"],
+            ["click", "링크 클릭"],
+            ["route", "길찾기"],
+            ["search", "검색"],
+          ] as const
+        ).map(([key, label]) => (
+          <li key={key} className={adminStyles.stat}>
+            <span className={adminStyles.statValue}>{stats.totals[key]}</span>
+            <span className={adminStyles.statLabel}>{label}</span>
+          </li>
+        ))}
       </ul>
+      <p className={styles.caption}>
+        방문은 브라우저 탭마다 한 번 세요. 같은 사람이 다른 날이나 다른 탭으로 다시 오면 또 세므로 &lsquo;방문한 사람 수&rsquo;보다 조금 많아요.
+      </p>
+
+      <section className={styles.section} aria-labelledby="daily-title">
+        <h2 id="daily-title" className={adminStyles.sectionTitle}>
+          날짜별 방문
+        </h2>
+        {stats.totals.visit ? (
+          <>
+            <ol className={styles.daily}>
+              {stats.daily.map((d) => (
+                <li key={d.date} className={styles.day} aria-label={`${shortDate(d.date)} 방문 ${d.visits} · 게시물 조회 ${d.views}`}>
+                  <span className={styles.dayBar} style={{ height: `${(d.visits / dailyMax) * 100}%` }} title={`${shortDate(d.date)} 방문 ${d.visits}`} />
+                </li>
+              ))}
+            </ol>
+            <div className={styles.dailyAxis} aria-hidden="true">
+              <span>{shortDate(stats.daily[0].date)}</span>
+              <span>가장 많은 날 {dailyMax}</span>
+              <span>{shortDate(stats.daily[stats.daily.length - 1].date)}</span>
+            </div>
+          </>
+        ) : (
+          <p className={styles.empty}>방문 기록은 2026년 12월 13일 업데이트부터 쌓여요.</p>
+        )}
+      </section>
 
       <section className={styles.section} aria-labelledby="source-title">
         <h2 id="source-title" className={adminStyles.sectionTitle}>
           어디서 들어왔나요
         </h2>
+        {stats.sourceBasis === "view" && stats.sources.length ? (
+          <p className={styles.caption}>아직 방문 기록이 없어 게시물 조회 기준으로 보여 줘요.</p>
+        ) : null}
         {stats.sources.length ? (
           <ul className={styles.bars}>
-            {stats.sources.map((s) => {
-              const pct = totalViews ? Math.round((s.count / totalViews) * 100) : 0;
-              return (
-                <li key={s.source} className={styles.barRow}>
-                  <span className={styles.barLabel}>{SOURCE_LABEL[s.source] ?? s.source}</span>
-                  <span className={styles.barTrack} aria-hidden="true">
-                    <span className={styles.barFill} style={{ width: `${pct}%` }} />
-                  </span>
-                  <span className={styles.barValue}>
-                    {s.count} ({pct}%)
-                  </span>
-                </li>
-              );
-            })}
+            {stats.sources.map((s) => (
+              <BarRow key={s.source} label={SOURCE_LABEL[s.source] ?? s.source} count={s.count} total={sourceTotal} />
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.empty}>아직 기록이 없어요.</p>
+        )}
+      </section>
+
+      <section className={styles.section} aria-labelledby="landing-title">
+        <h2 id="landing-title" className={adminStyles.sectionTitle}>
+          처음 본 화면
+        </h2>
+        {stats.landings.length ? (
+          <ul className={styles.bars}>
+            {stats.landings.map((l) => (
+              <BarRow key={l.page} label={PAGE_LABEL[l.page] ?? l.page} count={l.count} total={landingTotal} />
+            ))}
           </ul>
         ) : (
           <p className={styles.empty}>아직 기록이 없어요.</p>
@@ -69,17 +129,22 @@ export default async function StatsPage() {
 
       <section className={styles.section} aria-labelledby="posts-title">
         <h2 id="posts-title" className={adminStyles.sectionTitle}>
-          게시물별 방문·클릭
+          게시물별 조회·클릭
         </h2>
         {stats.posts.length ? (
-          <List aria-label="게시물별 방문·클릭">
+          <List aria-label="게시물별 조회·클릭">
             {stats.posts.map((p) => (
               <ListItem
                 key={p.id}
                 href={`/admin/posts/${p.id}`}
                 title={p.title}
                 description={p.label}
-                end={<span className={styles.metric}>방문 {p.views} · 클릭 {p.clicks}</span>}
+                end={
+                  <span className={styles.metric}>
+                    조회 {p.views} · 클릭 {p.clicks}
+                    {p.views ? ` (${percent(p.clicks, p.views)}%)` : ""}
+                  </span>
+                }
               />
             ))}
           </List>
@@ -96,6 +161,21 @@ export default async function StatsPage() {
           <List aria-label="많이 누른 링크">
             {stats.items.map((i) => (
               <ListItem key={i.id} title={i.title} description={i.postTitle} end={<span className={styles.metric}>{i.clicks}회</span>} />
+            ))}
+          </List>
+        ) : (
+          <p className={styles.empty}>아직 기록이 없어요.</p>
+        )}
+      </section>
+
+      <section className={styles.section} aria-labelledby="places-title">
+        <h2 id="places-title" className={adminStyles.sectionTitle}>
+          많이 누른 길찾기
+        </h2>
+        {stats.places.length ? (
+          <List aria-label="많이 누른 길찾기">
+            {stats.places.map((p) => (
+              <ListItem key={p.id} title={p.name} end={<span className={styles.metric}>{p.routes}회</span>} />
             ))}
           </List>
         ) : (
@@ -127,5 +207,20 @@ export default async function StatsPage() {
         )}
       </section>
     </AdminShell>
+  );
+}
+
+function BarRow({ label, count, total }: { label: string; count: number; total: number }) {
+  const pct = percent(count, total);
+  return (
+    <li className={styles.barRow}>
+      <span className={styles.barLabel}>{label}</span>
+      <span className={styles.barTrack} aria-hidden="true">
+        <span className={styles.barFill} style={{ width: `${pct}%` }} />
+      </span>
+      <span className={styles.barValue}>
+        {count} ({pct}%)
+      </span>
+    </li>
   );
 }

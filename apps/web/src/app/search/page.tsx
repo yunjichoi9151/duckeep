@@ -6,7 +6,7 @@ import { PageShell } from "@/components/page-shell";
 import { PostList } from "@/components/post-list";
 import { SearchForm } from "@/components/search-form";
 import { searchContent } from "@/lib/content";
-import { logEvent } from "@/lib/events";
+import { isOwnerRequest, logEvent } from "@/lib/events";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "검색", robots: { index: false, follow: true } };
@@ -33,7 +33,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
   if (q) {
     // 기록은 요청마다 한 번씩. 미리 만들어 두는 화면에 섞이지 않게 요청 시점으로 미룬다.
     await connection();
-    after(() => logEvent({ kind: "search", query: q, result_count: total, source: "other" }));
+    if (!(await isOwnerRequest())) after(() => logEvent({ kind: "search", query: q, result_count: total, source: "other" }));
   }
 
   return (

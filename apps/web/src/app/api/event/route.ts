@@ -1,11 +1,21 @@
-// 방문·클릭 기록. 게시물 페이지의 브라우저 코드(track.ts)가 보낸다.
-// 받는 값은 게시물·아이템 번호와 유입 경로뿐이고, IP·기기 정보는 저장하지 않는다.
+// 방문·클릭 기록. 브라우저 코드(components/post/track.ts)가 보낸다.
+// 받는 값은 게시물·아이템·장소 번호, 처음 본 화면 종류, 유입 경로뿐이고 IP·기기 정보는 저장하지 않는다.
 import { after } from "next/server";
-import type { EventSource } from "@duckeep/shared";
-import { logEvent } from "@/lib/events";
+import { EVENT_PAGES, type EventPage, type EventSource, type TablesInsert } from "@duckeep/shared";
+import { isOwnerRequest, logEvent } from "@/lib/events";
 
 const SOURCES: EventSource[] = ["threads", "instagram", "direct", "other"];
 const isId = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v > 0;
+const isPage = (v: unknown): v is EventPage => EVENT_PAGES.includes(v as EventPage);
+
+function toEvent(body: Record<string, unknown>, source: EventSource): TablesInsert<"events"> | null {
+  const { kind, postId, itemId, placeId, page } = body;
+  if (kind === "view" && isId(postId)) return { kind, post_id: postId, source };
+  if (kind === "click" && isId(postId) && isId(itemId)) return { kind, post_id: postId, item_id: itemId, source };
+  if (kind === "visit" && isPage(page)) return { kind, page, source };
+  if (kind === "route" && isId(placeId)) return { kind, place_id: placeId, source };
+  return null;
+}
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -14,13 +24,12 @@ export async function POST(request: Request) {
   } catch {
     return new Response(null, { status: 400 });
   }
-  const { kind, postId, itemId, source } = (body ?? {}) as Record<string, unknown>;
-  if ((kind !== "view" && kind !== "click") || !isId(postId) || (kind === "click" && !isId(itemId))) {
-    return new Response(null, { status: 400 });
-  }
-  const safeSource = SOURCES.includes(source as EventSource) ? (source as EventSource) : "other";
-  after(() =>
-    logEvent({ kind, post_id: postId, item_id: kind === "click" ? (itemId as number) : null, source: safeSource }),
-  );
+  const data = (body ?? {}) as Record<string, unknown>;
+  const source = SOURCES.includes(data.source as EventSource) ? (data.source as EventSource) : "other";
+  const event = toEvent(data, source);
+  if (!event) return new Response(null, { status: 400 });
+  // 운영자 자신의 방문은 세지 않는다
+  if (await isOwnerRequest()) return new Response(null, { status: 204 });
+  after(() => logEvent(event));
   return new Response(null, { status: 204 });
 }

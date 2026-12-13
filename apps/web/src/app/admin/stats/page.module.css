@@ -67,3 +67,45 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+.periodRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-sm);
+}
+
+/* 날짜별 방문 막대. 기간이 길면 막대가 가늘어진다 */
+.daily {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: calc(var(--ob-space-3xl) * 2);
+  border-bottom: 1px solid var(--ob-color-border-default);
+}
+
+.day {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.dayBar {
+  display: block;
+  width: 100%;
+  min-height: 1px;
+  border-radius: 2px 2px 0 0;
+  background: var(--ob-color-bg-accent);
+}
+
+.dailyAxis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-caption-font-size);
+  font-variant-numeric: tabular-nums;
+}

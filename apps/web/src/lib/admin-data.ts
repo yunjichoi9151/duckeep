@@ -2,6 +2,7 @@
 // 캐시하지 않는다. 고친 내용이 바로 보여야 한다.
 import "server-only";
 import { isCoupangPartnersUrl, isCoupangUrl, type Tables } from "@duckeep/shared";
+import { isRecording } from "@/lib/events";
 import { createClient } from "@/lib/supabase/server";
 import { mediaUrl } from "@/lib/supabase/public";
 import { viewStatus, type ViewStatus } from "@/app/admin/posts/status";
@@ -110,40 +111,68 @@ export async function listMapLists(): Promise<(Tables<"map_lists"> & { placeCoun
 
 export type Stats = {
   days: number;
-  totals: { view: number; click: number; search: number };
+  totals: { visit: number; view: number; click: number; route: number; search: number };
+  /** 유입 경로. 방문 기록이 생기기 전 기간이면 게시물 조회 기준으로 센다(basis) */
   sources: { source: string; count: number }[];
+  sourceBasis: "visit" | "view";
+  /** 처음 본 화면 */
+  landings: { page: string; count: number }[];
+  /** 날짜별(서울 기준) 방문·조회. 오래된 날부터 */
+  daily: { date: string; visits: number; views: number }[];
   posts: { id: number; title: string; label: string; views: number; clicks: number }[];
   items: { id: number; title: string; postTitle: string; clicks: number }[];
+  places: { id: number; name: string; routes: number }[];
   searches: { query: string; count: number; zero: boolean }[];
+  /** 지금 이 서버가 기록을 남기는지(운영 배포에서만 남긴다) */
   recording: boolean;
 };
 
-/** 최근 며칠의 방문·클릭·검색 기록을 모아 센다. 운영자 한 명 규모라 코드에서 직접 센다 */
+const seoulDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" });
+
+const bump = <K,>(map: Map<K, number>, key: K) => map.set(key, (map.get(key) ?? 0) + 1);
+const ranked = <K,>(map: Map<K, number>) => [...map.entries()].sort((a, b) => b[1] - a[1]);
+
+/** 최근 며칠의 방문·조회·클릭·길찾기·검색 기록을 모아 센다. 운영자 한 명 규모라 코드에서 직접 센다 */
 export async function getStats(days = 30): Promise<Stats> {
   const supabase = await createClient();
-  const since = new Date(Date.now() - days * 86400000).toISOString();
+  const now = Date.now();
+  const since = new Date(now - days * 86400000).toISOString();
   const { data: events } = await supabase
     .from("events")
-    .select("kind, post_id, item_id, query, result_count, source")
+    .select("kind, post_id, item_id, place_id, page, query, result_count, source, created_at")
     .gte("created_at", since)
+    .order("created_at")
     .limit(50000);
   const list = events ?? [];
 
-  const totals = { view: 0, click: 0, search: 0 };
-  const sources = new Map<string, number>();
+  const totals = { visit: 0, view: 0, click: 0, route: 0, search: 0 };
+  const visitSources = new Map<string, number>();
+  const viewSources = new Map<string, number>();
+  const landings = new Map<string, number>();
+  const dailyVisits = new Map<string, number>();
+  const dailyViews = new Map<string, number>();
   const postViews = new Map<number, number>();
   const postClicks = new Map<number, number>();
   const itemClicks = new Map<number, number>();
+  const placeRoutes = new Map<number, number>();
   const searches = new Map<string, { count: number; zero: boolean }>();
 
   for (const e of list) {
     totals[e.kind] += 1;
-    if (e.kind === "view") {
-      sources.set(e.source, (sources.get(e.source) ?? 0) + 1);
-      if (e.post_id) postViews.set(e.post_id, (postViews.get(e.post_id) ?? 0) + 1);
+    const day = seoulDay.format(new Date(e.created_at));
+    if (e.kind === "visit") {
+      bump(visitSources, e.source);
+      bump(landings, e.page ?? "other");
+      bump(dailyVisits, day);
+    } else if (e.kind === "view") {
+      bump(viewSources, e.source);
+      bump(dailyViews, day);
+      if (e.post_id) bump(postViews, e.post_id);
     } else if (e.kind === "click") {
-      if (e.post_id) postClicks.set(e.post_id, (postClicks.get(e.post_id) ?? 0) + 1);
-      if (e.item_id) itemClicks.set(e.item_id, (itemClicks.get(e.item_id) ?? 0) + 1);
+      if (e.post_id) bump(postClicks, e.post_id);
+      if (e.item_id) bump(itemClicks, e.item_id);
+    } else if (e.kind === "route") {
+      if (e.place_id) bump(placeRoutes, e.place_id);
     } else if (e.query) {
       const q = e.query.trim().toLowerCase();
       const prev = searches.get(q) ?? { count: 0, zero: false };
@@ -151,13 +180,19 @@ export async function getStats(days = 30): Promise<Stats> {
     }
   }
 
+  const daily: Stats["daily"] = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const date = seoulDay.format(new Date(now - i * 86400000));
+    daily.push({ date, visits: dailyVisits.get(date) ?? 0, views: dailyViews.get(date) ?? 0 });
+  }
+
   const postIds = [...new Set([...postViews.keys(), ...postClicks.keys()])];
   const itemIds = [...itemClicks.keys()];
-  const [postsRes, itemsRes] = await Promise.all([
-    postIds.length
-      ? supabase.from("posts").select("id, number, slug, title, series(name, number_format)").in("id", postIds)
-      : Promise.resolve({ data: [] }),
+  const placeIds = [...placeRoutes.keys()];
+  const [postsRes, itemsRes, placesRes] = await Promise.all([
+    postIds.length ? supabase.from("posts").select("id, title, series(name)").in("id", postIds) : Promise.resolve({ data: [] }),
     itemIds.length ? supabase.from("items").select("id, title, posts(title)").in("id", itemIds) : Promise.resolve({ data: [] }),
+    placeIds.length ? supabase.from("places").select("id, name").in("id", placeIds) : Promise.resolve({ data: [] }),
   ]);
 
   const posts = (postsRes.data ?? [])
@@ -176,17 +211,27 @@ export async function getStats(days = 30): Promise<Stats> {
     .sort((a, b) => b.clicks - a.clicks)
     .slice(0, 20);
 
+  const places = (placesRes.data ?? [])
+    .map((p) => ({ id: p.id, name: p.name, routes: placeRoutes.get(p.id) ?? 0 }))
+    .sort((a, b) => b.routes - a.routes)
+    .slice(0, 20);
+
+  const sourceBasis = totals.visit > 0 ? "visit" : "view";
   return {
     days,
     totals,
-    sources: [...sources.entries()].map(([source, count]) => ({ source, count })).sort((a, b) => b.count - a.count),
+    sources: ranked(sourceBasis === "visit" ? visitSources : viewSources).map(([source, count]) => ({ source, count })),
+    sourceBasis,
+    landings: ranked(landings).map(([page, count]) => ({ page, count })),
+    daily,
     posts,
     items,
+    places,
     searches: [...searches.entries()]
       .map(([query, v]) => ({ query, ...v }))
       .sort((a, b) => Number(b.zero) - Number(a.zero) || b.count - a.count)
       .slice(0, 30),
-    recording: !!process.env.SUPABASE_SECRET_KEY,
+    recording: isRecording(),
   };
 }
 

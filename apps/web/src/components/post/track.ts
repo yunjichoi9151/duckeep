@@ -1,9 +1,10 @@
 "use client";
 
-// 방문·클릭 기록 보내기. 페이지를 떠나는 순간에도 빠지지 않도록 sendBeacon을 먼저 쓴다.
-import { detectSource, type EventSource } from "@duckeep/shared";
+// 방문·조회·클릭·길찾기 기록 보내기. 페이지를 떠나는 순간에도 빠지지 않도록 sendBeacon을 먼저 쓴다.
+import { detectSource, pageKind, type EventPage, type EventSource } from "@duckeep/shared";
 
 const KEY = "duckeep:source";
+const VISITED = "duckeep:visited";
 
 /**
  * 처음 들어온 화면에서 유입 경로(utm_source·referrer)를 읽어 이 탭에만 기억해 둔다.
@@ -14,11 +15,18 @@ const KEY = "duckeep:source";
 export function rememberSource() {
   const url = new URL(window.location.href);
   const utm = url.searchParams.get("utm_source");
+  let firstInTab = false;
   try {
     if (!sessionStorage.getItem(KEY)) sessionStorage.setItem(KEY, detectSource(utm, document.referrer || null));
+    if (!sessionStorage.getItem(VISITED)) {
+      sessionStorage.setItem(VISITED, "1");
+      firstInTab = true;
+    }
   } catch {
-    // 저장소를 못 쓰는 브라우저면 그때그때 읽는다
+    // 저장소를 못 쓰는 브라우저면 유입 경로는 그때그때 읽고, 방문은 여러 번 셀 수 있어 세지 않는다
   }
+  // 방문은 탭마다 한 번만 센다(같은 사람이 다른 탭이나 다음 날 다시 오면 또 센다). 관리 화면은 세지 않는다
+  if (firstInTab && !url.pathname.startsWith("/admin")) track({ kind: "visit", page: pageKind(url.pathname) });
   if (utm !== null) {
     url.searchParams.delete("utm_source");
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
@@ -36,7 +44,13 @@ function currentSource(): EventSource {
   return detectSource(utm, document.referrer || null);
 }
 
-export function track(event: { kind: "view" | "click"; postId: number; itemId?: number }) {
+type TrackEvent =
+  | { kind: "view"; postId: number }
+  | { kind: "click"; postId: number; itemId: number }
+  | { kind: "visit"; page: EventPage }
+  | { kind: "route"; placeId: number };
+
+export function track(event: TrackEvent) {
   const body = JSON.stringify({ ...event, source: currentSource() });
   if (!navigator.sendBeacon?.("/api/event", new Blob([body], { type: "application/json" }))) {
     void fetch("/api/event", { method: "POST", body, headers: { "content-type": "application/json" }, keepalive: true });

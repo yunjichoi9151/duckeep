@@ -13,6 +13,25 @@ export function postPath(seriesSlug: string, post: { number: number | null; slug
 
 export type EventSource = "threads" | "instagram" | "direct" | "other";
 
+/** 방문 기록의 "처음 본 화면" 종류. DB events.page의 check 제약과 같은 목록 */
+export const EVENT_PAGES = ["home", "map", "post", "series", "search", "saved", "tag", "other"] as const;
+export type EventPage = (typeof EVENT_PAGES)[number];
+
+/** 주소 경로 → 화면 종류. 게시물은 /시리즈/번호 두 칸, 시리즈 목록은 한 칸이다 */
+export function pageKind(pathname: string): EventPage {
+  const parts = pathname.split("/").filter(Boolean);
+  if (parts.length === 0) return "home";
+  const [first] = parts;
+  if (first === "map") return "map";
+  if (first === "search") return "search";
+  if (first === "saved") return "saved";
+  if (first === "tag") return "tag";
+  if (["admin", "contact", "privacy", "api"].includes(first)) return "other";
+  if (parts.length === 1) return "series";
+  if (parts.length === 2) return "post";
+  return "other";
+}
+
 /** 어디서 들어왔는지. utm_source를 먼저 보고, 없으면 Referer 주소의 도메인을 본다 */
 export function detectSource(utmSource: string | null | undefined, referer: string | null | undefined): EventSource {
   const s = (utmSource ?? "").toLowerCase();

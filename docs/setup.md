@@ -11,7 +11,7 @@
 cp apps/web/.env.example apps/web/.env.local
 ```
 
-URL과 공개 키는 채워져 있다. `SUPABASE_SECRET_KEY`는 방문·클릭·검색 기록(통계)에 쓴다. 비어 있으면 기록만 건너뛰고 나머지는 그대로 동작한다.
+URL과 공개 키는 채워져 있다. `SUPABASE_SECRET_KEY`는 방문·클릭·길찾기·검색 기록(통계)에 쓴다. 기록은 운영 배포(`VERCEL_ENV=production`)에서만 남기므로 개발 서버와 미리보기 배포, 로그인한 운영자의 방문은 통계에 섞이지 않는다.
 
 시크릿 키 넣는 법:
 1. Supabase 대시보드(`duckeep-app`) > Project Settings > **API Keys**

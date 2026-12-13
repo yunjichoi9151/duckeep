@@ -20,6 +20,8 @@ export type Database = {
           id: number
           item_id: number | null
           kind: Database["public"]["Enums"]["event_kind"]
+          page: string | null
+          place_id: number | null
           post_id: number | null
           query: string | null
           result_count: number | null
@@ -31,6 +33,8 @@ export type Database = {
           id?: never
           item_id?: number | null
           kind: Database["public"]["Enums"]["event_kind"]
+          page?: string | null
+          place_id?: number | null
           post_id?: number | null
           query?: string | null
           result_count?: number | null
@@ -41,6 +45,8 @@ export type Database = {
           id?: never
           item_id?: number | null
           kind?: Database["public"]["Enums"]["event_kind"]
+          page?: string | null
+          place_id?: number | null
           post_id?: number | null
           query?: string | null
           result_count?: number | null
@@ -52,6 +58,13 @@ export type Database = {
             columns: ["item_id"]
             isOneToOne: false
             referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "places"
             referencedColumns: ["id"]
           },
           {
@@ -490,7 +503,7 @@ export type Database = {
     }
     Enums: {
       disclosure: "none" | "affiliate" | "sponsored"
-      event_kind: "view" | "click" | "search"
+      event_kind: "view" | "click" | "search" | "visit" | "route"
       event_source: "threads" | "instagram" | "direct" | "other"
       item_kind: "product" | "place" | "link" | "info"
       item_status: "active" | "sold_out" | "ended"
@@ -625,7 +638,7 @@ export const Constants = {
   public: {
     Enums: {
       disclosure: ["none", "affiliate", "sponsored"],
-      event_kind: ["view", "click", "search"],
+      event_kind: ["view", "click", "search", "visit", "route"],
       event_source: ["threads", "instagram", "direct", "other"],
       item_kind: ["product", "place", "link", "info"],
       item_status: ["active", "sold_out", "ended"],

@@ -11,6 +11,7 @@ import { formatDay, periodStatus, PLACE_KIND_LABEL } from "@duckeep/shared";
 import type { MapList, MapPlace } from "@/lib/content";
 import { ChevronRightIcon, ExternalIcon, MapPinIcon } from "@/components/icons";
 import { hasNaverMap, NaverPinMap } from "./naver-pin-map";
+import { track } from "@/components/post/track";
 import styles from "./place-map.module.css";
 
 const API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? "";
@@ -177,12 +178,20 @@ export function PlaceMap({ places, lists }: { places: MapPlace[]; lists: MapList
                     </Button>
                   ) : null}
                   {p.naverUrl ? (
-                    <Button href={p.naverUrl} isExternal variant="outline" size="sm" iconEnd={<ExternalIcon />} isFullWidth>
+                    <Button
+                      href={p.naverUrl}
+                      isExternal
+                      onPress={() => track({ kind: "route", placeId: p.id })}
+                      variant="outline" size="sm" iconEnd={<ExternalIcon />} isFullWidth>
                       네이버지도로 길찾기
                     </Button>
                   ) : null}
                   {p.googleUrl ? (
-                    <Button href={p.googleUrl} isExternal variant="outline" size="sm" iconEnd={<ExternalIcon />} isFullWidth>
+                    <Button
+                      href={p.googleUrl}
+                      isExternal
+                      onPress={() => track({ kind: "route", placeId: p.id })}
+                      variant="outline" size="sm" iconEnd={<ExternalIcon />} isFullWidth>
                       구글맵으로 길찾기
                     </Button>
                   ) : null}
