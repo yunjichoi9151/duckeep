@@ -12,6 +12,7 @@ import { SaveButton } from "./save-button";
 import { ShareButton } from "./share-button";
 import { PeriodBadge } from "./period-badge";
 import styles from "./post-view.module.css";
+import { keepNumbers } from "@/lib/text";
 
 type Props = {
   post: PostDetail;
@@ -41,7 +42,7 @@ export function PostView({ post, affiliateNotice, isPreview = false }: Props) {
           </Link>
           {post.publishedAt ? <span>{formatDay(toSeoulDate(post.publishedAt), true)}</span> : null}
         </p>
-        <h1 className={styles.title}>{post.title}</h1>
+        <h1 className={styles.title}>{keepNumbers(post.title)}</h1>
       </header>
 
       {/* 광고 안내. 제목 바로 아래, 접거나 흐리게 하지 않는다(공정위 지침). 해당하는 문구만 붙인다 */}

@@ -3,6 +3,7 @@
 import { Card, CardBody, CardMedia, CardTitle } from "@otbon/react";
 import type { PostCard } from "@/lib/content";
 import styles from "./post-list.module.css";
+import { keepNumbers } from "@/lib/text";
 
 export function PostList({ posts, label = "게시물" }: { posts: PostCard[]; label?: string }) {
   return (
@@ -13,7 +14,7 @@ export function PostList({ posts, label = "게시물" }: { posts: PostCard[]; la
           {p.thumbUrl ? <CardMedia src={p.thumbUrl} aspectRatio="1 / 1" /> : null}
           <CardBody>
             <CardTitle level={3} isStrong>
-              {p.title}
+              {keepNumbers(p.title)}
             </CardTitle>
           </CardBody>
         </Card>

@@ -6,6 +6,7 @@ import { ProfileCard } from "@/components/profile-card";
 import { NowOn } from "@/components/now-on";
 import { getLatestPosts, getMapData, getSeriesList, getSiteProfile } from "@/lib/content";
 import styles from "./page.module.css";
+import { keepNumbers } from "@/lib/text";
 
 // 홈(프로필 링크). 스레드·인스타 프로필에 거는 주소다.
 // 맨 위 프로필 → 검색 → 가장 최근 게시물 크게 → 그 전 게시물 목록
@@ -46,7 +47,7 @@ export default async function HomePage() {
                 <span className={styles.heroMeta}>
                   <Badge tone="accent">NEW</Badge>
                 </span>
-                <CardTitle level={3}>{latest.title}</CardTitle>
+                <CardTitle level={3}>{keepNumbers(latest.title)}</CardTitle>
                 {latest.summary ? <CardMeta>{latest.summary}</CardMeta> : null}
               </CardBody>
             </Card>
