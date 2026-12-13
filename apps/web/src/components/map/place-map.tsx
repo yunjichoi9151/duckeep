@@ -216,13 +216,14 @@ function PinMap({ places, selected, onSelect }: { places: MapPlace[]; selected: 
   // 보이는 장소가 바뀌면 모두 들어오게 맞춘다
   useEffect(() => {
     if (!map || !places.length) return;
-    if (places.length === 1) {
-      map.setCenter({ lat: places[0].lat!, lng: places[0].lng! });
+    const lats = places.map((p) => p.lat!);
+    const lngs = places.map((p) => p.lng!);
+    // 한 곳이거나 아주 가까이 모여 있으면(약 200m 안) 가운데에 두고 동네가 보이게(끝까지 확대되지 않게)
+    if (Math.max(...lats) - Math.min(...lats) < 0.002 && Math.max(...lngs) - Math.min(...lngs) < 0.002) {
+      map.setCenter({ lat: (Math.max(...lats) + Math.min(...lats)) / 2, lng: (Math.max(...lngs) + Math.min(...lngs)) / 2 });
       map.setZoom(15);
       return;
     }
-    const lats = places.map((p) => p.lat!);
-    const lngs = places.map((p) => p.lng!);
     map.fitBounds(
       { north: Math.max(...lats), south: Math.min(...lats), east: Math.max(...lngs), west: Math.min(...lngs) },
       40,

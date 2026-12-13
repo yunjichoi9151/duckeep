@@ -107,12 +107,15 @@ export function NaverPinMap({ places, selected, onSelect }: Props) {
       naver.maps.Event.addListener(marker, "click", () => onSelectRef.current(p.id));
       markers.current.set(p.id, marker);
     }
-    if (pinned.length === 1) {
-      map.setCenter(new naver.maps.LatLng(pinned[0].lat!, pinned[0].lng!));
+    const lats = pinned.map((p) => p.lat!);
+    const lngs = pinned.map((p) => p.lng!);
+    // 한 곳이거나 같은 건물처럼 아주 가까이 모여 있으면(약 200m 안) 한 곳처럼 가운데에 두고 동네가 보이게.
+    // 이때 모두 들어오게 맞추면 지도가 끝까지 확대된다
+    const close = pinned.length > 0 && Math.max(...lats) - Math.min(...lats) < 0.002 && Math.max(...lngs) - Math.min(...lngs) < 0.002;
+    if (close) {
+      map.setCenter(new naver.maps.LatLng((Math.max(...lats) + Math.min(...lats)) / 2, (Math.max(...lngs) + Math.min(...lngs)) / 2));
       map.setZoom(16);
     } else if (pinned.length > 1) {
-      const lats = pinned.map((p) => p.lat!);
-      const lngs = pinned.map((p) => p.lng!);
       map.fitBounds(
         new naver.maps.LatLngBounds(
           new naver.maps.LatLng(Math.min(...lats), Math.min(...lngs)),
