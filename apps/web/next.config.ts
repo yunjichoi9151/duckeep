@@ -5,6 +5,13 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@duckeep/shared"],
   cacheComponents: true,
   partialPrefetching: true,
+  // 프로필 소개란에 걸 짧은 주소. 들어온 경로를 utm_source로 붙여 홈으로 보낸다(주소창의 utm_source는 들어온 뒤 지운다)
+  async redirects() {
+    return [
+      { source: "/threads", destination: "/?utm_source=threads", permanent: false },
+      { source: "/insta", destination: "/?utm_source=instagram", permanent: false },
+    ];
+  },
   images: {
     // 사진은 Supabase Storage(공개 버킷)에서만 불러온다
     remotePatterns: [{ protocol: "https", hostname: "lukkomyxznkuqonsxbqm.supabase.co", pathname: "/storage/v1/object/public/**" }],

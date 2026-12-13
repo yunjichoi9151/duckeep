@@ -4,6 +4,7 @@ import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "../../otbon/dist/css/tokens.css";
 import "@otbon/react/styles.css";
 import "./globals.css";
+import { SourceKeeper } from "@/components/source-keeper";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
@@ -28,7 +29,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     // 기기의 다크 모드와 상관없이 늘 밝은 화면(옷본 토큰의 라이트 값)으로 보여 준다
     <html lang="ko" data-mode="light">
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          <SourceKeeper />
+          {children}
+        </Providers>
       </body>
     </html>
   );
