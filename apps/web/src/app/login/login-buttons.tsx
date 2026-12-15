@@ -1,0 +1,47 @@
+"use client";
+
+// 카카오·스레드 로그인 버튼. 각 서비스의 버튼 안내(색·로고)를 따르기 위해 옷본 Button 대신 직접 그린다.
+// 로그인이 끝나면 /auth/callback으로 돌아와 로그인 쿠키를 만든다.
+import { useState } from "react";
+import { toast } from "@otbon/react";
+import type { Provider } from "@supabase/supabase-js";
+import { createClient } from "@/lib/supabase/client";
+import { LOGIN_PROVIDERS, THREADS_PROVIDER } from "@/lib/login-config";
+import styles from "./page.module.css";
+
+export function LoginButtons({ next }: { next: string }) {
+  const [pending, setPending] = useState<string | null>(null);
+
+  async function signIn(provider: string) {
+    setPending(provider);
+    const { error } = await createClient().auth.signInWithOAuth({
+      provider: provider as Provider,
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+    });
+    if (error) {
+      setPending(null);
+      toast.show({ message: "로그인 화면을 열지 못했어요. 잠시 후 다시 시도해 주세요", icon: "error" });
+    }
+  }
+
+  return (
+    <div className={styles.buttons}>
+      {LOGIN_PROVIDERS.kakao ? (
+        <button type="button" className={styles.kakao} onClick={() => signIn("kakao")} disabled={!!pending}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.mark}>
+            <path
+              fill="currentColor"
+              d="M12 3C6.48 3 2 6.48 2 10.78c0 2.79 1.86 5.23 4.66 6.6l-.95 3.48a.38.38 0 0 0 .57.41l4.07-2.69c.54.07 1.09.11 1.65.11 5.52 0 10-3.48 10-7.78S17.52 3 12 3Z"
+            />
+          </svg>
+          {pending === "kakao" ? "카카오로 이동 중…" : "카카오로 시작하기"}
+        </button>
+      ) : null}
+      {LOGIN_PROVIDERS.threads ? (
+        <button type="button" className={styles.threads} onClick={() => signIn(THREADS_PROVIDER)} disabled={!!pending}>
+          {pending === THREADS_PROVIDER ? "스레드로 이동 중…" : "스레드로 시작하기"}
+        </button>
+      ) : null}
+    </div>
+  );
+}

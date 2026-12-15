@@ -139,3 +139,28 @@ export const ClockIcon = () => (
     <path d="M12 7v5l3 2" />
   </Svg>
 );
+
+/** 좋아요(엄지). filled면 속을 채운다 */
+export const ThumbUpIcon = ({ filled = false }: { filled?: boolean }) => (
+  <svg
+    viewBox="0 0 24 24"
+    width="1em"
+    height="1em"
+    fill={filled ? "currentColor" : "none"}
+    stroke="currentColor"
+    strokeWidth={2}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Zm0 0 4-7a2.5 2.5 0 0 1 2.5 2.8L13 10h5.6a2 2 0 0 1 2 2.4l-1.4 7A2 2 0 0 1 17.2 21H7" />
+  </svg>
+);
+
+/** 신고(깃발) */
+export const FlagIcon = () => (
+  <Svg>
+    <path d="M5 21V4m0 0h11l-2 4 2 4H5" />
+  </Svg>
+);

@@ -1,5 +1,5 @@
-// 로그인 없이 이 기기(브라우저)에만 저장하는 목록(찜한 게시물·저장한 일정·즐겨찾기한 최애).
-// 서버로 보내지 않는다. 같은 기기의 다른 탭에서 바꾸면 따라 바뀐다.
+// 이 기기(브라우저)에 저장하는 목록(찜한 게시물·저장한 일정·즐겨찾기한 최애).
+// 로그인하지 않으면 서버로 보내지 않는다. 로그인한 회원은 AccountSync가 계정과 맞춘다. 같은 기기의 다른 탭에서 바꾸면 따라 바뀐다.
 import { useSyncExternalStore } from "react";
 
 export type LocalListItem = { id: number | string; savedAt: string };
@@ -46,6 +46,8 @@ export function createLocalList<T extends LocalListItem>(key: string, isValid: (
   }
 
   return {
+    /** 바뀔 때 알림 받기(계정 동기화에서 쓴다). 그만 받는 함수를 돌려준다 */
+    subscribe,
     /** 최근에 담은 것부터. 서버에서 그릴 때는 빈 목록 */
     useList: (): T[] => useSyncExternalStore(subscribe, read, () => EMPTY),
     /** 서버에서 그릴 때는 null(아직 모름) */

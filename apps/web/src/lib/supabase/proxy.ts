@@ -1,5 +1,6 @@
-// /admin 요청마다 로그인 토큰을 새로 고쳐 쿠키에 다시 써 줍니다.
-// 운영자가 아니면 /admin/login으로 보냅니다. 방문자 화면은 로그인을 쓰지 않으므로 이 코드를 거치지 않습니다.
+// 관리자·회원 화면 요청마다 로그인 토큰을 새로 고쳐 쿠키에 다시 써 줍니다.
+// /admin은 운영자가 아니면 /admin/login으로 보냅니다. 회원 화면은 화면에서 확인합니다(lib/member.ts).
+// 누구나 보는 화면(홈·게시물·일정)은 미리 만들어 두므로 이 코드를 거치지 않습니다.
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isAdminClaims } from "@duckeep/shared";
@@ -34,7 +35,8 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
 
   const { pathname, search } = request.nextUrl;
-  const isPublic = PUBLIC_PATHS.includes(pathname);
+  const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
+  const isPublic = !isAdminPath || PUBLIC_PATHS.includes(pathname);
 
   if (!isPublic && !isAdminClaims(data?.claims)) {
     const url = request.nextUrl.clone();

@@ -393,6 +393,10 @@ export type ScheduleDetail = ScheduleCard & {
   place: (ScheduleCard["place"] & { address: string; lat: number | null; lng: number | null }) | null;
   post: { href: string; title: string } | null;
   coverUrl: string | null;
+  /** 등록된 장소가 없을 때 회원이 글로 적은 장소 */
+  placeText: string | null;
+  /** 회원이 올린 일정이면 그 회원의 활동명(운영자가 올린 일정은 null) */
+  author: string | null;
 };
 
 const SCHEDULE_COLUMNS =
@@ -456,7 +460,7 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
   const { data } = await createPublicClient()
     .from("schedules")
     .select(
-      "id, kind, title, starts_on, ends_on, starts_at, note, source_url, buy_url, places(id, name, country, naver_url, google_url, address, lat, lng), schedule_tags(tags(name, kind, work:work_id(name))), posts(number, slug, title, cover_path, cover_thumb_path, series(slug))",
+      "id, kind, title, starts_on, ends_on, starts_at, note, source_url, buy_url, place_text, author_id, places(id, name, country, naver_url, google_url, address, lat, lng), schedule_tags(tags(name, kind, work:work_id(name))), posts(number, slug, title, cover_path, cover_thumb_path, series(slug))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -465,10 +469,16 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
     note: string;
     source_url: string | null;
     buy_url: string | null;
+    place_text: string | null;
+    author_id: string | null;
     places: (ScheduleRow["places"] & { address: string; lat: number | null; lng: number | null }) | null;
     posts: { number: number | null; slug: string | null; title: string; cover_path: string | null; cover_thumb_path: string | null; series: { slug: string } | null } | null;
   };
   const card = toScheduleCard(row);
+  // 활동명은 profiles에 있다(운영자는 profiles가 없어서 null)
+  const { data: author } = row.author_id
+    ? await createPublicClient().from("profiles").select("nickname").eq("id", row.author_id).maybeSingle()
+    : { data: null };
   return {
     ...card,
     note: row.note,
@@ -477,6 +487,8 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
     place: row.places && card.place ? { ...card.place, address: row.places.address, lat: row.places.lat, lng: row.places.lng } : null,
     post: row.posts?.series ? { href: postPath(row.posts.series.slug, row.posts), title: row.posts.title } : null,
     coverUrl: mediaUrl(row.posts?.cover_path),
+    placeText: row.place_text,
+    author: author?.nickname ?? null,
   };
 }
 
@@ -492,4 +504,14 @@ export async function getFandomTags(): Promise<{ name: string; kind: TagKind; wo
     .in("kind", ["work", "character"])
     .order("name");
   return (data ?? []).map((t) => ({ name: t.name, kind: t.kind, work: t.work?.name ?? null }));
+}
+
+/** 공개된 게시물·일정에 쓰인 장소(회원이 일정 올릴 때 고르는 목록) */
+export async function getPublicPlaces(): Promise<{ id: number; name: string; country: string }[]> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife(await contentLife());
+
+  const { data } = await createPublicClient().from("places").select("id, name, country").order("name").limit(500);
+  return data ?? [];
 }

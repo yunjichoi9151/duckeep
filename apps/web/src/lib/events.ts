@@ -4,6 +4,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import type { TablesInsert } from "@duckeep/shared";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getAdmin } from "@/lib/supabase/server";
 
 /**
  * 실제 사이트(운영 배포)에서만 기록한다. 운영 배포 환경변수에만 RECORD_EVENTS=true를 넣는다.
@@ -15,11 +16,13 @@ export function isRecording(): boolean {
 }
 
 /**
- * 운영자가 보낸 요청인지. 로그인은 운영자만 하므로 Supabase 로그인 쿠키가 있으면 운영자로 보고 기록하지 않는다.
- * 쿠키 값은 읽지 않고 이름만 본다. 서버 컴포넌트의 after() 안에서는 쿠키를 못 읽으므로 그 전에 부른다.
+ * 운영자가 보낸 요청인지. 회원도 로그인하므로, 로그인 토큰의 운영자 표시(app_metadata.role)를 서명까지 확인한다.
+ * 로그인 쿠키가 아예 없으면 확인 없이 바로 false. 서버 컴포넌트의 after() 안에서는 쿠키를 못 읽으므로 그 전에 부른다.
  */
 export async function isOwnerRequest(): Promise<boolean> {
-  return (await cookies()).getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
+  const hasAuth = (await cookies()).getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
+  if (!hasAuth) return false;
+  return (await getAdmin()) !== null;
 }
 
 // 같은 기록이 아주 짧은 사이에 두 번 들어오면(화면이 두 번 그려지거나 브라우저가 두 번 보냄) 한 번만 센다.

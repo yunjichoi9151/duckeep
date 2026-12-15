@@ -71,3 +71,35 @@ where email = '운영자@이메일';
   3. 개발 서버를 다시 켜고 관리 > 프로필·시리즈에서 "API 연결됨"을 확인한다.
   4. 쿠팡은 호출이 많으면 키를 막을 수 있어서, 코드에서 한 시간에 20번까지만 부른다.
 - 배포: Netlify에 저장소를 연결한다(Base directory는 비우고 Package directory는 `apps/web`, 빌드 설정은 `apps/web/netlify.toml`). 환경 변수를 넣고 `NEXT_PUBLIC_SITE_URL`은 `https://www.duckeep.com`. 도메인 www.duckeep.com이 기본, duckeep.com은 www로 넘긴다. 공개 값(`NEXT_PUBLIC_`)에는 "Contains secret values"를 체크하지 않는다(빌드 결과물에 들어가는 값이라 비밀 검사에 걸린다).
+
+## 5. 회원 로그인 켜기 (카카오·스레드)
+
+회원 기능(로그인·내 정보·일정 올리기·좋아요·신고·찜 동기화)은 만들어져 있고, 환경 변수를 켜기 전에는 화면에 나오지 않는다.
+
+### 카카오
+
+1. [Kakao Developers](https://developers.kakao.com) > 앱 만들기. 앱 이름 `Duckeep`, 대표 도메인 `https://www.duckeep.com`.
+2. 앱 설정 > 앱 > 플랫폼 키 > REST API 키: 이 값이 Client ID다. 키를 눌러 **카카오 로그인 Redirect URI**에 `https://lukkomyxznkuqonsxbqm.supabase.co/auth/v1/callback`을 넣고, **카카오 로그인 Client Secret**을 만들어 켠다.
+3. 제품 설정 > 카카오 로그인 > 사용 설정 ON. 동의항목: 닉네임·프로필 사진만 "필수"가 아닌 최소로 둔다. 이메일(account_email)은 비즈 앱만 받을 수 있으니 받지 않는다.
+4. Supabase > Authentication > Sign In / Providers > **Kakao** 켜기: Client ID·Secret을 넣고, 이메일을 받지 않으니 **Allow users without an email**을 켠다.
+5. 같은 화면의 **Allow new users to sign up을 켠다.** 운영자 로그인은 `shouldCreateUser: false`라 그대로 운영자만 받고, 이메일로 만든 계정은 회원이 될 수 없게 DB가 막는다(`20261215160000_members_social_only.sql`).
+6. Authentication > URL Configuration > Redirect URLs에 `https://www.duckeep.com/auth/callback`, `http://localhost:3000/auth/callback`이 포함되는지 확인(이미 `/**`로 넣었으면 된다).
+7. `.env.local`과 Netlify 환경 변수에 `NEXT_PUBLIC_KAKAO_LOGIN=true` (비밀 값 아님. "Contains secret values" 체크하지 않는다) → 다시 배포.
+
+### 스레드 (2단계, 앱 심사 필요)
+
+1. Meta for Developers에서 앱을 만들고 Threads API 사용 사례를 추가, `threads_basic` 권한 심사를 받는다.
+2. Supabase > Sign In / Providers > New Provider > Manual configuration(OAuth2):
+   - 이름 `custom:threads`, Client ID·Secret은 Threads 앱 값
+   - Authorization URL `https://threads.com/oauth/authorize`, Token URL `https://graph.threads.net/oauth/access_token`, UserInfo URL `https://graph.threads.net/v1.0/me?fields=id,username`
+   - Scopes `threads_basic`, **email optional** 켜기
+   - 화면에 나오는 Callback URL을 Threads 앱의 리디렉션 주소에 넣는다
+   - Supabase의 사용자 정보는 `id`를 회원 번호로 쓴다. 처음 켤 때 한 번 로그인해 보고 오류가 나면 UserInfo 응답 모양을 확인한다
+3. `NEXT_PUBLIC_THREADS_LOGIN=true` → 다시 배포.
+
+### 켠 뒤 확인
+
+- /login에서 로그인 → 활동명·만 14세·약관 → /me
+- 일정 올리기 → 일정 화면에 "○○ 님이 올린 일정", 좋아요·신고
+- 다른 기기에서 로그인하면 찜이 이어지는지
+- 관리 > 신고에서 처리

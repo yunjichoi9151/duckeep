@@ -215,6 +215,28 @@ export type Database = {
           },
         ]
       }
+      likes: {
+        Row: {
+          created_at: string
+          target_id: number
+          target_kind: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          target_id: number
+          target_kind: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          target_id?: number
+          target_kind?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       map_lists: {
         Row: {
           created_at: string
@@ -240,6 +262,31 @@ export type Database = {
           name?: string
           naver_url?: string | null
           sort_order?: number
+        }
+        Relationships: []
+      }
+      member_saves: {
+        Row: {
+          created_at: string
+          kind: string
+          payload: NonNullable<Json>
+          ref: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          kind: string
+          payload?: NonNullable<Json>
+          ref: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          kind?: string
+          payload?: NonNullable<Json>
+          ref?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -397,6 +444,71 @@ export type Database = {
           },
         ]
       }
+      profiles: {
+        Row: {
+          age_confirmed_at: string
+          banned_at: string | null
+          created_at: string
+          id: string
+          nickname: string
+          terms_agreed_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          age_confirmed_at?: string
+          banned_at?: string | null
+          created_at?: string
+          id: string
+          nickname: string
+          terms_agreed_at?: string
+          updated_at?: string
+        }
+        Update: {
+          age_confirmed_at?: string
+          banned_at?: string | null
+          created_at?: string
+          id?: string
+          nickname?: string
+          terms_agreed_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      reports: {
+        Row: {
+          created_at: string
+          detail: string
+          id: number
+          reason: string
+          reporter_id: string
+          resolved_at: string | null
+          target_id: number
+          target_kind: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          detail?: string
+          id?: never
+          reason: string
+          reporter_id?: string
+          resolved_at?: string | null
+          target_id: number
+          target_kind: string
+        }
+        Update: {
+          created_at?: string
+          detail?: string
+          id?: never
+          reason?: string
+          reporter_id?: string
+          resolved_at?: string | null
+          target_id?: number
+          target_kind?: string
+        }
+        Relationships: []
+      }
       schedule_tags: {
         Row: {
           schedule_id: number
@@ -436,8 +548,10 @@ export type Database = {
           ends_on: string | null
           id: number
           kind: Database["public"]["Enums"]["schedule_kind"]
+          moderated_at: string | null
           note: string
           place_id: number | null
+          place_text: string | null
           post_id: number | null
           published_at: string | null
           source_url: string | null
@@ -455,8 +569,10 @@ export type Database = {
           ends_on?: string | null
           id?: never
           kind: Database["public"]["Enums"]["schedule_kind"]
+          moderated_at?: string | null
           note?: string
           place_id?: number | null
+          place_text?: string | null
           post_id?: number | null
           published_at?: string | null
           source_url?: string | null
@@ -473,8 +589,10 @@ export type Database = {
           ends_on?: string | null
           id?: never
           kind?: Database["public"]["Enums"]["schedule_kind"]
+          moderated_at?: string | null
           note?: string
           place_id?: number | null
+          place_text?: string | null
           post_id?: number | null
           published_at?: string | null
           source_url?: string | null
@@ -608,6 +726,13 @@ export type Database = {
       is_live_post: {
         Args: { p_published_at: string; p_status: Database["public"]["Enums"]["post_status"] }
         Returns: boolean
+      }
+      like_counts: {
+        Args: { p_ids: number[]; p_kind: string }
+        Returns: {
+          likes: number
+          target_id: number
+        }[]
       }
       next_publish_at: { Args: Record<PropertyKey, never>; Returns: string }
       search_posts: {

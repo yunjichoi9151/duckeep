@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { EmptyState, Skeleton } from "@otbon/react";
+import { EmptyState, Skeleton, TextButton } from "@otbon/react";
 import { PageShell } from "@/components/page-shell";
 import { ScheduleBrowser } from "@/components/schedule/schedule-browser";
 import { getSchedules } from "@/lib/content";
+import { MEMBERS_ENABLED } from "@/lib/login-config";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -19,6 +20,11 @@ export default function SchedulePage() {
       <div className={styles.head}>
         <h1 className={styles.title}>덕질 일정</h1>
         <p className={styles.caption}>생일카페·팝업·콜라보카페·전시·발매·예약 판매. 이번 주는 월요일부터 일요일까지예요.</p>
+        {MEMBERS_ENABLED ? (
+          <TextButton href="/schedule/new" size="sm">
+            내가 아는 일정 올리기
+          </TextButton>
+        ) : null}
       </div>
       <Suspense fallback={<Skeleton lines={4} />}>
         <ScheduleContent />

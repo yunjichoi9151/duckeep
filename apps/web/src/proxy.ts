@@ -6,6 +6,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // 로그인이 필요한 곳은 관리자 화면뿐이다.
-  matcher: ["/admin", "/admin/:path*"],
+  // 로그인을 쓰는 곳: 관리자 화면, 회원 화면(내 정보·가입 마무리·일정 올리기·고치기)
+  matcher: ["/admin", "/admin/:path*", "/me", "/me/:path*", "/welcome", "/schedule/new", "/schedule/:id/edit"],
 };

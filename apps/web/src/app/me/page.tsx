@@ -1,0 +1,96 @@
+import type { Metadata } from "next";
+import { Badge, Button, EmptyState, List, ListItem, TextButton } from "@otbon/react";
+import { formatPeriod, SCHEDULE_KIND_LABEL } from "@duckeep/shared";
+import { PageShell } from "@/components/page-shell";
+import { requireMember } from "@/lib/member";
+import { createClient } from "@/lib/supabase/server";
+import { signOut } from "./actions";
+import { DeleteAccount } from "./delete-account";
+import { NicknameForm } from "./nickname-form";
+import styles from "./page.module.css";
+
+export const metadata: Metadata = { title: "내 정보", robots: { index: false, follow: false } };
+export const instant = false;
+
+export default async function MePage() {
+  const viewer = await requireMember("/me");
+  const supabase = await createClient();
+  const { data: mine } = await supabase
+    .from("schedules")
+    .select("id, kind, title, starts_on, ends_on, status, moderated_at")
+    .eq("author_id", viewer.id)
+    .order("starts_on", { ascending: false })
+    .limit(100);
+
+  return (
+    <PageShell>
+      <div className={styles.page}>
+        <h1 className={styles.title}>{viewer.profile.nickname}</h1>
+        {viewer.profile.banned ? (
+          <p className={styles.warn} role="alert">
+            이용이 정지된 계정이에요. 일정 올리기·좋아요·신고를 쓸 수 없어요. 문의하기로 알려 주세요.
+          </p>
+        ) : null}
+
+        <section className={styles.section} aria-labelledby="me-schedules">
+          <div className={styles.sectionHead}>
+            <h2 id="me-schedules" className={styles.sectionTitle}>
+              내가 올린 일정
+            </h2>
+            {viewer.profile.banned ? null : (
+              <TextButton href="/schedule/new" size="sm">
+                일정 올리기
+              </TextButton>
+            )}
+          </div>
+          {mine?.length ? (
+            <List aria-label="내가 올린 일정">
+              {mine.map((s) => (
+                <ListItem
+                  key={s.id}
+                  href={s.status === "published" ? `/schedule/${s.id}` : `/schedule/${s.id}/edit`}
+                  title={s.title}
+                  description={`${SCHEDULE_KIND_LABEL[s.kind]} · ${formatPeriod(s.starts_on, s.ends_on)}`}
+                  end={
+                    s.moderated_at ? (
+                      <Badge tone="danger">신고로 가려짐</Badge>
+                    ) : s.status !== "published" ? (
+                      <Badge tone="neutral">비공개</Badge>
+                    ) : undefined
+                  }
+                />
+              ))}
+            </List>
+          ) : (
+            <EmptyState title="아직 올린 일정이 없어요" description="생일카페·팝업·콜라보 일정을 알고 있다면 올려 주세요." />
+          )}
+        </section>
+
+        <section className={styles.section} aria-labelledby="me-name">
+          <h2 id="me-name" className={styles.sectionTitle}>
+            활동명
+          </h2>
+          <NicknameForm nickname={viewer.profile.nickname} />
+        </section>
+
+        <section className={styles.section} aria-labelledby="me-account">
+          <h2 id="me-account" className={styles.sectionTitle}>
+            계정
+          </h2>
+          <p className={styles.help}>찜한 게시물·저장한 일정·최애는 로그인한 기기 어디서나 같게 보여요.</p>
+          <div className={styles.row}>
+            <TextButton href="/saved" size="sm">
+              찜 보기
+            </TextButton>
+            <form action={signOut}>
+              <Button type="submit" variant="secondary" size="sm">
+                로그아웃
+              </Button>
+            </form>
+          </div>
+          {viewer.isAdmin ? null : <DeleteAccount />}
+        </section>
+      </div>
+    </PageShell>
+  );
+}

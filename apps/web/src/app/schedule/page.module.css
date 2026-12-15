@@ -100,3 +100,14 @@
   font-size: var(--ob-type-body-sm-font-size);
   line-height: var(--ob-type-body-sm-line-height);
 }
+
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-sm);
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-caption-font-size);
+  line-height: var(--ob-type-caption-line-height);
+}

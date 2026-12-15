@@ -1,19 +1,25 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/page-shell";
+import { MEMBERS_ENABLED } from "@/lib/login-config";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "개인정보 처리방침" };
 
 // 실제로 모으는 정보와 이 문서가 항상 같아야 한다. events 테이블에 칸을 더하면 여기부터 고친다.
+// 회원 기능을 켜면(MEMBERS_ENABLED) 회원 정보 항목과 시행일이 함께 바뀐다.
 export default function PrivacyPage() {
   return (
     <PageShell>
       <article className={styles.article}>
         <h1>개인정보 처리방침</h1>
-        <p className={styles.updated}>시행 2026년 12월 15일</p>
+        <p className={styles.updated}>시행 2026년 12월 {MEMBERS_ENABLED ? "16" : "15"}일</p>
 
         <h2>1. 모으는 정보</h2>
-        <p>Duckeep은 회원가입이 없어 이름·연락처 같은 개인정보를 받지 않습니다. 서비스를 고치는 데 쓰려고 아래 기록만 남깁니다.</p>
+        <p>
+          {MEMBERS_ENABLED
+            ? "로그인하지 않으면 이름·연락처 같은 개인정보를 받지 않습니다. 회원 정보는 아래 ‘회원’에 따로 적었습니다. 서비스를 고치는 데 쓰려고 아래 기록을 남깁니다."
+            : "Duckeep은 회원가입이 없어 이름·연락처 같은 개인정보를 받지 않습니다. 서비스를 고치는 데 쓰려고 아래 기록만 남깁니다."}
+        </p>
         <ul>
           <li>사이트에 들어왔을 때 처음 본 화면의 종류(홈·지도·게시물 등)</li>
           <li>어떤 게시물·일정을 봤는지, 어떤 링크나 장소 길찾기를 눌렀는지</li>
@@ -35,11 +41,30 @@ export default function PrivacyPage() {
           받습니다. 답장 받을 곳은 적지 않아도 됩니다.
         </p>
 
+        {MEMBERS_ENABLED ? (
+          <>
+            <h3>회원</h3>
+            <p>카카오(또는 스레드)로 로그인한 회원에게서는 아래 정보를 받습니다.</p>
+            <ul>
+              <li>로그인 서비스가 보내 주는 회원 번호, 닉네임·프로필 사진 주소, 이메일(동의한 경우): 로그인 확인에만 쓰고 사이트에는 보이지 않습니다.</li>
+              <li>직접 정한 활동명: 회원이 올린 일정에 표시됩니다.</li>
+              <li>만 14세 이상 확인과 약관 동의 시각</li>
+              <li>계정에 저장한 찜·저장한 일정·즐겨찾기한 최애(다른 기기에서도 보이게 하려고)</li>
+              <li>올린 일정, 누른 좋아요, 한 신고(신고한 사람은 운영자만 볼 수 있습니다)</li>
+            </ul>
+            <p>로그인 상태를 유지하려고 로그인 쿠키를 씁니다. 로그아웃하면 지워집니다.</p>
+          </>
+        ) : null}
+
         <h2>2. 이용 목적</h2>
         <p>많이 찾는 게시물과 링크를 알아보고, 검색이 잘 되도록 고치는 데 씁니다. 문의 내용은 정보를 고치고 답장하는 데만 씁니다.</p>
+        {MEMBERS_ENABLED ? <p>회원 정보는 로그인, 일정 표시, 기기 사이 찜 목록 맞추기, 신고 처리에만 씁니다.</p> : null}
 
         <h2>3. 보관 기간</h2>
         <p>기록과 문의는 1년 동안 보관하고, 1년이 지난 것은 매일 자동으로 지웁니다. 문의를 지워 달라고 하시면 바로 지웁니다.</p>
+        {MEMBERS_ENABLED ? (
+          <p>회원 정보와 회원이 올린 일정·좋아요·저장 목록은 탈퇴할 때 바로 지웁니다. 신고 기록은 처리한 뒤 1년 동안 보관합니다.</p>
+        ) : null}
 
         <h2>4. 맡기는 곳</h2>
         <p>기록·문의·게시물은 Supabase(데이터베이스, 서버 위치 대한민국 서울)와 Netlify(웹 호스팅)에 보관합니다.</p>

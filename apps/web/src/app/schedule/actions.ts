@@ -1,0 +1,158 @@
+"use server";
+
+// 회원이 일정을 올리고·고치고·지우고, 일정을 신고한다.
+// 로그인한 회원의 권한으로 저장하고, DB가 한 번 더 막는다(자기 일정만, 하루 10개, 신고로 가려진 일정은 다시 공개 불가).
+import { refresh, updateTag } from "next/cache";
+import { redirect } from "next/navigation";
+import { SCHEDULE_KINDS } from "@duckeep/shared";
+import { oneOf, optionalDate, optionalUrl, text, type ActionState } from "@/lib/admin-form";
+import { getViewer } from "@/lib/member";
+import { REPORT_REASONS, type ReportReason } from "@/lib/report-reasons";
+import { CONTENT_TAG } from "@/lib/supabase/public";
+import { createClient } from "@/lib/supabase/server";
+
+export type MemberScheduleState = (NonNullable<ActionState> & { duplicates?: { id: number; title: string; period: string }[] }) | null;
+
+async function activeMember() {
+  const viewer = await getViewer();
+  if (!viewer) redirect("/login?next=/schedule/new");
+  if (!viewer.profile) redirect("/welcome?next=/schedule/new");
+  return viewer;
+}
+
+function changed() {
+  updateTag(CONTENT_TAG);
+  refresh();
+}
+
+export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormData): Promise<MemberScheduleState> {
+  const viewer = await activeMember();
+  if (viewer.profile?.banned) return { ok: false, message: "이용이 정지된 계정이라 일정을 올릴 수 없어요" };
+  const supabase = await createClient();
+  const errors: Record<string, string> = {};
+  const id = Number(text(fd, "id", 20)) || null;
+
+  const kind = oneOf(fd, "kind", SCHEDULE_KINDS, "other");
+  const title = text(fd, "title", 200);
+  if (!title) errors.title = "일정 이름을 넣어 주세요";
+  else if (title.length > 100) errors.title = "100자까지 쓸 수 있어요";
+  const startsOn = optionalDate(fd, "starts_on");
+  const endsOn = optionalDate(fd, "ends_on");
+  if (!startsOn) errors.starts_on = "시작일을 골라 주세요";
+  if (endsOn === false) errors.ends_on = "날짜를 다시 골라 주세요";
+  if (startsOn && endsOn && endsOn < startsOn) errors.ends_on = "시작일보다 뒤여야 해요";
+  const startsAt = text(fd, "starts_at", 5);
+  if (startsAt && !/^\d{2}:\d{2}$/.test(startsAt)) errors.starts_at = "시각을 다시 골라 주세요";
+  // 출처는 꼭 받는다: 공식 공지·주최 계정 글 주소. 확인할 수 있어야 다른 덕후가 믿고 간다
+  const sourceUrl = optionalUrl(fd, "source_url");
+  if (!sourceUrl) errors.source_url = "공식 공지나 주최 계정 글 주소를 넣어 주세요";
+  const placeId = Number(text(fd, "place_id", 20)) || null;
+  const placeText = text(fd, "place_text", 200);
+  if (placeText.length > 100) errors.place_text = "100자까지 쓸 수 있어요";
+  const note = text(fd, "note", 400);
+  if (note.length > 300) errors.note = "300자까지 쓸 수 있어요";
+  let tagNames: string[] = [];
+  try {
+    const raw: unknown = JSON.parse(text(fd, "tags", 2000) || "[]");
+    tagNames = Array.isArray(raw) ? raw.filter((t): t is string => typeof t === "string").slice(0, 10) : [];
+  } catch {
+    tagNames = [];
+  }
+  if (!tagNames.length) errors.tags = "최애 태그를 하나 이상 골라 주세요";
+  if (Object.keys(errors).length) return { ok: false, errors, message: "입력한 내용을 확인해 주세요" };
+
+  const last = (endsOn as string | null) ?? (startsOn as string);
+  if (fd.get("confirm_duplicate") == null) {
+    const { data: near } = await supabase
+      .from("schedules")
+      .select("id, title, starts_on, ends_on, place_id, schedule_tags(tags(name))")
+      .lte("starts_on", last)
+      .or(`ends_on.gte.${startsOn},and(ends_on.is.null,starts_on.gte.${startsOn})`)
+      .limit(50);
+    const dup = (near ?? []).filter(
+      (n) => n.id !== id && ((placeId && n.place_id === placeId) || n.schedule_tags.some((st) => st.tags && tagNames.includes(st.tags.name))),
+    );
+    if (dup.length) {
+      return {
+        ok: false,
+        message: "같은 기간에 비슷한 일정이 이미 있어요. 다른 일정이 맞으면 ‘그래도 올릴게요’를 고르고 다시 올려 주세요",
+        duplicates: dup.map((d) => ({ id: d.id, title: d.title, period: d.ends_on ? `${d.starts_on} ~ ${d.ends_on}` : d.starts_on })),
+      };
+    }
+  }
+
+  const visible = text(fd, "status", 20) !== "hidden";
+  const values = {
+    kind,
+    title,
+    starts_on: startsOn as string,
+    ends_on: (endsOn as string | null) || null,
+    starts_at: startsAt || null,
+    place_id: placeId,
+    place_text: placeId ? null : placeText || null,
+    source_url: sourceUrl as string,
+    note,
+    status: visible ? ("published" as const) : ("draft" as const),
+    published_at: visible ? new Date().toISOString() : null,
+  };
+
+  let scheduleId = id;
+  if (id) {
+    const { data: before } = await supabase
+      .from("schedules")
+      .select("status, published_at, moderated_at")
+      .eq("id", id)
+      .eq("author_id", viewer.id)
+      .maybeSingle();
+    if (!before) return { ok: false, message: "고칠 수 있는 일정이 아니에요" };
+    if (before.moderated_at) return { ok: false, message: "신고로 가려진 일정은 고칠 수 없어요. 문의하기로 알려 주세요" };
+    if (before.status === "published" && visible) values.published_at = before.published_at;
+    const { error } = await supabase.from("schedules").update(values).eq("id", id);
+    if (error) return { ok: false, message: "저장하지 못했어요. 잠시 후 다시 시도해 주세요" };
+  } else {
+    const { data, error } = await supabase
+      .from("schedules")
+      .insert({ ...values, author_id: viewer.id })
+      .select("id")
+      .single();
+    if (error?.message.includes("하루에")) return { ok: false, message: error.message };
+    if (error || !data) return { ok: false, message: "올리지 못했어요. 잠시 후 다시 시도해 주세요" };
+    scheduleId = data.id;
+  }
+
+  // 태그: 이미 있는 작품·캐릭터 태그만 단다(새 태그는 운영자가 만든다)
+  const { data: tags } = await supabase.from("tags").select("id").in("name", tagNames).in("kind", ["work", "character"]);
+  await supabase.from("schedule_tags").delete().eq("schedule_id", scheduleId!);
+  const ids = (tags ?? []).map((t) => t.id);
+  if (ids.length) await supabase.from("schedule_tags").insert(ids.map((tag_id) => ({ schedule_id: scheduleId!, tag_id })));
+
+  changed();
+  redirect(visible ? `/schedule/${scheduleId}` : "/me");
+}
+
+export async function deleteMemberSchedule(id: number) {
+  const viewer = await activeMember();
+  const supabase = await createClient();
+  const { error } = await supabase.from("schedules").delete().eq("id", id).eq("author_id", viewer.id);
+  if (error) throw new Error("삭제하지 못했어요");
+  changed();
+  redirect("/me");
+}
+
+
+/** 신고. 서로 다른 회원 3명이 신고하면 DB가 바로 가린다. 같은 사람이 같은 글을 두 번 신고하면 한 번만 센다 */
+export async function reportTarget(kind: "schedule" | "brag", targetId: number, reason: ReportReason, detail: string) {
+  const viewer = await getViewer();
+  if (!viewer?.profile) return { ok: false, message: "로그인한 회원만 신고할 수 있어요" };
+  if (viewer.profile.banned) return { ok: false, message: "이용이 정지된 계정이에요" };
+  if (!(reason in REPORT_REASONS)) return { ok: false, message: "신고 이유를 골라 주세요" };
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("reports")
+    .insert({ target_kind: kind, target_id: targetId, reason, detail: detail.slice(0, 300) });
+  if (error?.code === "23505") return { ok: true, message: "이미 신고했어요. 운영자가 확인할게요" };
+  if (error?.message.includes("하루에")) return { ok: false, message: error.message };
+  if (error) return { ok: false, message: "신고하지 못했어요. 잠시 후 다시 시도해 주세요" };
+  changed();
+  return { ok: true, message: "신고했어요. 운영자가 확인할게요" };
+}

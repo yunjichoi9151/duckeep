@@ -11,6 +11,8 @@ import {
   ScheduleStatusBadge,
   ScheduleViewTracker,
 } from "@/components/schedule/schedule-actions";
+import { LikeButton } from "@/components/member/like-button";
+import { ReportButton } from "@/components/member/report-button";
 import { getSchedule, getSchedules } from "@/lib/content";
 import { keepNumbers } from "@/lib/text";
 import styles from "../page.module.css";
@@ -90,8 +92,9 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
       ) : null}
 
       <div className={styles.actions}>
+        <LikeButton kind="schedule" id={s.id} path={s.href} />
         <ScheduleActions
-          item={{ id: s.id, href: s.href, title: s.title, startsOn: s.startsOn, endsOn: s.endsOn, location, note: s.note }}
+          item={{ id: s.id, href: s.href, title: s.title, startsOn: s.startsOn, endsOn: s.endsOn, location: location ?? s.placeText, note: s.note }}
         />
       </div>
 
@@ -116,6 +119,11 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
               지도에서 보기
             </TextButton>
           </div>
+        </section>
+      ) : s.placeText ? (
+        <section className={styles.box} aria-label="장소">
+          <h2 className={styles.boxTitle}>{s.placeText}</h2>
+          <p className={styles.sub}>올린 사람이 적은 장소예요. 가기 전에 출처에서 한 번 더 확인해 주세요.</p>
         </section>
       ) : online ? (
         <p className={styles.sub}>온라인 일정이에요. 장소 없이 구매처에서 진행해요.</p>
@@ -144,6 +152,11 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
           </TextButton>
         </section>
       ) : null}
+
+      <footer className={styles.byline}>
+        <span>{s.author ? `${s.author} 님이 올린 일정` : "덕킵이 정리한 일정"}</span>
+        <ReportButton kind="schedule" id={s.id} path={s.href} />
+      </footer>
 
       <TextButton href="/schedule" variant="neutral" size="sm">
         다른 일정 보기

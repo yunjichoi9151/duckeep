@@ -1,0 +1,93 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-lg);
+  max-width: 400px;
+  margin-inline: auto;
+  padding-block: var(--ob-space-xl);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--ob-type-title-lg-font-size);
+  font-weight: var(--ob-type-title-lg-font-weight);
+  line-height: var(--ob-type-title-lg-line-height);
+  letter-spacing: var(--ob-type-title-lg-letter-spacing);
+}
+
+.points {
+  margin: 0;
+  padding-inline-start: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-xs);
+  color: var(--ob-color-fg-secondary);
+  font-size: var(--ob-type-body-md-font-size);
+  line-height: var(--ob-type-body-md-line-height);
+}
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+}
+
+/* 각 서비스의 로그인 버튼 안내를 따른다(카카오: #FEE500 배경, 85% 검정 글자, 말풍선 기호). 옷본에 없는 브랜드 버튼 */
+.kakao,
+.threads {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ob-space-sm);
+  min-height: var(--ob-size-control-lg);
+  border: 0;
+  border-radius: var(--ob-radius-control);
+  font-size: var(--ob-type-label-md-font-size);
+  font-weight: var(--ob-type-label-md-font-weight);
+  cursor: pointer;
+}
+
+.kakao {
+  background: #fee500;
+  color: rgb(0 0 0 / 85%);
+}
+
+.threads {
+  background: #000;
+  color: #fff;
+}
+
+.kakao:disabled,
+.threads:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.kakao:focus-visible,
+.threads:focus-visible {
+  outline: var(--ob-focus-ring-width) solid var(--ob-color-border-focus);
+  outline-offset: var(--ob-focus-ring-offset);
+}
+
+.mark {
+  width: var(--ob-size-icon-sm);
+  height: var(--ob-size-icon-sm);
+}
+
+.help {
+  margin: 0;
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-caption-font-size);
+  line-height: var(--ob-type-caption-line-height);
+}
+
+.help a {
+  color: inherit;
+}
+
+.error {
+  margin: 0;
+  color: var(--ob-color-fg-danger);
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: var(--ob-type-body-sm-line-height);
+}
