@@ -8,11 +8,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 /**
  * 실제 사이트(운영 배포)에서만 기록한다. 운영 배포 환경변수에만 RECORD_EVENTS=true를 넣는다.
  * 맥에서 켜는 개발 서버와 미리보기·시험 배포도 같은 DB를 쓰므로, 거기서 남은 기록이 실제 방문자 숫자에 섞이지 않게 한다.
- * (Vercel 운영 배포는 VERCEL_ENV로도 알아본다)
  */
 export function isRecording(): boolean {
   if (!process.env.SUPABASE_SECRET_KEY) return false;
-  return process.env.RECORD_EVENTS === "true" || process.env.VERCEL_ENV === "production";
+  return process.env.RECORD_EVENTS === "true";
 }
 
 /**

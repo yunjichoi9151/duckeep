@@ -32,7 +32,7 @@
 | 데이터 | Supabase(Postgres), SQL 마이그레이션 |
 | 지도 | 네이버 지도(국내), Google Maps(해외) |
 | 모노레포 | pnpm, Turborepo |
-| 배포 | Vercel |
+| 배포 | Netlify |
 
 ## 설계에서 고민한 점
 

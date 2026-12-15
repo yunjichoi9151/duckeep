@@ -10,7 +10,7 @@ export default function PrivacyPage() {
     <PageShell>
       <article className={styles.article}>
         <h1>개인정보 처리방침</h1>
-        <p className={styles.updated}>시행 2026년 12월 13일</p>
+        <p className={styles.updated}>시행 2026년 12월 15일</p>
 
         <h2>1. 모으는 정보</h2>
         <p>Duckeep은 회원가입이 없어 이름·연락처 같은 개인정보를 받지 않습니다. 서비스를 고치는 데 쓰려고 아래 기록만 남깁니다.</p>
@@ -41,7 +41,7 @@ export default function PrivacyPage() {
         <p>기록과 문의는 1년 동안 보관하고, 1년이 지난 것은 매일 자동으로 지웁니다. 문의를 지워 달라고 하시면 바로 지웁니다.</p>
 
         <h2>4. 맡기는 곳</h2>
-        <p>기록·문의·게시물은 Supabase(데이터베이스, 서버 위치 대한민국 서울)와 Vercel(웹 호스팅)에 보관합니다.</p>
+        <p>기록·문의·게시물은 Supabase(데이터베이스, 서버 위치 대한민국 서울)와 Netlify(웹 호스팅)에 보관합니다.</p>
 
         <h2>5. 지도</h2>
         <p>

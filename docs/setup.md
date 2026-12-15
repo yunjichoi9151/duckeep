@@ -11,14 +11,14 @@
 cp apps/web/.env.example apps/web/.env.local
 ```
 
-URL과 공개 키는 채워져 있다. `SUPABASE_SECRET_KEY`는 방문·클릭·길찾기·검색 기록(통계)에 쓴다. 기록은 운영 배포(`RECORD_EVENTS=true`, Vercel이면 `VERCEL_ENV=production`)에서만 남기므로 개발 서버와 미리보기 배포, 로그인한 운영자의 방문은 통계에 섞이지 않는다.
+URL과 공개 키는 채워져 있다. `SUPABASE_SECRET_KEY`는 방문·클릭·길찾기·검색 기록(통계)에 쓴다. 기록은 운영 배포(Netlify 환경변수 `RECORD_EVENTS`를 Production에만 `true`)에서만 남기므로 개발 서버와 미리보기 배포, 로그인한 운영자의 방문은 통계에 섞이지 않는다.
 
 시크릿 키 넣는 법:
 1. Supabase 대시보드(`duckeep-app`) > Project Settings > **API Keys**
 2. **Secret keys**의 `default` 옆 눈 모양을 눌러 보이게 한 뒤 복사(`sb_secret_`로 시작)
 3. `apps/web/.env.local`의 `SUPABASE_SECRET_KEY=` 뒤에 붙여 넣고 저장
 4. `pnpm dev:web`을 다시 켠다
-배포할 때는 Vercel 환경 변수에 같은 이름으로 넣는다. 이름에 `NEXT_PUBLIC_`를 붙이지 않는다.
+배포할 때는 Netlify 환경 변수에 같은 이름으로 넣는다. 이름에 `NEXT_PUBLIC_`를 붙이지 않는다.
 
 ## 2. Supabase 로그인 설정 (대시보드)
 
@@ -64,10 +64,10 @@ where email = '운영자@이메일';
   2. API 및 서비스 > 라이브러리에서 **Maps JavaScript API**를 켠다.
   3. 사용자 인증 정보 > API 키 만들기 → 키 제한: 애플리케이션 제한 "웹사이트"에 `http://localhost:3000/*`, `https://duckeep.com/*`, `https://www.duckeep.com/*`, API 제한은 Maps JavaScript API만.
   4. Google Maps Platform > 지도 관리(Map Management)에서 JavaScript·벡터 지도 ID를 만든다.
-  5. `.env.local`의 `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, `NEXT_PUBLIC_GOOGLE_MAP_ID`에 넣고 개발 서버를 다시 켠다. 배포할 때는 Vercel 환경 변수에도 넣는다.
+  5. `.env.local`의 `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, `NEXT_PUBLIC_GOOGLE_MAP_ID`에 넣고 개발 서버를 다시 켠다. 배포할 때는 Netlify 환경 변수에도 넣는다.
 - 쿠팡 파트너스: 키가 없어도 파트너스 사이트에서 만든 링크(`link.coupang.com/a/…`)를 아이템 주소에 붙이면 수익이 잡힌다. 자동 변환·상품 찾기를 켜려면:
   1. 파트너스에서 최종 승인을 받은 뒤 추가기능 > 오픈 API에서 Access Key와 Secret Key를 발급한다.
-  2. `.env.local`(배포 때는 Vercel 환경 변수)에 `COUPANG_ACCESS_KEY`, `COUPANG_SECRET_KEY`를 넣는다. 둘 다 비밀, 서버 전용이라 `NEXT_PUBLIC_`을 붙이지 않는다. 필요하면 `COUPANG_SUB_ID`도.
+  2. `.env.local`(배포 때는 Netlify 환경 변수)에 `COUPANG_ACCESS_KEY`, `COUPANG_SECRET_KEY`를 넣는다. 둘 다 비밀, 서버 전용이라 `NEXT_PUBLIC_`을 붙이지 않는다. 필요하면 `COUPANG_SUB_ID`도.
   3. 개발 서버를 다시 켜고 관리 > 프로필·시리즈에서 "API 연결됨"을 확인한다.
   4. 쿠팡은 호출이 많으면 키를 막을 수 있어서, 코드에서 한 시간에 20번까지만 부른다.
-- 배포: Vercel에 `apps/web`을 연결하고 환경 변수를 넣는다. 도메인 www.duckeep.com 연결(duckeep.com은 www로 넘김).
+- 배포: Netlify에 저장소를 연결한다(Base directory는 비우고 Package directory는 `apps/web`, 빌드 설정은 `apps/web/netlify.toml`). 환경 변수를 넣고 `NEXT_PUBLIC_SITE_URL`은 `https://www.duckeep.com`. 도메인 www.duckeep.com이 기본, duckeep.com은 www로 넘긴다. 공개 값(`NEXT_PUBLIC_`)에는 "Contains secret values"를 체크하지 않는다(빌드 결과물에 들어가는 값이라 비밀 검사에 걸린다).
