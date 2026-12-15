@@ -9,7 +9,7 @@ import styles from "../posts/[id]/page.module.css";
 export const metadata: Metadata = { title: "태그", robots: { index: false, follow: false } };
 export const instant = false;
 
-const ORDER: TagKind[] = ["work", "character", "brand", "other"];
+const ORDER: TagKind[] = ["other", "work", "character", "brand"];
 
 export default async function TagsPage() {
   await requireAdmin();
@@ -20,15 +20,18 @@ export default async function TagsPage() {
   return (
     <AdminShell title="태그" back={{ href: "/admin", label: "관리" }}>
       <p className={styles.note}>
-        태그를 작품·인물·브랜드·기타로 정리해 두면 최애 페이지와 일정에서 묶어 보여 줘요. 인물은 속한 작품을 골라 주세요(예: 우사기 → 치이카와). 기타 태그는
-        쓰는 게시물이 없어지면 자동으로 지워지고, 작품·인물·브랜드는 남아요.
+        태그는 작품·캐릭터·브랜드·판매처만 써요. 캐릭터는 속한 작품을 골라 주세요(예: 우사기 → 치이카와). 작품과 캐릭터 이름이 같으면 작품 하나로 둬요.
+        장소는 장소 아이템으로, 굿즈 이름·종류는 제목과 아이템에 적어요. 게시물에서 새로 친 태그는 &lsquo;정리 필요&rsquo;로 들어오니 종류를 고르거나
+        지워 주세요.
       </p>
       {ORDER.map((kind) => {
         const list = tags.filter((t) => t.kind === kind);
+        // 정리할 태그가 없으면 '정리 필요' 묶음은 숨긴다
+        if (kind === "other" && !list.length) return null;
         return (
           <section key={kind} className={styles.section} aria-labelledby={`tags-${kind}`}>
             <h2 id={`tags-${kind}`} className={styles.sectionTitle}>
-              {TAG_KIND_LABEL[kind]} {list.length}개
+              {kind === "other" ? "정리 필요" : TAG_KIND_LABEL[kind]} {list.length}개
             </h2>
             {list.length ? (
               list.map((t) => <TagForm key={`${t.id}-${t.kind}-${t.work_id}`} tag={t} works={works} allTags={all} />)

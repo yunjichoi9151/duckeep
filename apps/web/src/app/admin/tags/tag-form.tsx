@@ -13,11 +13,11 @@ import formStyles from "@/components/form/form.module.css";
 type Option = { id: number; name: string };
 type Props = { tag?: AdminTag; works: Option[]; allTags: Option[]; onCreated?: () => void };
 
-const KIND_OPTIONS = (Object.keys(TAG_KIND_LABEL) as TagKind[]).map((k) => ({ value: k, label: TAG_KIND_LABEL[k] }));
+const KIND_OPTIONS = (["work", "character", "brand", "other"] as TagKind[]).map((k) => ({ value: k, label: k === "other" ? "기타 (정리 필요)" : TAG_KIND_LABEL[k] }));
 
 export function TagForm({ tag, works, allTags, onCreated }: Props) {
   const { state, pending, onSubmit, onInput, err } = useFormAction(saveTag);
-  const [kind, setKind] = useState<TagKind>(tag?.kind ?? "other");
+  const [kind, setKind] = useState<TagKind>(tag?.kind ?? "work");
   const [dialog, setDialog] = useState<"merge" | "delete" | null>(null);
   const [mergeInto, setMergeInto] = useState<string | null>(null);
 
@@ -51,7 +51,7 @@ export function TagForm({ tag, works, allTags, onCreated }: Props) {
           defaultValue={tag?.work_id ? String(tag.work_id) : null}
           allowEmpty
           placeholder={workOptions.length ? "작품 고르기" : "먼저 작품 태그를 만들어 주세요"}
-          description="작품 페이지에 이 인물의 게시물도 함께 보여요"
+          description="작품 페이지에 이 캐릭터의 게시물도 함께 보여요"
           isInvalid={!!err("work_id")}
           errorMessage={err("work_id")}
         />
@@ -93,7 +93,7 @@ export function TagForm({ tag, works, allTags, onCreated }: Props) {
             isOpen={dialog === "merge"}
             onOpenChange={(open) => setDialog(open ? "merge" : null)}
             title={`#${tag.name}을(를) 합칠까요?`}
-            description="게시물과 인물 연결을 고른 태그로 옮기고, 이 이름은 그 태그의 다른 표기로 남겨요. 이 태그는 지워져요."
+            description="게시물과 캐릭터 연결을 고른 태그로 옮기고, 이 이름은 그 태그의 다른 표기로 남겨요. 이 태그는 지워져요."
             confirmLabel="합치기"
             cancelLabel="취소"
             onConfirm={async () => {

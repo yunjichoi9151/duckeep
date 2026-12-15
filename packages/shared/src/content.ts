@@ -147,8 +147,12 @@ export function periodStatus(startsOn: string | null, endsOn: string | null, tod
 
 export const PLACE_KIND_LABEL = { popup: "팝업", cafe: "카페", shop: "샵", exhibition: "전시", other: "기타" } as const;
 
-/** 태그 종류. 작품·인물·브랜드는 게시물이 없어도 남기고, 기타는 쓰는 게시물이 없으면 지운다 */
-export const TAG_KIND_LABEL = { work: "작품", character: "인물", brand: "브랜드", other: "기타" } as const;
+/**
+ * 태그 종류. 태그는 "누구의 팬인가"(작품·캐릭터)와 "어디서 사나"(브랜드·판매처)만 쓴다.
+ * 장소는 장소 아이템, 굿즈 이름·종류는 제목·아이템에 둔다. 새로 친 태그는 '기타'(정리 필요)로 들어오고,
+ * 쓰는 게시물이 없어지면 기타만 지운다.
+ */
+export const TAG_KIND_LABEL = { work: "작품", character: "캐릭터", brand: "브랜드·판매처", other: "기타" } as const;
 export type TagKind = keyof typeof TAG_KIND_LABEL;
 
 /** 구글맵 공유 주소에서 좌표를 찾는다(@위도,경도 · !3d위도!4d경도 · q=위도,경도). 없으면 null */

@@ -62,7 +62,7 @@ async function TagContent({ params }: { params: Promise<Params> }) {
           </TagGroup>
         ) : null}
         {data.characters.length ? (
-          <TagGroup label="인물">
+          <TagGroup label="캐릭터">
             {data.characters.map((c) => (
               <Tag key={c} id={c} href={`/tag/${encodeURIComponent(c)}`}>
                 {`#${c}`}

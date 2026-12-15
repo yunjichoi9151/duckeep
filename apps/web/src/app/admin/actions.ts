@@ -144,7 +144,7 @@ async function saveTags(supabase: Supabase, postId: number, names: string[]) {
 
 /**
  * 어느 게시물에도 달리지 않은 '기타' 태그는 지운다. 게시물에서 뺀 태그가 "예전에 쓴 태그"·태그 페이지에 남지 않게.
- * 작품·인물·브랜드로 정리한 태그와 인물이 속한 작품은 게시물이 없어도 남긴다(일정·최애 페이지에서 쓴다).
+ * 작품·캐릭터·브랜드로 정리한 태그와 캐릭터가 속한 작품은 게시물이 없어도 남긴다(일정·최애 페이지에서 쓴다).
  */
 async function removeUnusedTags(supabase: Supabase) {
   const { data } = await supabase.from("tags").select("id, kind, work_id, post_tags(post_id)");
@@ -670,13 +670,13 @@ export async function saveTag(_prev: ActionState, fd: FormData): Promise<ActionS
   const { error } = id ? await supabase.from("tags").update(values).eq("id", id) : await supabase.from("tags").insert(values);
   if (isUniqueViolation(error)) return { ok: false, errors: { name: "같은 이름의 태그가 이미 있어요. 그 태그로 합치기를 써 주세요" } };
   if (error) return { ok: false, message: "저장하지 못했어요" };
-  // 작품이 아니게 바뀌면, 이 작품에 묶여 있던 인물의 연결을 푼다
+  // 작품이 아니게 바뀌면, 이 작품에 묶여 있던 캐릭터의 연결을 푼다
   if (id && kind !== "work") await supabase.from("tags").update({ work_id: null }).eq("work_id", id);
   changed();
   return { ok: true, message: `#${name} 태그를 저장했어요` };
 }
 
-/** 표기만 다른 같은 태그를 하나로. from의 게시물·인물 연결을 into로 옮기고, from 이름은 into의 다른 표기로 남긴다 */
+/** 표기만 다른 같은 태그를 하나로. from의 게시물·캐릭터 연결을 into로 옮기고, from 이름은 into의 다른 표기로 남긴다 */
 export async function mergeTag(fromId: number, intoId: number) {
   await requireAdmin();
   if (!fromId || !intoId || fromId === intoId) throw new Error("합칠 태그를 골라 주세요");

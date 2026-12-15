@@ -306,16 +306,16 @@ export type TagPage = {
   name: string;
   kind: TagKind;
   aliases: string[];
-  /** 인물이면 속한 작품 */
+  /** 캐릭터면 속한 작품 */
   work: string | null;
-  /** 작품이면 속한 인물(이름순) */
+  /** 작품이면 속한 캐릭터(이름순) */
   characters: string[];
   posts: PostCard[];
 };
 
 /**
  * 태그 하나와 그 태그가 붙은 공개 게시물(최신순). 태그가 없으면 null.
- * 작품 태그는 속한 인물 태그가 붙은 게시물도 함께 모은다(예: #치이카와 → #우사기 게시물도).
+ * 작품 태그는 속한 캐릭터 태그가 붙은 게시물도 함께 모은다(예: #치이카와 → #우사기 게시물도).
  */
 export async function getTagPosts(name: string): Promise<TagPage | null> {
   "use cache";
