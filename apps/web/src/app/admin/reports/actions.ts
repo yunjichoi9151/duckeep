@@ -12,12 +12,15 @@ export async function decideReport(kind: "schedule" | "brag", targetId: number, 
   await requireAdmin();
   const supabase = await createClient();
   const now = new Date().toISOString();
-  if (kind === "schedule" && decision !== "dismiss") {
+  if (decision !== "dismiss") {
     const values =
       decision === "restore"
         ? { status: "published" as const, moderated_at: null }
         : { status: "hidden" as const, moderated_at: now };
-    const { error } = await supabase.from("schedules").update(values).eq("id", targetId);
+    const { error } =
+      kind === "schedule"
+        ? await supabase.from("schedules").update(values).eq("id", targetId)
+        : await supabase.from("brags").update(values).eq("id", targetId);
     if (error) throw new Error("바꾸지 못했어요");
   }
   const { error } = await supabase

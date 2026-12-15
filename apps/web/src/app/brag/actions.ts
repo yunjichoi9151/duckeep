@@ -1,0 +1,50 @@
+"use server";
+
+// 자랑글 올리기·지우기. 사진은 브라우저가 먼저 brags 버킷의 자기 폴더에 올리고, 여기서는 경로만 받는다.
+// DB가 한 번 더 막는다: 자기 폴더 사진만, 하루 5개, 가려진 글은 다시 공개 불가.
+import { refresh, updateTag } from "next/cache";
+import { redirect } from "next/navigation";
+import { getViewer } from "@/lib/member";
+import { CONTENT_TAG } from "@/lib/supabase/public";
+import { createClient } from "@/lib/supabase/server";
+
+export async function createBrag(input: { photoPaths: string[]; body: string; tags: string[] }) {
+  const viewer = await getViewer();
+  if (!viewer?.profile) return { ok: false, message: "회원만 올릴 수 있어요" };
+  if (viewer.profile.banned) return { ok: false, message: "이용이 정지된 계정이에요" };
+  const photos = input.photoPaths.filter((p) => typeof p === "string" && p.startsWith(`${viewer.id}/`)).slice(0, 4);
+  if (!photos.length) return { ok: false, message: "사진을 한 장 이상 올려 주세요" };
+  const body = input.body.trim();
+  if (body.length > 500) return { ok: false, message: "글은 500자까지 쓸 수 있어요" };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("brags")
+    .insert({ author_id: viewer.id, photo_paths: photos, body })
+    .select("id")
+    .single();
+  if (error?.message.includes("하루에")) return { ok: false, message: error.message };
+  if (error || !data) return { ok: false, message: "올리지 못했어요. 잠시 후 다시 시도해 주세요" };
+
+  const names = input.tags.filter((t) => typeof t === "string").slice(0, 10);
+  if (names.length) {
+    const { data: tags } = await supabase.from("tags").select("id").in("name", names).in("kind", ["work", "character"]);
+    if (tags?.length) await supabase.from("brag_tags").insert(tags.map((t) => ({ brag_id: data.id, tag_id: t.id })));
+  }
+  updateTag(CONTENT_TAG);
+  redirect(`/brag/${data.id}`);
+}
+
+export async function deleteBrag(id: number) {
+  const viewer = await getViewer();
+  if (!viewer) redirect("/login");
+  const supabase = await createClient();
+  const { data: brag } = await supabase.from("brags").select("author_id, photo_paths").eq("id", id).maybeSingle();
+  if (!brag || (brag.author_id !== viewer.id && !viewer.isAdmin)) throw new Error("지울 수 있는 글이 아니에요");
+  const { error } = await supabase.from("brags").delete().eq("id", id);
+  if (error) throw new Error("지우지 못했어요");
+  await supabase.storage.from("brags").remove(brag.photo_paths);
+  updateTag(CONTENT_TAG);
+  refresh();
+  redirect(viewer.isAdmin && brag.author_id !== viewer.id ? "/admin/reports" : "/me");
+}

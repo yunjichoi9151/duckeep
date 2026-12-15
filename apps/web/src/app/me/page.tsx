@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Badge, Button, EmptyState, List, ListItem, TextButton } from "@otbon/react";
 import { formatPeriod, SCHEDULE_KIND_LABEL } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
+import { bragPhotoUrl } from "@/lib/brag";
 import { requireMember } from "@/lib/member";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./actions";
@@ -21,6 +23,12 @@ export default async function MePage() {
     .eq("author_id", viewer.id)
     .order("starts_on", { ascending: false })
     .limit(100);
+  const { data: myBrags } = await supabase
+    .from("brags")
+    .select("id, photo_paths, moderated_at")
+    .eq("author_id", viewer.id)
+    .order("created_at", { ascending: false })
+    .limit(60);
 
   return (
     <PageShell>
@@ -63,6 +71,34 @@ export default async function MePage() {
             </List>
           ) : (
             <EmptyState title="아직 올린 일정이 없어요" description="생일카페·팝업·콜라보 일정을 알고 있다면 올려 주세요." />
+          )}
+        </section>
+
+        <section className={styles.section} aria-labelledby="me-brags">
+          <div className={styles.sectionHead}>
+            <h2 id="me-brags" className={styles.sectionTitle}>
+              내 굿즈 자랑
+            </h2>
+            {viewer.profile.banned ? null : (
+              <TextButton href="/brag/new" size="sm">
+                자랑하기
+              </TextButton>
+            )}
+          </div>
+          {myBrags?.length ? (
+            <ul className={styles.thumbs}>
+              {myBrags.map((b) => (
+                <li key={b.id}>
+                  <Link href={`/brag/${b.id}`} className={styles.thumb} aria-label={b.moderated_at ? "신고로 가려진 자랑글" : "내 자랑글"}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={bragPhotoUrl(b.photo_paths[0])} alt="" />
+                    {b.moderated_at ? <span className={styles.hidden}>가려짐</span> : null}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.help}>장식장·최애 굿즈 사진을 올려 보세요.</p>
           )}
         </section>
 

@@ -16,7 +16,7 @@ export function DeleteAccount() {
         onOpenChange={setOpen}
         variant="danger"
         title="탈퇴할까요?"
-        description="활동명, 올린 일정, 계정에 저장한 찜·좋아요가 바로 지워지고 되돌릴 수 없어요. 이 기기의 찜 목록은 남아요."
+        description="활동명, 올린 일정·자랑글, 계정에 저장한 찜·좋아요가 바로 지워지고 되돌릴 수 없어요. 이 기기의 찜 목록은 남아요."
         confirmLabel="탈퇴"
         cancelLabel="취소"
         onConfirm={async () => {

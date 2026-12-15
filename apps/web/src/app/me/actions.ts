@@ -69,7 +69,7 @@ export async function signOut() {
 }
 
 /**
- * 탈퇴: 올린 일정과 계정을 지운다. 계정을 지우면 회원 정보·저장·좋아요·신고 기록도 함께 지워진다(DB의 on delete cascade).
+ * 탈퇴: 올린 일정·자랑 사진과 계정을 지운다. 계정을 지우면 회원 정보·저장·좋아요·신고 기록도 함께 지워진다(DB의 on delete cascade).
  * 계정 삭제는 서버 비밀 키로만 할 수 있다. 운영자 계정은 여기서 지우지 않는다.
  */
 export async function deleteAccount() {
@@ -79,6 +79,9 @@ export async function deleteAccount() {
 
   const admin = createAdminClient();
   await admin.from("schedules").delete().eq("author_id", viewer.id);
+  // 자랑 사진(내 폴더)도 지운다. 자랑글 자체는 계정을 지우면 함께 지워진다
+  const { data: files } = await admin.storage.from("brags").list(viewer.id, { limit: 1000 });
+  if (files?.length) await admin.storage.from("brags").remove(files.map((f) => `${viewer.id}/${f.name}`));
   const { error } = await admin.auth.admin.deleteUser(viewer.id);
   if (error) throw new Error("탈퇴하지 못했어요");
   const supabase = await createClient();

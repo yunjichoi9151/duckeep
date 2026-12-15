@@ -14,6 +14,71 @@ export type Database = {
   }
   public: {
     Tables: {
+      brag_tags: {
+        Row: {
+          brag_id: number
+          tag_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          brag_id: number
+          tag_id: number
+        }
+        Update: {
+          brag_id?: number
+          tag_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brag_tags_brag_id_fkey"
+            columns: ["brag_id"]
+            isOneToOne: false
+            referencedRelation: "brags"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brag_tags_tag_id_fkey"
+            columns: ["tag_id"]
+            isOneToOne: false
+            referencedRelation: "tags"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      brags: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: number
+          moderated_at: string | null
+          photo_paths: string[]
+          status: Database["public"]["Enums"]["post_status"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: never
+          moderated_at?: string | null
+          photo_paths: string[]
+          status?: Database["public"]["Enums"]["post_status"]
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: never
+          moderated_at?: string | null
+          photo_paths?: string[]
+          status?: Database["public"]["Enums"]["post_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       events: {
         Row: {
           created_at: string

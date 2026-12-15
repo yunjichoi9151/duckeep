@@ -3,6 +3,7 @@ import { Badge, EmptyState, TextButton } from "@otbon/react";
 import { formatPeriod } from "@duckeep/shared";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { requireAdmin } from "@/lib/admin";
+import { bragPhotoUrl } from "@/lib/brag";
 import { REPORT_REASONS, type ReportReason } from "@/lib/report-reasons";
 import { createClient } from "@/lib/supabase/server";
 import { ReportActions } from "./report-actions";
@@ -35,23 +36,33 @@ export default async function AdminReportsPage() {
   const { data: schedules } = scheduleIds.length
     ? await supabase.from("schedules").select("id, title, starts_on, ends_on, status, moderated_at, author_id").in("id", scheduleIds)
     : { data: [] };
-  const authorIds = [...new Set((schedules ?? []).map((s) => s.author_id).filter((x): x is string => !!x))];
+  const bragIds = [...groups.values()].filter((g) => g.kind === "brag").map((g) => g.id);
+  const { data: brags } = bragIds.length
+    ? await supabase.from("brags").select("id, body, photo_paths, status, moderated_at, author_id").in("id", bragIds)
+    : { data: [] };
+  const authorIds = [
+    ...new Set([...(schedules ?? []), ...(brags ?? [])].map((s) => s.author_id).filter((x): x is string => !!x)),
+  ];
   const { data: authors } = authorIds.length
     ? await supabase.from("profiles").select("id, nickname, banned_at").in("id", authorIds)
     : { data: [] };
   const scheduleById = new Map((schedules ?? []).map((s) => [s.id, s]));
+  const bragById = new Map((brags ?? []).map((b) => [b.id, b]));
   const authorById = new Map((authors ?? []).map((a) => [a.id, a]));
 
   return (
     <AdminShell title="신고" back={{ href: "/admin", label: "관리" }}>
       <p className={styles.note}>
-        서로 다른 회원 3명이 신고하면 바로 가려져요. 확인한 뒤 다시 공개하거나, 가린 채로 두거나, 신고만 닫아요.
+        일정과 굿즈 자랑글의 신고예요. 서로 다른 회원 3명이 신고하면 바로 가려져요. 확인한 뒤 다시 공개하거나, 가린 채로 두거나, 신고만 닫아요.
       </p>
       {groups.size ? (
         <ul className={own.list}>
           {[...groups.values()].map((g) => {
             const s = g.kind === "schedule" ? scheduleById.get(g.id) : undefined;
-            const author = s?.author_id ? authorById.get(s.author_id) : undefined;
+            const b = g.kind === "brag" ? bragById.get(g.id) : undefined;
+            const target = s ?? b;
+            const authorId = target?.author_id;
+            const author = authorId ? authorById.get(authorId) : undefined;
             const counts = new Map<string, number>();
             g.items.forEach((r) => counts.set(r.reason, (counts.get(r.reason) ?? 0) + 1));
             return (
@@ -59,14 +70,29 @@ export default async function AdminReportsPage() {
                 <div className={own.head}>
                   {s ? (
                     <TextButton href={`/admin/schedules/${s.id}`}>{s.title}</TextButton>
+                  ) : b ? (
+                    <span>자랑글: {b.body.slice(0, 40) || "(사진만)"}</span>
                   ) : (
                     <span>{g.kind === "brag" ? "자랑글" : "일정"} #{g.id} (지워짐)</span>
                   )}
-                  {s?.moderated_at ? <Badge tone="danger">가려짐</Badge> : s?.status === "published" ? <Badge tone="success">공개 중</Badge> : null}
+                  {target?.moderated_at ? (
+                    <Badge tone="danger">가려짐</Badge>
+                  ) : target?.status === "published" ? (
+                    <Badge tone="success">공개 중</Badge>
+                  ) : null}
                 </div>
-                {s ? (
+                {b ? (
+                  <div className={own.photos}>
+                    {b.photo_paths.map((p) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img key={p} src={bragPhotoUrl(p)} alt="" />
+                    ))}
+                  </div>
+                ) : null}
+                {target ? (
                   <p className={own.meta}>
-                    {formatPeriod(s.starts_on, s.ends_on)} · {author ? `${author.nickname}${author.banned_at ? " (정지됨)" : ""}` : "운영자"}
+                    {s ? `${formatPeriod(s.starts_on, s.ends_on)} · ` : ""}
+                    {author ? `${author.nickname}${author.banned_at ? " (정지됨)" : ""}` : "운영자"}
                   </p>
                 ) : null}
                 <ul className={own.reasons}>
@@ -88,7 +114,7 @@ export default async function AdminReportsPage() {
                 <ReportActions
                   kind={g.kind}
                   id={g.id}
-                  exists={!!s || g.kind !== "schedule"}
+                  exists={!!target}
                   author={author ? { id: author.id, nickname: author.nickname, banned: !!author.banned_at } : null}
                 />
               </li>

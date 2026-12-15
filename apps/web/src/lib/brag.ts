@@ -1,0 +1,82 @@
+// 굿즈 자랑글(회원이 올린 사진과 짧은 글) 읽기. 공개된 것만 공개 연결로 읽고 캐시한다.
+// 표가 아직 없거나 읽기에 실패하면 빈 목록을 돌려준다(화면에서 자랑 칸이 사라질 뿐).
+import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import type { TagKind } from "@duckeep/shared";
+import { CONTENT_TAG, createPublicClient } from "@/lib/supabase/public";
+
+const HOURS = { stale: 300, revalidate: 3600, expire: 86400 };
+
+export function bragPhotoUrl(path: string): string {
+  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/brags/${path}`;
+}
+
+export type BragCard = {
+  id: number;
+  href: string;
+  body: string;
+  photoUrls: string[];
+  author: string | null;
+  createdAt: string;
+  tags: { name: string; kind: TagKind }[];
+};
+export type BragDetail = BragCard & { authorId: string };
+
+type Row = {
+  id: number;
+  author_id: string;
+  body: string;
+  photo_paths: string[];
+  created_at: string;
+  brag_tags: { tags: { name: string; kind: TagKind } | null }[];
+};
+
+async function toCards(rows: Row[]): Promise<BragDetail[]> {
+  const ids = [...new Set(rows.map((r) => r.author_id))];
+  const { data: authors } = ids.length
+    ? await createPublicClient().from("profiles").select("id, nickname").in("id", ids)
+    : { data: [] };
+  const names = new Map((authors ?? []).map((a) => [a.id, a.nickname]));
+  return rows.map((r) => ({
+    id: r.id,
+    href: `/brag/${r.id}`,
+    body: r.body,
+    photoUrls: r.photo_paths.map(bragPhotoUrl),
+    author: names.get(r.author_id) ?? null,
+    authorId: r.author_id,
+    createdAt: r.created_at,
+    tags: r.brag_tags.flatMap((bt) => (bt.tags ? [bt.tags] : [])),
+  }));
+}
+
+const COLUMNS = "id, author_id, body, photo_paths, created_at, brag_tags(tags(name, kind))";
+
+/** 최근 자랑글. tag를 주면 그 태그가 달린 것만 */
+export async function getBrags(limit = 60, tag?: string): Promise<BragDetail[]> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife(HOURS);
+
+  let query = createPublicClient()
+    .from("brags")
+    // 태그로 거를 때는 그 태그가 달린 글만 남긴다(이때 글의 태그 목록에는 그 태그만 담긴다)
+    .select(tag ? "id, author_id, body, photo_paths, created_at, brag_tags!inner(tags!inner(name, kind))" : COLUMNS)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (tag) query = query.eq("brag_tags.tags.name", tag);
+  const { data, error } = await query;
+  if (error || !data) return [];
+  return toCards(data as unknown as Row[]);
+}
+
+/** 자랑글 하나. 없거나 가려졌으면 null */
+export async function getBrag(id: number): Promise<BragDetail | null> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife(HOURS);
+
+  if (!Number.isInteger(id) || id <= 0) return null;
+  const { data, error } = await createPublicClient().from("brags").select(COLUMNS).eq("id", id).maybeSingle();
+  if (error || !data) return null;
+  return (await toCards([data as unknown as Row]))[0] ?? null;
+}

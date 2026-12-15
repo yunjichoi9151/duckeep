@@ -47,3 +47,15 @@
   gap: var(--ob-space-xs);
   margin-top: var(--ob-space-xs);
 }
+
+.photos {
+  display: flex;
+  gap: var(--ob-space-2xs);
+}
+
+.photos img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: var(--ob-radius-thumbnail);
+}

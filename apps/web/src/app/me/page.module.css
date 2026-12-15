@@ -56,3 +56,37 @@
   font-size: var(--ob-type-body-sm-font-size);
   line-height: var(--ob-type-body-sm-line-height);
 }
+
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--ob-space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--ob-radius-thumbnail);
+  background: var(--ob-color-bg-subtle);
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hidden {
+  position: absolute;
+  inset: auto 0 0;
+  padding: var(--ob-space-2xs);
+  background: rgb(0 0 0 / 55%);
+  color: #fff;
+  font-size: var(--ob-type-caption-font-size);
+  text-align: center;
+}

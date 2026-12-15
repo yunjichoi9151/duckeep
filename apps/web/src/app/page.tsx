@@ -1,17 +1,25 @@
-import { Badge, Card, CardBody, CardMedia, CardMeta, CardTitle, EmptyState, Tag, TagGroup } from "@otbon/react";
+import { Badge, Card, CardBody, CardMedia, CardMeta, CardTitle, EmptyState, Tag, TagGroup, TextButton } from "@otbon/react";
 import { PageShell } from "@/components/page-shell";
 import { PostList } from "@/components/post-list";
 import { SearchForm } from "@/components/search-form";
 import { ProfileCard } from "@/components/profile-card";
 import { ThisWeek } from "@/components/schedule/this-week";
+import { BragGrid } from "@/components/brag/brag-grid";
+import { getBrags } from "@/lib/brag";
 import { getLatestPosts, getSchedules, getSeriesList, getSiteProfile } from "@/lib/content";
 import styles from "./page.module.css";
 import { keepNumbers } from "@/lib/text";
 
 // 홈(프로필 링크). 스레드·인스타 프로필에 거는 주소다.
-// 맨 위 프로필 → 검색 → 가장 최근 게시물 크게 → 이번 주 일정 → 그 전 게시물 목록
+// 맨 위 프로필 → 검색 → 가장 최근 게시물 크게 → 이번 주 일정 → 굿즈 자랑(있을 때) → 그 전 게시물 목록
 export default async function HomePage() {
-  const [profile, posts, series, schedules] = await Promise.all([getSiteProfile(), getLatestPosts(), getSeriesList(), getSchedules()]);
+  const [profile, posts, series, schedules, brags] = await Promise.all([
+    getSiteProfile(),
+    getLatestPosts(),
+    getSeriesList(),
+    getSchedules(),
+    getBrags(6),
+  ]);
   const [latest, ...rest] = posts;
 
   return (
@@ -52,6 +60,18 @@ export default async function HomePage() {
           </section>
 
           <ThisWeek schedules={schedules} />
+
+          {brags.length ? (
+            <section className={styles.section} aria-labelledby="brag-title">
+              <h2 id="brag-title" className={styles.sectionTitle}>
+                덕후들의 굿즈 자랑
+              </h2>
+              <BragGrid brags={brags} />
+              <TextButton href="/brag" size="sm" variant="neutral">
+                자랑 더 보기
+              </TextButton>
+            </section>
+          ) : null}
 
           {rest.length ? (
             <section className={styles.section} aria-labelledby="recent-title">
