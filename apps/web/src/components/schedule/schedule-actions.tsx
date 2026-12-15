@@ -4,7 +4,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Badge, Button, toast } from "@otbon/react";
 import { addDays, scheduleStatus } from "@duckeep/shared";
-import { CalendarIcon, ExternalIcon, HeartIcon } from "@/components/icons";
+import { CalendarIcon, ExternalIcon, BookmarkIcon } from "@/components/icons";
 import { track } from "@/components/post/track";
 import { ShareButton } from "@/components/post/share-button";
 import { savedSchedules } from "@/lib/saved";
@@ -44,12 +44,12 @@ export function ScheduleActions({ item }: { item: Item }) {
       <Button
         variant="neutral"
         size="sm"
-        iconStart={<HeartIcon filled={!!saved} />}
+        iconStart={<BookmarkIcon filled={!!saved} />}
         aria-pressed={!!saved}
         onPress={() => {
           const now = savedSchedules.toggle({ id: item.id, href: item.href, title: item.title, startsOn: item.startsOn, endsOn: item.endsOn });
           if (now) track({ kind: "save", scheduleId: item.id });
-          toast.show({ message: now ? "일정을 저장했어요. 위쪽 하트에서 다시 볼 수 있어요" : "저장을 풀었어요", icon: "success" });
+          toast.show({ message: now ? "일정을 저장했어요. 위쪽 찜에서 다시 볼 수 있어요" : "저장을 풀었어요", icon: "success" });
         }}
       >
         {saved ? "저장함" : "저장"}

@@ -1,7 +1,7 @@
 "use client";
 
 // 카카오·네이버(·스레드) 로그인 버튼. 각 서비스의 버튼 안내(색·로고)를 따르기 위해 옷본 Button 대신 직접 그린다.
-// 카카오·스레드는 Supabase를 거쳐 /auth/callback으로, 네이버는 덕킵 서버(/auth/naver/start)를 거쳐 돌아온다.
+// 카카오·네이버는 덕킵 서버(/auth/<서비스>/start)를 거쳐, 스레드는 Supabase를 거쳐 /auth/callback으로 돌아온다.
 import { useState } from "react";
 import { toast } from "@otbon/react";
 import type { Provider } from "@supabase/supabase-js";
@@ -27,7 +27,12 @@ export function LoginButtons({ next }: { next: string }) {
   return (
     <div className={styles.buttons}>
       {LOGIN_PROVIDERS.kakao ? (
-        <button type="button" className={styles.kakao} onClick={() => signIn("kakao")} disabled={!!pending}>
+        <a
+          className={styles.kakao}
+          href={`/auth/kakao/start?next=${encodeURIComponent(next)}`}
+          onClick={() => setPending("kakao")}
+          aria-disabled={!!pending}
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.mark}>
             <path
               fill="currentColor"
@@ -35,7 +40,7 @@ export function LoginButtons({ next }: { next: string }) {
             />
           </svg>
           {pending === "kakao" ? "카카오로 이동 중…" : "카카오로 시작하기"}
-        </button>
+        </a>
       ) : null}
       {LOGIN_PROVIDERS.naver ? (
         <a

@@ -3,7 +3,7 @@
 // 자랑글 올리기. 사진을 고르면 바로 줄여서(위치 정보 제거) 내 폴더에 올리고, 다 올라가면 글을 저장한다.
 import { useState } from "react";
 import Link from "next/link";
-import { Button, FileUpload, Tag, TagGroup, TextArea, toast, type FileUploadItem } from "@otbon/react";
+import { Button, FileUpload, Tag, TagGroup, TextArea, TextField, toast, type FileUploadItem } from "@otbon/react";
 import { createBrag } from "@/app/brag/actions";
 import { useMember, browserClient } from "@/components/member/use-member";
 import { shrinkPhoto } from "@/lib/brag-image";
@@ -15,6 +15,7 @@ export function BragForm({ fandomTags }: { fandomTags: { name: string; work: str
   const { userId } = useMember();
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [body, setBody] = useState("");
+  const [linkUrl, setLinkUrl] = useState("");
   const [tags, setTags] = useState<Set<string>>(new Set());
   const [pending, setPending] = useState(false);
 
@@ -59,7 +60,7 @@ export function BragForm({ fandomTags }: { fandomTags: { name: string; work: str
     }
     setPending(true);
     try {
-      const res = await createBrag({ photoPaths: ready, body, tags: [...tags] });
+      const res = await createBrag({ photoPaths: ready, body, tags: [...tags], linkUrl });
       if (res && !res.ok) toast.show({ message: res.message, icon: "error" });
     } catch (e) {
       if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) toast.show({ message: "올리지 못했어요", icon: "error" });
@@ -83,6 +84,15 @@ export function BragForm({ fandomTags }: { fandomTags: { name: string; work: str
         description="4장까지. 올릴 때 사진을 줄이고 위치 정보는 지워요. 내가 찍은 사진만 올려 주세요"
       />
       <TextArea label="자랑 한마디 (선택)" value={body} onChange={setBody} maxLength={500} placeholder="드디어 구한 우사기 마스코트! 장식장 한 칸 다 차지했어요" />
+      <TextField
+        label="구매처 링크 (선택)"
+        type="url"
+        inputMode="url"
+        value={linkUrl}
+        onChange={setLinkUrl}
+        placeholder="https://… (보관템·굿즈 판매 페이지)"
+        description="제휴(파트너스) 링크는 넣을 수 없어요"
+      />
       {fandomTags.length ? (
         <div className={formStyles.box}>
           <TagGroup label="최애 태그 (선택)" selectionMode="multiple" selectedKeys={tags} onSelectionChange={(keys) => setTags(new Set([...keys].map(String)))}>
@@ -95,7 +105,7 @@ export function BragForm({ fandomTags }: { fandomTags: { name: string; work: str
         </div>
       ) : null}
       <p className={formStyles.help}>
-        양도·거래 글, 남의 사진, 얼굴·개인정보가 보이는 사진은 올릴 수 없어요. <Link href="/terms">이용약관</Link>
+        양도·거래 글, 남의 사진, 얼굴·개인정보가 보이는 사진, 내 수익이 되는 제휴 링크는 올릴 수 없어요. <Link href="/terms">이용약관</Link>
       </p>
       <Button size="lg" isFullWidth isPending={pending} onPress={submit}>
         자랑하기

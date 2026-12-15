@@ -91,7 +91,7 @@ export const MapPinIcon = () => (
   </Svg>
 );
 
-/** 찜. filled면 속을 채운다 */
+/** 좋아요. filled면 속을 채운다 */
 export const HeartIcon = ({ filled = false }: { filled?: boolean }) => (
   <svg
     viewBox="0 0 24 24"
@@ -140,8 +140,15 @@ export const ClockIcon = () => (
   </Svg>
 );
 
-/** 좋아요(엄지). filled면 속을 채운다 */
-export const ThumbUpIcon = ({ filled = false }: { filled?: boolean }) => (
+/** 신고(깃발) */
+export const FlagIcon = () => (
+  <Svg>
+    <path d="M5 21V4m0 0h11l-2 4 2 4H5" />
+  </Svg>
+);
+
+/** 찜(북마크). filled면 속을 채운다 */
+export const BookmarkIcon = ({ filled = false }: { filled?: boolean }) => (
   <svg
     viewBox="0 0 24 24"
     width="1em"
@@ -154,13 +161,6 @@ export const ThumbUpIcon = ({ filled = false }: { filled?: boolean }) => (
     aria-hidden="true"
     focusable="false"
   >
-    <path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Zm0 0 4-7a2.5 2.5 0 0 1 2.5 2.8L13 10h5.6a2 2 0 0 1 2 2.4l-1.4 7A2 2 0 0 1 17.2 21H7" />
+    <path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.2-6.5 4.2v-16a1 1 0 0 1 1-1Z" />
   </svg>
-);
-
-/** 신고(깃발) */
-export const FlagIcon = () => (
-  <Svg>
-    <path d="M5 21V4m0 0h11l-2 4 2 4H5" />
-  </Svg>
 );

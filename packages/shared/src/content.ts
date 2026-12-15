@@ -229,18 +229,28 @@ export function thumbPathOf(path: string): string {
 
 // ───────── 일정 ─────────
 
+/**
+ * 일정 종류. 크게 행사·발매·예약 판매·기타로 나눈다(생일카페·팝업·콜라보카페·전시·공연은 모두 행사).
+ * 예전 세부 값은 DB enum에 남아 있어 이름표만 행사로 둔다. 고를 수 있는 값은 SCHEDULE_KINDS뿐이다.
+ */
 export const SCHEDULE_KIND_LABEL = {
-  birthday_cafe: "생일카페",
-  popup: "팝업",
-  collab_cafe: "콜라보카페",
-  exhibition: "전시",
+  event: "행사",
   release: "발매",
   preorder: "예약 판매",
-  concert: "공연",
   other: "기타",
+  birthday_cafe: "행사",
+  popup: "행사",
+  collab_cafe: "행사",
+  exhibition: "행사",
+  concert: "행사",
 } as const;
 export type ScheduleKind = keyof typeof SCHEDULE_KIND_LABEL;
-export const SCHEDULE_KINDS = Object.keys(SCHEDULE_KIND_LABEL) as ScheduleKind[];
+export const SCHEDULE_KINDS: ScheduleKind[] = ["event", "release", "preorder", "other"];
+const LEGACY_EVENT_KINDS = new Set<string>(["birthday_cafe", "popup", "collab_cafe", "exhibition", "concert"]);
+/** 예전 세부 종류를 지금 고를 수 있는 큰 종류로 */
+export function scheduleKindGroup(kind: ScheduleKind): ScheduleKind {
+  return LEGACY_EVENT_KINDS.has(kind) ? "event" : kind;
+}
 
 const dayMs = (d: string) => Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)));
 const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);

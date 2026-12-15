@@ -20,13 +20,14 @@ export type BragCard = {
   createdAt: string;
   tags: { name: string; kind: TagKind }[];
 };
-export type BragDetail = BragCard & { authorId: string };
+export type BragDetail = BragCard & { authorId: string; linkUrl: string | null };
 
 type Row = {
   id: number;
   author_id: string;
   body: string;
   photo_paths: string[];
+  link_url: string | null;
   created_at: string;
   brag_tags: { tags: { name: string; kind: TagKind } | null }[];
 };
@@ -44,12 +45,13 @@ async function toCards(rows: Row[]): Promise<BragDetail[]> {
     photoUrls: r.photo_paths.map(bragPhotoUrl),
     author: names.get(r.author_id) ?? null,
     authorId: r.author_id,
+    linkUrl: r.link_url,
     createdAt: r.created_at,
     tags: r.brag_tags.flatMap((bt) => (bt.tags ? [bt.tags] : [])),
   }));
 }
 
-const COLUMNS = "id, author_id, body, photo_paths, created_at, brag_tags(tags(name, kind))";
+const COLUMNS = "id, author_id, body, photo_paths, link_url, created_at, brag_tags(tags(name, kind))";
 
 /** 최근 자랑글. tag를 주면 그 태그가 달린 것만 */
 export async function getBrags(limit = 60, tag?: string): Promise<BragDetail[]> {
@@ -60,7 +62,7 @@ export async function getBrags(limit = 60, tag?: string): Promise<BragDetail[]> 
   let query = createPublicClient()
     .from("brags")
     // 태그로 거를 때는 그 태그가 달린 글만 남긴다(이때 글의 태그 목록에는 그 태그만 담긴다)
-    .select(tag ? "id, author_id, body, photo_paths, created_at, brag_tags!inner(tags!inner(name, kind))" : COLUMNS)
+    .select(tag ? "id, author_id, body, photo_paths, link_url, created_at, brag_tags!inner(tags!inner(name, kind))" : COLUMNS)
     .order("created_at", { ascending: false })
     .limit(limit);
   if (tag) query = query.eq("brag_tags.tags.name", tag);

@@ -41,7 +41,7 @@ export default async function AdminSchedulesPage() {
       }
     >
       <p className={styles.note}>
-        생일카페·팝업·콜라보카페·전시·발매·예약 판매·공연 일정을 올려요. 최애 태그를 달면 최애 페이지와 홈의 &lsquo;이번 주 일정&rsquo;에 함께 나와요.
+        행사(생일카페·팝업·콜라보카페·전시·공연)·발매·예약 판매 일정을 올려요. 세부 종류는 일정 이름에 적어 주세요(예: 우사기 생일카페 @홍대). 최애 태그를 달면 최애 페이지와 홈의 &lsquo;이번 주 일정&rsquo;에 함께 나와요.
       </p>
       {list.length ? (
         <>

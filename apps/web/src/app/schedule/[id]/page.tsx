@@ -74,7 +74,8 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
         </p>
       </header>
 
-      {s.buyUrl && isCoupangUrl(s.buyUrl) ? (
+      {/* 파트너스 문구는 운영자가 넣은 쿠팡 링크에만(회원은 제휴 링크를 넣을 수 없다) */}
+      {!s.author && s.buyUrl && isCoupangUrl(s.buyUrl) ? (
         <p className={styles.notice}>
           <Badge tone="warning">광고</Badge>
           <span>{COUPANG_NOTICE}</span>

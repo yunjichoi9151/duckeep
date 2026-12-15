@@ -3,7 +3,7 @@
 // 일정 페이지의 목록과 필터. 이번 주(월~일)·다가오는·지난, 종류, 국내·해외·온라인, 내 최애만.
 import { useState } from "react";
 import { EmptyState, SegmentedControl, Switch, Tag, TagGroup } from "@otbon/react";
-import { compareSchedules, overlaps, SCHEDULE_KIND_LABEL, scheduleStatus, weekOf, type ScheduleKind } from "@duckeep/shared";
+import { compareSchedules, overlaps, SCHEDULE_KIND_LABEL, scheduleKindGroup, scheduleStatus, weekOf, type ScheduleKind } from "@duckeep/shared";
 import type { ScheduleCard } from "@/lib/content";
 import { favoriteTags } from "@/lib/saved";
 import { useSeoulToday } from "@/lib/use-seoul-today";
@@ -41,7 +41,7 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
 
   if (!today) return null;
   const week = weekOf(today);
-  const kinds = [...new Set(schedules.map((s) => s.kind))];
+  const kinds = [...new Set(schedules.map((s) => scheduleKindGroup(s.kind)))];
 
   const filtered = schedules
     .filter((s) => {
@@ -51,7 +51,7 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
       return state === "ended";
     })
     .filter((s) => region === "all" || regionOf(s) === region)
-    .filter((s) => kind === "all" || s.kind === kind)
+    .filter((s) => kind === "all" || scheduleKindGroup(s.kind) === kind)
     .filter((s) => !onlyFavorites || matchesFavorites(s.tags, favorites))
     .sort((a, b) => compareSchedules(a, b, today));
 

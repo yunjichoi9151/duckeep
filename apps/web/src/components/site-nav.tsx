@@ -7,14 +7,14 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarIcon, HeartIcon, MapPinIcon, SearchIcon } from "@/components/icons";
+import { CalendarIcon, BookmarkIcon, MapPinIcon, SearchIcon } from "@/components/icons";
 import styles from "./page-shell.module.css";
 
 const ITEMS = [
   { href: "/search", label: "검색", icon: <SearchIcon /> },
   { href: "/schedule", label: "일정", icon: <CalendarIcon /> },
   { href: "/map", label: "지도", icon: <MapPinIcon /> },
-  { href: "/saved", label: "찜", icon: <HeartIcon /> },
+  { href: "/saved", label: "찜", icon: <BookmarkIcon /> },
 ];
 
 function NavLinks({ pathname }: { pathname: string | null }) {

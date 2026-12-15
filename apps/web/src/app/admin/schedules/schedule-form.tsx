@@ -4,7 +4,7 @@
 // 같은 기간에 같은 장소·같은 최애 일정이 있으면 저장 전에 알려 준다.
 import { useState } from "react";
 import { Button, Checkbox, DatePicker, Select, TextArea, TextButton, TextField, TimePicker } from "@otbon/react";
-import { SCHEDULE_KIND_LABEL, SCHEDULE_KINDS } from "@duckeep/shared";
+import { SCHEDULE_KIND_LABEL, SCHEDULE_KINDS, scheduleKindGroup, type ScheduleKind } from "@duckeep/shared";
 import { saveSchedule, type ScheduleActionState } from "@/app/admin/actions";
 import { TagInput } from "@/components/admin/tag-input";
 import { FormStatus } from "@/components/form/form-status";
@@ -22,7 +22,7 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
   const [startsOn, setStartsOn] = useState<string | null>(schedule?.starts_on ?? null);
   const [endsOn, setEndsOn] = useState<string | null>(schedule?.ends_on ?? null);
   const [startsAt, setStartsAt] = useState<string | null>(schedule?.starts_at?.slice(0, 5) ?? null);
-  const [kind, setKind] = useState<string>(schedule?.kind ?? "popup");
+  const [kind, setKind] = useState<string>(schedule?.kind ? scheduleKindGroup(schedule.kind as ScheduleKind) : "event");
   const online = kind === "release" || kind === "preorder";
 
   const placeOptions = options.places.map((p) => ({ value: String(p.id), label: p.country === "KR" ? p.name : `${p.name} (${p.country})` }));

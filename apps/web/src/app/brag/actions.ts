@@ -4,11 +4,12 @@
 // DB가 한 번 더 막는다: 자기 폴더 사진만, 하루 5개, 가려진 글은 다시 공개 불가.
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { isCoupangPartnersUrl } from "@duckeep/shared";
 import { getViewer } from "@/lib/member";
 import { CONTENT_TAG } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 
-export async function createBrag(input: { photoPaths: string[]; body: string; tags: string[] }) {
+export async function createBrag(input: { photoPaths: string[]; body: string; tags: string[]; linkUrl?: string }) {
   const viewer = await getViewer();
   if (!viewer?.profile) return { ok: false, message: "회원만 올릴 수 있어요" };
   if (viewer.profile.banned) return { ok: false, message: "이용이 정지된 계정이에요" };
@@ -17,10 +18,24 @@ export async function createBrag(input: { photoPaths: string[]; body: string; ta
   const body = input.body.trim();
   if (body.length > 500) return { ok: false, message: "글은 500자까지 쓸 수 있어요" };
 
+  // 보관템·굿즈 구매처 링크 하나. 내 수익이 되는 제휴 링크는 받지 않는다
+  const link = (input.linkUrl ?? "").trim();
+  let linkUrl: string | null = null;
+  if (link) {
+    try {
+      const u = new URL(link);
+      if (u.protocol !== "https:" || link.length > 500) throw new Error();
+      linkUrl = u.toString();
+    } catch {
+      return { ok: false, message: "링크는 https://로 시작하는 주소를 넣어 주세요" };
+    }
+    if (isCoupangPartnersUrl(linkUrl)) return { ok: false, message: "제휴(파트너스) 링크는 넣을 수 없어요. 일반 상품 주소를 넣어 주세요" };
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("brags")
-    .insert({ author_id: viewer.id, photo_paths: photos, body })
+    .insert({ author_id: viewer.id, photo_paths: photos, body, link_url: linkUrl })
     .select("id")
     .single();
   if (error?.message.includes("하루에")) return { ok: false, message: error.message };

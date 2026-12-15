@@ -1,5 +1,5 @@
-// 카카오(·스레드) 로그인을 마치고 돌아오는 곳. 일회용 코드를 로그인 쿠키로 바꾼다.
-// 네이버는 /auth/naver/callback이 따로 받는다.
+// Supabase를 거치는 로그인(지금은 스레드 자리만)을 마치고 돌아오는 곳. 일회용 코드를 로그인 쿠키로 바꾼다.
+// 카카오·네이버는 /auth/kakao/callback, /auth/naver/callback이 받는다(lib/social-login.ts).
 import { NextResponse, type NextRequest } from "next/server";
 import { safeNextPath } from "@duckeep/shared";
 import { afterSocialLogin } from "@/lib/auth-finish";

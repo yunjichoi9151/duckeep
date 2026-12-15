@@ -24,8 +24,8 @@ URL과 공개 키는 채워져 있다. `SUPABASE_SECRET_KEY`는 방문·클릭·
 
 Authentication > **Sign In / Providers**
 - Email: 켬
-- **Allow new users to sign up: 끔** — 운영자 계정 말고는 아무도 가입할 수 없게
-- 카카오·Google 등 소셜 로그인은 쓰지 않으므로 꺼 둔다
+- **Allow new users to sign up: 끔** — 이메일로는 아무도 가입할 수 없게. 회원(카카오·네이버) 계정은 덕킵 서버가 비밀 키로 만들어서 꺼 둔 채로 된다
+- Supabase의 카카오·Google 등 기본 소셜 로그인은 쓰지 않으므로 꺼 둔다(카카오·네이버는 5번)
 
 Authentication > **URL Configuration**
 - Site URL: 개발 중 `http://localhost:3000`, 배포 후 `https://www.duckeep.com`
@@ -75,21 +75,26 @@ where email = '운영자@이메일';
 ## 5. 회원 로그인 켜기 (카카오·네이버)
 
 회원 기능(로그인·내 정보·일정 올리기·굿즈 자랑·좋아요·신고·찜 동기화)은 만들어져 있고, 환경 변수를 켜기 전에는 화면에 나오지 않는다.
-먼저 마이그레이션 `20261215160000_members_social_only.sql`, `20261215170000_brags.sql`을 적용한다.
+마이그레이션(`members_social_only`, `brags` 등)은 2026-12-16에 적용했다.
 
 ### 카카오
 
-1. [Kakao Developers](https://developers.kakao.com) > 앱 만들기. 앱 이름 `Duckeep`, 대표 도메인 `https://www.duckeep.com`.
-2. 앱 설정 > 앱 > 플랫폼 키 > REST API 키: 이 값이 Client ID다. 키를 눌러 **카카오 로그인 Redirect URI**에 `https://lukkomyxznkuqonsxbqm.supabase.co/auth/v1/callback`을 넣고, **카카오 로그인 Client Secret**을 만들어 켠다.
-3. 제품 설정 > 카카오 로그인 > 사용 설정 ON. 동의항목은 닉네임만(프로필 사진·이메일은 받지 않는다). 이메일은 비즈 앱만 받을 수 있고 덕킵은 쓰지 않는다.
-4. Supabase > Authentication > Sign In / Providers > **Kakao** 켜기: Client ID·Secret을 넣고, 이메일을 받지 않으니 **Allow users without an email**을 켠다.
-5. 같은 화면의 **Allow new users to sign up을 켠다.** 운영자 로그인은 `shouldCreateUser: false`라 그대로 운영자만 받고, 이메일로 만든 계정은 회원이 될 수 없게 DB가 막는다(`members_social_only`).
-6. Authentication > URL Configuration > Redirect URLs에 `https://www.duckeep.com/auth/callback`, `http://localhost:3000/auth/callback`이 포함되는지 확인(이미 `/**`로 넣었으면 된다).
-7. `.env.local`과 Netlify 환경 변수에 `NEXT_PUBLIC_KAKAO_LOGIN=true` (비밀 값 아님. "Contains secret values" 체크하지 않는다) → 다시 배포.
+Supabase의 기본 카카오 로그인은 이메일·프로필 사진·닉네임을 늘 요청해서(이메일은 비즈 앱 전환이 필요) 쓰지 않는다. 네이버처럼 덕킵 서버가 받는다(`lib/social-login.ts`, `/auth/kakao/start`, `/auth/kakao/callback`). Supabase 대시보드에서 할 일은 없고, **Allow new users to sign up은 꺼 둔 채로 둔다**(계정은 서버 비밀 키로 만든다).
+
+1. [Kakao Developers](https://developers.kakao.com) > 앱 > 앱 생성: 앱 이름 `Duckeep`, 회사명 `Duckeep`(사업자가 없으면 서비스 이름), 카테고리, 앱 아이콘(선택, 로그인 동의 화면에 보임).
+2. 앱 > 플랫폼 키 > **REST API 키** 상세:
+   - 카카오 로그인 리다이렉트 URI: `https://www.duckeep.com/auth/kakao/callback`, `http://localhost:3000/auth/kakao/callback`
+   - 클라이언트 시크릿: 코드 만들고 사용 ON
+3. 제품 설정 > 카카오 로그인 > 일반: 사용 설정 ON.
+4. 카카오 로그인 > 동의항목: 닉네임만 "선택 동의"(목적: 회원 식별). 덕킵은 닉네임도 저장하지 않는다. 나머지는 끈다.
+5. `.env.local`과 Netlify 환경 변수:
+   - `KAKAO_LOGIN_CLIENT_ID`(REST API 키), `KAKAO_LOGIN_CLIENT_SECRET`(서버 전용, Netlify에서 "Contains secret values" 체크)
+   - `NEXT_PUBLIC_KAKAO_LOGIN=true`(비밀 아님)
+6. 카카오 계정은 Supabase Users에 `k-…@kakao-login.duckeep.com`(회원 번호를 해시한 내부용 주소)으로 보인다.
 
 ### 네이버
 
-Supabase가 네이버를 기본으로 지원하지 않아서, 덕킵 서버가 네이버 로그인을 받고 Supabase 계정과 잇는다(`lib/naver-login.ts`, `/auth/naver/start`, `/auth/naver/callback`). Supabase 대시보드에서 할 일은 없다.
+Supabase가 네이버를 기본으로 지원하지 않아서, 카카오와 같이 덕킵 서버가 받는다(`lib/social-login.ts`, `/auth/naver/start`, `/auth/naver/callback`). Supabase 대시보드에서 할 일은 없다.
 
 1. [네이버 개발자센터](https://developers.naver.com) > Application > 애플리케이션 등록.
    - 이름 `Duckeep`, 사용 API **네이버 로그인**, 제공 정보는 **별명**만(덕킵은 회원 번호만 쓰고 별명도 저장하지 않는다)

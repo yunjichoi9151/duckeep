@@ -52,6 +52,7 @@
 .kakao {
   background: #fee500;
   color: rgb(0 0 0 / 85%);
+  text-decoration: none;
 }
 
 /* 네이버 로그인 버튼 안내: #03C75A 배경, 흰 글자·N 로고 */
@@ -66,7 +67,7 @@
   color: #fff;
 }
 
-.kakao:disabled,
+.kakao[aria-disabled="true"],
 .naver[aria-disabled="true"],
 .threads:disabled {
   opacity: 0.6;

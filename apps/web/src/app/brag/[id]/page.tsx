@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { Carousel, Skeleton, Tag, TagGroup, TextButton } from "@otbon/react";
+import { Button, Carousel, Skeleton, Tag, TagGroup, TextButton } from "@otbon/react";
+import { ExternalIcon } from "@/components/icons";
 import { PageShell } from "@/components/page-shell";
 import { BragOwnerActions } from "@/components/brag/brag-owner-actions";
 import { LikeButton } from "@/components/member/like-button";
@@ -65,6 +66,11 @@ async function BragDetailView({ params }: { params: Promise<Params> }) {
             </Tag>
           ))}
         </TagGroup>
+      ) : null}
+      {b.linkUrl ? (
+        <Button href={b.linkUrl} isExternal variant="secondary" size="sm" iconEnd={<ExternalIcon />}>
+          구매처 열기
+        </Button>
       ) : null}
       <div className={styles.actions}>
         <LikeButton kind="brag" id={b.id} path={b.href} />

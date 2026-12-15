@@ -1,11 +1,11 @@
 "use client";
 
 // 회원이 일정을 올리거나 고치는 폼. 운영자 폼보다 단순하다: 이미 있는 최애 태그만 고르고, 출처 주소는 꼭 넣는다.
-// 구매처 링크는 받지 않는다(광고·제휴 링크가 섞이지 않도록).
+// 구매처 링크는 넣을 수 있지만 내 수익이 되는 제휴 링크는 받지 않는다.
 import Link from "next/link";
 import { useState } from "react";
 import { Button, Checkbox, DatePicker, Select, Tag, TagGroup, TextArea, TextButton, TextField, TimePicker } from "@otbon/react";
-import { SCHEDULE_KIND_LABEL, SCHEDULE_KINDS } from "@duckeep/shared";
+import { SCHEDULE_KIND_LABEL, SCHEDULE_KINDS, scheduleKindGroup, type ScheduleKind } from "@duckeep/shared";
 import { saveMemberSchedule, type MemberScheduleState } from "@/app/schedule/actions";
 import { FormStatus } from "@/components/form/form-status";
 import { useFormAction } from "@/components/form/use-form-action";
@@ -23,6 +23,7 @@ export type MemberScheduleValues = {
   place_id: number | null;
   place_text: string | null;
   source_url: string | null;
+  buy_url: string | null;
   note: string;
   status: string;
   tags: string[];
@@ -42,7 +43,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags }: Props) {
   const [startsOn, setStartsOn] = useState<string | null>(schedule?.starts_on ?? null);
   const [endsOn, setEndsOn] = useState<string | null>(schedule?.ends_on ?? null);
   const [startsAt, setStartsAt] = useState<string | null>(schedule?.starts_at?.slice(0, 5) ?? null);
-  const [kind, setKind] = useState<string>(schedule?.kind ?? "birthday_cafe");
+  const [kind, setKind] = useState<string>(schedule?.kind ? scheduleKindGroup(schedule.kind as ScheduleKind) : "event");
   const [placeId, setPlaceId] = useState<string | null>(schedule?.place_id ? String(schedule.place_id) : null);
   const [tags, setTags] = useState<Set<string>>(new Set(schedule?.tags ?? []));
   const online = kind === "release" || kind === "preorder";
@@ -149,6 +150,17 @@ export function MemberScheduleForm({ schedule, places, fandomTags }: Props) {
         isInvalid={!!err("source_url")}
         errorMessage={err("source_url")}
       />
+      <TextField
+        label={online ? "구매처 주소" : "구매처 주소 (선택)"}
+        name="buy_url"
+        type="url"
+        inputMode="url"
+        defaultValue={schedule?.buy_url ?? ""}
+        placeholder="https://… (판매·예약 페이지)"
+        description="제휴(파트너스) 링크는 넣을 수 없어요"
+        isInvalid={!!err("buy_url")}
+        errorMessage={err("buy_url")}
+      />
       <TextArea
         label="메모 (선택)"
         name="note"
@@ -186,7 +198,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags }: Props) {
       ) : null}
 
       <p className={formStyles.help}>
-        양도·거래, 남의 사진, 개인정보는 올릴 수 없어요. 신고가 쌓이면 바로 가려져요. <Link href="/terms">이용약관</Link>
+        양도·거래, 남의 사진, 개인정보, 내 수익이 되는 제휴 링크는 올릴 수 없어요. 신고가 쌓이면 바로 가려져요. <Link href="/terms">이용약관</Link>
       </p>
       <FormStatus state={state} />
       <Button type="submit" size="lg" isFullWidth isPending={pending}>

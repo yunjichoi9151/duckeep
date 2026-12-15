@@ -8,6 +8,8 @@ import { PostList } from "@/components/post-list";
 import { getPopularTagNames, getSchedules, getTagPosts, type TagPage } from "@/lib/content";
 import { FavoriteButton } from "@/components/schedule/favorite-button";
 import { TagSchedules } from "@/components/schedule/tag-schedules";
+import { BragGrid } from "@/components/brag/brag-grid";
+import { getBrags } from "@/lib/brag";
 import styles from "./page.module.css";
 
 type Params = { name: string };
@@ -49,11 +51,19 @@ export default function TagPage({ params }: { params: Promise<Params> }) {
 
 async function TagContent({ params }: { params: Promise<Params> }) {
   const name = decode((await params).name);
-  const [data, all] = await Promise.all([getTagPosts(name), getSchedules()]);
+  const [data, all, allBrags] = await Promise.all([getTagPosts(name), getSchedules(), getBrags(200)]);
   if (!data) notFound();
   // 이 태그(작품이면 속한 캐릭터까지)가 달린 일정
   const schedules = all.filter((s) => s.tags.some((t) => t.name === data.name || t.work === data.name));
+  // 이 태그(작품이면 속한 캐릭터까지)가 달린 굿즈 자랑
+  const names = new Set([data.name, ...data.characters]);
+  const brags = allBrags.filter((b) => b.tags.some((t) => names.has(t.name)));
   const fandom = data.kind === "work" || data.kind === "character";
+  const tabs = [
+    schedules.length ? { id: "schedules", label: "일정", count: schedules.length } : null,
+    { id: "posts", label: "게시물", count: data.posts.length },
+    brags.length ? { id: "brags", label: "자랑", count: brags.length } : null,
+  ].filter((t) => t !== null);
   return (
     <>
       <div className={styles.head}>
@@ -82,21 +92,21 @@ async function TagContent({ params }: { params: Promise<Params> }) {
           </div>
         ) : null}
       </div>
-      {schedules.length ? (
-        <Tabs
-          items={[
-            { id: "schedules", label: "일정", count: schedules.length },
-            { id: "posts", label: "게시물", count: data.posts.length },
-          ]}
-          defaultSelectedId="schedules"
-          accessibilityLabel={`#${data.name} 일정과 게시물`}
-        >
-          <TabPanel id="schedules">
-            <TagSchedules schedules={schedules} name={data.name} />
-          </TabPanel>
+      {tabs.length > 1 ? (
+        <Tabs items={tabs} defaultSelectedId={tabs[0].id} accessibilityLabel={`#${data.name} 일정·게시물·자랑`}>
+          {schedules.length ? (
+            <TabPanel id="schedules">
+              <TagSchedules schedules={schedules} name={data.name} />
+            </TabPanel>
+          ) : null}
           <TabPanel id="posts">
             <TagPosts data={data} />
           </TabPanel>
+          {brags.length ? (
+            <TabPanel id="brags">
+              <BragGrid brags={brags} />
+            </TabPanel>
+          ) : null}
         </Tabs>
       ) : (
         <TagPosts data={data} />

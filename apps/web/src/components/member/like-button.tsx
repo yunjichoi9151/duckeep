@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, toast } from "@otbon/react";
-import { ThumbUpIcon } from "@/components/icons";
+import { HeartIcon } from "@/components/icons";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
 import { browserClient, useMember } from "./use-member";
 
@@ -68,7 +68,7 @@ export function LikeButton({ kind, id, path }: { kind: "schedule" | "brag"; id: 
     <Button
       variant="neutral"
       size="sm"
-      iconStart={<ThumbUpIcon filled={liked} />}
+      iconStart={<HeartIcon filled={liked} />}
       aria-pressed={liked}
       isPending={pending}
       onPress={toggle}

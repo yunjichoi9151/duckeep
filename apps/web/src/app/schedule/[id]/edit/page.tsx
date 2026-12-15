@@ -20,7 +20,7 @@ export default async function EditMemberSchedulePage({ params }: { params: Promi
   const [{ data: s }, places, fandomTags] = await Promise.all([
     supabase
       .from("schedules")
-      .select("id, kind, title, starts_on, ends_on, starts_at, place_id, place_text, source_url, note, status, moderated_at, schedule_tags(tags(name))")
+      .select("id, kind, title, starts_on, ends_on, starts_at, place_id, place_text, source_url, buy_url, note, status, moderated_at, schedule_tags(tags(name))")
       .eq("id", id)
       .eq("author_id", viewer.id)
       .maybeSingle(),

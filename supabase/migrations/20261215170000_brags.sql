@@ -6,12 +6,13 @@ create table public.brags (
   author_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   body text not null default '' check (char_length(body) <= 500),
   photo_paths text[] not null check (cardinality(photo_paths) between 1 and 4),
+  link_url text check (link_url is null or (char_length(link_url) <= 500 and link_url ~ '^https://')),
   status public.post_status not null default 'published',
   moderated_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-comment on table public.brags is '굿즈 자랑글(회원). 사진 1~4장, 글 500자. 신고 3명이면 moderated_at이 찍히고 가려진다';
+comment on table public.brags is '굿즈 자랑글(회원). 사진 1~4장, 글 500자, 링크 1개. 신고 3명이면 moderated_at이 찍히고 가려진다';
 create index brags_author_idx on public.brags (author_id);
 create index brags_created_idx on public.brags (created_at desc) where status = 'published' and moderated_at is null;
 create trigger brags_set_updated_at before update on public.brags for each row execute function private.set_updated_at();
@@ -23,7 +24,7 @@ create table public.brag_tags (
 );
 create index brag_tags_tag_idx on public.brag_tags (tag_id);
 
--- 하루 5개, 사진 경로는 자기 폴더만, 가림 표시는 운영자·신고만 바꾼다
+-- 하루 30개, 사진 경로는 자기 폴더만, 가림 표시는 운영자·신고만 바꾼다
 create or replace function private.guard_member_brag()
 returns trigger
 language plpgsql
@@ -38,8 +39,8 @@ begin
     raise exception '사진 경로가 올바르지 않아요';
   end if;
   if tg_op = 'INSERT' then
-    if (select count(*) from public.brags b where b.author_id = new.author_id and b.created_at > now() - interval '1 day') >= 5 then
-      raise exception '자랑글은 하루에 5개까지 올릴 수 있어요';
+    if (select count(*) from public.brags b where b.author_id = new.author_id and b.created_at > now() - interval '1 day') >= 30 then
+      raise exception '자랑글은 하루에 30개까지 올릴 수 있어요';
     end if;
     new.moderated_at := null;
   else
@@ -61,7 +62,7 @@ alter table public.brag_tags enable row level security;
 revoke all on public.brags from anon, authenticated;
 revoke all on public.brag_tags from anon, authenticated;
 grant select on public.brags to anon, authenticated;
-grant insert (body, photo_paths, status, author_id) , update (body, photo_paths, status, moderated_at), delete on public.brags to authenticated;
+grant insert (body, photo_paths, link_url, status, author_id), update (body, photo_paths, link_url, status, moderated_at), delete on public.brags to authenticated;
 grant select on public.brag_tags to anon, authenticated;
 grant insert, delete on public.brag_tags to authenticated;
 
@@ -91,8 +92,8 @@ security definer
 set search_path = ''
 as $$
 begin
-  if (select count(*) from public.reports r where r.reporter_id = new.reporter_id and r.created_at > now() - interval '1 day') > 20 then
-    raise exception '신고는 하루에 20번까지 할 수 있어요';
+  if (select count(*) from public.reports r where r.reporter_id = new.reporter_id and r.created_at > now() - interval '1 day') >= 10 then
+    raise exception '신고는 하루에 10번까지 할 수 있어요';
   end if;
   if (select count(distinct r.reporter_id) from public.reports r
       where r.target_kind = new.target_kind and r.target_id = new.target_id and r.resolved_at is null) >= 3 then

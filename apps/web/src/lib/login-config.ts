@@ -16,12 +16,12 @@ export const THREADS_PROVIDER = "custom:threads";
 export const NICKNAME_PATTERN = /^[0-9A-Za-z가-힣._-]{2,20}$/;
 
 /**
- * 회원이 될 수 있는 로그인인지(카카오·스레드·네이버). app_metadata는 사용자가 바꿀 수 없다.
- * 네이버는 덕킵 서버가 계정을 만들며 login: "naver"를 붙인다(Supabase가 providers를 email로 덮어쓰므로 따로 둔다).
+ * 회원이 될 수 있는 로그인인지(카카오·네이버·스레드). app_metadata는 사용자가 바꿀 수 없다.
+ * 카카오·네이버는 덕킵 서버가 계정을 만들며 login: "kakao" | "naver"를 붙인다(Supabase가 providers를 email로 덮어쓰므로 따로 둔다).
  * DB 정책(members_social_only)과 같은 기준이다.
  */
 export function isSocialLogin(appMetadata: unknown): boolean {
   const meta = (appMetadata ?? {}) as { providers?: unknown; login?: unknown };
-  if (meta.login === "naver") return true;
-  return Array.isArray(meta.providers) && meta.providers.some((p) => p === "kakao" || p === THREADS_PROVIDER);
+  if (meta.login === "kakao" || meta.login === "naver") return true;
+  return Array.isArray(meta.providers) && meta.providers.some((p) => p === THREADS_PROVIDER);
 }

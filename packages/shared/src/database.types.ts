@@ -51,6 +51,7 @@ export type Database = {
           body: string
           created_at: string
           id: number
+          link_url: string | null
           moderated_at: string | null
           photo_paths: string[]
           status: Database["public"]["Enums"]["post_status"]
@@ -62,6 +63,7 @@ export type Database = {
           body?: string
           created_at?: string
           id?: never
+          link_url?: string | null
           moderated_at?: string | null
           photo_paths: string[]
           status?: Database["public"]["Enums"]["post_status"]
@@ -72,6 +74,7 @@ export type Database = {
           body?: string
           created_at?: string
           id?: never
+          link_url?: string | null
           moderated_at?: string | null
           photo_paths?: string[]
           status?: Database["public"]["Enums"]["post_status"]
@@ -834,7 +837,7 @@ export type Database = {
       item_status: "active" | "sold_out" | "ended"
       place_kind: "popup" | "cafe" | "shop" | "exhibition" | "other"
       post_status: "draft" | "published" | "hidden"
-      schedule_kind: "birthday_cafe" | "popup" | "collab_cafe" | "exhibition" | "release" | "preorder" | "concert" | "other"
+      schedule_kind: "birthday_cafe" | "event" | "popup" | "collab_cafe" | "exhibition" | "release" | "preorder" | "concert" | "other"
       tag_kind: "character" | "work" | "brand" | "other"
     }
     CompositeTypes: {
@@ -970,7 +973,7 @@ export const Constants = {
       item_status: ["active", "sold_out", "ended"],
       place_kind: ["popup", "cafe", "shop", "exhibition", "other"],
       post_status: ["draft", "published", "hidden"],
-      schedule_kind: ["birthday_cafe", "popup", "collab_cafe", "exhibition", "release", "preorder", "concert", "other"],
+      schedule_kind: ["birthday_cafe", "event", "popup", "collab_cafe", "exhibition", "release", "preorder", "concert", "other"],
       tag_kind: ["character", "work", "brand", "other"],
     },
   },
