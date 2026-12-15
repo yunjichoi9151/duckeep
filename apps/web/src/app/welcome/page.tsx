@@ -21,7 +21,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
       <div className={styles.wrap}>
         <h1 className={styles.title}>활동명을 정해 주세요</h1>
         <p className={styles.help}>
-          사이트에는 활동명만 보여요. 카카오·스레드의 이름이나 사진은 가져오지 않아요.
+          사이트에는 활동명만 보여요. 카카오·네이버의 이름이나 사진은 쓰지 않아요.
         </p>
         <WelcomeForm next={next} />
       </div>

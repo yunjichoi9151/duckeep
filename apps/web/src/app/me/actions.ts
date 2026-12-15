@@ -26,7 +26,7 @@ export async function createProfile(_prev: ActionState, fd: FormData): Promise<A
   if (!viewer) redirect("/login");
   const next = safeNextPath(text(fd, "next", 300), "/me");
   if (viewer.profile) redirect(next);
-  if (!viewer.social) return { ok: false, message: "카카오나 스레드로 로그인한 계정만 회원이 될 수 있어요" };
+  if (!viewer.social) return { ok: false, message: "카카오나 네이버로 로그인한 계정만 회원이 될 수 있어요" };
 
   const errors: Record<string, string> = {};
   const nickname = text(fd, "nickname", 40);

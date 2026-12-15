@@ -2,7 +2,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { isAdminClaims } from "@duckeep/shared";
-import { THREADS_PROVIDER } from "@/lib/login-config";
+import { isSocialLogin } from "@/lib/login-config";
 import { createClient } from "@/lib/supabase/server";
 
 export type Viewer = {
@@ -10,7 +10,7 @@ export type Viewer = {
   isAdmin: boolean;
   /** 활동명을 정하기 전(가입 마무리 전)이면 null */
   profile: { nickname: string; banned: boolean; createdAt: string } | null;
-  /** 카카오·스레드로 로그인했는지(이메일 계정은 회원이 될 수 없다) */
+  /** 카카오·네이버(·스레드)로 로그인했는지(이메일 계정은 회원이 될 수 없다) */
   social: boolean;
 };
 
@@ -25,11 +25,10 @@ export async function getViewer(): Promise<Viewer | null> {
     .select("nickname, banned_at, created_at")
     .eq("id", claims.sub)
     .maybeSingle();
-  const providers = (claims.app_metadata as { providers?: unknown } | undefined)?.providers;
   return {
     id: claims.sub,
     isAdmin: isAdminClaims(claims),
-    social: Array.isArray(providers) && providers.some((p) => p === "kakao" || p === THREADS_PROVIDER),
+    social: isSocialLogin(claims.app_metadata),
     profile: profile ? { nickname: profile.nickname, banned: !!profile.banned_at, createdAt: profile.created_at } : null,
   };
 }

@@ -32,8 +32,10 @@
   gap: var(--ob-space-sm);
 }
 
-/* 각 서비스의 로그인 버튼 안내를 따른다(카카오: #FEE500 배경, 85% 검정 글자, 말풍선 기호). 옷본에 없는 브랜드 버튼 */
+/* 각 서비스의 로그인 버튼 안내를 따른다. 옷본에 없는 브랜드 버튼 */
+/* 카카오: #FEE500 배경, 85% 검정 글자, 말풍선 기호 */
 .kakao,
+.naver,
 .threads {
   display: inline-flex;
   align-items: center;
@@ -52,18 +54,27 @@
   color: rgb(0 0 0 / 85%);
 }
 
+/* 네이버 로그인 버튼 안내: #03C75A 배경, 흰 글자·N 로고 */
+.naver {
+  background: #03c75a;
+  color: #fff;
+  text-decoration: none;
+}
+
 .threads {
   background: #000;
   color: #fff;
 }
 
 .kakao:disabled,
+.naver[aria-disabled="true"],
 .threads:disabled {
   opacity: 0.6;
   cursor: progress;
 }
 
 .kakao:focus-visible,
+.naver:focus-visible,
 .threads:focus-visible {
   outline: var(--ob-focus-ring-width) solid var(--ob-color-border-focus);
   outline-offset: var(--ob-focus-ring-offset);

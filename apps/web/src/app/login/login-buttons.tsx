@@ -1,7 +1,7 @@
 "use client";
 
-// 카카오·스레드 로그인 버튼. 각 서비스의 버튼 안내(색·로고)를 따르기 위해 옷본 Button 대신 직접 그린다.
-// 로그인이 끝나면 /auth/callback으로 돌아와 로그인 쿠키를 만든다.
+// 카카오·네이버(·스레드) 로그인 버튼. 각 서비스의 버튼 안내(색·로고)를 따르기 위해 옷본 Button 대신 직접 그린다.
+// 카카오·스레드는 Supabase를 거쳐 /auth/callback으로, 네이버는 덕킵 서버(/auth/naver/start)를 거쳐 돌아온다.
 import { useState } from "react";
 import { toast } from "@otbon/react";
 import type { Provider } from "@supabase/supabase-js";
@@ -36,6 +36,19 @@ export function LoginButtons({ next }: { next: string }) {
           </svg>
           {pending === "kakao" ? "카카오로 이동 중…" : "카카오로 시작하기"}
         </button>
+      ) : null}
+      {LOGIN_PROVIDERS.naver ? (
+        <a
+          className={styles.naver}
+          href={`/auth/naver/start?next=${encodeURIComponent(next)}`}
+          onClick={() => setPending("naver")}
+          aria-disabled={!!pending}
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true" className={styles.mark}>
+            <path fill="currentColor" d="M13.56 10.7 6.17 0H0v20h6.44V9.3L13.83 20H20V0h-6.44v10.7Z" />
+          </svg>
+          {pending === "naver" ? "네이버로 이동 중…" : "네이버로 시작하기"}
+        </a>
       ) : null}
       {LOGIN_PROVIDERS.threads ? (
         <button type="button" className={styles.threads} onClick={() => signIn(THREADS_PROVIDER)} disabled={!!pending}>

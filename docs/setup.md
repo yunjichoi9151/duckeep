@@ -72,34 +72,50 @@ where email = '운영자@이메일';
   4. 쿠팡은 호출이 많으면 키를 막을 수 있어서, 코드에서 한 시간에 20번까지만 부른다.
 - 배포: Netlify에 저장소를 연결한다(Base directory는 비우고 Package directory는 `apps/web`, 빌드 설정은 `apps/web/netlify.toml`). 환경 변수를 넣고 `NEXT_PUBLIC_SITE_URL`은 `https://www.duckeep.com`. 도메인 www.duckeep.com이 기본, duckeep.com은 www로 넘긴다. 공개 값(`NEXT_PUBLIC_`)에는 "Contains secret values"를 체크하지 않는다(빌드 결과물에 들어가는 값이라 비밀 검사에 걸린다).
 
-## 5. 회원 로그인 켜기 (카카오·스레드)
+## 5. 회원 로그인 켜기 (카카오·네이버)
 
-회원 기능(로그인·내 정보·일정 올리기·좋아요·신고·찜 동기화)은 만들어져 있고, 환경 변수를 켜기 전에는 화면에 나오지 않는다.
+회원 기능(로그인·내 정보·일정 올리기·굿즈 자랑·좋아요·신고·찜 동기화)은 만들어져 있고, 환경 변수를 켜기 전에는 화면에 나오지 않는다.
+먼저 마이그레이션 `20261215160000_members_social_only.sql`, `20261215170000_brags.sql`을 적용한다.
 
 ### 카카오
 
 1. [Kakao Developers](https://developers.kakao.com) > 앱 만들기. 앱 이름 `Duckeep`, 대표 도메인 `https://www.duckeep.com`.
 2. 앱 설정 > 앱 > 플랫폼 키 > REST API 키: 이 값이 Client ID다. 키를 눌러 **카카오 로그인 Redirect URI**에 `https://lukkomyxznkuqonsxbqm.supabase.co/auth/v1/callback`을 넣고, **카카오 로그인 Client Secret**을 만들어 켠다.
-3. 제품 설정 > 카카오 로그인 > 사용 설정 ON. 동의항목: 닉네임·프로필 사진만 "필수"가 아닌 최소로 둔다. 이메일(account_email)은 비즈 앱만 받을 수 있으니 받지 않는다.
+3. 제품 설정 > 카카오 로그인 > 사용 설정 ON. 동의항목은 닉네임만(프로필 사진·이메일은 받지 않는다). 이메일은 비즈 앱만 받을 수 있고 덕킵은 쓰지 않는다.
 4. Supabase > Authentication > Sign In / Providers > **Kakao** 켜기: Client ID·Secret을 넣고, 이메일을 받지 않으니 **Allow users without an email**을 켠다.
-5. 같은 화면의 **Allow new users to sign up을 켠다.** 운영자 로그인은 `shouldCreateUser: false`라 그대로 운영자만 받고, 이메일로 만든 계정은 회원이 될 수 없게 DB가 막는다(`20261215160000_members_social_only.sql`).
+5. 같은 화면의 **Allow new users to sign up을 켠다.** 운영자 로그인은 `shouldCreateUser: false`라 그대로 운영자만 받고, 이메일로 만든 계정은 회원이 될 수 없게 DB가 막는다(`members_social_only`).
 6. Authentication > URL Configuration > Redirect URLs에 `https://www.duckeep.com/auth/callback`, `http://localhost:3000/auth/callback`이 포함되는지 확인(이미 `/**`로 넣었으면 된다).
 7. `.env.local`과 Netlify 환경 변수에 `NEXT_PUBLIC_KAKAO_LOGIN=true` (비밀 값 아님. "Contains secret values" 체크하지 않는다) → 다시 배포.
 
-### 스레드 (2단계, 앱 심사 필요)
+### 네이버
 
-1. Meta for Developers에서 앱을 만들고 Threads API 사용 사례를 추가, `threads_basic` 권한 심사를 받는다.
+Supabase가 네이버를 기본으로 지원하지 않아서, 덕킵 서버가 네이버 로그인을 받고 Supabase 계정과 잇는다(`lib/naver-login.ts`, `/auth/naver/start`, `/auth/naver/callback`). Supabase 대시보드에서 할 일은 없다.
+
+1. [네이버 개발자센터](https://developers.naver.com) > Application > 애플리케이션 등록.
+   - 이름 `Duckeep`, 사용 API **네이버 로그인**, 제공 정보는 **별명**만(덕킵은 회원 번호만 쓰고 별명도 저장하지 않는다)
+   - 환경 PC 웹, 서비스 URL `https://www.duckeep.com`
+   - Callback URL: `https://www.duckeep.com/auth/naver/callback`, `http://localhost:3000/auth/naver/callback`
+2. 받은 값을 `.env.local`과 Netlify 환경 변수에:
+   - `NAVER_LOGIN_CLIENT_ID`, `NAVER_LOGIN_CLIENT_SECRET` (서버 전용. `NEXT_PUBLIC_`을 붙이지 않는다. Secret은 Netlify에서 "Contains secret values" 체크)
+   - `NEXT_PUBLIC_NAVER_LOGIN=true`
+3. 검수 전에는 개발자센터 > 멤버 관리에 넣은 네이버 아이디로만 로그인된다. 시험해 본 뒤 **검수 요청**(서비스 화면·로그인 버튼 캡처)을 넣는다.
+4. 네이버 계정은 Supabase Users에 `n-…@naver-login.duckeep.com`(회원 번호를 해시한 내부용 주소)으로 보인다. 이 주소로는 메일이 오가지 않는다.
+
+### 스레드 (사업자등록 뒤)
+
+스레드 로그인을 일반 사용자에게 열려면 메타 앱 심사와 **비즈니스 인증(사업자)**이 필요해서 지금은 꺼 둔다. 코드와 아래 설정 자리만 남겨 둔다.
+
+1. Meta for Developers에서 Threads API 사용 사례로 앱을 만들고, 비즈니스 인증 뒤 `threads_basic` 고급 권한 심사를 받는다.
 2. Supabase > Sign In / Providers > New Provider > Manual configuration(OAuth2):
    - 이름 `custom:threads`, Client ID·Secret은 Threads 앱 값
    - Authorization URL `https://threads.com/oauth/authorize`, Token URL `https://graph.threads.net/oauth/access_token`, UserInfo URL `https://graph.threads.net/v1.0/me?fields=id,username`
    - Scopes `threads_basic`, **email optional** 켜기
-   - 화면에 나오는 Callback URL을 Threads 앱의 리디렉션 주소에 넣는다
-   - Supabase의 사용자 정보는 `id`를 회원 번호로 쓴다. 처음 켤 때 한 번 로그인해 보고 오류가 나면 UserInfo 응답 모양을 확인한다
 3. `NEXT_PUBLIC_THREADS_LOGIN=true` → 다시 배포.
 
 ### 켠 뒤 확인
 
-- /login에서 로그인 → 활동명·만 14세·약관 → /me
+- /login에서 카카오·네이버로 각각 로그인 → 활동명·만 14세·약관 → /me
 - 일정 올리기 → 일정 화면에 "○○ 님이 올린 일정", 좋아요·신고
+- 굿즈 자랑 사진 올리기 → /brag
 - 다른 기기에서 로그인하면 찜이 이어지는지
-- 관리 > 신고에서 처리
+- 관리 > 신고에서 처리, /me에서 탈퇴
