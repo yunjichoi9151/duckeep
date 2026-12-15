@@ -1,0 +1,13 @@
+# Netlify 배포 설정 (모노레포: Base directory는 저장소 루트, Package directory는 apps/web)
+# Next.js 어댑터(@netlify/plugin-nextjs)는 Netlify가 자동으로 붙인다.
+
+[build]
+  # 루트에서 pnpm 작업 공간을 설치한 뒤 웹 앱만 빌드한다(prebuild에서 옷본 토큰을 만든다)
+  command = "pnpm --filter @duckeep/web build"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# 사진은 Supabase Storage 공개 버킷에서만 불러온다(next.config의 remotePatterns와 같게)
+[images]
+  remote_images = ["https://lukkomyxznkuqonsxbqm\\.supabase\\.co/storage/v1/object/public/.*"]
