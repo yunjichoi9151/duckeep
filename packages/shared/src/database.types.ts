@@ -446,6 +446,7 @@ export type Database = {
           id: number
           kind: Database["public"]["Enums"]["tag_kind"]
           name: string
+          work_id: number | null
         }
         ComputedFields: never
         Insert: {
@@ -454,6 +455,7 @@ export type Database = {
           id?: never
           kind?: Database["public"]["Enums"]["tag_kind"]
           name: string
+          work_id?: number | null
         }
         Update: {
           aliases?: string[]
@@ -461,8 +463,17 @@ export type Database = {
           id?: never
           kind?: Database["public"]["Enums"]["tag_kind"]
           name?: string
+          work_id?: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "tags_work_id_fkey"
+            columns: ["work_id"]
+            isOneToOne: false
+            referencedRelation: "tags"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

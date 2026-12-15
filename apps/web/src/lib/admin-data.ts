@@ -109,6 +109,15 @@ export async function listMapLists(): Promise<(Tables<"map_lists"> & { placeCoun
   return (data ?? []).map(({ places, ...l }) => ({ ...l, placeCount: places[0]?.count ?? 0 }));
 }
 
+export type AdminTag = Tables<"tags"> & { postCount: number };
+
+/** 관리 화면의 태그 목록(이름순)과 각 태그가 붙은 게시물 수 */
+export async function listTags(): Promise<AdminTag[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("tags").select("*, post_tags(count)").order("name");
+  return (data ?? []).map(({ post_tags, ...t }) => ({ ...t, postCount: post_tags[0]?.count ?? 0 }));
+}
+
 export type Stats = {
   days: number;
   totals: { visit: number; view: number; click: number; route: number; search: number };

@@ -28,3 +28,10 @@
   color: var(--ob-color-fg-secondary);
   font-size: var(--ob-type-body-sm-font-size);
 }
+
+.kind {
+  margin: 0;
+  color: var(--ob-color-fg-accent);
+  font-size: var(--ob-type-label-sm-font-size);
+  font-weight: var(--ob-type-label-sm-font-weight);
+}

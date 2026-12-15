@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 import { isCoupangApiReady, searchCoupangProducts, toPartnersLink, type CoupangProduct } from "@/lib/coupang";
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { coordsFromMapUrl, CURRENCIES, isCoupangPartnersUrl, isCoupangUrl, thumbPathOf, type TablesInsert, type TablesUpdate } from "@duckeep/shared";
+import { coordsFromMapUrl, CURRENCIES, isCoupangPartnersUrl, isCoupangUrl, thumbPathOf, type TablesInsert, type TablesUpdate, type TagKind } from "@duckeep/shared";
 import { requireAdmin } from "@/lib/admin";
 import {
   mediaPath,
@@ -142,10 +142,15 @@ async function saveTags(supabase: Supabase, postId: number, names: string[]) {
   await removeUnusedTags(supabase);
 }
 
-/** 어느 게시물에도 달리지 않은 태그는 지운다. 게시물에서 뺀 태그가 "예전에 쓴 태그"·태그 페이지에 남지 않게 */
+/**
+ * 어느 게시물에도 달리지 않은 '기타' 태그는 지운다. 게시물에서 뺀 태그가 "예전에 쓴 태그"·태그 페이지에 남지 않게.
+ * 작품·인물·브랜드로 정리한 태그와 인물이 속한 작품은 게시물이 없어도 남긴다(일정·최애 페이지에서 쓴다).
+ */
 async function removeUnusedTags(supabase: Supabase) {
-  const { data } = await supabase.from("tags").select("id, post_tags(post_id)");
-  const unused = (data ?? []).filter((t) => !t.post_tags.length).map((t) => t.id);
+  const { data } = await supabase.from("tags").select("id, kind, work_id, post_tags(post_id)");
+  const list = data ?? [];
+  const usedAsWork = new Set(list.map((t) => t.work_id).filter((id): id is number => id != null));
+  const unused = list.filter((t) => t.kind === "other" && !t.post_tags.length && !usedAsWork.has(t.id)).map((t) => t.id);
   if (unused.length) await supabase.from("tags").delete().in("id", unused);
 }
 
@@ -625,6 +630,83 @@ export async function deleteMapList(id: number) {
   await requireAdmin();
   const supabase = await createClient();
   const { error } = await supabase.from("map_lists").delete().eq("id", id);
+  if (error) throw new Error("삭제하지 못했어요");
+  changed();
+}
+
+// ───────── 태그 ─────────
+
+const TAG_KINDS: TagKind[] = ["work", "character", "brand", "other"];
+
+/** "토끼, うさぎ" → ["토끼", "うさぎ"]. 태그 이름과 같은 것, 겹치는 것은 뺀다 */
+function parseAliases(raw: string, name: string): string[] {
+  const list = raw
+    .split(/[,\n]/)
+    .map((a) => a.trim().replace(/^#/, ""))
+    .filter((a) => a && a.length <= 30 && a !== name);
+  return [...new Set(list)].slice(0, 10);
+}
+
+/** 태그 이름·종류·작품·다른 표기 저장. id가 없으면 새로 만든다 */
+export async function saveTag(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const supabase = await createClient();
+  const errors: Record<string, string> = {};
+  const id = Number(text(fd, "id", 20)) || null;
+  const name = text(fd, "name", 60).replace(/^#/, "").trim();
+  if (!name) errors.name = "태그 이름을 넣어 주세요";
+  else if (name.length > 30) errors.name = "30자까지 쓸 수 있어요";
+  const kind = text(fd, "kind", 20) as TagKind;
+  if (!TAG_KINDS.includes(kind)) errors.kind = "종류를 골라 주세요";
+  let workId = Number(text(fd, "work_id", 20)) || null;
+  if (kind !== "character") workId = null;
+  if (workId) {
+    const { data: work } = await supabase.from("tags").select("id, kind").eq("id", workId).maybeSingle();
+    if (!work || work.kind !== "work" || work.id === id) errors.work_id = "작품으로 정리한 태그만 고를 수 있어요";
+  }
+  if (Object.keys(errors).length) return { ok: false, errors };
+
+  const values = { name, kind, work_id: workId, aliases: parseAliases(text(fd, "aliases", 400), name) };
+  const { error } = id ? await supabase.from("tags").update(values).eq("id", id) : await supabase.from("tags").insert(values);
+  if (isUniqueViolation(error)) return { ok: false, errors: { name: "같은 이름의 태그가 이미 있어요. 그 태그로 합치기를 써 주세요" } };
+  if (error) return { ok: false, message: "저장하지 못했어요" };
+  // 작품이 아니게 바뀌면, 이 작품에 묶여 있던 인물의 연결을 푼다
+  if (id && kind !== "work") await supabase.from("tags").update({ work_id: null }).eq("work_id", id);
+  changed();
+  return { ok: true, message: `#${name} 태그를 저장했어요` };
+}
+
+/** 표기만 다른 같은 태그를 하나로. from의 게시물·인물 연결을 into로 옮기고, from 이름은 into의 다른 표기로 남긴다 */
+export async function mergeTag(fromId: number, intoId: number) {
+  await requireAdmin();
+  if (!fromId || !intoId || fromId === intoId) throw new Error("합칠 태그를 골라 주세요");
+  const supabase = await createClient();
+  const { data: tags } = await supabase.from("tags").select("id, name, aliases").in("id", [fromId, intoId]);
+  const from = tags?.find((t) => t.id === fromId);
+  const into = tags?.find((t) => t.id === intoId);
+  if (!from || !into) throw new Error("태그를 찾지 못했어요");
+
+  const { data: links } = await supabase.from("post_tags").select("post_id").eq("tag_id", fromId);
+  const postIds = (links ?? []).map((l) => l.post_id);
+  if (postIds.length) {
+    const { error } = await supabase
+      .from("post_tags")
+      .upsert(postIds.map((post_id) => ({ post_id, tag_id: intoId })), { onConflict: "post_id,tag_id", ignoreDuplicates: true });
+    if (error) throw new Error("합치지 못했어요");
+  }
+  await supabase.from("tags").update({ work_id: intoId }).eq("work_id", fromId);
+  const aliases = [...new Set([...into.aliases, from.name, ...from.aliases])].filter((a) => a !== into.name).slice(0, 20);
+  await supabase.from("tags").update({ aliases }).eq("id", intoId);
+  const { error } = await supabase.from("tags").delete().eq("id", fromId);
+  if (error) throw new Error("합치지 못했어요");
+  changed();
+}
+
+/** 태그 삭제. 게시물에서도 떨어진다 */
+export async function deleteTag(id: number) {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { error } = await supabase.from("tags").delete().eq("id", id);
   if (error) throw new Error("삭제하지 못했어요");
   changed();
 }

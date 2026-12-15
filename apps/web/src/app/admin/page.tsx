@@ -17,8 +17,9 @@ export const metadata: Metadata = { title: "관리", robots: { index: false, fol
 export const instant = false;
 
 const SECTIONS = [
-  { id: "posts", title: "게시물", description: "게시물·아이템·태그 등록", href: "/admin/posts" },
+  { id: "posts", title: "게시물", description: "게시물·아이템 등록", href: "/admin/posts" },
   { id: "settings", title: "프로필·시리즈", description: "홈 프로필, 시리즈 이름과 번호 표기, 제휴 안내 문구", href: "/admin/settings" },
+  { id: "tags", title: "태그", description: "작품·인물·브랜드 정리, 인물의 작품 연결, 같은 태그 합치기", href: "/admin/tags" },
   { id: "places", title: "장소", description: "지도에 찍을 장소. 게시물의 장소 아이템으로 넣어요", href: "/admin/places" },
   { id: "lists", title: "저장 목록", description: "지역·주제별 구글맵·네이버지도 목록", href: "/admin/lists" },
   { id: "inquiries", title: "문의", description: "방문자가 보낸 정보 수정·삭제 요청·제안", href: "/admin/inquiries" },

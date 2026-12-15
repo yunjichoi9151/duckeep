@@ -1,7 +1,7 @@
 // 방문자 화면이 읽는 공개 데이터. 결과를 캐시해 두고, 운영자가 저장하면 CONTENT_TAG로 새로 고친다.
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { parsePostKey, postPath } from "@duckeep/shared";
+import { parsePostKey, postPath, type TagKind } from "@duckeep/shared";
 import { selectPost, toPostDetail, type PostDetail } from "@/lib/post";
 import { CONTENT_TAG, createPublicClient, mediaUrl } from "@/lib/supabase/public";
 
@@ -302,8 +302,22 @@ export async function getSitemapPosts(): Promise<{ path: string; updatedAt: stri
   return (data ?? []).map((p) => ({ path: postPath(p.series.slug, p), updatedAt: p.updated_at }));
 }
 
-/** 태그 하나와 그 태그가 붙은 공개 게시물(최신순). 태그가 없으면 null */
-export async function getTagPosts(name: string): Promise<{ name: string; aliases: string[]; posts: PostCard[] } | null> {
+export type TagPage = {
+  name: string;
+  kind: TagKind;
+  aliases: string[];
+  /** 인물이면 속한 작품 */
+  work: string | null;
+  /** 작품이면 속한 인물(이름순) */
+  characters: string[];
+  posts: PostCard[];
+};
+
+/**
+ * 태그 하나와 그 태그가 붙은 공개 게시물(최신순). 태그가 없으면 null.
+ * 작품 태그는 속한 인물 태그가 붙은 게시물도 함께 모은다(예: #치이카와 → #우사기 게시물도).
+ */
+export async function getTagPosts(name: string): Promise<TagPage | null> {
   "use cache";
   cacheTag(CONTENT_TAG);
   cacheLife(await contentLife());
@@ -311,16 +325,28 @@ export async function getTagPosts(name: string): Promise<{ name: string; aliases
   const tagName = name.trim().slice(0, 40);
   if (!tagName) return null;
   const supabase = createPublicClient();
-  const { data: tag } = await supabase.from("tags").select("id, name, aliases").eq("name", tagName).maybeSingle();
+  const { data: tag } = await supabase.from("tags").select("id, name, aliases, kind, work:work_id(name)").eq("name", tagName).maybeSingle();
   if (!tag) return null;
+  const { data: chars } =
+    tag.kind === "work" ? await supabase.from("tags").select("id, name").eq("work_id", tag.id).order("name") : { data: [] };
+  const tagIds = [tag.id, ...(chars ?? []).map((c) => c.id)];
   const { data } = await supabase
     .from("posts")
     .select(`${CARD_COLUMNS}, series!inner(slug, name, number_format), post_tags!inner(tag_id)`)
     .eq("status", "published")
-    .eq("post_tags.tag_id", tag.id)
+    .in("post_tags.tag_id", tagIds)
     .order("published_at", { ascending: false })
     .limit(200);
-  return { name: tag.name, aliases: tag.aliases ?? [], posts: (data ?? []).map((p) => toPostCard(p, p.series)) };
+  const seen = new Set<number>();
+  const posts = (data ?? []).filter((p) => !seen.has(p.id) && seen.add(p.id)).map((p) => toPostCard(p, p.series));
+  return {
+    name: tag.name,
+    kind: tag.kind,
+    aliases: tag.aliases ?? [],
+    work: tag.work?.name ?? null,
+    characters: (chars ?? []).map((c) => c.name),
+    posts,
+  };
 }
 
 /** 빌드 때 미리 만들어 둘 태그 주소(게시물이 많은 태그 위주) */

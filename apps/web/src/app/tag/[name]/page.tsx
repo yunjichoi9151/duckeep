@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { EmptyState, Skeleton } from "@otbon/react";
+import { EmptyState, Skeleton, Tag, TagGroup } from "@otbon/react";
+import { TAG_KIND_LABEL } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
 import { PostList } from "@/components/post-list";
 import { getPopularTagNames, getTagPosts } from "@/lib/content";
@@ -50,10 +51,25 @@ async function TagContent({ params }: { params: Promise<Params> }) {
   return (
     <>
       <div className={styles.head}>
+        {data.kind !== "other" ? <p className={styles.kind}>{TAG_KIND_LABEL[data.kind]}</p> : null}
         <h1 className={styles.title}>
           #{data.name} <span className={styles.count}>{data.posts.length}개</span>
         </h1>
         {data.aliases.length ? <p className={styles.aliases}>같은 말: {data.aliases.join(", ")}</p> : null}
+        {data.work ? (
+          <TagGroup label="작품">
+            <Tag id={data.work} href={`/tag/${encodeURIComponent(data.work)}`}>{`#${data.work}`}</Tag>
+          </TagGroup>
+        ) : null}
+        {data.characters.length ? (
+          <TagGroup label="인물">
+            {data.characters.map((c) => (
+              <Tag key={c} id={c} href={`/tag/${encodeURIComponent(c)}`}>
+                {`#${c}`}
+              </Tag>
+            ))}
+          </TagGroup>
+        ) : null}
       </div>
       {data.posts.length ? (
         <PostList posts={data.posts} label={`#${data.name} 게시물`} />
