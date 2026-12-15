@@ -158,8 +158,16 @@ export function PlaceMap({ places, lists }: { places: MapPlace[]; lists: MapList
                 </div>
                 <p className={styles.meta}>{[PLACE_KIND_LABEL[p.kind], period].filter(Boolean).join(" · ")}</p>
                 {p.address ? <p className={styles.address}>{p.address}</p> : null}
-                {p.posts.length ? (
-                  <ul className={styles.posts} aria-label="소개한 게시물">
+                {p.posts.length || p.schedules.length ? (
+                  <ul className={styles.posts} aria-label="소개한 게시물과 일정">
+                    {p.schedules.map((sc) => (
+                      <li key={`s${sc.id}`}>
+                        <Link href={sc.href} className={styles.postLink}>
+                          <span className={styles.postTitle}>일정 · {sc.title}</span>
+                          <ChevronRightIcon />
+                        </Link>
+                      </li>
+                    ))}
                     {p.posts.map((post) => (
                       <li key={post.id}>
                         <Link href={post.href} className={styles.postLink}>

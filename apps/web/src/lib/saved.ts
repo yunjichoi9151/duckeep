@@ -1,78 +1,28 @@
-"use client";
-
-// 찜한 게시물. 로그인 없이 이 기기(브라우저)에만 저장한다. 서버로 보내지 않는다.
-import { useSyncExternalStore } from "react";
+// 찜한 게시물·저장한 일정·즐겨찾기한 최애. 로그인 없이 이 기기에만 저장한다(로그인하면 계정에도 맞춘다).
+import { createLocalList } from "./local-list";
 
 export type SavedPost = { id: number; href: string; title: string; label: string | null; thumbUrl: string | null; savedAt: string };
+export type SavedSchedule = { id: number; href: string; title: string; startsOn: string; endsOn: string | null; savedAt: string };
+export type FavoriteTag = { id: string; kind: "work" | "character"; savedAt: string };
 
-const KEY = "duckeep:saved";
-const MAX = 200;
-const listeners = new Set<() => void>();
-let cache: SavedPost[] | null = null;
-const EMPTY: SavedPost[] = [];
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
 
-function read(): SavedPost[] {
-  if (cache) return cache;
-  try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-    cache = Array.isArray(parsed)
-      ? parsed.filter((p): p is SavedPost => typeof p?.id === "number" && typeof p?.href === "string" && typeof p?.title === "string")
-      : [];
-  } catch {
-    cache = [];
-  }
-  return cache;
-}
+export const savedPosts = createLocalList<SavedPost>(
+  "duckeep:saved",
+  (v): v is SavedPost => isObj(v) && typeof v.id === "number" && typeof v.href === "string" && typeof v.title === "string",
+);
+export const savedSchedules = createLocalList<SavedSchedule>(
+  "duckeep:saved-schedules",
+  (v): v is SavedSchedule => isObj(v) && typeof v.id === "number" && typeof v.href === "string" && typeof v.startsOn === "string",
+);
+export const favoriteTags = createLocalList<FavoriteTag>(
+  "duckeep:favorite-tags",
+  (v): v is FavoriteTag => isObj(v) && typeof v.id === "string" && (v.kind === "work" || v.kind === "character"),
+  50,
+);
 
-function write(list: SavedPost[]) {
-  cache = list;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(list));
-  } catch {
-    // 저장 공간이 막힌 브라우저(사생활 보호 모드 등): 이번 방문 동안만 기억한다
-  }
-  listeners.forEach((l) => l());
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === KEY) {
-      cache = null;
-      listener();
-    }
-  };
-  window.addEventListener("storage", onStorage);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
-  };
-}
-
-/** 찜 목록(최근에 찜한 것부터). 서버에서 그릴 때는 빈 목록 */
-export function useSavedPosts(): SavedPost[] {
-  return useSyncExternalStore(subscribe, read, () => EMPTY);
-}
-
-/** 서버에서 그릴 때는 null(아직 모름) */
-export function useIsSaved(id: number): boolean | null {
-  return useSyncExternalStore(
-    subscribe,
-    () => read().some((p) => p.id === id),
-    () => null,
-  );
-}
-
-export function toggleSaved(post: Omit<SavedPost, "savedAt">): boolean {
-  const list = read();
-  if (list.some((p) => p.id === post.id)) {
-    write(list.filter((p) => p.id !== post.id));
-    return false;
-  }
-  write([{ ...post, savedAt: new Date().toISOString() }, ...list].slice(0, MAX));
-  return true;
-}
-
-export function removeSaved(id: number) {
-  write(read().filter((p) => p.id !== id));
-}
+// 예전 이름 그대로 쓰는 곳을 위해 둔다
+export const useSavedPosts = savedPosts.useList;
+export const useIsSaved = savedPosts.useHas;
+export const toggleSaved = savedPosts.toggle;
+export const removeSaved = savedPosts.remove;

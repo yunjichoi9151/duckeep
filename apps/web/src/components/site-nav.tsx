@@ -7,11 +7,12 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { HeartIcon, MapPinIcon, SearchIcon } from "@/components/icons";
+import { CalendarIcon, HeartIcon, MapPinIcon, SearchIcon } from "@/components/icons";
 import styles from "./page-shell.module.css";
 
 const ITEMS = [
   { href: "/search", label: "검색", icon: <SearchIcon /> },
+  { href: "/schedule", label: "일정", icon: <CalendarIcon /> },
   { href: "/map", label: "지도", icon: <MapPinIcon /> },
   { href: "/saved", label: "찜", icon: <HeartIcon /> },
 ];
@@ -20,7 +21,7 @@ function NavLinks({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="바로가기" className={styles.nav}>
       {ITEMS.map((item) => {
-        const current = pathname === item.href;
+        const current = pathname === item.href || (pathname?.startsWith(`${item.href}/`) ?? false);
         return (
           <Link key={item.href} href={item.href} className={styles.navItem} aria-current={current ? "page" : undefined}>
             <span className={styles.navIcon}>{item.icon}</span>

@@ -1,0 +1,54 @@
+.thumb,
+.thumbEmpty {
+  display: block;
+  width: var(--ob-size-control-lg);
+  height: var(--ob-size-control-lg);
+  border-radius: var(--ob-radius-thumbnail);
+  object-fit: cover;
+  background: var(--ob-color-bg-subtle);
+}
+
+.thumbEmpty {
+  display: grid;
+  place-items: center;
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-title-sm-font-size);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-sm);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--ob-type-title-sm-font-size);
+  font-weight: var(--ob-type-title-sm-font-weight);
+  line-height: var(--ob-type-title-sm-line-height);
+}
+
+.caption {
+  margin: 0;
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: var(--ob-type-body-sm-line-height);
+}
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+}
+
+.empty {
+  background: var(--ob-color-bg-surface);
+  border-radius: var(--ob-radius-card);
+}

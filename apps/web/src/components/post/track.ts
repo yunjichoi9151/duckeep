@@ -46,9 +46,14 @@ function currentSource(): EventSource {
 
 type TrackEvent =
   | { kind: "view"; postId: number }
+  | { kind: "view"; scheduleId: number }
   | { kind: "click"; postId: number; itemId: number }
+  | { kind: "click"; scheduleId: number }
   | { kind: "visit"; page: EventPage }
-  | { kind: "route"; placeId: number };
+  | { kind: "route"; placeId: number; scheduleId?: number }
+  | { kind: "save"; postId?: number; scheduleId?: number }
+  | { kind: "favorite"; tag: string }
+  | { kind: "calendar"; scheduleId: number };
 
 export function track(event: TrackEvent) {
   const body = JSON.stringify({ ...event, source: currentSource() });

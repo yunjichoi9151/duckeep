@@ -10,10 +10,10 @@ export function PageShell({ children }: { children: ReactNode }) {
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
-        <Link href="/" className={styles.logo}>
+        <Link href="/" className={styles.logo} aria-label="Duckeep 홈">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.svg" alt="" className={styles.logoMark} />
-          Duckeep
+          <span className={styles.logoText}>Duckeep</span>
         </Link>
         <SiteNav />
       </header>

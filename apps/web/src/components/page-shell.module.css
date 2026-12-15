@@ -116,3 +116,20 @@
   outline: var(--ob-focus-ring-width) solid var(--ob-color-border-focus);
   outline-offset: var(--ob-focus-ring-offset);
 }
+
+/* 좁은 휴대폰(바로가기 4개 + 로고 글자가 한 줄에 안 들어감): 로고는 그림만, 바로가기 칸 여백을 줄인다.
+   어느 화면에서나 같은 너비에서는 머리글 모양이 같다 */
+@media (max-width: 419px) {
+  .logoText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .navItem {
+    padding: 0 var(--ob-space-sm);
+  }
+}

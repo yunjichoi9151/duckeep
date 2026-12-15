@@ -3,17 +3,24 @@
 import { after } from "next/server";
 import { EVENT_PAGES, type EventPage, type EventSource, type TablesInsert } from "@duckeep/shared";
 import { isOwnerRequest, logEvent } from "@/lib/events";
+import { createPublicClient } from "@/lib/supabase/public";
 
 const SOURCES: EventSource[] = ["threads", "instagram", "direct", "other"];
 const isId = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v > 0;
 const isPage = (v: unknown): v is EventPage => EVENT_PAGES.includes(v as EventPage);
 
 function toEvent(body: Record<string, unknown>, source: EventSource): TablesInsert<"events"> | null {
-  const { kind, postId, itemId, placeId, page } = body;
+  const { kind, postId, itemId, placeId, scheduleId, page, tag } = body;
+  const schedule_id = isId(scheduleId) ? scheduleId : null;
   if (kind === "view" && isId(postId)) return { kind, post_id: postId, source };
+  if (kind === "view" && schedule_id) return { kind, schedule_id, source };
   if (kind === "click" && isId(postId) && isId(itemId)) return { kind, post_id: postId, item_id: itemId, source };
+  if (kind === "click" && schedule_id) return { kind, schedule_id, source };
   if (kind === "visit" && isPage(page)) return { kind, page, source };
-  if (kind === "route" && isId(placeId)) return { kind, place_id: placeId, source };
+  if (kind === "route" && isId(placeId)) return { kind, place_id: placeId, schedule_id, source };
+  if (kind === "save" && (isId(postId) || schedule_id)) return { kind, post_id: isId(postId) ? postId : null, schedule_id, source };
+  if (kind === "calendar" && schedule_id) return { kind, schedule_id, source };
+  if (kind === "favorite" && typeof tag === "string" && tag.length <= 30) return { kind, query: tag, source };
   return null;
 }
 
@@ -30,6 +37,14 @@ export async function POST(request: Request) {
   if (!event) return new Response(null, { status: 400 });
   // 운영자 자신의 방문은 세지 않는다
   if (await isOwnerRequest()) return new Response(null, { status: 204 });
-  after(() => logEvent(event));
+  after(async () => {
+    // 즐겨찾기는 태그 이름으로 오므로 태그 번호를 찾아 함께 남긴다(통계의 최애별 집계)
+    if (event.kind === "favorite" && event.query) {
+      const { data } = await createPublicClient().from("tags").select("id").eq("name", event.query).maybeSingle();
+      if (!data) return;
+      event.tag_id = data.id;
+    }
+    await logEvent(event);
+  });
   return new Response(null, { status: 204 });
 }

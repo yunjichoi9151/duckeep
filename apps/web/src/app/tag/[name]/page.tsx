@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { EmptyState, Skeleton, Tag, TagGroup } from "@otbon/react";
+import { EmptyState, Skeleton, TabPanel, Tabs, Tag, TagGroup } from "@otbon/react";
 import { TAG_KIND_LABEL } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
 import { PostList } from "@/components/post-list";
-import { getPopularTagNames, getTagPosts } from "@/lib/content";
+import { getPopularTagNames, getSchedules, getTagPosts, type TagPage } from "@/lib/content";
+import { FavoriteButton } from "@/components/schedule/favorite-button";
+import { TagSchedules } from "@/components/schedule/tag-schedules";
 import styles from "./page.module.css";
 
 type Params = { name: string };
@@ -46,8 +48,12 @@ export default function TagPage({ params }: { params: Promise<Params> }) {
 }
 
 async function TagContent({ params }: { params: Promise<Params> }) {
-  const data = await getTagPosts(decode((await params).name));
+  const name = decode((await params).name);
+  const [data, all] = await Promise.all([getTagPosts(name), getSchedules()]);
   if (!data) notFound();
+  // 이 태그(작품이면 속한 캐릭터까지)가 달린 일정
+  const schedules = all.filter((s) => s.tags.some((t) => t.name === data.name || t.work === data.name));
+  const fandom = data.kind === "work" || data.kind === "character";
   return (
     <>
       <div className={styles.head}>
@@ -70,14 +76,41 @@ async function TagContent({ params }: { params: Promise<Params> }) {
             ))}
           </TagGroup>
         ) : null}
+        {fandom ? (
+          <div>
+            <FavoriteButton name={data.name} kind={data.kind as "work" | "character"} />
+          </div>
+        ) : null}
       </div>
-      {data.posts.length ? (
-        <PostList posts={data.posts} label={`#${data.name} 게시물`} />
+      {schedules.length ? (
+        <Tabs
+          items={[
+            { id: "schedules", label: "일정", count: schedules.length },
+            { id: "posts", label: "게시물", count: data.posts.length },
+          ]}
+          defaultSelectedId="schedules"
+          accessibilityLabel={`#${data.name} 일정과 게시물`}
+        >
+          <TabPanel id="schedules">
+            <TagSchedules schedules={schedules} name={data.name} />
+          </TabPanel>
+          <TabPanel id="posts">
+            <TagPosts data={data} />
+          </TabPanel>
+        </Tabs>
       ) : (
-        <div className={styles.empty}>
-          <EmptyState title="아직 공개한 게시물이 없어요" />
-        </div>
+        <TagPosts data={data} />
       )}
     </>
+  );
+}
+
+function TagPosts({ data }: { data: TagPage }) {
+  return data.posts.length ? (
+    <PostList posts={data.posts} label={`#${data.name} 게시물`} />
+  ) : (
+    <div className={styles.empty}>
+      <EmptyState title="아직 공개한 게시물이 없어요" />
+    </div>
   );
 }

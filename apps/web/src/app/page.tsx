@@ -3,17 +3,15 @@ import { PageShell } from "@/components/page-shell";
 import { PostList } from "@/components/post-list";
 import { SearchForm } from "@/components/search-form";
 import { ProfileCard } from "@/components/profile-card";
-import { NowOn } from "@/components/now-on";
-import { getLatestPosts, getMapData, getSeriesList, getSiteProfile } from "@/lib/content";
+import { ThisWeek } from "@/components/schedule/this-week";
+import { getLatestPosts, getSchedules, getSeriesList, getSiteProfile } from "@/lib/content";
 import styles from "./page.module.css";
 import { keepNumbers } from "@/lib/text";
 
 // 홈(프로필 링크). 스레드·인스타 프로필에 거는 주소다.
-// 맨 위 프로필 → 검색 → 가장 최근 게시물 크게 → 그 전 게시물 목록
+// 맨 위 프로필 → 검색 → 가장 최근 게시물 크게 → 이번 주 일정 → 그 전 게시물 목록
 export default async function HomePage() {
-  const [profile, posts, series, map] = await Promise.all([getSiteProfile(), getLatestPosts(), getSeriesList(), getMapData()]);
-  // 기간이 있는 장소만 넘긴다(진행 중인지는 브라우저에서 오늘 날짜로 고른다)
-  const timed = map.places.filter((p) => p.startsOn || p.endsOn);
+  const [profile, posts, series, schedules] = await Promise.all([getSiteProfile(), getLatestPosts(), getSeriesList(), getSchedules()]);
   const [latest, ...rest] = posts;
 
   return (
@@ -53,7 +51,7 @@ export default async function HomePage() {
             </Card>
           </section>
 
-          <NowOn places={timed} />
+          <ThisWeek schedules={schedules} />
 
           {rest.length ? (
             <section className={styles.section} aria-labelledby="recent-title">
