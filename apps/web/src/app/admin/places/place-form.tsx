@@ -109,25 +109,9 @@ export function PlaceForm({ place, lists, returnPost }: Props) {
           </Button>
         ) : null}
       </div>
-      <div className={formStyles.split}>
-        <TextField
-          label="시작일"
-          name="starts_on"
-          defaultValue={place?.starts_on ?? ""}
-          placeholder="2026-12-10"
-          description="상설 매장이면 비워 두세요"
-          isInvalid={!!err("starts_on")}
-          errorMessage={err("starts_on")}
-        />
-        <TextField
-          label="종료일"
-          name="ends_on"
-          defaultValue={place?.ends_on ?? ""}
-          placeholder="2026-12-31"
-          isInvalid={!!err("ends_on")}
-          errorMessage={err("ends_on")}
-        />
-      </div>
+      <p className={formStyles.help}>
+        팝업·카페·전시 기간은 장소가 아니라 일정에 적어요. 장소를 등록한 뒤 관리 → 일정에서 이 장소를 골라 일정을 올려 주세요.
+      </p>
 
       <fieldset className={formStyles.box}>
         <legend className={formStyles.label}>지도</legend>

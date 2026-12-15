@@ -226,3 +226,75 @@ export function thumbPathOf(path: string): string {
   const base = path.split("/").pop() ?? path;
   return `thumbs/${base.replace(/\.[a-z0-9]+$/i, "")}.webp`;
 }
+
+// ───────── 일정 ─────────
+
+export const SCHEDULE_KIND_LABEL = {
+  birthday_cafe: "생일카페",
+  popup: "팝업",
+  collab_cafe: "콜라보카페",
+  exhibition: "전시",
+  release: "발매",
+  preorder: "예약 판매",
+  concert: "공연",
+  other: "기타",
+} as const;
+export type ScheduleKind = keyof typeof SCHEDULE_KIND_LABEL;
+export const SCHEDULE_KINDS = Object.keys(SCHEDULE_KIND_LABEL) as ScheduleKind[];
+
+const dayMs = (d: string) => Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)));
+const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+
+/** "2026-12-15" + n일 */
+export function addDays(date: string, n: number): string {
+  return isoDay(dayMs(date) + n * 86400000);
+}
+
+/** 오늘(서울 날짜)이 속한 주의 월요일~일요일 */
+export function weekOf(today: string): { start: string; end: string } {
+  const dow = new Date(dayMs(today)).getUTCDay(); // 0=일
+  const start = addDays(today, dow === 0 ? -6 : 1 - dow);
+  return { start, end: addDays(start, 6) };
+}
+
+/** 일정의 마지막 날(하루짜리는 시작일) */
+export function scheduleLastDay(startsOn: string, endsOn: string | null): string {
+  return endsOn ?? startsOn;
+}
+
+/** 일정이 [from, to] 기간과 하루라도 겹치는가 */
+export function overlaps(startsOn: string, endsOn: string | null, from: string, to: string): boolean {
+  return startsOn <= to && scheduleLastDay(startsOn, endsOn) >= from;
+}
+
+/** 일정 상태 표시. 하루짜리 일정은 그날만 "오늘" */
+export function scheduleStatus(startsOn: string, endsOn: string | null, today: string): PeriodStatus {
+  const status = periodStatus(startsOn, scheduleLastDay(startsOn, endsOn), today)!;
+  if (status.state === "ongoing" && !endsOn) return { label: "오늘", state: "ongoing" };
+  return status;
+}
+
+/** "12월 17일 ~ 2월 15일", 하루짜리는 "12월 17일" */
+export function formatPeriod(startsOn: string, endsOn: string | null): string {
+  const a = formatDay(startsOn) ?? startsOn;
+  if (!endsOn || endsOn === startsOn) return a;
+  return `${a} ~ ${formatDay(endsOn) ?? endsOn}`;
+}
+
+/** 일정 정렬: 진행 중(끝나는 날이 가까운 순) → 곧 시작(시작이 가까운 순) → 지난 일정(최근 순) */
+export function compareSchedules(
+  a: { startsOn: string; endsOn: string | null },
+  b: { startsOn: string; endsOn: string | null },
+  today: string,
+): number {
+  const rank = (s: typeof a) => {
+    const st = scheduleStatus(s.startsOn, s.endsOn, today).state;
+    return st === "ongoing" ? 0 : st === "upcoming" ? 1 : 2;
+  };
+  const ra = rank(a);
+  const rb = rank(b);
+  if (ra !== rb) return ra - rb;
+  if (ra === 0) return scheduleLastDay(a.startsOn, a.endsOn).localeCompare(scheduleLastDay(b.startsOn, b.endsOn));
+  if (ra === 1) return a.startsOn.localeCompare(b.startsOn);
+  return scheduleLastDay(b.startsOn, b.endsOn).localeCompare(scheduleLastDay(a.startsOn, a.endsOn));
+}

@@ -1,6 +1,6 @@
 // 게시물 한 개를 화면에 그릴 모양으로 바꾼다. 방문자 화면(공개 연결)과 미리보기(운영자 연결)가 함께 쓴다.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { isCoupangUrl, postPath, type Database, type Enums } from "@duckeep/shared";
+import { isCoupangUrl, postPath, scheduleLastDay, type Database, type Enums } from "@duckeep/shared";
 import { mediaUrl } from "@/lib/supabase/public";
 
 export const POST_SELECT = `
@@ -8,7 +8,7 @@ export const POST_SELECT = `
   series!inner(slug, name, number_format),
   post_tags(tags(id, name)),
   items(id, kind, sort_order, title, image_path, url, note, disclosure, status, price, currency, price_checked_on, seller, body, copy_texts,
-    places(name, address, naver_url, google_url, starts_on, ends_on))
+    places(name, address, naver_url, google_url, schedules(starts_on, ends_on)))
 ` as const;
 
 export type ItemView = {
@@ -88,8 +88,8 @@ export function toPostDetail(row: NonNullable<Awaited<ReturnType<typeof selectPo
             address: i.places.address,
             naverUrl: i.places.naver_url,
             googleUrl: i.places.google_url,
-            startsOn: i.places.starts_on,
-            endsOn: i.places.ends_on,
+            // 기간은 일정이 맡는다. 가장 늦게 끝나는 공개 일정의 기간을 보여 준다
+            ...placePeriod(i.places.schedules ?? []),
           }
         : null,
     }));
@@ -125,4 +125,9 @@ export function selectPost(client: Client, by: { id: number } | { seriesSlug: st
     q = "number" in by ? q.eq("number", by.number) : q.eq("slug", by.slug);
   }
   return q.maybeSingle();
+}
+
+function placePeriod(schedules: { starts_on: string; ends_on: string | null }[]): { startsOn: string | null; endsOn: string | null } {
+  const last = [...schedules].sort((a, b) => scheduleLastDay(b.starts_on, b.ends_on).localeCompare(scheduleLastDay(a.starts_on, a.ends_on)))[0];
+  return last ? { startsOn: last.starts_on, endsOn: scheduleLastDay(last.starts_on, last.ends_on) } : { startsOn: null, endsOn: null };
 }

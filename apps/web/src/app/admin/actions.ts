@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 import { isCoupangApiReady, searchCoupangProducts, toPartnersLink, type CoupangProduct } from "@/lib/coupang";
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { coordsFromMapUrl, CURRENCIES, isCoupangPartnersUrl, isCoupangUrl, thumbPathOf, type TablesInsert, type TablesUpdate, type TagKind } from "@duckeep/shared";
+import { coordsFromMapUrl, CURRENCIES, isCoupangPartnersUrl, isCoupangUrl, SCHEDULE_KINDS, thumbPathOf, type TablesInsert, type TablesUpdate, type TagKind } from "@duckeep/shared";
 import { requireAdmin } from "@/lib/admin";
 import {
   mediaPath,
@@ -147,10 +147,12 @@ async function saveTags(supabase: Supabase, postId: number, names: string[]) {
  * 작품·캐릭터·브랜드로 정리한 태그와 캐릭터가 속한 작품은 게시물이 없어도 남긴다(일정·최애 페이지에서 쓴다).
  */
 async function removeUnusedTags(supabase: Supabase) {
-  const { data } = await supabase.from("tags").select("id, kind, work_id, post_tags(post_id)");
+  const { data } = await supabase.from("tags").select("id, kind, work_id, post_tags(post_id), schedule_tags(schedule_id)");
   const list = data ?? [];
   const usedAsWork = new Set(list.map((t) => t.work_id).filter((id): id is number => id != null));
-  const unused = list.filter((t) => t.kind === "other" && !t.post_tags.length && !usedAsWork.has(t.id)).map((t) => t.id);
+  const unused = list
+    .filter((t) => t.kind === "other" && !t.post_tags.length && !t.schedule_tags.length && !usedAsWork.has(t.id))
+    .map((t) => t.id);
   if (unused.length) await supabase.from("tags").delete().in("id", unused);
 }
 
@@ -512,12 +514,6 @@ export async function savePlace(_prev: ActionState, fd: FormData): Promise<Actio
   if (lng === false) errors.lng = "-180 ~ 180 사이 숫자예요";
   if ((lat === null) !== (lng === null) && lat !== false && lng !== false) errors.lat = "위도와 경도를 함께 넣어 주세요";
 
-  const startsOn = optionalDate(fd, "starts_on");
-  const endsOn = optionalDate(fd, "ends_on");
-  if (startsOn === false) errors.starts_on = "2026-12-10처럼 넣어 주세요";
-  if (endsOn === false) errors.ends_on = "2026-12-10처럼 넣어 주세요";
-  if (startsOn && endsOn && endsOn < startsOn) errors.ends_on = "시작일보다 뒤여야 해요";
-
   const country = (text(fd, "country", 2) || "KR").toUpperCase();
   if (!/^[A-Z]{2}$/.test(country)) errors.country = "KR, JP처럼 두 글자로 넣어 주세요";
 
@@ -533,8 +529,6 @@ export async function savePlace(_prev: ActionState, fd: FormData): Promise<Actio
     google_url: googleUrl || null,
     lat: lat as number | null,
     lng: lng as number | null,
-    starts_on: startsOn as string | null,
-    ends_on: endsOn as string | null,
     map_list_id: listId,
     saved_to_list: fd.get("saved_to_list") != null,
   };
@@ -632,6 +626,120 @@ export async function deleteMapList(id: number) {
   const { error } = await supabase.from("map_lists").delete().eq("id", id);
   if (error) throw new Error("삭제하지 못했어요");
   changed();
+}
+
+// ───────── 일정 ─────────
+
+export type ScheduleActionState = (NonNullable<ActionState> & { duplicates?: { id: number; title: string; period: string }[] }) | null;
+
+/** 일정 저장. 같은 날짜에 같은 장소나 같은 최애 일정이 있으면 먼저 알려 주고, "그래도 저장"을 고르면 저장한다 */
+export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Promise<ScheduleActionState> {
+  await requireAdmin();
+  const supabase = await createClient();
+  const errors: Record<string, string> = {};
+  const id = Number(text(fd, "id", 20)) || null;
+
+  const kind = oneOf(fd, "kind", SCHEDULE_KINDS, "other");
+  const title = text(fd, "title", 200);
+  if (!title) errors.title = "일정 이름을 넣어 주세요";
+  else if (title.length > 100) errors.title = "100자까지 쓸 수 있어요";
+  const startsOn = optionalDate(fd, "starts_on");
+  const endsOn = optionalDate(fd, "ends_on");
+  if (!startsOn) errors.starts_on = "시작일을 골라 주세요";
+  if (endsOn === false) errors.ends_on = "날짜를 다시 골라 주세요";
+  if (startsOn && endsOn && endsOn < startsOn) errors.ends_on = "시작일보다 뒤여야 해요";
+  const startsAt = text(fd, "starts_at", 5);
+  if (startsAt && !/^\d{2}:\d{2}$/.test(startsAt)) errors.starts_at = "시각을 다시 골라 주세요";
+  const sourceUrl = optionalUrl(fd, "source_url");
+  if (sourceUrl === false) errors.source_url = "https://로 시작하는 주소를 넣어 주세요";
+  const buyUrl = optionalUrl(fd, "buy_url");
+  if (buyUrl === false) errors.buy_url = "https://로 시작하는 주소를 넣어 주세요";
+  const note = text(fd, "note", 400);
+  if (note.length > 300) errors.note = "300자까지 쓸 수 있어요";
+  const tags = parseTags(text(fd, "tags", 2000));
+  if (Object.keys(errors).length) return { ok: false, errors, message: "입력한 내용을 확인해 주세요" };
+
+  const placeId = Number(text(fd, "place_id", 20)) || null;
+  const postId = Number(text(fd, "post_id", 20)) || null;
+  const visible = text(fd, "status", 20) !== "hidden";
+  const last = (endsOn as string | null) ?? (startsOn as string);
+
+  // 중복 확인: 기간이 겹치고, 같은 장소이거나 같은 최애 태그가 붙은 일정
+  if (fd.get("confirm_duplicate") == null) {
+    const { data: near } = await supabase
+      .from("schedules")
+      .select("id, title, starts_on, ends_on, place_id, schedule_tags(tags(name))")
+      .lte("starts_on", last)
+      .or(`ends_on.gte.${startsOn},and(ends_on.is.null,starts_on.gte.${startsOn})`)
+      .limit(50);
+    const dup = (near ?? []).filter(
+      (n) =>
+        n.id !== id &&
+        ((placeId && n.place_id === placeId) || n.schedule_tags.some((st) => st.tags && tags.includes(st.tags.name))),
+    );
+    if (dup.length) {
+      return {
+        ok: false,
+        message: "같은 기간에 비슷한 일정이 이미 있어요. 다른 일정이 맞으면 ‘그래도 저장’을 고르고 다시 저장해 주세요",
+        duplicates: dup.map((d) => ({ id: d.id, title: d.title, period: d.ends_on ? `${d.starts_on} ~ ${d.ends_on}` : d.starts_on })),
+      };
+    }
+  }
+
+  const values = {
+    kind,
+    title,
+    starts_on: startsOn as string,
+    ends_on: (endsOn as string | null) || null,
+    starts_at: startsAt || null,
+    place_id: placeId,
+    post_id: postId,
+    source_url: sourceUrl || null,
+    buy_url: buyUrl || null,
+    note,
+    status: visible ? ("published" as const) : ("hidden" as const),
+    published_at: visible ? new Date().toISOString() : null,
+  };
+  let scheduleId = id;
+  if (id) {
+    // 이미 공개한 일정은 공개 시각을 그대로 둔다
+    const { data: before } = await supabase.from("schedules").select("status, published_at").eq("id", id).maybeSingle();
+    if (before?.status === "published" && visible) values.published_at = before.published_at;
+    const { error } = await supabase.from("schedules").update(values).eq("id", id);
+    if (error) return { ok: false, message: "저장하지 못했어요. 잠시 후 다시 시도해 주세요" };
+  } else {
+    const { data, error } = await supabase.from("schedules").insert(values).select("id").single();
+    if (error || !data) return { ok: false, message: "저장하지 못했어요. 잠시 후 다시 시도해 주세요" };
+    scheduleId = data.id;
+  }
+  await saveScheduleTags(supabase, scheduleId!, tags);
+  changed();
+  if (!id) redirect(`/admin/schedules/${scheduleId}?saved=1`);
+  return { ok: true, message: "일정을 저장했어요" };
+}
+
+async function saveScheduleTags(supabase: Supabase, scheduleId: number, names: string[]) {
+  if (names.length) {
+    await supabase.from("tags").upsert(
+      names.map((name) => ({ name })),
+      { onConflict: "name", ignoreDuplicates: true },
+    );
+  }
+  const { data: tags } = names.length ? await supabase.from("tags").select("id").in("name", names) : { data: [] };
+  await supabase.from("schedule_tags").delete().eq("schedule_id", scheduleId);
+  const ids = (tags ?? []).map((t) => t.id);
+  if (ids.length) await supabase.from("schedule_tags").insert(ids.map((tag_id) => ({ schedule_id: scheduleId, tag_id })));
+  await removeUnusedTags(supabase);
+}
+
+export async function deleteSchedule(id: number) {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { error } = await supabase.from("schedules").delete().eq("id", id);
+  if (error) throw new Error("삭제하지 못했어요");
+  await removeUnusedTags(supabase);
+  changed();
+  redirect("/admin/schedules");
 }
 
 // ───────── 태그 ─────────

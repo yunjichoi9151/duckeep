@@ -109,6 +109,47 @@ export async function listMapLists(): Promise<(Tables<"map_lists"> & { placeCoun
   return (data ?? []).map(({ places, ...l }) => ({ ...l, placeCount: places[0]?.count ?? 0 }));
 }
 
+export type AdminSchedule = Tables<"schedules"> & { tags: string[]; placeName: string | null; authorName: string | null };
+
+/** 관리 화면의 일정 목록(시작일이 늦은 것부터) */
+export async function listSchedules(): Promise<AdminSchedule[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("schedules")
+    .select("*, places(name), schedule_tags(tags(name))")
+    .order("starts_on", { ascending: false })
+    .limit(500);
+  return (data ?? []).map(({ places, schedule_tags, ...s }) => ({
+    ...s,
+    placeName: places?.name ?? null,
+    tags: schedule_tags.flatMap((st) => (st.tags ? [st.tags.name] : [])),
+    authorName: null,
+  }));
+}
+
+export async function getScheduleForEdit(id: number): Promise<AdminSchedule | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("schedules").select("*, places(name), schedule_tags(tags(name))").eq("id", id).maybeSingle();
+  if (!data) return null;
+  const { places, schedule_tags, ...s } = data;
+  return { ...s, placeName: places?.name ?? null, tags: schedule_tags.flatMap((st) => (st.tags ? [st.tags.name] : [])), authorName: null };
+}
+
+/** 일정 폼에서 고를 것들: 장소, 게시물, 최애·판매처 태그 이름 */
+export async function getScheduleFormOptions() {
+  const supabase = await createClient();
+  const [places, posts, tags] = await Promise.all([
+    supabase.from("places").select("id, name, country").order("name"),
+    supabase.from("posts").select("id, title").order("created_at", { ascending: false }).limit(300),
+    supabase.from("tags").select("name").in("kind", ["work", "character", "brand"]).order("name"),
+  ]);
+  return {
+    places: places.data ?? [],
+    posts: posts.data ?? [],
+    tagNames: (tags.data ?? []).map((t) => t.name),
+  };
+}
+
 export type AdminTag = Tables<"tags"> & { postCount: number };
 
 /** 관리 화면의 태그 목록(이름순)과 각 태그가 붙은 게시물 수 */
@@ -120,7 +161,7 @@ export async function listTags(): Promise<AdminTag[]> {
 
 export type Stats = {
   days: number;
-  totals: { visit: number; view: number; click: number; route: number; search: number };
+  totals: { visit: number; view: number; click: number; route: number; search: number; save: number; favorite: number; calendar: number };
   /** 유입 경로. 방문 기록이 생기기 전 기간이면 게시물 조회 기준으로 센다(basis) */
   sources: { source: string; count: number }[];
   sourceBasis: "visit" | "view";
@@ -154,7 +195,7 @@ export async function getStats(days = 30): Promise<Stats> {
     .limit(50000);
   const list = events ?? [];
 
-  const totals = { visit: 0, view: 0, click: 0, route: 0, search: 0 };
+  const totals = { visit: 0, view: 0, click: 0, route: 0, search: 0, save: 0, favorite: 0, calendar: 0 };
   const visitSources = new Map<string, number>();
   const viewSources = new Map<string, number>();
   const landings = new Map<string, number>();

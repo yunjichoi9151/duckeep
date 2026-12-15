@@ -25,7 +25,9 @@ export type Database = {
           post_id: number | null
           query: string | null
           result_count: number | null
+          schedule_id: number | null
           source: Database["public"]["Enums"]["event_source"]
+          tag_id: number | null
         }
         ComputedFields: never
         Insert: {
@@ -38,7 +40,9 @@ export type Database = {
           post_id?: number | null
           query?: string | null
           result_count?: number | null
+          schedule_id?: number | null
           source?: Database["public"]["Enums"]["event_source"]
+          tag_id?: number | null
         }
         Update: {
           created_at?: string
@@ -50,7 +54,9 @@ export type Database = {
           post_id?: number | null
           query?: string | null
           result_count?: number | null
+          schedule_id?: number | null
           source?: Database["public"]["Enums"]["event_source"]
+          tag_id?: number | null
         }
         Relationships: [
           {
@@ -65,6 +71,20 @@ export type Database = {
             columns: ["place_id"]
             isOneToOne: false
             referencedRelation: "places"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "schedules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_tag_id_fkey"
+            columns: ["tag_id"]
+            isOneToOne: false
+            referencedRelation: "tags"
             referencedColumns: ["id"]
           },
           {
@@ -377,6 +397,110 @@ export type Database = {
           },
         ]
       }
+      schedule_tags: {
+        Row: {
+          schedule_id: number
+          tag_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          schedule_id: number
+          tag_id: number
+        }
+        Update: {
+          schedule_id?: number
+          tag_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "schedule_tags_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "schedules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "schedule_tags_tag_id_fkey"
+            columns: ["tag_id"]
+            isOneToOne: false
+            referencedRelation: "tags"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      schedules: {
+        Row: {
+          author_id: string | null
+          buy_url: string | null
+          created_at: string
+          ends_on: string | null
+          id: number
+          kind: Database["public"]["Enums"]["schedule_kind"]
+          note: string
+          place_id: number | null
+          post_id: number | null
+          published_at: string | null
+          source_url: string | null
+          starts_at: string | null
+          starts_on: string
+          status: Database["public"]["Enums"]["post_status"]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          buy_url?: string | null
+          created_at?: string
+          ends_on?: string | null
+          id?: never
+          kind: Database["public"]["Enums"]["schedule_kind"]
+          note?: string
+          place_id?: number | null
+          post_id?: number | null
+          published_at?: string | null
+          source_url?: string | null
+          starts_at?: string | null
+          starts_on: string
+          status?: Database["public"]["Enums"]["post_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string | null
+          buy_url?: string | null
+          created_at?: string
+          ends_on?: string | null
+          id?: never
+          kind?: Database["public"]["Enums"]["schedule_kind"]
+          note?: string
+          place_id?: number | null
+          post_id?: number | null
+          published_at?: string | null
+          source_url?: string | null
+          starts_at?: string | null
+          starts_on?: string
+          status?: Database["public"]["Enums"]["post_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "schedules_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "places"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "schedules_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       series: {
         Row: {
           created_at: string
@@ -514,12 +638,13 @@ export type Database = {
     }
     Enums: {
       disclosure: "none" | "affiliate" | "sponsored"
-      event_kind: "view" | "click" | "search" | "visit" | "route"
+      event_kind: "view" | "click" | "search" | "visit" | "route" | "save" | "favorite" | "calendar"
       event_source: "threads" | "instagram" | "direct" | "other"
       item_kind: "product" | "place" | "link" | "info"
       item_status: "active" | "sold_out" | "ended"
       place_kind: "popup" | "cafe" | "shop" | "exhibition" | "other"
       post_status: "draft" | "published" | "hidden"
+      schedule_kind: "birthday_cafe" | "popup" | "collab_cafe" | "exhibition" | "release" | "preorder" | "concert" | "other"
       tag_kind: "character" | "work" | "brand" | "other"
     }
     CompositeTypes: {
@@ -649,12 +774,13 @@ export const Constants = {
   public: {
     Enums: {
       disclosure: ["none", "affiliate", "sponsored"],
-      event_kind: ["view", "click", "search", "visit", "route"],
+      event_kind: ["view", "click", "search", "visit", "route", "save", "favorite", "calendar"],
       event_source: ["threads", "instagram", "direct", "other"],
       item_kind: ["product", "place", "link", "info"],
       item_status: ["active", "sold_out", "ended"],
       place_kind: ["popup", "cafe", "shop", "exhibition", "other"],
       post_status: ["draft", "published", "hidden"],
+      schedule_kind: ["birthday_cafe", "popup", "collab_cafe", "exhibition", "release", "preorder", "concert", "other"],
       tag_kind: ["character", "work", "brand", "other"],
     },
   },
