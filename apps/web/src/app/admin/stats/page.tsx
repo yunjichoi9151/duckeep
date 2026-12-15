@@ -58,6 +58,9 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
             ["click", "링크 클릭"],
             ["route", "길찾기"],
             ["search", "검색"],
+            ["save", "저장"],
+            ["calendar", "캘린더 추가"],
+            ["favorite", "최애 즐겨찾기"],
           ] as const
         ).map(([key, label]) => (
           <li key={key} className={adminStyles.stat}>
@@ -163,6 +166,46 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
               <ListItem key={i.id} title={i.title} description={i.postTitle} end={<span className={styles.metric}>{i.clicks}회</span>} />
             ))}
           </List>
+        ) : (
+          <p className={styles.empty}>아직 기록이 없어요.</p>
+        )}
+      </section>
+
+      <section className={styles.section} aria-labelledby="schedules-title">
+        <h2 id="schedules-title" className={adminStyles.sectionTitle}>
+          일정별 조회·저장·캘린더
+        </h2>
+        {stats.schedules.length ? (
+          <List aria-label="일정별 조회·저장·캘린더">
+            {stats.schedules.map((sc) => (
+              <ListItem
+                key={sc.id}
+                href={`/admin/schedules/${sc.id}`}
+                title={sc.title}
+                end={
+                  <span className={styles.metric}>
+                    조회 {sc.views} · 저장 {sc.saves} · 캘린더 {sc.calendars}
+                  </span>
+                }
+              />
+            ))}
+          </List>
+        ) : (
+          <p className={styles.empty}>아직 기록이 없어요.</p>
+        )}
+      </section>
+
+      <section className={styles.section} aria-labelledby="favorites-title">
+        <h2 id="favorites-title" className={adminStyles.sectionTitle}>
+          최애별 즐겨찾기
+        </h2>
+        <p className={styles.caption}>즐겨찾기를 누른 횟수예요(푼 것은 빼지 않아요). 어느 팬덤의 일정을 더 챙길지 정할 때 봐요.</p>
+        {stats.favorites.length ? (
+          <ul className={styles.bars}>
+            {stats.favorites.map((f) => (
+              <BarRow key={f.name} label={`#${f.name}`} count={f.count} total={stats.totals.favorite} />
+            ))}
+          </ul>
         ) : (
           <p className={styles.empty}>아직 기록이 없어요.</p>
         )}

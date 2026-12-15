@@ -172,6 +172,10 @@ export type Stats = {
   posts: { id: number; title: string; label: string; views: number; clicks: number }[];
   items: { id: number; title: string; postTitle: string; clicks: number }[];
   places: { id: number; name: string; routes: number }[];
+  /** 일정별 조회·저장·캘린더에 추가 */
+  schedules: { id: number; title: string; views: number; saves: number; calendars: number }[];
+  /** 최애별 즐겨찾기 */
+  favorites: { name: string; count: number }[];
   searches: { query: string; count: number; zero: boolean }[];
   /** 지금 이 서버가 기록을 남기는지(운영 배포에서만 남긴다) */
   recording: boolean;
@@ -189,7 +193,7 @@ export async function getStats(days = 30): Promise<Stats> {
   const since = new Date(now - days * 86400000).toISOString();
   const { data: events } = await supabase
     .from("events")
-    .select("kind, post_id, item_id, place_id, page, query, result_count, source, created_at")
+    .select("kind, post_id, item_id, place_id, schedule_id, tag_id, page, query, result_count, source, created_at")
     .gte("created_at", since)
     .order("created_at")
     .limit(50000);
@@ -205,6 +209,10 @@ export async function getStats(days = 30): Promise<Stats> {
   const postClicks = new Map<number, number>();
   const itemClicks = new Map<number, number>();
   const placeRoutes = new Map<number, number>();
+  const scheduleViews = new Map<number, number>();
+  const scheduleSaves = new Map<number, number>();
+  const scheduleCalendars = new Map<number, number>();
+  const favoriteCounts = new Map<string, number>();
   const searches = new Map<string, { count: number; zero: boolean }>();
 
   for (const e of list) {
@@ -214,10 +222,18 @@ export async function getStats(days = 30): Promise<Stats> {
       bump(visitSources, e.source);
       bump(landings, e.page ?? "other");
       bump(dailyVisits, day);
+    } else if (e.kind === "view" && e.schedule_id) {
+      bump(scheduleViews, e.schedule_id);
     } else if (e.kind === "view") {
       bump(viewSources, e.source);
       bump(dailyViews, day);
       if (e.post_id) bump(postViews, e.post_id);
+    } else if (e.kind === "save") {
+      if (e.schedule_id) bump(scheduleSaves, e.schedule_id);
+    } else if (e.kind === "calendar") {
+      if (e.schedule_id) bump(scheduleCalendars, e.schedule_id);
+    } else if (e.kind === "favorite") {
+      if (e.query) bump(favoriteCounts, e.query);
     } else if (e.kind === "click") {
       if (e.post_id) bump(postClicks, e.post_id);
       if (e.item_id) bump(itemClicks, e.item_id);
@@ -239,10 +255,12 @@ export async function getStats(days = 30): Promise<Stats> {
   const postIds = [...new Set([...postViews.keys(), ...postClicks.keys()])];
   const itemIds = [...itemClicks.keys()];
   const placeIds = [...placeRoutes.keys()];
-  const [postsRes, itemsRes, placesRes] = await Promise.all([
+  const scheduleIds = [...new Set([...scheduleViews.keys(), ...scheduleSaves.keys(), ...scheduleCalendars.keys()])];
+  const [postsRes, itemsRes, placesRes, schedulesRes] = await Promise.all([
     postIds.length ? supabase.from("posts").select("id, title, series(name)").in("id", postIds) : Promise.resolve({ data: [] }),
     itemIds.length ? supabase.from("items").select("id, title, posts(title)").in("id", itemIds) : Promise.resolve({ data: [] }),
     placeIds.length ? supabase.from("places").select("id, name").in("id", placeIds) : Promise.resolve({ data: [] }),
+    scheduleIds.length ? supabase.from("schedules").select("id, title").in("id", scheduleIds) : Promise.resolve({ data: [] }),
   ]);
 
   const posts = (postsRes.data ?? [])
@@ -266,6 +284,17 @@ export async function getStats(days = 30): Promise<Stats> {
     .sort((a, b) => b.routes - a.routes)
     .slice(0, 20);
 
+  const schedules = (schedulesRes.data ?? [])
+    .map((sc) => ({
+      id: sc.id,
+      title: sc.title,
+      views: scheduleViews.get(sc.id) ?? 0,
+      saves: scheduleSaves.get(sc.id) ?? 0,
+      calendars: scheduleCalendars.get(sc.id) ?? 0,
+    }))
+    .sort((a, b) => b.views - a.views || b.saves + b.calendars - (a.saves + a.calendars))
+    .slice(0, 20);
+
   const sourceBasis = totals.visit > 0 ? "visit" : "view";
   return {
     days,
@@ -277,6 +306,8 @@ export async function getStats(days = 30): Promise<Stats> {
     posts,
     items,
     places,
+    schedules,
+    favorites: ranked(favoriteCounts).map(([name, count]) => ({ name, count })),
     searches: [...searches.entries()]
       .map(([query, v]) => ({ query, ...v }))
       .sort((a, b) => Number(b.zero) - Number(a.zero) || b.count - a.count)

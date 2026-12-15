@@ -4,6 +4,7 @@
 import { Button, toast } from "@otbon/react";
 import { HeartIcon } from "@/components/icons";
 import { toggleSaved, useIsSaved, type SavedPost } from "@/lib/saved";
+import { track } from "./track";
 
 export function SaveButton({ post }: { post: Omit<SavedPost, "savedAt"> }) {
   const saved = useIsSaved(post.id);
@@ -15,6 +16,7 @@ export function SaveButton({ post }: { post: Omit<SavedPost, "savedAt"> }) {
       aria-pressed={!!saved}
       onPress={() => {
         const now = toggleSaved(post);
+        if (now) track({ kind: "save", postId: post.id });
         toast.show({ message: now ? "찜했어요. 위쪽 하트에서 다시 볼 수 있어요" : "찜을 풀었어요", icon: "success" });
       }}
     >
