@@ -1,6 +1,6 @@
 "use client";
 
-// 카드뉴스 넘겨 보기. 옆으로 밀면 한 장씩 넘어가고, 사진 아래 점으로 몇 번째 장인지 보인다.
+// 게시물 이미지 넘겨 보기. 옆으로 밀면 한 장씩 넘어가고, 사진 아래 점으로 몇 번째 장인지 보인다.
 import { useRef, useState } from "react";
 import { IconButton } from "@otbon/react";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
@@ -18,7 +18,7 @@ export function CardGallery({ urls, title }: { urls: string[]; title: string }) 
   };
 
   return (
-    <section className={styles.gallery} aria-roledescription="카드뉴스" aria-label={`${title} 카드뉴스 ${urls.length}장`}>
+    <section className={styles.gallery} aria-roledescription="이미지 넘겨 보기" aria-label={`${title} 이미지 ${urls.length}장`}>
       <div
         ref={trackRef}
         className={styles.track}

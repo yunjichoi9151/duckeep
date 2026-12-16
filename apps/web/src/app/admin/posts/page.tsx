@@ -29,7 +29,7 @@ export default async function AdminPostsPage() {
       ) : (
         <EmptyState
           title="아직 게시물이 없어요"
-          description="카드뉴스를 만들면서 초안을 함께 만들어 두세요."
+          description="이미지와 소개를 넣어 초안을 만들어 두세요."
           action={<Button href="/admin/posts/new">첫 게시물 만들기</Button>}
         />
       )}

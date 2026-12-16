@@ -47,7 +47,7 @@ export type PostDetail = {
   coverUrl: string | null;
   /** 목록·찜용 작은 사진 */
   thumbUrl: string | null;
-  /** 카드뉴스 이미지들(대표 사진 포함, 순서대로). 없으면 빈 배열 */
+  /** 게시물 이미지들(대표 사진 포함, 순서대로). 없으면 빈 배열 */
   cardUrls: string[];
   sourceUrl: string | null;
   status: Enums<"post_status">;

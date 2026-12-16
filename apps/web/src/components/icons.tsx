@@ -77,6 +77,12 @@ export const ArrowDownIcon = () => (
   </Svg>
 );
 
+export const CloseIcon = () => (
+  <Svg>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </Svg>
+);
+
 export const PlusIcon = () => (
   <Svg>
     <path d="M12 5v14" />

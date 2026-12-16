@@ -29,7 +29,7 @@
   scroll-snap-stop: always;
 }
 
-/* 카드뉴스는 보통 4:5. 비율이 달라도 잘리지 않게 담는다 */
+/* 이미지는 보통 4:5. 비율이 달라도 잘리지 않게 담는다 */
 .image {
   display: block;
   width: 100%;

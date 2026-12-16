@@ -81,7 +81,7 @@ export function ImageField({
   }, [acceptPaste]);
 
   return (
-    // 사진 파일을 이 칸 위로 끌어다 놓아도 올라간다(컴퓨터에서 카드뉴스 첫 장을 바로 넣기)
+    // 사진 파일을 이 칸 위로 끌어다 놓아도 올라간다(컴퓨터에서 사진을 바로 넣기)
     <div
       className={`${styles.field} ${styles.dropZone} ${dragging ? styles.dragging : ""}`}
       onDragOver={(e) => {

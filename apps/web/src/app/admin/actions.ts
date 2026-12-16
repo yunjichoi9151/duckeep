@@ -42,7 +42,7 @@ function isUniqueViolation(error: { code?: string } | null) {
 
 type PostFields = { values: TablesInsert<"posts">; tags: string[] };
 
-/** 게시물이 쓰는 사진 경로 전부(대표 사진, 작은 사진, 카드뉴스와 그 작은 사진) */
+/** 게시물이 쓰는 사진 경로 전부(대표 사진, 작은 사진, 게시물 이미지와 그 작은 사진) */
 function postMedia(p: { cover_path?: string | null; cover_thumb_path?: string | null; card_paths?: string[] }): string[] {
   const list = [p.cover_path, p.cover_thumb_path, ...(p.card_paths ?? []).flatMap((c) => [c, thumbPathOf(c)])];
   if (p.cover_path) list.push(thumbPathOf(p.cover_path));
@@ -86,7 +86,7 @@ async function readPostForm(supabase: Supabase, fd: FormData): Promise<{ fields?
   };
 }
 
-/** 카드뉴스 경로들(JSON) */
+/** 게시물 이미지 경로들(JSON) */
 function parseCardPaths(fd: FormData): string[] {
   try {
     const arr: unknown = JSON.parse(text(fd, "card_paths", 20000) || "[]");
@@ -98,7 +98,7 @@ function parseCardPaths(fd: FormData): string[] {
   }
 }
 
-/** 대표 사진·작은 사진·카드뉴스. 대표 사진을 비우면 카드뉴스 첫 장을 쓴다 */
+/** 대표 사진·작은 사진·게시물 이미지. 대표 사진을 비우면 첫 번째 이미지를 쓴다 */
 function coverFields(fd: FormData): Pick<TablesInsert<"posts">, "cover_path" | "cover_thumb_path" | "card_paths"> {
   const cards = parseCardPaths(fd);
   const cover = mediaPath(fd, "cover_path");

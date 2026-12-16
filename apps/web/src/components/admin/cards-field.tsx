@@ -1,11 +1,12 @@
 "use client";
 
-// 카드뉴스·공식 이미지 여러 장 올리기. 여러 장을 한 번에 고르거나 끌어다 놓고, 사진을 끌어서 순서를 바꾸거나 뺄 수 있다.
+// 게시물 이미지 여러 장 올리기. 여러 장을 한 번에 고르거나 끌어다 놓고, 사진을 끌어서 순서를 바꾸고 X로 뺀다.
 // 게시물 화면에서 옆으로 넘겨 본다. 대표 사진을 비워 두면 첫 장이 대표 사진이 된다.
+// 키보드로는 사진에 초점을 두고 ←·→로 옮기고 Delete로 뺀다.
 import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { Badge, Button, IconButton } from "@otbon/react";
+import { Badge, Button } from "@otbon/react";
 import { IMAGE_TYPES, publicMediaUrl, uploadImage } from "@/components/admin/upload";
-import { ArrowDownIcon, ArrowUpIcon } from "@/components/icons";
+import { CloseIcon } from "@/components/icons";
 import formStyles from "@/components/form/form.module.css";
 import styles from "./cards-field.module.css";
 
@@ -24,10 +25,10 @@ export function CardsField({ name, defaultPaths = [] }: { name: string; defaultP
     const room = MAX - paths.length;
     const picked = files.filter((f) => IMAGE_TYPES.includes(f.type)).slice(0, room);
     if (!picked.length) {
-      setError(room <= 0 ? `카드는 ${MAX}장까지 넣을 수 있어요` : "JPG·PNG·WebP·GIF 사진만 올릴 수 있어요");
+      setError(room <= 0 ? `이미지는 ${MAX}장까지 넣을 수 있어요` : "JPG·PNG·WebP·GIF 사진만 올릴 수 있어요");
       return;
     }
-    // 고른 순서(파일 이름 순)대로. 카드뉴스는 보통 01, 02… 이름이라 그대로 맞는다
+    // 고른 순서(파일 이름 순)대로. 01, 02… 이름이면 그대로 맞는다
     picked.sort((a, b) => a.name.localeCompare(b.name, "ko", { numeric: true }));
     const added: string[] = [];
     try {
@@ -75,6 +76,8 @@ export function CardsField({ name, defaultPaths = [] }: { name: string; defaultP
 
   const endDrag = () => setDragPath(null);
 
+  const remove = (path: string) => setPaths((prev) => prev.filter((x) => x !== path));
+
   const move = (i: number, dir: -1 | 1) =>
     setPaths((prev) => {
       const next = [...prev];
@@ -103,7 +106,7 @@ export function CardsField({ name, defaultPaths = [] }: { name: string; defaultP
       }}
     >
       <span className={formStyles.label} id={`${id}-label`}>
-        카드뉴스 {paths.length ? `${paths.length}장` : ""}
+        이미지 {paths.length ? `${paths.length}장` : ""}
       </span>
       <input type="hidden" name={name} value={JSON.stringify(paths)} />
       <input
@@ -125,37 +128,34 @@ export function CardsField({ name, defaultPaths = [] }: { name: string; defaultP
               <img
                 src={publicMediaUrl(p)}
                 alt=""
+                role="button"
                 draggable={false}
                 className={styles.image}
                 onPointerDown={(e) => startDrag(e, p)}
                 onPointerMove={dragMove}
                 onPointerUp={endDrag}
                 onPointerCancel={endDrag}
+                tabIndex={0}
+                aria-label={`${i + 1}번째 이미지. 화살표로 순서 바꾸기`}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowLeft" || e.key === "ArrowUp") move(i, -1);
+                  else if (e.key === "ArrowRight" || e.key === "ArrowDown") move(i, 1);
+                  else if (e.key === "Delete" || e.key === "Backspace") remove(p);
+                  else return;
+                  e.preventDefault();
+                }}
               />
               <span className={styles.number}>
                 <Badge>{i + 1}</Badge>
               </span>
-              <span className={styles.tools}>
-                <IconButton
-                  icon={<ArrowUpIcon />}
-                  accessibilityLabel={`${i + 1}번째 장 앞으로`}
-                  size="sm"
-                  variant="ghost"
-                  isDisabled={i === 0}
-                  onPress={() => move(i, -1)}
-                />
-                <IconButton
-                  icon={<ArrowDownIcon />}
-                  accessibilityLabel={`${i + 1}번째 장 뒤로`}
-                  size="sm"
-                  variant="ghost"
-                  isDisabled={i === paths.length - 1}
-                  onPress={() => move(i, 1)}
-                />
-                <Button size="sm" variant="ghost" onPress={() => setPaths((prev) => prev.filter((x) => x !== p))}>
-                  빼기
-                </Button>
-              </span>
+              <button
+                type="button"
+                className={styles.remove}
+                aria-label={`${i + 1}번째 이미지 빼기`}
+                onClick={() => remove(p)}
+              >
+                <CloseIcon />
+              </button>
             </li>
           ))}
         </ol>
@@ -163,12 +163,12 @@ export function CardsField({ name, defaultPaths = [] }: { name: string; defaultP
 
       <div className={formStyles.row}>
         <Button variant="outline" size="sm" isPending={!!progress} onPress={() => inputRef.current?.click()}>
-          {paths.length ? "장 더 넣기" : "카드뉴스 고르기"}
+          {paths.length ? "이미지 더 넣기" : "이미지 고르기"}
         </Button>
         {progress ? <span className={formStyles.help}>{progress}</span> : null}
       </div>
       <p className={formStyles.help}>
-        여러 장을 한 번에 골라도 돼요(파일 이름 순서대로 들어가요). 사진을 끌어서 순서를 바꿀 수 있어요. 게시물 화면에서 옆으로 넘겨 봐요. 대표 사진을 비워 두면 첫 장이 대표 사진이
+        여러 장을 한 번에 골라도 돼요(파일 이름 순서대로 들어가요). 사진을 끌어서 순서를 바꾸고, X로 뺄 수 있어요. 게시물 화면에서 옆으로 넘겨 봐요. 대표 사진을 비워 두면 첫 장이 대표 사진이
         돼요.
       </p>
       {error ? (

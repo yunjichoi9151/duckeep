@@ -51,9 +51,35 @@
   left: var(--ob-space-2xs);
 }
 
-.tools {
-  display: flex;
-  flex-wrap: wrap;
+.remove {
+  position: absolute;
+  top: var(--ob-space-2xs);
+  right: var(--ob-space-2xs);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: rgb(0 0 0 / 0.75);
+}
+
+.remove:focus-visible,
+.image:focus-visible {
+  outline: 2px solid var(--ob-color-border-focus);
+  outline-offset: 2px;
+}
+
+/* 끄는 동안에는 X를 숨겨 사진만 보이게 */
+.sorting .remove {
+  visibility: hidden;
 }

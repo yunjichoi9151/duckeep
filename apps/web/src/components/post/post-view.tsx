@@ -30,7 +30,7 @@ export function PostView({ post, affiliateNotice, isPreview = false }: Props) {
       {post.cardUrls.length > 1 ? (
         <CardGallery urls={post.cardUrls} title={post.title} />
       ) : post.cardUrls[0] ?? post.coverUrl ? (
-        // 카드뉴스가 한 장뿐이거나 대표 사진만 있을 때. 자르지 않고 원래 비율 그대로 보여 준다
+        // 이미지가 한 장뿐이거나 대표 사진만 있을 때. 자르지 않고 원래 비율 그대로 보여 준다
         // eslint-disable-next-line @next/next/no-img-element
         <img src={post.cardUrls[0] ?? post.coverUrl ?? ""} alt="" className={styles.cover} />
       ) : null}
