@@ -1,12 +1,11 @@
 "use client";
 
-// 일정 화면의 버튼: 저장(이 기기), 공유, 그리고 눌렀는지 세는 링크.
+// 일정 화면의 버튼: 저장(= 알림 신청), 그리고 눌렀는지 세는 링크.
 import { useEffect, type ReactNode } from "react";
 import { Badge, Button, toast } from "@otbon/react";
 import { scheduleStatus } from "@duckeep/shared";
 import { ExternalIcon, BookmarkIcon } from "@/components/icons";
 import { track } from "@/components/post/track";
-import { ShareButton } from "@/components/post/share-button";
 import { savedSchedules } from "@/lib/saved";
 import { useSeoulToday } from "@/lib/use-seoul-today";
 
@@ -24,25 +23,27 @@ export function ScheduleStatusBadge({ startsOn, endsOn }: { startsOn: string; en
   return <Badge tone={s.state === "ongoing" ? "success" : s.state === "upcoming" ? "info" : "neutral"}>{s.label}</Badge>;
 }
 
-export function ScheduleActions({ item }: { item: Item }) {
+/** 일정 저장 = 알림 신청. 화면 아래 큰 버튼(좁은 화면에서는 아래에 붙어 있다) */
+export function ScheduleSaveButton({ item, withAlert }: { item: Item; withAlert: boolean }) {
   const saved = savedSchedules.useHas(item.id);
   return (
-    <>
-      <Button
-        variant="neutral"
-        size="sm"
-        iconStart={<BookmarkIcon filled={!!saved} />}
-        aria-pressed={!!saved}
-        onPress={() => {
-          const now = savedSchedules.toggle({ id: item.id, href: item.href, title: item.title, startsOn: item.startsOn, endsOn: item.endsOn });
-          if (now) track({ kind: "save", scheduleId: item.id });
-          toast.show({ message: now ? "일정을 저장했어요. 위쪽 찜에서 다시 볼 수 있어요" : "저장을 풀었어요", icon: "success" });
-        }}
-      >
-        {saved ? "저장함" : "저장"}
-      </Button>
-      <ShareButton title={item.title} path={item.href} />
-    </>
+    <Button
+      size="lg"
+      isFullWidth
+      variant={saved ? "secondary" : "primary"}
+      iconStart={<BookmarkIcon filled={!!saved} />}
+      aria-pressed={!!saved}
+      onPress={() => {
+        const now = savedSchedules.toggle({ id: item.id, href: item.href, title: item.title, startsOn: item.startsOn, endsOn: item.endsOn });
+        if (now) track({ kind: "save", scheduleId: item.id });
+        toast.show({
+          message: now ? (withAlert ? "저장했어요. 알림 설정을 켜 두면 당일 아침과 시작 전에 알려 드려요" : "저장했어요. 위쪽 찜에서 다시 볼 수 있어요") : "저장을 풀었어요",
+          icon: "success",
+        });
+      }}
+    >
+      {saved ? "저장한 일정" : withAlert ? "저장하고 알림 받기" : "저장하기"}
+    </Button>
   );
 }
 

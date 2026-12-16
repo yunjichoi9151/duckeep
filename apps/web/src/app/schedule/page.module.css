@@ -197,3 +197,38 @@
   font-size: 16px;
   color: var(--ob-color-fg-tertiary);
 }
+
+/* 제목 + 오른쪽 공유·더 보기 */
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ob-space-sm);
+}
+
+.titleRow .title {
+  flex: 1;
+  min-width: 0;
+}
+
+.titleTools {
+  flex: none;
+  display: inline-flex;
+  margin-top: -4px;
+  margin-right: -8px;
+}
+
+/* 저장(알림 받기): 좁은 화면에서는 화면 아래에 붙어 있다 */
+.saveBar {
+  margin-top: var(--ob-space-sm);
+}
+
+@media (max-width: 959px) {
+  .saveBar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 0 calc(var(--ob-space-lg) * -1);
+    padding: var(--ob-space-sm) var(--ob-space-lg) calc(var(--ob-space-sm) + env(safe-area-inset-bottom));
+    background: linear-gradient(to bottom, transparent, var(--ob-color-bg-surface) 24%);
+  }
+}

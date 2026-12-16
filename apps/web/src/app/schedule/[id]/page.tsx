@@ -5,14 +5,15 @@ import { Badge, Skeleton, Tag, TagGroup } from "@otbon/react";
 import { COUPANG_NOTICE, formatPeriod, isCoupangUrl, SCHEDULE_KIND_LABEL } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
 import {
-  ScheduleActions,
+  ScheduleSaveButton,
   ScheduleOutLink,
   ScheduleStatusBadge,
   ScheduleViewTracker,
 } from "@/components/schedule/schedule-actions";
 import { AuthorName } from "@/components/member/author-name";
-import { LikeButton } from "@/components/member/like-button";
 import { ReportButton } from "@/components/member/report-button";
+import { ShareButton } from "@/components/post/share-button";
+import { PUSH_ENABLED } from "@/lib/push-config";
 import { getSchedule, getSchedules } from "@/lib/content";
 import { keepNumbers } from "@/lib/text";
 import { CardGallery } from "@/components/post/card-gallery";
@@ -57,7 +58,7 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
   if (!s) notFound();
   const online = !s.place && (s.kind === "release" || s.kind === "preorder");
   const location = s.place ? [s.place.name, s.place.address].filter(Boolean).join(", ") : null;
-  const calendarItem = {
+  const saveItem = {
     id: s.id,
     href: s.href,
     title: s.title,
@@ -88,7 +89,14 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
             <Badge tone="accent">{SCHEDULE_KIND_LABEL[s.kind]}</Badge>
             <ScheduleStatusBadge startsOn={s.startsOn} endsOn={s.endsOn} />
           </p>
-          <h1 className={styles.title}>{keepNumbers(s.title)}</h1>
+          <div className={styles.titleRow}>
+            <h1 className={styles.title}>{keepNumbers(s.title)}</h1>
+            {/* 공유는 제목 옆, 신고처럼 드문 행동은 "⋯" 메뉴 안 */}
+            <span className={styles.titleTools}>
+              <ShareButton title={s.title} path={s.href} iconOnly />
+              <ReportButton kind="schedule" id={s.id} path={s.href} asMenu />
+            </span>
+          </div>
         </header>
 
         {/* 파트너스 문구는 운영자가 넣은 쿠팡 링크에만(회원은 제휴 링크를 넣을 수 없다) */}
@@ -143,11 +151,6 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
           </ScheduleOutLink>
         ) : null}
 
-        <div className={styles.actions}>
-          <LikeButton kind="schedule" id={s.id} path={s.href} />
-          <ScheduleActions item={calendarItem} />
-        </div>
-
         {s.tags.length ? (
           <TagGroup label="태그">
             {s.tags.map((t) => (
@@ -158,16 +161,18 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
           </TagGroup>
         ) : null}
 
-        <footer className={styles.byline}>
-          {s.author ? (
+        {/* 회원이 올린 일정만 올린 사람을 밝힌다(운영자가 정리한 일정은 따로 적지 않는다) */}
+        {s.author ? (
+          <p className={styles.byline}>
             <span>
               <AuthorName nickname={s.author.nickname} threads={s.author.threads} /> 님이 올린 일정
             </span>
-          ) : (
-            <span>덕킵이 정리한 일정</span>
-          )}
-          <ReportButton kind="schedule" id={s.id} path={s.href} />
-        </footer>
+          </p>
+        ) : null}
+
+        <div className={styles.saveBar}>
+          <ScheduleSaveButton item={saveItem} withAlert={PUSH_ENABLED} />
+        </div>
       </div>
     </article>
   );

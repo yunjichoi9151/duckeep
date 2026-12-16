@@ -1,10 +1,10 @@
 "use client";
 
 // 게시물 주소 공유. 폰에서는 기기 공유 창(카카오톡·스레드 등)을, 안 되면 주소를 복사한다.
-import { Button, toast } from "@otbon/react";
+import { Button, IconButton, toast } from "@otbon/react";
 import { ShareIcon } from "@/components/icons";
 
-export function ShareButton({ title, path }: { title: string; path: string }) {
+export function ShareButton({ title, path, iconOnly = false }: { title: string; path: string; iconOnly?: boolean }) {
   async function share() {
     const url = new URL(path, window.location.origin).toString();
     if (navigator.share) {
@@ -23,6 +23,9 @@ export function ShareButton({ title, path }: { title: string; path: string }) {
     }
   }
 
+  if (iconOnly) {
+    return <IconButton icon={<ShareIcon />} accessibilityLabel="공유" variant="ghost" onPress={share} />;
+  }
   return (
     <Button variant="neutral" size="sm" iconStart={<ShareIcon />} onPress={share}>
       공유
