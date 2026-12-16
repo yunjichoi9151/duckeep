@@ -44,7 +44,7 @@ export function HomeSchedules({ schedules, fandomTags }: { schedules: ScheduleCa
       >
         {star ? <StarIcon filled /> : null}
         {label}
-        {n > 0 ? <span className={styles.chipCount}>{n}</span> : null}
+        {n > 0 ? <span className={styles.chipCount}>{n}개</span> : null}
       </button>
     </li>
   );
