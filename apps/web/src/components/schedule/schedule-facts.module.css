@@ -129,17 +129,28 @@
   display: block;
 }
 
-/* 조건: 초록 바탕 흰 글씨 이름표. 받는 것과 확실히 갈린다 */
+/* 조건: 홈의 최애 칩과 같은 반투명 유리 이름표(흰빛 → 옅은 초록 그라데이션, 초록 글자).
+   아래 초록 저장 버튼과 겹쳐 보이지 않게 채운 초록은 쓰지 않는다 */
 .perkCondition {
   flex: none;
   max-width: 100%;
   padding: 3px 10px;
   border-radius: 999px;
-  background: var(--ob-color-bg-accent);
-  color: var(--ob-color-fg-on-accent);
+  background-color: transparent;
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ob-color-bg-surface) 90%, transparent),
+    color-mix(in srgb, var(--ob-color-brand-100) 75%, transparent)
+  );
+  border: var(--ob-border-width-default) solid color-mix(in srgb, var(--ob-color-border-accent) 20%, transparent);
+  box-shadow:
+    0 1px 3px color-mix(in srgb, var(--ob-color-brand-700) 10%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--ob-color-bg-surface) 90%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--ob-color-fg-accent);
   font-size: 13px;
   line-height: 18px;
-  font-weight: var(--ob-font-weight-bold);
+  font-weight: var(--ob-font-weight-semibold);
 }
 
 .perkReward {
