@@ -22,11 +22,11 @@
 .save {
   display: flex;
   flex-direction: column;
-  gap: var(--ob-space-sm);
-  padding: var(--ob-space-lg);
-  border-radius: var(--ob-radius-card);
-  background: var(--ob-color-bg-surface);
-  box-shadow: var(--ob-elevation-1);
+  gap: var(--ob-space-xs);
+  margin-top: var(--ob-space-md);
+  padding: var(--ob-space-md);
+  border-radius: var(--ob-radius-12);
+  background: var(--ob-color-bg-accent-subtle);
 }
 
 .saveTitle {
@@ -68,7 +68,7 @@
   min-height: var(--ob-size-touch-min);
   padding: 0 var(--ob-space-md);
   border-radius: var(--ob-radius-full);
-  background: var(--ob-color-bg-accent-subtle);
+  background: var(--ob-color-bg-surface);
   color: var(--ob-color-fg-accent);
   font-size: var(--ob-type-label-md-font-size);
   font-weight: var(--ob-type-label-md-font-weight);

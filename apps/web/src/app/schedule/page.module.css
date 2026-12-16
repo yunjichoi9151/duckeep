@@ -20,7 +20,6 @@
 }
 
 .empty {
-  background: var(--ob-color-bg-surface);
   border-radius: var(--ob-radius-card);
 }
 
@@ -110,4 +109,37 @@
   color: var(--ob-color-fg-tertiary);
   font-size: var(--ob-type-caption-font-size);
   line-height: var(--ob-type-caption-line-height);
+}
+
+/* "빠진 일정이 있나요?" 안내 */
+.suggest {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-md);
+  padding: var(--ob-space-lg);
+  border-radius: var(--ob-radius-16);
+  background: var(--ob-color-bg-subtle);
+}
+
+.suggest > div {
+  flex: 1;
+}
+
+.suggest b {
+  font-size: var(--ob-type-label-lg-font-size);
+}
+
+.suggest p {
+  margin: var(--ob-space-2xs) 0 0;
+  font-size: var(--ob-type-body-sm-font-size);
+  color: var(--ob-color-fg-tertiary);
+}
+
+/* 제목 + 오른쪽 버튼 */
+.headRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ob-space-md);
+  flex-wrap: wrap;
 }

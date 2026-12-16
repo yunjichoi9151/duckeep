@@ -1,0 +1,28 @@
+/* 상세 화면 아래 "다른 ○○" 묶음. 좁은 화면은 회색 띠로 위와 나눈다 */
+.more {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-md);
+  margin-top: var(--ob-space-xl);
+  padding-top: var(--ob-space-xl);
+  border-top: 8px solid var(--ob-color-bg-subtle);
+}
+
+.moreHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.moreTitle {
+  margin: 0;
+  font-size: var(--ob-type-title-md-font-size);
+  font-weight: var(--ob-font-weight-bold);
+}
+
+@media (min-width: 960px) {
+  .more {
+    border-top: 0;
+    padding-top: var(--ob-space-2xl);
+  }
+}

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { Skeleton } from "@otbon/react";
+import { Skeleton, TextButton } from "@otbon/react";
 import { PageShell } from "@/components/page-shell";
 import { PostView } from "@/components/post/post-view";
 import { ViewTracker } from "@/components/post/view-tracker";
-import { getPost, getRecentPostParams, getSiteProfile } from "@/lib/content";
+import { getPost, getRecentPostParams, getSeriesPosts, getSiteProfile } from "@/lib/content";
+import { PostGrid } from "@/components/post-grid";
+import styles from "@/components/more-section.module.css";
 
 type Params = { series: string; key: string };
 
@@ -42,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 // 틀(머리글·바닥글)은 바로 보여 주고, 주소에 따라 달라지는 본문은 Suspense 안에서 그린다.
 export default function PostPage({ params }: { params: Promise<Params> }) {
   return (
-    <PageShell>
+    <PageShell width="wide">
       <Suspense fallback={<Skeleton variant="rect" height="60vw" />}>
         <PostContent params={params} />
       </Suspense>
@@ -52,13 +54,27 @@ export default function PostPage({ params }: { params: Promise<Params> }) {
 
 async function PostContent({ params }: { params: Promise<Params> }) {
   const { series, key } = await params;
-  const [post, profile] = await Promise.all([getPost(series, key), getSiteProfile()]);
+  const [post, profile, list] = await Promise.all([getPost(series, key), getSiteProfile(), getSeriesPosts(series)]);
   if (!post) notFound();
+  const others = (list?.posts ?? []).filter((p) => p.id !== post.id).slice(0, 4);
 
   return (
     <>
       <PostView post={post} affiliateNotice={profile.affiliateNotice} />
       <ViewTracker postId={post.id} />
+      {others.length ? (
+        <section className={styles.more} aria-labelledby="more-posts">
+          <div className={styles.moreHead}>
+            <h2 id="more-posts" className={styles.moreTitle}>
+              다른 {list?.name ?? "추천"}
+            </h2>
+            <TextButton href={`/${series}`} variant="neutral" size="sm">
+              전체
+            </TextButton>
+          </div>
+          <PostGrid posts={others} label={`다른 ${list?.name ?? "추천"}`} />
+        </section>
+      ) : null}
     </>
   );
 }

@@ -1,107 +1,194 @@
 "use client";
 
-// 일정 페이지의 목록과 필터. 이번 주(월~일)·다가오는·지난, 종류, 국내·해외·온라인, 내 최애만.
+// 일정 페이지: 주간 날짜 줄(넓은 화면은 월 달력) → 종류·지역·내 최애 → 고른 날 열려 있는 일정.
+// 날짜를 고르면 그날 열려 있는 일정(진행 중 포함)을 보여 준다. 처음엔 오늘. 지난 일정은 맨 아래에서 따로 연다.
 import { useState } from "react";
-import { EmptyState, SegmentedControl, Switch, Tag, TagGroup } from "@otbon/react";
-import { compareSchedules, overlaps, SCHEDULE_KIND_LABEL, scheduleKindGroup, scheduleStatus, weekOf, type ScheduleKind } from "@duckeep/shared";
+import { Button, EmptyState, IconButton, Tag, TagGroup } from "@otbon/react";
+import { addDays, compareSchedules, scheduleKindGroup, scheduleLastDay, scheduleStatus, SCHEDULE_KIND_LABEL, weekOf, type ScheduleKind } from "@duckeep/shared";
 import type { ScheduleCard } from "@/lib/content";
 import { favoriteTags } from "@/lib/saved";
 import { useSeoulToday } from "@/lib/use-seoul-today";
+import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import { matchesFavorites } from "./match";
-import { ScheduleList } from "./schedule-list";
-import styles from "./schedule.module.css";
+import { ScheduleRows } from "./schedule-rows";
+import styles from "./schedule-browser.module.css";
 
-type View = "week" | "upcoming" | "past";
 type Region = "all" | "kr" | "abroad" | "online";
-
-const VIEWS = [
-  { id: "week", label: "이번 주" },
-  { id: "upcoming", label: "다가오는" },
-  { id: "past", label: "지난" },
-];
-const REGIONS = [
-  { id: "all", label: "전체" },
+const REGIONS: { id: Region; label: string }[] = [
+  { id: "all", label: "모든 지역" },
   { id: "kr", label: "국내" },
   { id: "abroad", label: "해외" },
   { id: "online", label: "온라인" },
 ];
+const WEEKDAY = ["일", "월", "화", "수", "목", "금", "토"];
 
+const dow = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay();
+const md = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8, 10))}일`;
 function regionOf(s: ScheduleCard): Exclude<Region, "all"> {
   if (!s.place) return "online";
   return s.place.country === "KR" ? "kr" : "abroad";
 }
+const openOn = (s: ScheduleCard, day: string) => s.startsOn <= day && scheduleLastDay(s.startsOn, s.endsOn) >= day;
 
 export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
   const today = useSeoulToday();
   const favorites = new Set(favoriteTags.useList().map((f) => f.id));
-  const [view, setView] = useState<View>("week");
-  const [region, setRegion] = useState<Region>("all");
+  const [picked, setPicked] = useState<string | null>(null);
+  const [month, setMonth] = useState<string | null>(null);
   const [kind, setKind] = useState<ScheduleKind | "all">("all");
+  const [region, setRegion] = useState<Region>("all");
   const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const [showPast, setShowPast] = useState(false);
 
   if (!today) return null;
-  const week = weekOf(today);
+  const day = picked ?? today;
+  const week = weekOf(day);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(week.start, i));
   const kinds = [...new Set(schedules.map((s) => scheduleKindGroup(s.kind)))];
 
   const filtered = schedules
-    .filter((s) => {
-      const state = scheduleStatus(s.startsOn, s.endsOn, today).state;
-      if (view === "week") return state !== "ended" && overlaps(s.startsOn, s.endsOn, week.start, week.end);
-      if (view === "upcoming") return state !== "ended" && s.startsOn > week.end;
-      return state === "ended";
-    })
     .filter((s) => region === "all" || regionOf(s) === region)
     .filter((s) => kind === "all" || scheduleKindGroup(s.kind) === kind)
-    .filter((s) => !onlyFavorites || matchesFavorites(s.tags, favorites))
-    .sort((a, b) => compareSchedules(a, b, today));
+    .filter((s) => !onlyFavorites || matchesFavorites(s.tags, favorites));
+  const hasOn = (d: string) => filtered.some((s) => openOn(s, d));
+  const list = filtered.filter((s) => openOn(s, day)).sort((a, b) => compareSchedules(a, b, today));
+  const past = filtered.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today).state === "ended").sort((a, b) => compareSchedules(a, b, today));
 
-  const label = VIEWS.find((v) => v.id === view)!.label;
+  const pick = (d: string) => {
+    setPicked(d);
+    setMonth(d.slice(0, 7));
+  };
+  const shiftWeek = (n: number) => pick(addDays(week.start, n * 7) <= today && today <= addDays(week.start, n * 7 + 6) ? today : addDays(week.start, n * 7));
+
+  // 넓은 화면의 월 달력
+  const shownMonth = month ?? day.slice(0, 7);
+  const first = `${shownMonth}-01`;
+  const lead = (dow(first) + 6) % 7; // 월요일 시작
+  const lastDate = new Date(Date.UTC(Number(shownMonth.slice(0, 4)), Number(shownMonth.slice(5, 7)), 0)).getUTCDate();
+  const monthDays = Array.from({ length: lastDate }, (_, i) => `${shownMonth}-${String(i + 1).padStart(2, "0")}`);
+  const shiftMonth = (n: number) => {
+    const d = new Date(Date.UTC(Number(shownMonth.slice(0, 4)), Number(shownMonth.slice(5, 7)) - 1 + n, 1));
+    setMonth(d.toISOString().slice(0, 7));
+  };
+
+  const dayButton = (d: string, compact: boolean) => {
+    const on = d === day;
+    const label = `${md(d)} ${WEEKDAY[dow(d)]}요일${d === today ? ", 오늘" : ""}${hasOn(d) ? ", 일정 있음" : ""}`;
+    return (
+      <button
+        key={d}
+        type="button"
+        className={[compact ? styles.calDay : styles.day, on ? styles.on : "", d >= week.start && d <= week.end && compact ? styles.inWeek : ""].join(" ")}
+        aria-pressed={on}
+        aria-label={label}
+        onClick={() => pick(d)}
+      >
+        {compact ? null : <span className={styles.dayName}>{WEEKDAY[dow(d)]}</span>}
+        <span className={styles.dayNum}>{Number(d.slice(8, 10))}</span>
+        <span className={hasOn(d) ? styles.dot : styles.noDot} />
+      </button>
+    );
+  };
+
+  const filters = (
+    <>
+      {kinds.length > 1 ? (
+        <TagGroup
+          label="종류"
+          selectionMode="single"
+          disallowEmptySelection
+          selectedKeys={[kind]}
+          onSelectionChange={(keys) => setKind(([...keys][0] as ScheduleKind | "all") ?? "all")}
+        >
+          {[
+            <Tag key="all" id="all">
+              전체
+            </Tag>,
+            ...kinds.map((k) => (
+              <Tag key={k} id={k}>
+                {SCHEDULE_KIND_LABEL[k]}
+              </Tag>
+            )),
+          ]}
+        </TagGroup>
+      ) : null}
+      <TagGroup label="지역" selectionMode="single" disallowEmptySelection selectedKeys={[region]} onSelectionChange={(keys) => setRegion(([...keys][0] as Region) ?? "all")}>
+        {REGIONS.map((r) => (
+          <Tag key={r.id} id={r.id}>
+            {r.label}
+          </Tag>
+        ))}
+      </TagGroup>
+      <TagGroup label="최애" selectionMode="multiple" selectedKeys={onlyFavorites ? ["fav"] : []} onSelectionChange={(keys) => setOnlyFavorites(keys.has("fav"))}>
+        <Tag id="fav" isDisabled={!favorites.size}>
+          {favorites.size ? "내 최애만" : "내 최애만 (최애 페이지에서 ☆로 즐겨찾기)"}
+        </Tag>
+      </TagGroup>
+    </>
+  );
 
   return (
-    <>
-      <div className={styles.filters}>
-        <SegmentedControl label="기간" items={VIEWS} value={view} onChange={(v) => setView(v as View)} />
-        <SegmentedControl label="지역" items={REGIONS} value={region} onChange={(v) => setRegion(v as Region)} size="sm" />
-        {kinds.length > 1 ? (
-          <TagGroup
-            label="종류"
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={[kind]}
-            onSelectionChange={(keys) => setKind(([...keys][0] as ScheduleKind | "all") ?? "all")}
-            isWrapping={false}
-          >
-            {[
-              <Tag key="all" id="all">
-                전체
-              </Tag>,
-              ...kinds.map((k) => (
-                <Tag key={k} id={k}>
-                  {SCHEDULE_KIND_LABEL[k]}
-                </Tag>
-              )),
-            ]}
-          </TagGroup>
-        ) : null}
-        <Switch
-          isSelected={onlyFavorites}
-          onChange={setOnlyFavorites}
-          isDisabled={!favorites.size}
-          description={favorites.size ? undefined : "최애 페이지에서 ☆를 눌러 즐겨찾기하면 쓸 수 있어요"}
-        >
-          내 최애만
-        </Switch>
-      </div>
-      {filtered.length ? (
-        <ScheduleList items={filtered} label={`${label} 일정`} />
-      ) : (
-        <div className={styles.empty}>
-          <EmptyState
-            title={view === "past" ? "지난 일정이 없어요" : view === "week" ? "이번 주 일정이 없어요" : "다가오는 일정이 없어요"}
-            description={view === "week" ? "‘다가오는’에서 다음 일정을 확인해 보세요." : undefined}
-          />
+    <div className={styles.layout}>
+      <aside className={styles.aside}>
+        <div className={styles.calendar}>
+          <div className={styles.calHead}>
+            <b>
+              {shownMonth.slice(0, 4)}년 {Number(shownMonth.slice(5, 7))}월
+            </b>
+            <span>
+              <IconButton size="sm" variant="ghost" icon={<ChevronLeftIcon />} accessibilityLabel="지난달" onPress={() => shiftMonth(-1)} />
+              <IconButton size="sm" variant="ghost" icon={<ChevronRightIcon />} accessibilityLabel="다음 달" onPress={() => shiftMonth(1)} />
+            </span>
+          </div>
+          <div className={styles.calGrid}>
+            {["월", "화", "수", "목", "금", "토", "일"].map((w) => (
+              <span key={w} className={styles.calWeekday}>
+                {w}
+              </span>
+            ))}
+            {Array.from({ length: lead }, (_, i) => (
+              <span key={`b${i}`} />
+            ))}
+            {monthDays.map((d) => dayButton(d, true))}
+          </div>
         </div>
-      )}
-    </>
+        <div className={styles.asideFilters}>{filters}</div>
+      </aside>
+
+      <div className={styles.content}>
+        <div className={styles.weekHead}>
+          <h2 className={styles.weekTitle}>
+            {md(week.start)} – {week.start.slice(5, 7) === week.end.slice(5, 7) ? `${Number(week.end.slice(8, 10))}일` : md(week.end)}
+          </h2>
+          <span className={styles.weekNav}>
+            <IconButton size="sm" variant="outline" icon={<ChevronLeftIcon />} accessibilityLabel="지난주" onPress={() => shiftWeek(-1)} />
+            <IconButton size="sm" variant="outline" icon={<ChevronRightIcon />} accessibilityLabel="다음 주" onPress={() => shiftWeek(1)} />
+          </span>
+        </div>
+        <div className={styles.week} role="group" aria-label="날짜 고르기">
+          {days.map((d) => dayButton(d, false))}
+        </div>
+        <div className={styles.mobileFilters}>{filters}</div>
+
+        <section aria-labelledby="day-title" className={styles.dayList}>
+          <h3 id="day-title" className={styles.dayTitle}>
+            {day === today ? "오늘 · " : ""}
+            {md(day)} ({WEEKDAY[dow(day)]})<span className={styles.count}>{list.length ? ` 일정 ${list.length}개` : ""}</span>
+          </h3>
+          {list.length ? (
+            <ScheduleRows items={list} />
+          ) : (
+            <EmptyState title="이 날은 열려 있는 일정이 없어요" description="다른 날짜를 골라 보거나, 아는 일정을 올려 주세요." />
+          )}
+        </section>
+
+        <div className={styles.pastToggle}>
+          <Button variant="ghost" size="sm" onPress={() => setShowPast((v) => !v)}>
+            {showPast ? "지난 일정 접기" : `지난 일정 보기 (${past.length})`}
+          </Button>
+        </div>
+        {showPast && past.length ? <ScheduleRows items={past} /> : null}
+      </div>
+    </div>
   );
 }

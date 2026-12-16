@@ -2,7 +2,7 @@
 
 // 지도 페이지의 핀 지도와 장소 목록. 핀을 누르면 아래 목록의 그 장소로 옮겨 간다.
 // 국내(기본)는 네이버 지도, 해외는 구글 지도로 보여 준다. 키가 없으면 지도 없이 목록만 보여 준다.
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useSeoulToday } from "@/lib/use-seoul-today";
 import Link from "next/link";
 import { APIProvider, AdvancedMarker, Map, Pin, useMap } from "@vis.gl/react-google-maps";
@@ -12,6 +12,7 @@ import type { MapList, MapPlace } from "@/lib/content";
 import { ChevronRightIcon, ExternalIcon, MapPinIcon } from "@/components/icons";
 import { hasNaverMap, NaverPinMap } from "./naver-pin-map";
 import { track } from "@/components/post/track";
+import { ScheduleBadges } from "@/components/schedule/schedule-badges";
 import styles from "./place-map.module.css";
 
 const API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? "";
@@ -39,7 +40,7 @@ function useTokenColors(): PinColors | null {
 type Region = "kr" | "abroad";
 const inRegion = (p: MapPlace, region: Region) => (region === "kr" ? p.country === "KR" : p.country !== "KR");
 
-export function PlaceMap({ places, lists }: { places: MapPlace[]; lists: MapList[] }) {
+export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: MapList[]; intro?: ReactNode }) {
   const today = useSeoulToday();
   const [region, setRegion] = useState<Region>("kr");
   const [listId, setListId] = useState<number | "all">("all");
@@ -78,6 +79,7 @@ export function PlaceMap({ places, lists }: { places: MapPlace[]; lists: MapList
 
   return (
     <div className={styles.wrap}>
+      {intro ? <div className={styles.intro}>{intro}</div> : null}
       <Tabs
         accessibilityLabel="지역"
         items={[
@@ -94,6 +96,7 @@ export function PlaceMap({ places, lists }: { places: MapPlace[]; lists: MapList
       />
 
       {regionLists.length ? (
+        <div className={styles.chips}>
         <TagGroup
           label="목록"
           selectionMode="single"
@@ -112,6 +115,7 @@ export function PlaceMap({ places, lists }: { places: MapPlace[]; lists: MapList
             </Tag>
           ))}
         </TagGroup>
+        </div>
       ) : null}
 
       {showMap ? (
@@ -150,10 +154,10 @@ export function PlaceMap({ places, lists }: { places: MapPlace[]; lists: MapList
                 {/* 이름과 상태 → 종류·기간 한 줄 → 주소 → 소개한 글. 나머지는 지도 링크로 넘긴다 */}
                 <div className={styles.cardHead}>
                   <h2 className={styles.name}>{p.name}</h2>
-                  {status ? (
-                    <Badge tone={status.state === "ongoing" ? "success" : status.state === "upcoming" ? "info" : "neutral"}>
-                      {status.label.replace("진행 중 · ", "")}
-                    </Badge>
+                  {p.startsOn ? (
+                    <ScheduleBadges startsOn={p.startsOn} endsOn={p.endsOn} />
+                  ) : status ? (
+                    <Badge tone={status.state === "ongoing" ? "success" : "neutral"}>{status.label.replace("진행 중 · ", "")}</Badge>
                   ) : null}
                 </div>
                 <p className={styles.meta}>{[PLACE_KIND_LABEL[p.kind], period].filter(Boolean).join(" · ")}</p>

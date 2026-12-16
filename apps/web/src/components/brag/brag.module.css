@@ -47,20 +47,55 @@
   text-align: center;
 }
 
+/* 자랑 상세: 좁은 화면은 한 줄로, 넓은 화면은 왼쪽 사진(520) · 오른쪽 글 */
 .detail {
   display: flex;
   flex-direction: column;
   gap: var(--ob-space-md);
-  max-width: 640px;
-  margin-inline: auto;
+}
+
+.media {
+  min-width: 0;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-md);
+  min-width: 0;
+}
+
+.desktopOnly {
+  display: none;
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-sm);
+}
+
+.authorText {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--ob-type-label-lg-font-size);
+  font-weight: var(--ob-font-weight-semibold);
+}
+
+.date {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: var(--ob-font-weight-regular);
+  color: var(--ob-color-fg-tertiary);
 }
 
 .slide {
   width: 100%;
-  aspect-ratio: 1;
-  object-fit: contain;
-  border-radius: var(--ob-radius-card);
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--ob-radius-16);
   background: var(--ob-color-bg-subtle);
+  display: block;
 }
 
 .body {
@@ -70,19 +105,54 @@
   line-height: var(--ob-type-body-reading-line-height);
 }
 
-.byline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ob-space-sm);
-  color: var(--ob-color-fg-tertiary);
-  font-size: var(--ob-type-caption-font-size);
-  line-height: var(--ob-type-caption-line-height);
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--ob-space-xs);
+}
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-sm);
+  padding: 14px 0;
+  border-top: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
+  border-bottom: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
+  color: inherit;
+  text-decoration: none;
+  font-size: var(--ob-type-label-lg-font-size);
+}
+
+.linkRow:focus-visible {
+  outline: var(--ob-focus-ring-width) solid var(--ob-color-border-focus);
+  outline-offset: var(--ob-focus-ring-offset);
+}
+
+.linkText {
+  flex: 1;
+}
+
+.linkHost {
+  color: var(--ob-color-fg-tertiary);
+}
+
+.report {
+  display: flex;
+}
+
+@media (min-width: 960px) {
+  .detail {
+    display: grid;
+    grid-template-columns: 520px minmax(0, 1fr);
+    gap: var(--ob-space-3xl);
+    align-items: start;
+  }
+
+  .mobileOnly {
+    display: none;
+  }
+
+  .desktopOnly {
+    display: block;
+  }
 }

@@ -1,7 +1,7 @@
 // 방문자 화면이 읽는 공개 데이터. 결과를 캐시해 두고, 운영자가 저장하면 CONTENT_TAG로 새로 고친다.
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { addDays, parsePostKey, postPath, scheduleLastDay, toSeoulDate, type ScheduleKind, type TagKind } from "@duckeep/shared";
+import { addDays, formatPrice, parsePostKey, postPath, scheduleLastDay, toSeoulDate, type ScheduleKind, type TagKind } from "@duckeep/shared";
 import { selectPost, toPostDetail, type PostDetail } from "@/lib/post";
 import { CONTENT_TAG, createPublicClient, mediaUrl } from "@/lib/supabase/public";
 
@@ -94,6 +94,8 @@ export type PostCard = {
   /** 목록용 작은 사진(없으면 대표 사진) */
   thumbUrl: string | null;
   publishedAt: string | null;
+  /** 시리즈 목록에서만: 판매 중인 항목의 가장 낮은 가격("12,900원"). 가격이 없으면 null */
+  priceText?: string | null;
 };
 
 export async function getLatestPosts(limit = 12): Promise<PostCard[]> {
@@ -284,14 +286,18 @@ export async function getSeriesPosts(slug: string): Promise<{ name: string; post
   if (!series) return null;
   const { data } = await supabase
     .from("posts")
-    .select(CARD_COLUMNS)
+    .select(`${CARD_COLUMNS}, items(price, currency)`)
     .eq("series_id", series.id)
     .eq("status", "published")
     .order("published_at", { ascending: false })
     .limit(200);
   return {
     name: series.name,
-    posts: (data ?? []).map((p) => toPostCard(p, series)),
+    posts: (data ?? []).map((p) => {
+      // 원화 가격이 있으면 가장 낮은 값, 없으면 다른 통화 중 첫 값
+      const priced = (p.items ?? []).filter((i) => i.price != null).sort((a, b) => Number(a.currency !== "KRW") - Number(b.currency !== "KRW") || (a.price ?? 0) - (b.price ?? 0));
+      return { ...toPostCard(p, series), priceText: priced[0] ? formatPrice(priced[0].price, priced[0].currency) : null };
+    }),
   };
 }
 

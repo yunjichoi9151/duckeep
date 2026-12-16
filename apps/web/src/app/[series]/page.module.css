@@ -1,3 +1,9 @@
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-2xs);
+}
+
 .title {
   margin: 0;
   font-size: var(--ob-type-title-lg-font-size);
@@ -6,13 +12,38 @@
   letter-spacing: var(--ob-type-title-lg-letter-spacing);
 }
 
-.count {
+.caption {
+  margin: 0;
   color: var(--ob-color-fg-tertiary);
-  font-size: var(--ob-type-title-sm-font-size);
-  font-weight: var(--ob-type-body-md-font-weight);
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: var(--ob-type-body-sm-line-height);
 }
 
-.empty {
-  background: var(--ob-color-bg-surface);
-  border-radius: var(--ob-radius-card);
+.count {
+  margin: 0;
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-body-sm-font-size);
+}
+
+.suggest {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-md);
+  padding: var(--ob-space-lg);
+  border-radius: var(--ob-radius-16);
+  background: var(--ob-color-bg-accent-subtle);
+}
+
+.suggest > div {
+  flex: 1;
+}
+
+.suggest b {
+  font-size: var(--ob-type-label-lg-font-size);
+}
+
+.suggest p {
+  margin: var(--ob-space-2xs) 0 0;
+  font-size: var(--ob-type-body-sm-font-size);
+  color: var(--ob-color-fg-tertiary);
 }

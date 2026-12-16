@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { EmptyState, Skeleton, TextButton } from "@otbon/react";
+import { Button, EmptyState, Skeleton } from "@otbon/react";
 import { PageShell } from "@/components/page-shell";
-import { BragGrid } from "@/components/brag/brag-grid";
-import { getBrags } from "@/lib/brag";
+import { BragBrowser } from "@/components/brag/brag-browser";
+import { PlusIcon } from "@/components/icons";
+import { getBragsWithLikes } from "@/lib/brag";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
 import styles from "@/app/schedule/page.module.css";
 
@@ -13,16 +14,19 @@ export const metadata: Metadata = {
   alternates: { canonical: "/brag" },
 };
 
+// 굿즈 자랑 목록: 제목 · (최애 칩 · 인기/최신) · 사진 격자(좁은 화면 2칸, 넓은 화면 4칸)
 export default function BragListPage() {
   return (
-    <PageShell>
-      <div className={styles.head}>
-        <h1 className={styles.title}>굿즈 자랑</h1>
-        <p className={styles.caption}>덕후들이 직접 찍어 올린 굿즈·장식장 사진이에요.</p>
+    <PageShell width="wide">
+      <div className={styles.headRow}>
+        <div className={styles.head}>
+          <h1 className={styles.title}>굿즈 자랑</h1>
+          <p className={styles.caption}>덕후들이 직접 올린 굿즈 사진이에요.</p>
+        </div>
         {MEMBERS_ENABLED ? (
-          <TextButton href="/brag/new" size="sm">
+          <Button href="/brag/new" variant="secondary" size="sm" iconStart={<PlusIcon />}>
             내 굿즈 자랑하기
-          </TextButton>
+          </Button>
         ) : null}
       </div>
       <Suspense fallback={<Skeleton lines={4} />}>
@@ -33,7 +37,7 @@ export default function BragListPage() {
 }
 
 async function BragList() {
-  const brags = await getBrags(90);
+  const brags = await getBragsWithLikes(90);
   if (!brags.length) {
     return (
       <div className={styles.empty}>
@@ -41,5 +45,5 @@ async function BragList() {
       </div>
     );
   }
-  return <BragGrid brags={brags} />;
+  return <BragBrowser brags={brags} />;
 }

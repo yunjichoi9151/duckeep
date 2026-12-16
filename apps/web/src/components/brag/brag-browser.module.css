@@ -1,0 +1,25 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-lg);
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+  align-items: flex-start;
+}
+
+.chips {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (min-width: 960px) {
+  .controls {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}

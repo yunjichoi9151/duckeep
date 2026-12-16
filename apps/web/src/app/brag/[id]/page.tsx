@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { Button, Carousel, Skeleton, Tag, TagGroup, TextButton } from "@otbon/react";
-import { ExternalIcon } from "@/components/icons";
+import { Avatar, Carousel, Skeleton, Tag, TagGroup, TextButton } from "@otbon/react";
+import { ChevronRightIcon, ExternalIcon } from "@/components/icons";
+import { BragCardGrid } from "@/components/brag/brag-card";
 import { PageShell } from "@/components/page-shell";
 import { BragOwnerActions } from "@/components/brag/brag-owner-actions";
 import { AuthorName } from "@/components/member/author-name";
 import { LikeButton } from "@/components/member/like-button";
 import { ReportButton } from "@/components/member/report-button";
-import { getBrag, getBrags } from "@/lib/brag";
+import { getBrag, getBrags, getBragsWithLikes } from "@/lib/brag";
+import { byPopular } from "@/lib/brag-rank";
 import styles from "@/components/brag/brag.module.css";
+import more from "@/components/more-section.module.css";
 
 type Params = { id: string };
 
@@ -29,10 +32,11 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   };
 }
 
-// 자랑글 하나(예: /brag/12). 사진을 넘겨 보고, 좋아요·신고를 할 수 있다.
+// 자랑글 하나(예: /brag/12). 좁은 화면: 글쓴이 → 사진 → 좋아요 → 글·태그 → 구매처 / 넓은 화면: 왼쪽 사진, 오른쪽 글.
+// 아래에 다른 자랑 4개를 이어 붙여 계속 둘러보게 한다.
 export default function BragPage({ params }: { params: Promise<Params> }) {
   return (
-    <PageShell>
+    <PageShell width="wide">
       <Suspense fallback={<Skeleton lines={5} />}>
         <BragDetailView params={params} />
       </Suspense>
@@ -41,51 +45,90 @@ export default function BragPage({ params }: { params: Promise<Params> }) {
 }
 
 async function BragDetailView({ params }: { params: Promise<Params> }) {
-  const b = await getBrag(Number((await params).id));
+  const id = Number((await params).id);
+  const [b, all] = await Promise.all([getBrag(id), getBragsWithLikes(30)]);
   if (!b) notFound();
   const date = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date(b.createdAt));
+  const others = all.filter((x) => x.id !== b.id).sort(byPopular).slice(0, 4);
+  const byline = (
+    <div className={styles.author}>
+      <Avatar name={b.author ?? "회원"} size="md" isDecorative />
+      <span className={styles.authorText}>
+        <AuthorName nickname={b.author ?? "회원"} threads={b.authorThreads} />
+        <span className={styles.date}>{date}</span>
+      </span>
+    </div>
+  );
 
   return (
-    <article className={styles.detail}>
-      {b.photoUrls.length > 1 ? (
-        <Carousel label="자랑 사진" indicator="counter">
-          {b.photoUrls.map((url, i) => (
+    <>
+      <article className={styles.detail}>
+        <div className={styles.mobileOnly}>{byline}</div>
+        <div className={styles.media}>
+          {b.photoUrls.length > 1 ? (
+            <Carousel label="자랑 사진" indicator="counter">
+              {b.photoUrls.map((url, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={url} src={url} alt={`사진 ${i + 1}`} className={styles.slide} />
+              ))}
+            </Carousel>
+          ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={url} src={url} alt={`사진 ${i + 1}`} className={styles.slide} />
-          ))}
-        </Carousel>
-      ) : (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={b.photoUrls[0]} alt="자랑 사진" className={styles.slide} />
-      )}
-      {b.body ? <p className={styles.body}>{b.body}</p> : null}
-      {b.tags.length ? (
-        <TagGroup label="태그">
-          {b.tags.map((t) => (
-            <Tag key={t.name} id={t.name} href={`/tag/${encodeURIComponent(t.name)}`}>
-              {`#${t.name}`}
-            </Tag>
-          ))}
-        </TagGroup>
+            <img src={b.photoUrls[0]} alt="자랑 사진" className={styles.slide} />
+          )}
+        </div>
+        <div className={styles.text}>
+          <div className={styles.desktopOnly}>{byline}</div>
+          <div className={styles.actions}>
+            <LikeButton kind="brag" id={b.id} path={b.href} />
+            <BragOwnerActions id={b.id} authorId={b.authorId} />
+          </div>
+          {b.body ? <p className={styles.body}>{b.body}</p> : null}
+          {b.tags.length ? (
+            <TagGroup label="태그">
+              {b.tags.map((t) => (
+                <Tag key={t.name} id={t.name} href={`/tag/${encodeURIComponent(t.name)}`}>
+                  {`#${t.name}`}
+                </Tag>
+              ))}
+            </TagGroup>
+          ) : null}
+          {b.linkUrl ? (
+            <a href={b.linkUrl} target="_blank" rel="noopener noreferrer nofollow" className={styles.linkRow}>
+              <ExternalIcon />
+              <span className={styles.linkText}>
+                구매처 <span className={styles.linkHost}>· {hostOf(b.linkUrl)}</span>
+              </span>
+              <ChevronRightIcon />
+            </a>
+          ) : null}
+          <div className={styles.report}>
+            <ReportButton kind="brag" id={b.id} path={b.href} />
+          </div>
+        </div>
+      </article>
+
+      {others.length ? (
+        <section className={more.more} aria-labelledby="more-brags">
+          <div className={more.moreHead}>
+            <h2 id="more-brags" className={more.moreTitle}>
+              다른 굿즈 자랑
+            </h2>
+            <TextButton href="/brag" variant="neutral" size="sm">
+              전체
+            </TextButton>
+          </div>
+          <BragCardGrid brags={others} />
+        </section>
       ) : null}
-      {b.linkUrl ? (
-        <Button href={b.linkUrl} isExternal variant="secondary" size="sm" iconEnd={<ExternalIcon />}>
-          구매처 열기
-        </Button>
-      ) : null}
-      <div className={styles.actions}>
-        <LikeButton kind="brag" id={b.id} path={b.href} />
-        <BragOwnerActions id={b.id} authorId={b.authorId} />
-      </div>
-      <footer className={styles.byline}>
-        <span>
-          <AuthorName nickname={b.author ?? "회원"} threads={b.authorThreads} /> 님 · {date}
-        </span>
-        <ReportButton kind="brag" id={b.id} path={b.href} />
-      </footer>
-      <TextButton href="/brag" variant="neutral" size="sm">
-        다른 자랑 보기
-      </TextButton>
-    </article>
+    </>
   );
+}
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
 }

@@ -27,6 +27,7 @@ export function PostView({ post, affiliateNotice, isPreview = false }: Props) {
 
   return (
     <article className={styles.post}>
+      <div className={styles.media}>
       {post.cardUrls.length > 1 ? (
         <CardGallery urls={post.cardUrls} title={post.title} />
       ) : post.cardUrls[0] ?? post.coverUrl ? (
@@ -34,7 +35,10 @@ export function PostView({ post, affiliateNotice, isPreview = false }: Props) {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={post.cardUrls[0] ?? post.coverUrl ?? ""} alt="" className={styles.cover} />
       ) : null}
+      </div>
 
+      {/* 넓은 화면에서는 사진(왼쪽) 옆 오른쪽 칸 */}
+      <div className={styles.info}>
       <header className={styles.header}>
         <p className={styles.meta}>
           <Link href={post.seriesHref} className={styles.seriesLink}>
@@ -82,6 +86,9 @@ export function PostView({ post, affiliateNotice, isPreview = false }: Props) {
       </div>
 
       {post.items.length ? (
+        <h2 className={styles.itemsTitle}>{post.items.every((i) => i.kind === "product") ? "살 수 있는 곳" : "소개한 것"}</h2>
+      ) : null}
+      {post.items.length ? (
         <ul className={styles.items} aria-label="소개한 것">
           {post.items.map((item) => (
             <li key={item.id}>
@@ -99,6 +106,7 @@ export function PostView({ post, affiliateNotice, isPreview = false }: Props) {
         </TextButton>
         .
       </p>
+      </div>
     </article>
   );
 }

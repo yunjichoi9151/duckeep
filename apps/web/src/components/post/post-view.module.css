@@ -1,7 +1,44 @@
+/* 좁은 화면: 사진 → 글이 한 줄로. 넓은 화면: 왼쪽 사진(520px, 따라 내려옴) · 오른쪽 글 */
 .post {
   display: flex;
   flex-direction: column;
   gap: var(--ob-space-lg);
+}
+
+.media {
+  min-width: 0;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-lg);
+  min-width: 0;
+}
+
+.itemsTitle {
+  margin: var(--ob-space-sm) 0 calc(var(--ob-space-sm) * -1);
+  font-size: var(--ob-type-title-md-font-size);
+  font-weight: var(--ob-font-weight-bold);
+}
+
+@media (min-width: 960px) {
+  .post {
+    display: grid;
+    grid-template-columns: 520px minmax(0, 1fr);
+    gap: var(--ob-space-3xl);
+    align-items: start;
+  }
+
+  .media {
+    position: sticky;
+    top: calc(64px + var(--ob-space-lg));
+  }
+
+  .title {
+    font-size: var(--ob-type-display-md-font-size);
+    line-height: var(--ob-type-display-md-line-height);
+  }
 }
 
 /* 카드뉴스 첫 장은 세로로 길어서 3:2로 잘라 보여 준다(제목이 있는 위쪽 기준) */
@@ -9,8 +46,8 @@
   display: block;
   width: 100%;
   height: auto;
-  border-radius: var(--ob-radius-card);
-  background: var(--ob-color-bg-surface);
+  border-radius: var(--ob-radius-16);
+  background: var(--ob-color-bg-subtle);
 }
 
 .header {
