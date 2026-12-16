@@ -1,52 +1,42 @@
 "use client";
 
-// 일정 핵심 정보 줄: 왼쪽 아이콘 칸 + 굵은 첫 줄 + 회색 둘째 줄.
-// 지도·공지 줄은 줄 전체가 링크다(따로 버튼을 두지 않는다). 사이트 로고 대신 직접 그린 아이콘만 쓴다.
+// 일정 핵심 정보 줄: 왼쪽 아이콘 칸 + 한 줄 정보. 강조는 기간 줄 하나만(emphasis).
+// 지도·공지 줄은 줄 전체가 링크이고, 오른쪽 초록 글자("지도 보기")로 어디로 가는지 알린다. 사이트 로고는 쓰지 않는다.
 import type { ReactNode } from "react";
-import { toast } from "@otbon/react";
 import { ChevronRightIcon } from "@/components/icons";
 import { track } from "@/components/post/track";
 import styles from "./schedule-facts.module.css";
 
 type Props = {
-  /** 왼쪽 칸: 아이콘, 또는 날짜 칸이면 { month, day } */
-  icon: ReactNode | { month: string; day: string };
+  /** 왼쪽 칸 아이콘 */
+  icon: ReactNode;
   main: ReactNode;
-  sub?: ReactNode;
+  /** 이 줄만 굵게(기간) */
+  emphasis?: boolean;
+  /** 링크 줄 오른쪽 초록 글자(예: "지도 보기") */
+  action?: string;
   /** 줄 전체를 바깥 링크로 */
   href?: string;
   /** 링크를 눌렀을 때 셀 것 */
   trackAs?: { scheduleId: number; placeId?: number };
-  /** 오른쪽 끝(주소 복사 등). 링크 줄 밖에 둔다 */
-  aside?: ReactNode;
 };
 
-function Tile({ icon }: { icon: Props["icon"] }) {
-  if (icon && typeof icon === "object" && "month" in icon) {
-    return (
-      <span className={`${styles.tile} ${styles.dateTile}`} aria-hidden="true">
-        <span className={styles.month}>{icon.month}</span>
-        <span className={styles.day}>{icon.day}</span>
-      </span>
-    );
-  }
+function Tile({ icon }: { icon: ReactNode }) {
   return (
     <span className={styles.tile} aria-hidden="true">
-      {icon as ReactNode}
+      {icon}
     </span>
   );
 }
 
-export function FactRow({ icon, main, sub, href, trackAs, aside }: Props) {
+export function FactRow({ icon, main, emphasis = false, action, href, trackAs }: Props) {
   const body = (
     <>
       <Tile icon={icon} />
-      <span className={styles.text}>
-        <span className={styles.main}>{main}</span>
-        {sub ? <span className={styles.sub}>{sub}</span> : null}
-      </span>
+      <span className={`${styles.main} ${emphasis ? styles.emphasis : ""}`}>{main}</span>
       {href ? (
-        <span className={styles.chevron} aria-hidden="true">
+        <span className={styles.action}>
+          {action}
           <ChevronRightIcon />
         </span>
       ) : null}
@@ -70,7 +60,6 @@ export function FactRow({ icon, main, sub, href, trackAs, aside }: Props) {
       ) : (
         <div className={styles.body}>{body}</div>
       )}
-      {aside ? <span className={styles.aside}>{aside}</span> : null}
     </li>
   );
 }
@@ -79,22 +68,3 @@ export function FactList({ children }: { children: ReactNode }) {
   return <ul className={styles.list}>{children}</ul>;
 }
 
-/** 주소 복사 글자 버튼 */
-export function CopyAddress({ address }: { address: string }) {
-  return (
-    <button
-      type="button"
-      className={styles.copy}
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(address);
-          toast.show({ message: "주소를 복사했어요", icon: "success" });
-        } catch {
-          toast.show({ message: "복사하지 못했어요", icon: "error" });
-        }
-      }}
-    >
-      주소 복사
-    </button>
-  );
-}

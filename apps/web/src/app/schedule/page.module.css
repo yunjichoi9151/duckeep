@@ -1,7 +1,7 @@
 .head {
   display: flex;
   flex-direction: column;
-  gap: var(--ob-space-2xs);
+  gap: var(--ob-space-sm);
 }
 
 .title {

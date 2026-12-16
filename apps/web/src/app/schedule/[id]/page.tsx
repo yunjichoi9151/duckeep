@@ -16,8 +16,8 @@ import { ReportButton } from "@/components/member/report-button";
 import { getSchedule, getSchedules } from "@/lib/content";
 import { keepNumbers } from "@/lib/text";
 import { CardGallery } from "@/components/post/card-gallery";
-import { CopyAddress, FactList, FactRow } from "@/components/schedule/schedule-facts";
-import { GiftIcon, InfoIcon, LinkIcon, MapPinIcon } from "@/components/icons";
+import { FactList, FactRow } from "@/components/schedule/schedule-facts";
+import { CalendarIcon, GiftIcon, InfoIcon, LinkIcon, MapPinIcon } from "@/components/icons";
 import { describeLink } from "@/lib/link-label";
 import styles from "../page.module.css";
 
@@ -102,30 +102,29 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
         {/* 핵심 정보: 아이콘 칸 + 굵은 첫 줄 + 회색 둘째 줄. 지도·공지는 줄 전체가 링크 */}
         <FactList>
           <FactRow
-            icon={{ month: `${Number(s.startsOn.slice(5, 7))}월`, day: String(Number(s.startsOn.slice(8, 10))) }}
-            main={formatPeriod(s.startsOn, s.endsOn)}
-            sub={s.startsAt ? `${s.startsAt}${s.place && s.place.country !== "KR" ? " (현지 시각)" : ""} 시작` : periodNote(s.startsOn, s.endsOn)}
+            icon={<CalendarIcon />}
+            emphasis
+            main={`${formatPeriod(s.startsOn, s.endsOn)}${s.startsAt ? ` · ${s.startsAt}${s.place && s.place.country !== "KR" ? " (현지 시각)" : ""}` : ""}`}
           />
 
           {s.place ? (
             <FactRow
               icon={<MapPinIcon />}
               main={s.place.name}
-              sub={s.place.address || undefined}
               href={(s.place.country === "KR" ? s.place.naverUrl ?? s.place.googleUrl : s.place.googleUrl ?? s.place.naverUrl) ?? undefined}
+              action="지도 보기"
               trackAs={{ scheduleId: s.id, placeId: s.place.id }}
-              aside={s.place.address ? <CopyAddress address={s.place.address} /> : undefined}
             />
           ) : s.placeText ? (
-            <FactRow icon={<MapPinIcon />} main={s.placeText} sub="올린 사람이 적은 장소예요. 가기 전에 한 번 더 확인해 주세요." />
+            <FactRow icon={<MapPinIcon />} main={s.placeText} />
           ) : online ? (
-            <FactRow icon={<MapPinIcon />} main="온라인" sub="장소 없이 구매처에서 진행해요" />
+            <FactRow icon={<MapPinIcon />} main="온라인" />
           ) : null}
 
-          {s.perk ? <FactRow icon={<GiftIcon />} main={s.perk} sub="특전" /> : null}
+          {s.perk ? <FactRow icon={<GiftIcon />} main={s.perk} /> : null}
 
           {s.sourceUrl ? (
-            <FactRow icon={<LinkIcon />} main={describeLink(s.sourceUrl).main} sub={describeLink(s.sourceUrl).sub} href={s.sourceUrl} trackAs={{ scheduleId: s.id }} />
+            <FactRow icon={<LinkIcon />} main={describeLink(s.sourceUrl).main} href={s.sourceUrl} action="공지 보기" trackAs={{ scheduleId: s.id }} />
           ) : null}
         </FactList>
 
@@ -174,9 +173,3 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
   );
 }
 
-/** 시각이 없을 때 기간 줄 둘째 줄: 며칠 동안 열리는지 */
-function periodNote(startsOn: string, endsOn: string | null): string {
-  if (!endsOn || endsOn === startsOn) return "하루만 열려요";
-  const days = Math.round((Date.parse(endsOn) - Date.parse(startsOn)) / 86400000) + 1;
-  return `${days}일 동안 열려요`;
-}

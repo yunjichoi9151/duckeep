@@ -1,10 +1,10 @@
 "use client";
 
-// 일정 화면의 버튼: 저장(이 기기), 휴대폰 캘린더에 추가(.ics), 공유, 그리고 눌렀는지 세는 링크.
+// 일정 화면의 버튼: 저장(이 기기), 공유, 그리고 눌렀는지 세는 링크.
 import { useEffect, type ReactNode } from "react";
 import { Badge, Button, toast } from "@otbon/react";
 import { scheduleStatus } from "@duckeep/shared";
-import { CalendarIcon, ExternalIcon, BookmarkIcon } from "@/components/icons";
+import { ExternalIcon, BookmarkIcon } from "@/components/icons";
 import { track } from "@/components/post/track";
 import { ShareButton } from "@/components/post/share-button";
 import { savedSchedules } from "@/lib/saved";
@@ -40,15 +40,6 @@ export function ScheduleActions({ item }: { item: Item }) {
         }}
       >
         {saved ? "저장함" : "저장"}
-      </Button>
-      <Button
-        variant="neutral"
-        size="sm"
-        iconStart={<CalendarIcon />}
-        href={`${item.href}/ics`}
-        onPress={() => track({ kind: "calendar", scheduleId: item.id })}
-      >
-        캘린더에 추가
       </Button>
       <ShareButton title={item.title} path={item.href} />
     </>

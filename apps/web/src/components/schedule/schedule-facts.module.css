@@ -35,8 +35,7 @@
   background: var(--ob-color-bg-subtle);
 }
 
-.link:focus-visible,
-.copy:focus-visible {
+.link:focus-visible {
   outline: 2px solid var(--ob-color-border-focus);
   outline-offset: 2px;
 }
@@ -47,90 +46,38 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: 12px;
   background: var(--ob-color-bg-accent-subtle);
   color: var(--ob-color-fg-accent);
   font-size: 20px;
 }
 
-/* 날짜 칸: 위에 달, 아래 큰 날 */
-.dateTile {
-  flex-direction: column;
-  gap: 0;
-  overflow: hidden;
-  background: var(--ob-color-bg-surface);
-  border: 1px solid var(--ob-color-border-subtle);
-  color: inherit;
-}
-
-.month {
-  width: 100%;
-  padding: 1px 0;
-  background: var(--ob-color-bg-accent);
-  color: var(--ob-color-fg-on-accent);
-  font-size: 10px;
-  line-height: 13px;
-  font-weight: var(--ob-font-weight-bold);
-  text-align: center;
-}
-
-.day {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  font-size: 17px;
-  line-height: 1;
-  font-weight: var(--ob-font-weight-bold);
-}
-
-.text {
+.main {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.main {
   font-size: var(--ob-type-body-md-font-size);
   line-height: var(--ob-type-body-md-line-height);
-  font-weight: var(--ob-font-weight-bold);
+  font-weight: var(--ob-font-weight-regular, 400);
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
-.sub {
-  color: var(--ob-color-fg-tertiary);
-  font-size: var(--ob-type-body-sm-font-size);
-  line-height: var(--ob-type-body-sm-line-height);
-  white-space: pre-line;
+/* 기간 줄만 굵게: 가장 먼저 봐야 할 정보 */
+.emphasis {
+  font-size: var(--ob-type-body-lg-font-size);
+  line-height: var(--ob-type-body-lg-line-height);
+  font-weight: var(--ob-font-weight-bold);
 }
 
-.chevron {
+/* 링크 줄 오른쪽 "지도 보기 ›" */
+.action {
   flex: none;
   display: inline-flex;
-  color: var(--ob-color-fg-tertiary);
-  font-size: 18px;
-}
-
-.aside {
-  flex: none;
-}
-
-.copy {
-  padding: var(--ob-space-xs) var(--ob-space-sm);
-  border: 1px solid var(--ob-color-border-subtle);
-  border-radius: 999px;
-  background: var(--ob-color-bg-surface);
-  color: var(--ob-color-fg-secondary);
-  font: inherit;
-  font-size: var(--ob-type-caption-font-size);
+  align-items: center;
+  gap: 2px;
+  color: var(--ob-color-fg-accent);
+  font-size: var(--ob-type-body-sm-font-size);
   font-weight: var(--ob-type-label-md-font-weight);
-  cursor: pointer;
-}
-
-.copy:hover {
-  background: var(--ob-color-bg-subtle);
 }
