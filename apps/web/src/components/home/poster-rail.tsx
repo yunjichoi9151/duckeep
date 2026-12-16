@@ -57,15 +57,17 @@ export function PosterRail({ schedules }: { schedules: ScheduleCard[] }) {
                 </span>
               </span>
               <span className={styles.cardTitle}>{keepNumbers(s.title)}</span>
-              <span className={styles.cardMeta}>
-                {[formatPeriod(s.startsOn, s.endsOn), s.place?.name ?? (s.kind === "release" || s.kind === "preorder" ? "온라인" : null)]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </span>
+              {/* 제목·기간·장소 세 줄. 줄마다 넘치면 말줄임이라 카드 높이가 같다 */}
+              <span className={styles.cardMeta}>{formatPeriod(s.startsOn, s.endsOn)}</span>
+              {placeName(s) ? <span className={styles.cardMeta}>{placeName(s)}</span> : null}
             </Link>
           </li>
         ))}
       </ul>
     </section>
   );
+}
+
+function placeName(s: { kind: string; place?: { name: string } | null }): string | null {
+  return s.place?.name ?? (s.kind === "release" || s.kind === "preorder" ? "온라인" : null);
 }

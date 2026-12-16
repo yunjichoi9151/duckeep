@@ -122,18 +122,18 @@
 }
 
 .cardTitle {
+  margin-bottom: 2px;
   font-size: var(--ob-type-label-lg-font-size);
   line-height: 21px;
   font-weight: var(--ob-font-weight-bold);
   letter-spacing: -0.3px;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
 .cardMeta {
-  margin-top: var(--ob-space-2xs);
   font-size: 13px;
   line-height: 18px;
   color: var(--ob-color-fg-tertiary);
