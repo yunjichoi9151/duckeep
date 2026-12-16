@@ -1,0 +1,136 @@
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-xs);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-sm);
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-md);
+  padding: var(--ob-space-xs) 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.link {
+  margin: 0 calc(var(--ob-space-xs) * -1);
+  padding: var(--ob-space-xs);
+  border-radius: var(--ob-radius-card);
+  transition: background 120ms ease;
+}
+
+.link:hover {
+  background: var(--ob-color-bg-subtle);
+}
+
+.link:focus-visible,
+.copy:focus-visible {
+  outline: 2px solid var(--ob-color-border-focus);
+  outline-offset: 2px;
+}
+
+/* 왼쪽 아이콘 칸 */
+.tile {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-accent);
+  font-size: 20px;
+}
+
+/* 날짜 칸: 위에 달, 아래 큰 날 */
+.dateTile {
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  background: var(--ob-color-bg-surface);
+  border: 1px solid var(--ob-color-border-subtle);
+  color: inherit;
+}
+
+.month {
+  width: 100%;
+  padding: 1px 0;
+  background: var(--ob-color-bg-accent);
+  color: var(--ob-color-fg-on-accent);
+  font-size: 10px;
+  line-height: 13px;
+  font-weight: var(--ob-font-weight-bold);
+  text-align: center;
+}
+
+.day {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  font-size: 17px;
+  line-height: 1;
+  font-weight: var(--ob-font-weight-bold);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.main {
+  font-size: var(--ob-type-body-md-font-size);
+  line-height: var(--ob-type-body-md-line-height);
+  font-weight: var(--ob-font-weight-bold);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.sub {
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: var(--ob-type-body-sm-line-height);
+  white-space: pre-line;
+}
+
+.chevron {
+  flex: none;
+  display: inline-flex;
+  color: var(--ob-color-fg-tertiary);
+  font-size: 18px;
+}
+
+.aside {
+  flex: none;
+}
+
+.copy {
+  padding: var(--ob-space-xs) var(--ob-space-sm);
+  border: 1px solid var(--ob-color-border-subtle);
+  border-radius: 999px;
+  background: var(--ob-color-bg-surface);
+  color: var(--ob-color-fg-secondary);
+  font: inherit;
+  font-size: var(--ob-type-caption-font-size);
+  font-weight: var(--ob-type-label-md-font-weight);
+  cursor: pointer;
+}
+
+.copy:hover {
+  background: var(--ob-color-bg-subtle);
+}

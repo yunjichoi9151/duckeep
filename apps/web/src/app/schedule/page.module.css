@@ -175,60 +175,25 @@
   margin-top: var(--ob-space-xs);
 }
 
-/* 일정 정보 표: 왼쪽 라벨(기간·장소·특전…), 오른쪽 값. 줄 사이 얇은 선 */
-.facts {
-  margin: 0;
+
+/* 메모(참고): 연한 상자 하나 */
+.noteBox {
   display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--ob-color-border-subtle);
-}
-
-.fact {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  gap: var(--ob-space-md);
-  padding: var(--ob-space-md) 0;
-  border-bottom: 1px solid var(--ob-color-border-subtle);
-}
-
-.fact dt {
-  color: var(--ob-color-fg-tertiary);
-  font-size: var(--ob-type-body-sm-font-size);
-  line-height: var(--ob-type-body-md-line-height);
-}
-
-.fact dd {
+  gap: var(--ob-space-sm);
   margin: 0;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--ob-space-2xs);
-  min-width: 0;
-}
-
-.factMain {
-  font-size: var(--ob-type-body-md-font-size);
-  line-height: var(--ob-type-body-md-line-height);
-  font-weight: var(--ob-type-label-md-font-weight);
-  white-space: pre-line;
-}
-
-.factSub {
+  padding: var(--ob-space-md);
+  border-radius: var(--ob-radius-card);
+  background: var(--ob-color-bg-subtle);
   color: var(--ob-color-fg-secondary);
   font-size: var(--ob-type-body-sm-font-size);
   line-height: var(--ob-type-body-sm-line-height);
-}
-
-.factText {
-  font-size: var(--ob-type-body-md-font-size);
-  line-height: var(--ob-type-body-md-line-height);
   white-space: pre-line;
 }
 
-.factLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ob-space-xs);
-  margin-top: var(--ob-space-2xs);
+.noteIcon {
+  flex: none;
+  display: inline-flex;
+  margin-top: 2px;
+  font-size: 16px;
+  color: var(--ob-color-fg-tertiary);
 }
