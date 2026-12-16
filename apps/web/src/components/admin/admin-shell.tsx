@@ -4,7 +4,6 @@
 // width: narrow(입력 양식·목록, 720px) | wide(대시보드·통계, 1200px)
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { TextButton } from "@otbon/react";
 import { ChevronLeftIcon } from "@/components/icons";
 import { AdminMenuButton } from "./admin-menu-button";
 import { AdminNav, type AdminNavCounts } from "./admin-nav";
@@ -57,9 +56,10 @@ export async function AdminShell({ title, back, end, width = "narrow", children 
         <main className={`${styles.main} ${width === "wide" ? styles.wide : ""}`}>
           <header className={styles.pageHead}>
             {back ? (
-              <TextButton href={back.href} variant="neutral" size="sm" iconStart={<ChevronLeftIcon />}>
+              <Link href={back.href} className={styles.back}>
+                <ChevronLeftIcon />
                 {back.label}
-              </TextButton>
+              </Link>
             ) : null}
             <div className={styles.titleRow}>
               <h1 className={styles.title}>{title}</h1>
