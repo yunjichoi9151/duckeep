@@ -24,11 +24,6 @@ export default async function MePage() {
     .eq("author_id", viewer.id)
     .order("starts_on", { ascending: false })
     .limit(100);
-  const { data: claim } = await supabase
-    .from("threads_claims")
-    .select("handle, code, requested_at, rejected_at")
-    .eq("user_id", viewer.id)
-    .maybeSingle();
   const { data: myBrags } = await supabase
     .from("brags")
     .select("id, photo_paths, moderated_at")
@@ -119,14 +114,7 @@ export default async function MePage() {
           <h2 id="me-threads" className={styles.sectionTitle}>
             스레드 아이디 인증
           </h2>
-          <ThreadsVerify
-            verified={viewer.profile.threadsHandle}
-            claim={
-              claim
-                ? { handle: claim.handle, code: claim.code, requested: !!claim.requested_at, rejected: !!claim.rejected_at }
-                : null
-            }
-          />
+          <ThreadsVerify verified={viewer.profile.threadsHandle} />
         </section>
 
         <section className={styles.section} aria-labelledby="me-account">

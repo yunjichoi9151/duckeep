@@ -3,13 +3,11 @@
 // 회원 정보: 가입 마무리(활동명·만 14세 확인·약관 동의), 활동명 바꾸기, 탈퇴.
 // 모든 저장은 로그인한 사람의 권한으로 하고, DB의 RLS가 자기 정보만 고치게 한 번 더 막는다.
 import { redirect } from "next/navigation";
-import { randomBytes } from "node:crypto";
 import { refresh, updateTag } from "next/cache";
 import { safeNextPath } from "@duckeep/shared";
 import { text, type ActionState } from "@/lib/admin-form";
 import { NICKNAME_PATTERN } from "@/lib/login-config";
 import { getViewer } from "@/lib/member";
-import { normalizeThreadsHandle } from "@/lib/threads";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CONTENT_TAG } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
@@ -93,58 +91,7 @@ export async function deleteAccount() {
 }
 
 // ───────── 스레드 아이디 인증(선택) ─────────
-// 소개글 코드 + 운영자 확인. 메타 API는 비즈니스 인증이 있어야 써서, 프로필을 자동으로 읽지 않는다(메타 약관상 허락 없는 수집 금지).
-
-function newThreadsCode(): string {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 헷갈리는 0·O·1·I 뺌
-  const bytes = randomBytes(6);
-  return `DK-${[...bytes].map((b) => chars[b % chars.length]).join("")}`;
-}
-
-/** 아이디를 넣으면 새 코드를 만든다(다시 넣으면 코드가 바뀐다) */
-export async function startThreadsClaim(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  const viewer = await getViewer();
-  if (!viewer?.profile) redirect("/login?next=/me");
-  if (viewer.profile.banned) return { ok: false, message: "이용이 정지된 계정이에요" };
-  const handle = normalizeThreadsHandle(text(fd, "handle", 100));
-  if (!handle) return { ok: false, errors: { handle: "스레드 아이디를 확인해 주세요(영문 소문자·숫자·. _)" } };
-
-  const supabase = await createClient();
-  const { data: taken } = await supabase.from("profiles").select("id").eq("threads_handle", handle).neq("id", viewer.id).maybeSingle();
-  if (taken) return { ok: false, errors: { handle: "다른 회원이 이미 인증한 아이디예요" } };
-
-  const { error } = await supabase
-    .from("threads_claims")
-    .upsert(
-      { user_id: viewer.id, handle, code: newThreadsCode(), requested_at: null, rejected_at: null },
-      { onConflict: "user_id" },
-    );
-  if (error) return { ok: false, message: "저장하지 못했어요. 잠시 후 다시 시도해 주세요" };
-  refresh();
-  return { ok: true, message: "코드를 만들었어요. 소개글에 넣고 확인을 요청해 주세요" };
-}
-
-/** 소개글에 코드를 넣었다고 알린다 → 운영자 확인 목록에 올라간다 */
-export async function requestThreadsCheck() {
-  const viewer = await getViewer();
-  if (!viewer?.profile) redirect("/login?next=/me");
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("threads_claims")
-    .update({ requested_at: new Date().toISOString(), rejected_at: null })
-    .eq("user_id", viewer.id);
-  if (error) throw new Error("요청하지 못했어요");
-  refresh();
-}
-
-/** 진행 중인 요청을 그만둔다 */
-export async function cancelThreadsClaim() {
-  const viewer = await getViewer();
-  if (!viewer) redirect("/login?next=/me");
-  const supabase = await createClient();
-  await supabase.from("threads_claims").delete().eq("user_id", viewer.id);
-  refresh();
-}
+// 원하는 회원은 문의하기로 요청하고, 운영자가 관리 > 스레드 인증에서 붙인다. 회원은 떼기만 할 수 있다(DB 트리거).
 
 /** 인증한 스레드 아이디를 내 정보에서 뗀다 */
 export async function removeThreadsHandle() {
