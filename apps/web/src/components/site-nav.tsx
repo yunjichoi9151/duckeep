@@ -1,7 +1,7 @@
 "use client";
 
 // 머리글 메뉴: 홈 · 일정 · 굿즈 자랑 · 추천 · 지도. 지금 보는 화면은 밑줄로 표시한다.
-// "추천"은 시리즈(덕질템·굿즈 소개·정보 소개·장소 추천) 목록과 게시물 화면을 함께 가리킨다.
+// "추천"은 추천 전체(/recommend)와 종류별(덕질템·굿즈 소개·정보 소개·장소 추천) 목록, 게시물 화면을 함께 가리킨다.
 // 주소(usePathname)는 요청 때만 알 수 있어서 <Suspense> 안에서 읽는다. 미리 만들어 두는 틀에는 표시 없이 같은 모양을 그린다.
 import { Suspense } from "react";
 import Link from "next/link";
@@ -14,17 +14,17 @@ function isCurrent(href: string, pathname: string, seriesSlugs: string[]): boole
   if (href === "/") return pathname === "/";
   if (href === "@series") {
     const first = pathname.split("/")[1] ?? "";
-    return seriesSlugs.includes(first);
+    return first === "recommend" || seriesSlugs.includes(first);
   }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function NavLinks({ pathname, seriesSlugs, firstSeries }: Props & { pathname: string | null }) {
+function NavLinks({ pathname, seriesSlugs }: Props & { pathname: string | null }) {
   const items = [
     { href: "/", key: "/", label: "홈" },
     { href: "/schedule", key: "/schedule", label: "일정" },
     { href: "/brag", key: "/brag", label: "굿즈 자랑" },
-    { href: `/${firstSeries}`, key: "@series", label: "추천" },
+    { href: "/recommend", key: "@series", label: "추천" },
     { href: "/map", key: "/map", label: "지도" },
   ];
   return (

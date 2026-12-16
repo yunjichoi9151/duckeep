@@ -304,6 +304,25 @@ export async function getSeriesPosts(slug: string): Promise<{ name: string; post
   };
 }
 
+/** 추천 전체: 모든 시리즈의 공개 게시물(최신순) */
+export async function getAllSeriesPosts(): Promise<PostCard[]> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife(await contentLife());
+
+  const { data } = await createPublicClient()
+    .from("posts")
+    .select(`${CARD_COLUMNS}, items(price, currency), series!inner(slug, name, number_format, is_active)`)
+    .eq("status", "published")
+    .eq("series.is_active", true)
+    .order("published_at", { ascending: false })
+    .limit(200);
+  return (data ?? []).map((p) => {
+    const priced = (p.items ?? []).filter((i) => i.price != null).sort((a, b) => Number(a.currency !== "KRW") - Number(b.currency !== "KRW") || (a.price ?? 0) - (b.price ?? 0));
+    return { ...toPostCard(p, p.series), priceText: priced[0] ? formatPrice(priced[0].price, priced[0].currency) : null };
+  });
+}
+
 /** 사이트맵용: 공개 게시물 주소와 수정 시각 */
 export async function getSitemapPosts(): Promise<{ path: string; updatedAt: string }[]> {
   "use cache";
