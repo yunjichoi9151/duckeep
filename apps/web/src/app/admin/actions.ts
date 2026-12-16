@@ -86,10 +86,10 @@ async function readPostForm(supabase: Supabase, fd: FormData): Promise<{ fields?
   };
 }
 
-/** 게시물 이미지 경로들(JSON) */
-function parseCardPaths(fd: FormData): string[] {
+/** 게시물·일정 이미지 경로들(JSON) */
+function parseCardPaths(fd: FormData, name = "card_paths"): string[] {
   try {
-    const arr: unknown = JSON.parse(text(fd, "card_paths", 20000) || "[]");
+    const arr: unknown = JSON.parse(text(fd, name, 20000) || "[]");
     if (!Array.isArray(arr)) return [];
     const ok = arr.filter((p): p is string => typeof p === "string" && /^posts\/[a-z0-9-]{8,64}\.(jpg|jpeg|png|webp|gif)$/.test(p));
     return [...new Set(ok)].slice(0, 20);
@@ -688,6 +688,7 @@ export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Pr
     source_url: sourceUrl || null,
     buy_url: buyUrl || null,
     note,
+    image_paths: parseCardPaths(fd, "image_paths"),
     status: visible ? ("published" as const) : ("hidden" as const),
     published_at: visible ? new Date().toISOString() : null,
   };

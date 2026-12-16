@@ -16,6 +16,7 @@ import { LikeButton } from "@/components/member/like-button";
 import { ReportButton } from "@/components/member/report-button";
 import { getSchedule, getSchedules } from "@/lib/content";
 import { keepNumbers } from "@/lib/text";
+import { CardGallery } from "@/components/post/card-gallery";
 import styles from "../page.module.css";
 
 type Params = { id: string };
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 // 일정 하나(예: /schedule/12). 홈·일정 목록·최애 페이지에서 온다. 공유하기 좋은 주소.
 export default function ScheduleDetailPage({ params }: { params: Promise<Params> }) {
   return (
-    <PageShell>
+    <PageShell width="wide">
       <Suspense fallback={<Skeleton lines={5} />}>
         <ScheduleDetail params={params} />
       </Suspense>
@@ -56,12 +57,21 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
   const location = s.place ? [s.place.name, s.place.address].filter(Boolean).join(", ") : null;
 
   return (
-    <article className={styles.detail}>
+    <article className={`${styles.detailLayout} ${s.imageUrls.length ? "" : styles.detailNoMedia}`}>
       <ScheduleViewTracker id={s.id} />
-      {s.coverUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={s.coverUrl} alt="" className={styles.cover} />
+      {/* 넓은 화면에서는 이미지(왼쪽) 옆에 정보(오른쪽) */}
+      {s.imageUrls.length > 1 ? (
+        <div className={styles.detailMedia}>
+          <CardGallery urls={s.imageUrls} title={s.title} />
+        </div>
+      ) : s.imageUrls[0] ? (
+        <div className={styles.detailMedia}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={s.imageUrls[0]} alt="" className={styles.cover} />
+        </div>
       ) : null}
+
+      <div className={styles.detail}>
 
       <header className={styles.head}>
         <p className={styles.meta}>
@@ -169,6 +179,7 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
       <TextButton href="/schedule" variant="neutral" size="sm">
         다른 일정 보기
       </TextButton>
+      </div>
     </article>
   );
 }

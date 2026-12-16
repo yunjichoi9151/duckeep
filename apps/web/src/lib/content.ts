@@ -1,7 +1,7 @@
 // 방문자 화면이 읽는 공개 데이터. 결과를 캐시해 두고, 운영자가 저장하면 CONTENT_TAG로 새로 고친다.
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { addDays, formatPrice, parsePostKey, postPath, scheduleLastDay, toSeoulDate, type ScheduleKind, type TagKind } from "@duckeep/shared";
+import { addDays, formatPrice, parsePostKey, postPath, scheduleLastDay, thumbPathOf, toSeoulDate, type ScheduleKind, type TagKind } from "@duckeep/shared";
 import { selectPost, toPostDetail, type PostDetail } from "@/lib/post";
 import { CONTENT_TAG, createPublicClient, mediaUrl } from "@/lib/supabase/public";
 
@@ -421,6 +421,8 @@ export type ScheduleDetail = ScheduleCard & {
   place: (ScheduleCard["place"] & { address: string; lat: number | null; lng: number | null }) | null;
   post: { href: string; title: string } | null;
   coverUrl: string | null;
+  /** 넘겨 볼 이미지들(첫 장이 대표). 일정에 넣은 이미지, 없으면 연결된 게시물의 이미지 */
+  imageUrls: string[];
   /** 등록된 장소가 없을 때 회원이 글로 적은 장소 */
   placeText: string | null;
   /** 회원이 올린 일정이면 그 회원(운영자가 올린 일정은 null). threads는 운영자가 확인한 스레드 아이디 */
@@ -428,7 +430,7 @@ export type ScheduleDetail = ScheduleCard & {
 };
 
 const SCHEDULE_COLUMNS =
-  "id, kind, title, starts_on, ends_on, starts_at, places(id, name, country, naver_url, google_url), schedule_tags(tags(name, kind, work:work_id(name))), posts(cover_path, cover_thumb_path)";
+  "id, kind, title, starts_on, ends_on, starts_at, places(id, name, country, naver_url, google_url), schedule_tags(tags(name, kind, work:work_id(name))), image_paths, posts(cover_path, cover_thumb_path)";
 
 type ScheduleRow = {
   id: number;
@@ -439,6 +441,7 @@ type ScheduleRow = {
   starts_at: string | null;
   places: { id: number; name: string; country: string; naver_url: string | null; google_url: string | null } | null;
   schedule_tags: { tags: { name: string; kind: TagKind; work: { name: string } | null } | null }[];
+  image_paths: string[];
   posts: { cover_path: string | null; cover_thumb_path: string | null } | null;
 };
 
@@ -455,7 +458,10 @@ function toScheduleCard(r: ScheduleRow): ScheduleCard {
       ? { id: r.places.id, name: r.places.name, country: r.places.country, naverUrl: r.places.naver_url, googleUrl: r.places.google_url }
       : null,
     tags: r.schedule_tags.flatMap((st) => (st.tags ? [{ name: st.tags.name, kind: st.tags.kind, work: st.tags.work?.name ?? null }] : [])),
-    thumbUrl: mediaUrl(r.posts?.cover_thumb_path) ?? mediaUrl(r.posts?.cover_path),
+    // 일정에 넣은 첫 이미지가 대표. 없으면 연결된 게시물의 대표 사진
+    thumbUrl: r.image_paths?.[0]
+      ? (mediaUrl(thumbPathOf(r.image_paths[0])) ?? mediaUrl(r.image_paths[0]))
+      : (mediaUrl(r.posts?.cover_thumb_path) ?? mediaUrl(r.posts?.cover_path)),
   };
 }
 
@@ -488,7 +494,7 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
   const { data } = await createPublicClient()
     .from("schedules")
     .select(
-      "id, kind, title, starts_on, ends_on, starts_at, note, source_url, buy_url, place_text, author_id, places(id, name, country, naver_url, google_url, address, lat, lng), schedule_tags(tags(name, kind, work:work_id(name))), posts(number, slug, title, cover_path, cover_thumb_path, series(slug))",
+      "id, kind, title, starts_on, ends_on, starts_at, note, source_url, buy_url, place_text, author_id, image_paths, places(id, name, country, naver_url, google_url, address, lat, lng), schedule_tags(tags(name, kind, work:work_id(name))), posts(number, slug, title, cover_path, cover_thumb_path, card_paths, series(slug))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -500,9 +506,11 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
     place_text: string | null;
     author_id: string | null;
     places: (ScheduleRow["places"] & { address: string; lat: number | null; lng: number | null }) | null;
-    posts: { number: number | null; slug: string | null; title: string; cover_path: string | null; cover_thumb_path: string | null; series: { slug: string } | null } | null;
+    posts: { number: number | null; slug: string | null; title: string; cover_path: string | null; cover_thumb_path: string | null; card_paths: string[] | null; series: { slug: string } | null } | null;
   };
   const card = toScheduleCard(row);
+  const own = row.image_paths ?? [];
+  const imageUrls = (own.length ? own : (row.posts?.card_paths ?? [])).flatMap((p) => mediaUrl(p) ?? []);
   // 활동명은 profiles에 있다(운영자는 profiles가 없어서 null)
   const { data: author } = row.author_id
     ? await createPublicClient().from("profiles").select("nickname, threads_handle").eq("id", row.author_id).maybeSingle()
@@ -514,7 +522,8 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
     buyUrl: row.buy_url,
     place: row.places && card.place ? { ...card.place, address: row.places.address, lat: row.places.lat, lng: row.places.lng } : null,
     post: row.posts?.series ? { href: postPath(row.posts.series.slug, row.posts), title: row.posts.title } : null,
-    coverUrl: mediaUrl(row.posts?.cover_path),
+    coverUrl: imageUrls[0] ?? mediaUrl(row.posts?.cover_path),
+    imageUrls,
     placeText: row.place_text,
     author: author ? { nickname: author.nickname, threads: author.threads_handle } : null,
   };

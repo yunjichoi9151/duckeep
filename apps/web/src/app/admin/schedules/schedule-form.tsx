@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button, Checkbox, DatePicker, Select, TextArea, TextButton, TextField, TimePicker } from "@otbon/react";
 import { SCHEDULE_KIND_LABEL, SCHEDULE_KINDS, scheduleKindGroup, type ScheduleKind } from "@duckeep/shared";
 import { saveSchedule, type ScheduleActionState } from "@/app/admin/actions";
+import { CardsField } from "@/components/admin/cards-field";
 import { TagInput } from "@/components/admin/tag-input";
 import { FormStatus } from "@/components/form/form-status";
 import { useFormAction } from "@/components/form/use-form-action";
@@ -52,6 +53,7 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
         isInvalid={!!err("title")}
         errorMessage={err("title")}
       />
+      <CardsField name="image_paths" defaultPaths={schedule?.image_paths ?? []} />
       <div className={formStyles.split}>
         <DatePicker label="시작일" name="starts_on" value={startsOn} onChange={setStartsOn} isInvalid={!!err("starts_on")} errorMessage={err("starts_on")} />
         <DatePicker
@@ -142,7 +144,7 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
         options={postOptions}
         defaultValue={schedule?.post_id ? String(schedule.post_id) : null}
         allowEmpty
-        description="게시물의 대표 사진이 일정 목록에도 보여요"
+        description="일정에 이미지가 없으면 게시물의 이미지를 대신 보여 줘요"
       />
 
       {dup?.length ? (

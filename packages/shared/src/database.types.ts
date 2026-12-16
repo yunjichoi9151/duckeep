@@ -726,6 +726,7 @@ export type Database = {
           buy_url: string | null
           created_at: string
           ends_on: string | null
+          image_paths: string[]
           id: number
           kind: Database["public"]["Enums"]["schedule_kind"]
           moderated_at: string | null
@@ -747,6 +748,7 @@ export type Database = {
           buy_url?: string | null
           created_at?: string
           ends_on?: string | null
+          image_paths?: string[]
           id?: never
           kind: Database["public"]["Enums"]["schedule_kind"]
           moderated_at?: string | null
@@ -767,6 +769,7 @@ export type Database = {
           buy_url?: string | null
           created_at?: string
           ends_on?: string | null
+          image_paths?: string[]
           id?: never
           kind?: Database["public"]["Enums"]["schedule_kind"]
           moderated_at?: string | null
