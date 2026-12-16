@@ -303,3 +303,11 @@
     display: none;
   }
 }
+
+.chipsLabel {
+  margin: 0 0 var(--ob-space-xs);
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-caption-font-size);
+  line-height: var(--ob-type-caption-line-height);
+  font-weight: var(--ob-type-label-md-font-weight);
+}

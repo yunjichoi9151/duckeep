@@ -1,6 +1,5 @@
 import { EmptyState } from "@otbon/react";
 import { PageShell } from "@/components/page-shell";
-import { SearchForm } from "@/components/search-form";
 import { FavoriteChips } from "@/components/home/favorite-chips";
 import { PosterRail } from "@/components/home/poster-rail";
 import { PopularBrags } from "@/components/home/popular-brags";
@@ -31,7 +30,6 @@ export default async function HomePage() {
     <PageShell width="wide">
       <div className={styles.top}>
         {PUSH_ENABLED ? <NotificationNudge /> : null}
-        <SearchForm variant="search" />
         <FavoriteChips popular={suggestions} />
       </div>
 
