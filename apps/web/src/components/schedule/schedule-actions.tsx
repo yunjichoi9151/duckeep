@@ -1,7 +1,10 @@
 "use client";
 
 // 일정 화면의 버튼: 저장(= 알림 신청), 그리고 눌렀는지 세는 링크.
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import Link from "next/link";
+import { useMember } from "@/components/member/use-member";
+import styles from "./schedule-actions.module.css";
 import { Badge, Button, toast } from "@otbon/react";
 import { scheduleStatus } from "@duckeep/shared";
 import { ExternalIcon, BookmarkIcon } from "@/components/icons";
@@ -23,27 +26,53 @@ export function ScheduleStatusBadge({ startsOn, endsOn }: { startsOn: string; en
   return <Badge tone={s.state === "ongoing" ? "success" : s.state === "upcoming" ? "info" : "neutral"}>{s.label}</Badge>;
 }
 
-/** 일정 저장 = 알림 신청. 화면 아래 큰 버튼(좁은 화면에서는 아래에 붙어 있다) */
+const noSubscribe = () => () => {};
+
+/** 일정 저장 = 알림 신청. 화면 아래 큰 버튼(좁은 화면에서는 아래에 붙어 있다).
+ *  저장했는데 알림을 못 받는 상태면(로그인 전·이 기기 알림 꺼짐) 버튼 바로 위에 다음 할 일을 알려 준다 */
 export function ScheduleSaveButton({ item, withAlert }: { item: Item; withAlert: boolean }) {
   const saved = savedSchedules.useHas(item.id);
+  const { ready, userId } = useMember();
+  // 이 기기의 알림 허용 상태(서버에서 그릴 때는 모름 → null)
+  const permission = useSyncExternalStore(
+    noSubscribe,
+    () => (typeof Notification === "undefined" ? "unsupported" : Notification.permission),
+    () => null,
+  );
+
+  const hint = !withAlert || !saved || !ready
+    ? null
+    : !userId
+      ? { text: "알림은 로그인한 분께만 보내 드려요. 지금은 이 기기에만 저장됐어요.", label: "로그인하고 알림 받기", href: `/login?next=${encodeURIComponent(item.href)}` }
+      : permission && permission !== "granted"
+        ? { text: "이 기기에서 알림이 아직 꺼져 있어요.", label: "알림 켜기", href: "/notifications" }
+        : null;
+
   return (
-    <Button
-      size="lg"
-      isFullWidth
-      variant={saved ? "secondary" : "primary"}
-      iconStart={<BookmarkIcon filled={!!saved} />}
-      aria-pressed={!!saved}
-      onPress={() => {
-        const now = savedSchedules.toggle({ id: item.id, href: item.href, title: item.title, startsOn: item.startsOn, endsOn: item.endsOn });
-        if (now) track({ kind: "save", scheduleId: item.id });
-        toast.show({
-          message: now ? (withAlert ? "저장했어요. 알림 설정을 켜 두면 당일 아침과 시작 전에 알려 드려요" : "저장했어요. 위쪽 찜에서 다시 볼 수 있어요") : "저장을 풀었어요",
-          icon: "success",
-        });
-      }}
-    >
-      {saved ? "저장한 일정" : withAlert ? "저장하고 알림 받기" : "저장하기"}
-    </Button>
+    <div className={styles.save}>
+      {hint ? (
+        <p className={styles.hint} role="status">
+          <span>{hint.text}</span>
+          <Link href={hint.href} className={styles.hintLink}>
+            {hint.label}
+          </Link>
+        </p>
+      ) : null}
+      <Button
+        size="lg"
+        isFullWidth
+        variant={saved ? "secondary" : "primary"}
+        iconStart={<BookmarkIcon filled={!!saved} />}
+        aria-pressed={!!saved}
+        onPress={() => {
+          const now = savedSchedules.toggle({ id: item.id, href: item.href, title: item.title, startsOn: item.startsOn, endsOn: item.endsOn });
+          if (now) track({ kind: "save", scheduleId: item.id });
+          toast.show({ message: now ? "저장했어요" : "저장을 풀었어요", icon: "success" });
+        }}
+      >
+        {saved ? "저장한 일정" : withAlert ? "저장하고 알림 받기" : "저장하기"}
+      </Button>
+    </div>
   );
 }
 

@@ -1,0 +1,29 @@
+.save {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+}
+
+/* 저장했지만 알림을 못 받는 상태일 때 버튼 위 안내 한 줄 */
+.hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-xs) var(--ob-space-sm);
+  margin: 0;
+  padding: var(--ob-space-sm) var(--ob-space-md);
+  border-radius: var(--ob-radius-card);
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-secondary);
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: var(--ob-type-body-sm-line-height);
+}
+
+.hintLink {
+  flex: none;
+  color: var(--ob-color-fg-accent);
+  font-weight: var(--ob-font-weight-bold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
