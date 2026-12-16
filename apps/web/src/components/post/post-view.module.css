@@ -222,6 +222,7 @@
 }
 
 .price {
+  margin-top: var(--ob-space-2xs);
   font-size: var(--ob-type-title-sm-font-size);
   font-weight: var(--ob-type-title-sm-font-weight);
   line-height: var(--ob-type-title-sm-line-height);
@@ -230,16 +231,48 @@
 
 /* .note보다 뒤에 와도 이기도록 두 클래스로 고른다(.note.productNote) */
 .note.productNote {
-  margin-top: var(--ob-space-2xs);
-  font-size: var(--ob-type-body-xs-font-size);
-  line-height: var(--ob-type-body-xs-line-height);
+  margin-top: var(--ob-space-xs);
+  padding-top: var(--ob-space-xs);
+  border-top: 1px solid var(--ob-color-border-subtle);
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: var(--ob-type-body-sm-line-height);
 }
 
-.priceDate {
+/* 가격 아래 꼬리표 한 줄: 기준일 · 바뀌었을 수 있어요 · 품절 */
+.productMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ob-space-xs);
   color: var(--ob-color-fg-tertiary);
   font-size: var(--ob-type-caption-font-size);
-  font-weight: var(--ob-type-caption-font-weight);
+  line-height: var(--ob-type-caption-line-height);
 }
+
+.productMeta .badges {
+  margin-top: 0;
+}
+
+/* 태그: 칩 대신 글자 링크 */
+.tagLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ob-space-xs) var(--ob-space-sm);
+  margin: 0;
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: var(--ob-type-body-sm-line-height);
+}
+
+.tagLinks a {
+  color: var(--ob-color-fg-accent);
+  font-weight: var(--ob-type-label-md-font-weight);
+  text-decoration: none;
+}
+
+.tagLinks a:hover {
+  text-decoration: underline;
+}
+
 
 .sub {
   margin: 0;

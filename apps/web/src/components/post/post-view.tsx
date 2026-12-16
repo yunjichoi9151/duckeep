@@ -1,6 +1,6 @@
 // 게시물 화면 본문. 방문자 게시물 페이지와 관리자 미리보기가 같은 것을 쓴다.
 import Link from "next/link";
-import { Badge, Tag, TagGroup, TextButton } from "@otbon/react";
+import { Badge, TextButton } from "@otbon/react";
 import { COUPANG_NOTICE, formatDay, formatPrice, toSeoulDate } from "@duckeep/shared";
 import type { ItemView, PostDetail } from "@/lib/post";
 import { ChevronRightIcon, ExternalIcon, MapPinIcon } from "@/components/icons";
@@ -62,14 +62,15 @@ export function PostView({ post, affiliateNotice, isPreview = false }: Props) {
 
       {post.summary ? <p className={styles.summary}>{post.summary}</p> : null}
 
+      {/* 태그는 글자 링크로. 아래 찜·공유 버튼과 모양이 겹치지 않게 한다 */}
       {post.tags.length ? (
-        <TagGroup label="태그">
+        <p className={styles.tagLinks}>
           {post.tags.map((t) => (
-            <Tag key={t.id} id={t.id} href={`/tag/${encodeURIComponent(t.name)}`}>
-              {`#${t.name}`}
-            </Tag>
+            <Link key={t.id} href={`/tag/${encodeURIComponent(t.name)}`}>
+              #{t.name}
+            </Link>
           ))}
-        </TagGroup>
+        </p>
       ) : null}
 
       <div className={styles.actions}>
@@ -80,20 +81,19 @@ export function PostView({ post, affiliateNotice, isPreview = false }: Props) {
       </div>
 
       {post.items.length ? (
-        <h2 className={styles.itemsTitle}>{post.items.every((i) => i.kind === "product") ? "살 수 있는 곳" : "소개한 것"}</h2>
+        <h2 className={styles.itemsTitle}>{itemsHeading(post.items)}</h2>
       ) : null}
       {post.items.length ? (
         <ul className={styles.items} aria-label="소개한 것">
           {post.items.map((item) => (
             <li key={item.id}>
-              <ItemBlock item={item} link={{ postId: post.id, isPreview }} />
+              <ItemBlock item={item} link={{ postId: post.id, isPreview }} postTitle={post.title} />
             </li>
           ))}
         </ul>
       ) : null}
 
       <p className={styles.footnote}>
-        {post.items.some((i) => i.kind === "product" && i.price != null) ? "가격은 적어 둔 날짜 기준이에요. 판매처에서 바뀔 수 있어요. " : ""}
         정보가 바뀌었거나 틀렸다면{" "}
         <TextButton href={`/contact?page=${encodeURIComponent(post.href)}`} isInline variant="neutral">
           알려 주세요
@@ -107,12 +107,20 @@ export function PostView({ post, affiliateNotice, isPreview = false }: Props) {
 
 type LinkContext = { postId: number; isPreview: boolean };
 
-function ItemBlock({ item, link }: { item: ItemView; link: LinkContext }) {
+/** 굿즈만 있으면 살 곳이 하나라도 있을 때 "살 수 있는 곳", 아니면 "소개한 굿즈" */
+function itemsHeading(items: ItemView[]): string {
+  if (!items.every((i) => i.kind === "product")) return "소개한 것";
+  return items.some((i) => i.url && i.status === "active") ? "살 수 있는 곳" : "소개한 굿즈";
+}
+
+const sameText = (a: string, b: string) => a.replace(/\s+/g, "") === b.replace(/\s+/g, "");
+
+function ItemBlock({ item, link, postTitle }: { item: ItemView; link: LinkContext; postTitle: string }) {
   switch (item.kind) {
     case "product":
       return (
         <>
-          <ProductItem item={item} link={link} />
+          <ProductItem item={item} link={link} postTitle={postTitle} />
           <CopyList texts={item.copyTexts} />
         </>
       );
@@ -165,10 +173,12 @@ function ItemBox({ item, link, className, children }: { item: ItemView; link: Li
   );
 }
 
-function ProductItem({ item, link }: { item: ItemView; link: LinkContext }) {
+function ProductItem({ item, link, postTitle }: { item: ItemView; link: LinkContext; postTitle: string }) {
   const price = formatPrice(item.price, item.currency);
   const checked = formatDay(item.priceCheckedOn);
   const inactive = item.status !== "active";
+  // 게시물 제목과 같은 이름은 한 번 더 쓰지 않는다
+  const showTitle = item.title && !sameText(item.title, postTitle);
   return (
     <ItemBox item={item} link={link} className={`${styles.product} ${inactive ? styles.inactive : ""}`}>
       {item.imageUrl ? (
@@ -179,16 +189,17 @@ function ProductItem({ item, link }: { item: ItemView; link: LinkContext }) {
       )}
       <span className={styles.productBody}>
         {item.seller ? <span className={styles.seller}>{item.seller}</span> : null}
-        <span className={styles.productTitle}>{item.title}</span>
-        {price ? (
-          <span className={styles.price}>
-            {price}
-            {checked ? <span className={styles.priceDate}> · {checked} 기준</span> : null}
+        {showTitle ? <span className={styles.productTitle}>{item.title}</span> : null}
+        {price ? <span className={styles.price}>{price}</span> : null}
+        {/* 가격 기준일·오래된 가격·품절 같은 꼬리표는 한 줄에 모은다 */}
+        {checked || item.disclosure !== "none" || inactive ? (
+          <span className={styles.productMeta}>
+            {price && checked ? <span>{checked} 기준</span> : null}
+            {price && !inactive ? <PriceAge checkedOn={item.priceCheckedOn} /> : null}
+            <ItemBadges item={item} />
           </span>
         ) : null}
-        {price && !inactive ? <PriceAge checkedOn={item.priceCheckedOn} /> : null}
         {item.note ? <span className={`${styles.note} ${styles.productNote}`}>{item.note}</span> : null}
-        <ItemBadges item={item} />
       </span>
     </ItemBox>
   );
