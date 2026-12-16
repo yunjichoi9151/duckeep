@@ -1,8 +1,8 @@
 "use client";
 
-// 카드뉴스 여러 장 올리기. 여러 장을 한 번에 고르거나 끌어다 놓고, 순서를 바꾸거나 뺄 수 있다.
+// 카드뉴스·공식 이미지 여러 장 올리기. 여러 장을 한 번에 고르거나 끌어다 놓고, 사진을 끌어서 순서를 바꾸거나 뺄 수 있다.
 // 게시물 화면에서 옆으로 넘겨 본다. 대표 사진을 비워 두면 첫 장이 대표 사진이 된다.
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Badge, Button, IconButton } from "@otbon/react";
 import { IMAGE_TYPES, publicMediaUrl, uploadImage } from "@/components/admin/upload";
 import { ArrowDownIcon, ArrowUpIcon } from "@/components/icons";
@@ -43,6 +43,37 @@ export function CardsField({ name, defaultPaths = [] }: { name: string; defaultP
       if (inputRef.current) inputRef.current.value = "";
     }
   }
+
+  // 끌어서 순서 바꾸기. 마우스와 터치 모두 pointer 이벤트로 처리한다.
+  // 끄는 동안 손가락이 지나가는 칸으로 바로 옮겨서, 놓기 전에 결과를 볼 수 있다.
+  const [dragPath, setDragPath] = useState<string | null>(null);
+
+  function startDrag(e: ReactPointerEvent<HTMLElement>, path: string) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDragPath(path);
+  }
+
+  function dragMove(e: ReactPointerEvent<HTMLElement>) {
+    if (!dragPath) return;
+    const target = document
+      .elementFromPoint(e.clientX, e.clientY)
+      ?.closest<HTMLElement>("[data-card-path]")
+      ?.dataset.cardPath;
+    if (!target || target === dragPath) return;
+    setPaths((prev) => {
+      const from = prev.indexOf(dragPath);
+      const to = prev.indexOf(target);
+      if (from < 0 || to < 0) return prev;
+      const next = [...prev];
+      next.splice(from, 1);
+      next.splice(to, 0, dragPath);
+      return next;
+    });
+  }
+
+  const endDrag = () => setDragPath(null);
 
   const move = (i: number, dir: -1 | 1) =>
     setPaths((prev) => {
@@ -87,11 +118,20 @@ export function CardsField({ name, defaultPaths = [] }: { name: string; defaultP
       />
 
       {paths.length ? (
-        <ol className={styles.list}>
+        <ol className={`${styles.list} ${dragPath ? styles.sorting : ""}`}>
           {paths.map((p, i) => (
-            <li key={p} className={styles.card}>
+            <li key={p} className={`${styles.card} ${dragPath === p ? styles.dragged : ""}`} data-card-path={p}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={publicMediaUrl(p)} alt="" className={styles.image} />
+              <img
+                src={publicMediaUrl(p)}
+                alt=""
+                draggable={false}
+                className={styles.image}
+                onPointerDown={(e) => startDrag(e, p)}
+                onPointerMove={dragMove}
+                onPointerUp={endDrag}
+                onPointerCancel={endDrag}
+              />
               <span className={styles.number}>
                 <Badge>{i + 1}</Badge>
               </span>
@@ -128,7 +168,7 @@ export function CardsField({ name, defaultPaths = [] }: { name: string; defaultP
         {progress ? <span className={formStyles.help}>{progress}</span> : null}
       </div>
       <p className={formStyles.help}>
-        여러 장을 한 번에 골라도 돼요(파일 이름 순서대로 들어가요). 게시물 화면에서 옆으로 넘겨 봐요. 대표 사진을 비워 두면 첫 장이 대표 사진이
+        여러 장을 한 번에 골라도 돼요(파일 이름 순서대로 들어가요). 사진을 끌어서 순서를 바꿀 수 있어요. 게시물 화면에서 옆으로 넘겨 봐요. 대표 사진을 비워 두면 첫 장이 대표 사진이
         돼요.
       </p>
       {error ? (

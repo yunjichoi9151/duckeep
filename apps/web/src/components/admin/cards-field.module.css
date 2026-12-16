@@ -21,6 +21,28 @@
   object-fit: cover;
   border-radius: var(--ob-radius-thumbnail);
   background: var(--ob-color-bg-subtle);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+/* 끄는 동안 */
+.sorting,
+.sorting .image {
+  cursor: grabbing;
+}
+
+.dragged .image {
+  transform: scale(1.04);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.18);
+  outline: 2px solid var(--ob-color-border-focus);
+  outline-offset: 2px;
+}
+
+.dragged {
+  z-index: 1;
 }
 
 .number {
