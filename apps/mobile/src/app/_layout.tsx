@@ -27,7 +27,7 @@ export default function RootLayout() {
   return (
     // 덕킵은 밝은 화면만 쓴다
     <OtbonProvider themes={themes as OtbonThemes} mode="light">
-      <ToastProvider>
+      <ToastProvider bottomOffset={56}>
         <StatusBar style="dark" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: themes.light.color.bg.canvas } }}>
           <Stack.Screen name="(tabs)" />

@@ -14,6 +14,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_login_codes: {
+        Row: {
+          challenge: string
+          code_hash: string
+          created_at: string
+          expires_at: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          challenge: string
+          code_hash: string
+          created_at?: string
+          expires_at?: string
+          token_hash: string
+        }
+        Update: {
+          challenge?: string
+          code_hash?: string
+          created_at?: string
+          expires_at?: string
+          token_hash?: string
+        }
+        Relationships: []
+      }
       brag_tags: {
         Row: {
           brag_id: number

@@ -5,12 +5,15 @@
 //   1) /auth/<서비스>/start: 위조 방지 값(state)을 쿠키에 두고 그 서비스의 로그인 화면으로 보낸다
 //   2) /auth/<서비스>/callback: state를 확인하고, 코드를 토큰으로 바꿔 회원 번호만 받는다
 //   3) 회원 번호를 해시한 내부용 이메일의 Supabase 계정을 찾거나 만들고, 일회용 값으로 바로 로그인 쿠키를 만든다
+// 앱(apps/mobile)은 같은 흐름을 앱 안 브라우저로 연다(?app=<challenge>&redirect=duckeep://auth).
+//   이때 3)에서 로그인 쿠키 대신 일회용 코드를 만들어 앱 주소로 돌려주고, 앱은 /api/app-login에서 코드를 로그인 값으로 바꾼다(lib/app-login.ts).
 // 이름·별명·사진·이메일은 받지도 저장하지도 않는다. Supabase의 "새 가입 허용"은 꺼 둔 채로 동작한다(서버 비밀 키로 계정을 만든다).
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { safeNextPath } from "@duckeep/shared";
+import { appRedirect, createAppLoginCode, readAppLoginStart, type AppLoginStart } from "@/lib/app-login";
 import { afterSocialLogin } from "@/lib/auth-finish";
 import { LOGIN_PROVIDERS } from "@/lib/login-config";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -71,7 +74,10 @@ export async function startSocialLogin(provider: SocialProvider, request: NextRe
   const { searchParams, origin } = request.nextUrl;
   const spec = PROVIDERS[provider];
   const clientId = spec.clientId();
-  if (!spec.enabled() || !clientId || !spec.clientSecret()) return NextResponse.redirect(`${origin}/login?error=link`);
+  const app = readAppLoginStart(searchParams);
+  if (!spec.enabled() || !clientId || !spec.clientSecret()) {
+    return NextResponse.redirect(app ? appRedirect(app.redirect, { error: "link" }) : `${origin}/login?error=link`);
+  }
 
   const next = safeNextPath(searchParams.get("next"), "/me");
   const state = randomBytes(24).toString("base64url");
@@ -82,7 +88,7 @@ export async function startSocialLogin(provider: SocialProvider, request: NextRe
   url.searchParams.set("state", state);
 
   const res = NextResponse.redirect(url);
-  res.cookies.set(stateCookie(provider), JSON.stringify({ state, next }), {
+  res.cookies.set(stateCookie(provider), JSON.stringify({ state, next, app }), {
     httpOnly: true,
     secure: origin.startsWith("https://"),
     sameSite: "lax",
@@ -120,18 +126,20 @@ async function fetchProviderId(provider: SocialProvider, origin: string, code: s
 /** /auth/<서비스>/callback */
 export async function finishSocialLogin(provider: SocialProvider, request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
-  const fail = () => NextResponse.redirect(`${origin}/login?error=link`);
-  if (!PROVIDERS[provider].enabled()) return fail();
 
   const store = await cookies();
   const saved = store.get(stateCookie(provider))?.value;
   store.delete({ name: stateCookie(provider), path: `/auth/${provider}` });
-  let expected: { state?: string; next?: string } = {};
+  let expected: { state?: string; next?: string; app?: AppLoginStart | null } = {};
   try {
     expected = saved ? JSON.parse(saved) : {};
   } catch {
     expected = {};
   }
+  // 앱에서 시작했으면 실패도 앱 주소로 돌려보낸다(앱 안 브라우저가 닫히도록)
+  const app = expected.app ? readAppLoginStart(new URLSearchParams({ app: expected.app.challenge ?? "", redirect: expected.app.redirect ?? "" })) : null;
+  const fail = () => NextResponse.redirect(app ? appRedirect(app.redirect, { error: "link" }) : `${origin}/login?error=link`);
+  if (!PROVIDERS[provider].enabled()) return fail();
   const code = searchParams.get("code");
   const state = searchParams.get("state");
   // 사용자가 동의를 취소했거나, state가 다르면(다른 브라우저·위조) 로그인하지 않는다
@@ -154,6 +162,12 @@ export async function finishSocialLogin(provider: SocialProvider, request: NextR
   const { data: link, error: linkError } = await admin.auth.admin.generateLink({ type: "magiclink", email });
   const tokenHash = link?.properties?.hashed_token;
   if (linkError || !tokenHash) return fail();
+
+  // 앱: 로그인 쿠키 대신 일회용 코드를 앱으로 넘긴다. 정지 회원·가입 마무리 확인은 앱이 로그인한 뒤에 한다
+  if (app) {
+    const appCode = await createAppLoginCode(app.challenge, tokenHash);
+    return NextResponse.redirect(appCode ? appRedirect(app.redirect, { code: appCode }) : appRedirect(app.redirect, { error: "link" }));
+  }
 
   const supabase = await createClient();
   const { error: verifyError } = await supabase.auth.verifyOtp({ type: "magiclink", token_hash: tokenHash });

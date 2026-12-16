@@ -12,8 +12,8 @@ export const MEMBERS_ENABLED = LOGIN_PROVIDERS.kakao || LOGIN_PROVIDERS.naver ||
 /** Supabase에 만든 스레드 로그인 이름(Custom OAuth provider). 대시보드에서 같은 이름으로 만든다 */
 export const THREADS_PROVIDER = "custom:threads";
 
-/** 활동명 규칙: 2~20자, 한글·영문·숫자·. _ - */
-export const NICKNAME_PATTERN = /^[0-9A-Za-z가-힣._-]{2,20}$/;
+/** 활동명 규칙(앱과 같이 쓴다) */
+export { NICKNAME_PATTERN } from "@duckeep/shared";
 
 /**
  * 회원이 될 수 있는 로그인인지(카카오·네이버·스레드). app_metadata는 사용자가 바꿀 수 없다.

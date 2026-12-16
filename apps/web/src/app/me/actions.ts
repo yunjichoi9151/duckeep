@@ -4,22 +4,15 @@
 // 모든 저장은 로그인한 사람의 권한으로 하고, DB의 RLS가 자기 정보만 고치게 한 번 더 막는다.
 import { redirect } from "next/navigation";
 import { refresh, updateTag } from "next/cache";
-import { safeNextPath } from "@duckeep/shared";
+import { nicknameProblem, safeNextPath } from "@duckeep/shared";
 import { text, type ActionState } from "@/lib/admin-form";
-import { NICKNAME_PATTERN } from "@/lib/login-config";
 import { getViewer } from "@/lib/member";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CONTENT_TAG } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 
-/** 다른 사람이 오해할 만한 활동명(운영자·덕킵 사칭)은 막는다 */
-const RESERVED = /덕킵|duckeep|운영자|관리자|admin|official|공식/i;
-
-function checkNickname(nickname: string): string | null {
-  if (!NICKNAME_PATTERN.test(nickname)) return "2~20자의 한글·영문·숫자와 . _ - 만 쓸 수 있어요";
-  if (RESERVED.test(nickname)) return "운영자로 오해할 수 있는 이름은 쓸 수 없어요";
-  return null;
-}
+/** 활동명 규칙은 앱과 같이 쓴다(@duckeep/shared) */
+const checkNickname = nicknameProblem;
 
 export async function createProfile(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const viewer = await getViewer();
