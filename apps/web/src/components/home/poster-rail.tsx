@@ -1,0 +1,71 @@
+"use client";
+
+// 홈 "이번 주 덕질 일정": 포스터 카드 가로 줄(넓은 화면은 5칸 격자).
+// 이번 주(서울 기준 월~일)에 열려 있는 일정, 없으면 다가오는 일정. 즐겨찾기한 최애의 일정이 먼저.
+import Link from "next/link";
+import { compareSchedules, formatPeriod, overlaps, scheduleStatus, weekOf } from "@duckeep/shared";
+import type { ScheduleCard } from "@/lib/content";
+import { favoriteTags } from "@/lib/saved";
+import { useSeoulToday } from "@/lib/use-seoul-today";
+import { keepNumbers } from "@/lib/text";
+import { CalendarIcon } from "@/components/icons";
+import { ScheduleBadges } from "@/components/schedule/schedule-badges";
+import { matchesFavorites } from "@/components/schedule/match";
+import { SectionHead } from "./section-head";
+import styles from "./home.module.css";
+
+const LIMIT = 10;
+
+export function PosterRail({ schedules }: { schedules: ScheduleCard[] }) {
+  const today = useSeoulToday();
+  const favorites = new Set(favoriteTags.useList().map((f) => f.id));
+  if (!today || !schedules.length) return null;
+
+  const week = weekOf(today);
+  const live = schedules.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today).state !== "ended");
+  const order = (a: ScheduleCard, b: ScheduleCard) =>
+    Number(matchesFavorites(b.tags, favorites)) - Number(matchesFavorites(a.tags, favorites)) || compareSchedules(a, b, today);
+  const thisWeek = live.filter((s) => overlaps(s.startsOn, s.endsOn, week.start, week.end)).sort(order);
+  const items = (thisWeek.length ? thisWeek : live.sort(order)).slice(0, LIMIT);
+  if (!items.length) return null;
+  const mine = items.filter((s) => matchesFavorites(s.tags, favorites)).length;
+
+  return (
+    <section className={styles.section} aria-labelledby="week-title">
+      <SectionHead
+        id="week-title"
+        title={thisWeek.length ? "이번 주 덕질 일정" : "다가오는 덕질 일정"}
+        description={mine ? `내 최애 일정 ${mine}개가 있어요` : undefined}
+        moreHref="/schedule"
+        moreLabel="전체 일정"
+      />
+      <ul className={styles.rail}>
+        {items.map((s) => (
+          <li key={s.id} className={styles.posterItem}>
+            <Link href={s.href} className={styles.poster}>
+              <span className={styles.posterImage}>
+                {s.thumbUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={s.thumbUrl} alt="" loading="lazy" />
+                ) : (
+                  <span className={styles.posterEmpty} aria-hidden="true">
+                    <CalendarIcon />
+                  </span>
+                )}
+                <span className={styles.posterBadges}>
+                  <ScheduleBadges startsOn={s.startsOn} endsOn={s.endsOn} onImage />
+                </span>
+              </span>
+              <span className={styles.cardTitle}>{keepNumbers(s.title)}</span>
+              <span className={styles.cardMeta}>
+                {[formatPeriod(s.startsOn, s.endsOn), s.place?.name ?? (s.kind === "release" || s.kind === "preorder" ? "온라인" : null)]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

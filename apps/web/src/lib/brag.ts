@@ -85,3 +85,21 @@ export async function getBrag(id: number): Promise<BragDetail | null> {
   if (error || !data) return null;
   return (await toCards([data as unknown as Row]))[0] ?? null;
 }
+
+export type RankedBrag = BragDetail & { likes: number };
+
+/** 지금 뜨는 자랑: 최근 자랑 중 좋아요가 많은 순(같으면 최근 순). 좋아요 수를 같이 돌려준다 */
+export async function getPopularBrags(limit = 3): Promise<RankedBrag[]> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife(HOURS);
+
+  const recent = await getBrags(30);
+  if (!recent.length) return [];
+  const { data } = await createPublicClient().rpc("like_counts", { p_kind: "brag", p_ids: recent.map((b) => b.id) });
+  const likes = new Map((data ?? []).map((r) => [r.target_id, Number(r.likes)]));
+  return recent
+    .map((b) => ({ ...b, likes: likes.get(b.id) ?? 0 }))
+    .sort((a, b) => b.likes - a.likes || b.createdAt.localeCompare(a.createdAt))
+    .slice(0, limit);
+}

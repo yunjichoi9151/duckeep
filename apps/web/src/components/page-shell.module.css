@@ -1,62 +1,43 @@
-/* 링크 모음 페이지처럼 폰 한 화면 폭(약 480px)으로 좁게 둔다 */
+/* 방문자 화면 틀. 흰 바탕, 머리글·바닥글은 화면 폭 전체(안쪽은 container-default 폭)로 어느 화면에서나 같은 자리.
+   본문 폭만 wide(여러 칸 목록)·narrow(읽기·입력)로 다르다. 값은 옷본 토큰(--ob-*). */
 .shell {
-  /* 바탕이 연한 초록이라, 회색 면을 쓰는 옷본 칩·회색 버튼은 흰 면으로 바꿔 띄운다 */
-  --ob-tag-color-bg: var(--ob-color-bg-surface);
-  --ob-tag-color-fg: var(--ob-color-fg-accent);
-  --ob-button-neutral-bg: var(--ob-color-bg-surface);
-  max-width: calc(var(--ob-space-3xl) * 10);
-  margin: 0 auto;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
 
-.main {
-  flex: 1;
-  /* 위 여백은 머리글 아래 여백(space-md)이 맡는다. 머리글 위·아래 간격이 같게 */
-  padding: 0 var(--ob-layout-margin-mobile) var(--ob-space-3xl);
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--ob-color-bg-canvas);
+  border-bottom: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
+}
+
+.headerInner {
+  max-width: var(--ob-layout-container-default);
+  margin: 0 auto;
+  height: 56px;
+  padding: 0 var(--ob-space-md) 0 var(--ob-layout-margin-mobile);
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: var(--ob-space-xl);
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--ob-space-md) var(--ob-layout-margin-mobile);
-}
-
 .logo {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: var(--ob-space-sm);
-  font: var(--ob-type-title-sm-font-weight) var(--ob-type-title-sm-font-size) / var(--ob-type-title-sm-line-height) var(--ob-font-family-sans);
+  font: var(--ob-font-weight-bold) var(--ob-type-title-sm-font-size) / var(--ob-type-title-sm-line-height) var(--ob-font-family-sans);
   letter-spacing: var(--ob-type-title-sm-letter-spacing);
   color: var(--ob-color-fg-accent);
   text-decoration: none;
 }
 
-/* 로고 그림. 크기는 작은 아이콘 버튼과 같게 */
 .logoMark {
-  width: var(--ob-size-control-sm);
-  height: var(--ob-size-control-sm);
-}
-
-.footer {
-  padding: var(--ob-space-xl) var(--ob-layout-margin-mobile) var(--ob-space-2xl);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--ob-space-sm);
-  color: var(--ob-color-fg-tertiary);
-  font-size: var(--ob-type-caption-font-size);
-  line-height: var(--ob-type-caption-line-height);
-}
-
-.footerLinks {
-  display: flex;
-  gap: var(--ob-space-lg);
+  width: 28px;
+  height: 28px;
 }
 
 .logo:focus-visible {
@@ -64,72 +45,167 @@
   outline-offset: var(--ob-focus-ring-offset);
 }
 
-/* 흰 알약 막대 안에 아이콘 + 이름. 바탕(연한 초록) 위에 떠서 누를 수 있는 것으로 보인다 */
-.nav {
+.actions {
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: var(--ob-space-2xs);
-  padding: var(--ob-space-xs);
-  border-radius: var(--ob-radius-full);
-  background: var(--ob-color-bg-surface);
-  box-shadow: var(--ob-elevation-1);
+}
+
+/* 메뉴: 글자 탭. 지금 화면은 진한 글자 + 밑줄 */
+.nav {
+  display: flex;
+  gap: var(--ob-space-lg);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav::-webkit-scrollbar {
+  display: none;
 }
 
 .navItem {
-  display: inline-flex;
+  flex: none;
+  display: flex;
   align-items: center;
-  /* 아이콘과 이름 사이 6px, 칸 양옆 12px: 글자와 아이콘이 붙어 보이지 않게 */
-  gap: calc(var(--ob-space-xs) + var(--ob-space-2xs));
-  min-height: var(--ob-size-control-sm);
-  padding: 0 var(--ob-space-md);
-  border-radius: var(--ob-radius-full);
-  color: var(--ob-color-fg-default);
-  font-size: var(--ob-type-label-sm-font-size);
-  font-weight: var(--ob-type-label-sm-font-weight);
-  line-height: var(--ob-type-label-sm-line-height);
+  height: 44px;
+  padding: 0 var(--ob-space-2xs);
+  font-size: var(--ob-type-label-lg-font-size);
+  line-height: var(--ob-type-label-lg-line-height);
+  font-weight: var(--ob-font-weight-bold);
+  color: var(--ob-color-fg-tertiary);
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color var(--ob-motion-duration-fast) var(--ob-motion-easing-standard);
 }
 
-.navIcon {
-  display: inline-flex;
-  font-size: var(--ob-size-icon-sm);
+.navItem[aria-current="page"] {
+  color: var(--ob-color-fg-default);
+  box-shadow: inset 0 -2px 0 var(--ob-color-fg-default);
 }
 
 @media (hover: hover) {
   .navItem:hover {
-    background: var(--ob-color-state-hover);
+    color: var(--ob-color-fg-default);
   }
-}
-
-.navItem:active {
-  background: var(--ob-color-state-pressed);
-}
-
-.navItem[aria-current="page"] {
-  background: var(--ob-color-bg-accent-subtle);
-  color: var(--ob-color-fg-accent);
 }
 
 .navItem:focus-visible {
   outline: var(--ob-focus-ring-width) solid var(--ob-color-border-focus);
+  outline-offset: calc(var(--ob-focus-ring-width) * -1);
+}
+
+.navNarrow {
+  padding: 0 var(--ob-layout-margin-mobile);
+}
+
+.navWide,
+.searchPill,
+.meLink {
+  display: none;
+}
+
+.searchPill {
+  align-items: center;
+  gap: var(--ob-space-sm);
+  width: 280px;
+  height: var(--ob-size-control-md);
+  padding: 0 var(--ob-space-md);
+  border-radius: var(--ob-radius-full);
+  background: var(--ob-color-bg-subtle);
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-body-sm-font-size);
+  text-decoration: none;
+  margin-right: var(--ob-space-sm);
+}
+
+.searchPill:focus-visible {
+  outline: var(--ob-focus-ring-width) solid var(--ob-color-border-focus);
   outline-offset: var(--ob-focus-ring-offset);
 }
 
-/* 좁은 휴대폰(바로가기 4개 + 로고 글자가 한 줄에 안 들어감): 로고는 그림만, 바로가기 칸 여백을 줄인다.
-   어느 화면에서나 같은 너비에서는 머리글 모양이 같다 */
-@media (max-width: 419px) {
-  .logoText {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+/* 넓은 화면: 메뉴가 로고 옆 한 줄로, 검색은 입력칸 모양 */
+@media (min-width: 960px) {
+  .headerInner {
+    height: 64px;
+    padding: 0 var(--ob-layout-margin-desktop);
   }
 
-  .navItem {
-    padding: 0 var(--ob-space-sm);
+  .navWide {
+    display: block;
   }
+
+  .navWide .navItem {
+    height: 64px;
+  }
+
+  .navNarrow,
+  .searchIcon {
+    display: none;
+  }
+
+  .searchPill {
+    display: flex;
+  }
+
+  .meLink {
+    display: inline-flex;
+    margin-right: var(--ob-space-xs);
+  }
+}
+
+.main,
+.mainWide {
+  flex: 1;
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--ob-space-lg) var(--ob-layout-margin-mobile) var(--ob-space-3xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-xl);
+}
+
+.main {
+  max-width: calc(var(--ob-layout-container-narrow) + var(--ob-layout-margin-mobile) * 2);
+}
+
+.mainWide {
+  max-width: var(--ob-layout-container-default);
+}
+
+@media (min-width: 960px) {
+  .mainWide {
+    padding: var(--ob-space-xl) var(--ob-layout-margin-desktop) var(--ob-space-3xl);
+  }
+}
+
+.footer {
+  background: var(--ob-color-bg-subtle);
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-caption-font-size);
+  line-height: var(--ob-type-caption-line-height);
+}
+
+.footerInner {
+  max-width: var(--ob-layout-container-default);
+  margin: 0 auto;
+  padding: var(--ob-space-xl) var(--ob-layout-margin-mobile) var(--ob-space-2xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+}
+
+@media (min-width: 960px) {
+  .footerInner {
+    padding: var(--ob-space-xl) var(--ob-layout-margin-desktop) var(--ob-space-2xl);
+  }
+}
+
+.footerInner p {
+  margin: 0;
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ob-space-md);
 }

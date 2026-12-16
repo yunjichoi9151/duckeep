@@ -1,42 +1,79 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { TextButton } from "@otbon/react";
+import { IconButton, TextButton } from "@otbon/react";
+import { BookmarkIcon, SearchIcon } from "@/components/icons";
 import { SiteNav } from "@/components/site-nav";
+import { UploadMenu } from "@/components/upload-menu";
+import { getSeriesList } from "@/lib/content";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
 import styles from "./page-shell.module.css";
 
-// 방문자 화면의 공통 틀: 머리글(로고·검색·지도), 본문, 바닥글(문의하기·약관·개인정보·내 정보)
-// 제휴 안내는 제휴 링크가 있는 게시물에만 붙인다(PostView)
-export function PageShell({ children }: { children: ReactNode }) {
+// 방문자 화면의 공통 틀.
+// 머리글: 로고 · 메뉴(홈·일정·굿즈 자랑·추천·지도) · 검색 · 찜 · 내 정보 · 올리기. 좁은 화면은 메뉴가 둘째 줄로 내려간다.
+// 머리글·바닥글은 어느 화면에서나 같은 폭·같은 자리라 화면을 옮겨도 움직이지 않는다. 본문 폭만 width로 고른다
+// (wide: 목록·홈처럼 여러 칸 / narrow: 글 읽기·입력 화면).
+export async function PageShell({ children, width = "narrow" }: { children: ReactNode; width?: "wide" | "narrow" }) {
+  const series = await getSeriesList();
+  const seriesSlugs = series.map((s) => s.slug);
+
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
-        <Link href="/" className={styles.logo} aria-label="Duckeep 홈">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.svg" alt="" className={styles.logoMark} />
-          <span className={styles.logoText}>Duckeep</span>
-        </Link>
-        <SiteNav />
+        <div className={styles.headerInner}>
+          <Link href="/" className={styles.logo} aria-label="Duckeep 홈">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.svg" alt="" className={styles.logoMark} />
+            <span className={styles.logoText}>Duckeep</span>
+          </Link>
+          <div className={styles.navWide}>
+            <SiteNav seriesSlugs={seriesSlugs} firstSeries={seriesSlugs[0] ?? "pick"} />
+          </div>
+          <div className={styles.actions}>
+            <Link href="/search" className={styles.searchPill}>
+              <SearchIcon />
+              캐릭터·작품 이름으로 찾기
+            </Link>
+            <span className={styles.searchIcon}>
+              <IconButton href="/search" icon={<SearchIcon />} accessibilityLabel="검색" variant="ghost" />
+            </span>
+            <IconButton href="/saved" icon={<BookmarkIcon />} accessibilityLabel="찜" variant="ghost" />
+            {MEMBERS_ENABLED ? (
+              <>
+                <span className={styles.meLink}>
+                  <TextButton href="/me" variant="neutral" size="sm">
+                    내 정보
+                  </TextButton>
+                </span>
+                <UploadMenu />
+              </>
+            ) : null}
+          </div>
+        </div>
+        <div className={styles.navNarrow}>
+          <SiteNav seriesSlugs={seriesSlugs} firstSeries={seriesSlugs[0] ?? "pick"} />
+        </div>
       </header>
-      <main className={styles.main}>{children}</main>
+      <main className={width === "wide" ? styles.mainWide : styles.main}>{children}</main>
       <footer className={styles.footer}>
-        <nav aria-label="사이트 정보" className={styles.footerLinks}>
-          <TextButton href="/contact" variant="neutral" size="sm">
-            문의하기
-          </TextButton>
-          <TextButton href="/terms" variant="neutral" size="sm">
-            이용약관
-          </TextButton>
-          <TextButton href="/privacy" variant="neutral" size="sm">
-            개인정보 처리방침
-          </TextButton>
-          {MEMBERS_ENABLED ? (
-            <TextButton href="/me" variant="neutral" size="sm">
-              내 정보
+        <div className={styles.footerInner}>
+          <nav aria-label="사이트 정보" className={styles.footerLinks}>
+            <TextButton href="/contact" variant="neutral" size="sm">
+              문의하기
             </TextButton>
-          ) : null}
-        </nav>
-        <p>© 2026 Duckeep</p>
+            <TextButton href="/terms" variant="neutral" size="sm">
+              이용약관
+            </TextButton>
+            <TextButton href="/privacy" variant="neutral" size="sm">
+              개인정보 처리방침
+            </TextButton>
+            {MEMBERS_ENABLED ? (
+              <TextButton href="/me" variant="neutral" size="sm">
+                내 정보
+              </TextButton>
+            ) : null}
+          </nav>
+          <p>덕질템·굿즈·장소·일정을 모아 보는 곳 · © 2026 Duckeep</p>
+        </div>
       </footer>
     </div>
   );

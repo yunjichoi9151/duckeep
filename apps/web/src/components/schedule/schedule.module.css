@@ -52,3 +52,32 @@
   background: var(--ob-color-bg-surface);
   border-radius: var(--ob-radius-card);
 }
+
+/* 상태 배지 묶음: [진행 중] 마감 D-28 */
+.badges {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ob-space-xs);
+  flex-wrap: wrap;
+}
+
+.deadline {
+  font-size: var(--ob-type-label-sm-font-size);
+  line-height: var(--ob-type-label-sm-line-height);
+  font-weight: var(--ob-font-weight-bold);
+  color: var(--ob-color-fg-secondary);
+  white-space: nowrap;
+}
+
+/* 사진 위: 흰 배지 모양으로 읽히게 */
+.deadlineOnImage {
+  composes: deadline;
+  padding: var(--ob-space-2xs) var(--ob-space-sm);
+  border-radius: var(--ob-radius-4);
+  background: var(--ob-color-bg-surface);
+  color: var(--ob-color-fg-default);
+}
+
+.deadlineClose {
+  color: var(--ob-color-fg-danger);
+}

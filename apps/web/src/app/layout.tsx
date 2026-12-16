@@ -20,8 +20,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  // 폰 브라우저 주소창 색. 바탕(연한 초록, 옷본 brand-50)과 맞춘다
-  themeColor: "#f0faf0",
+  // 폰 브라우저 주소창 색. 바탕(흰색)과 맞춘다
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

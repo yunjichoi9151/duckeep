@@ -1,46 +1,56 @@
 "use client";
 
-// 머리글 오른쪽 바로가기. 아이콘만 있으면 눌러 볼 마음이 잘 안 들어서, 흰 알약 안에 아이콘 + 이름을 함께 둔다.
-// 지금 보고 있는 화면은 초록으로 표시한다.
-// 주소(usePathname)는 요청 때만 알 수 있어서 <Suspense> 안에서 읽는다. 미리 만들어 두는 화면 틀에는
-// 같은 모양의 바로가기를 표시 없이 그려 두므로, 머리글 자리와 모양은 바뀌지 않는다.
+// 머리글 메뉴: 홈 · 일정 · 굿즈 자랑 · 추천 · 지도. 지금 보는 화면은 밑줄로 표시한다.
+// "추천"은 시리즈(덕질템·굿즈 소개·정보 소개·장소 추천) 목록과 게시물 화면을 함께 가리킨다.
+// 주소(usePathname)는 요청 때만 알 수 있어서 <Suspense> 안에서 읽는다. 미리 만들어 두는 틀에는 표시 없이 같은 모양을 그린다.
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarIcon, BookmarkIcon, MapPinIcon, SearchIcon } from "@/components/icons";
 import styles from "./page-shell.module.css";
 
-const ITEMS = [
-  { href: "/search", label: "검색", icon: <SearchIcon /> },
-  { href: "/schedule", label: "일정", icon: <CalendarIcon /> },
-  { href: "/map", label: "지도", icon: <MapPinIcon /> },
-  { href: "/saved", label: "찜", icon: <BookmarkIcon /> },
-];
+type Props = { seriesSlugs: string[]; firstSeries: string };
 
-function NavLinks({ pathname }: { pathname: string | null }) {
+function isCurrent(href: string, pathname: string, seriesSlugs: string[]): boolean {
+  if (href === "/") return pathname === "/";
+  if (href === "@series") {
+    const first = pathname.split("/")[1] ?? "";
+    return seriesSlugs.includes(first);
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function NavLinks({ pathname, seriesSlugs, firstSeries }: Props & { pathname: string | null }) {
+  const items = [
+    { href: "/", key: "/", label: "홈" },
+    { href: "/schedule", key: "/schedule", label: "일정" },
+    { href: "/brag", key: "/brag", label: "굿즈 자랑" },
+    { href: `/${firstSeries}`, key: "@series", label: "추천" },
+    { href: "/map", key: "/map", label: "지도" },
+  ];
   return (
-    <nav aria-label="바로가기" className={styles.nav}>
-      {ITEMS.map((item) => {
-        const current = pathname === item.href || (pathname?.startsWith(`${item.href}/`) ?? false);
-        return (
-          <Link key={item.href} href={item.href} className={styles.navItem} aria-current={current ? "page" : undefined}>
-            <span className={styles.navIcon}>{item.icon}</span>
-            {item.label}
-          </Link>
-        );
-      })}
+    <nav aria-label="주요 메뉴" className={styles.nav}>
+      {items.map((item) => (
+        <Link
+          key={item.key}
+          href={item.href}
+          className={styles.navItem}
+          aria-current={pathname && isCurrent(item.key, pathname, seriesSlugs) ? "page" : undefined}
+        >
+          {item.label}
+        </Link>
+      ))}
     </nav>
   );
 }
 
-function CurrentNavLinks() {
-  return <NavLinks pathname={usePathname()} />;
+function CurrentNavLinks(props: Props) {
+  return <NavLinks {...props} pathname={usePathname()} />;
 }
 
-export function SiteNav() {
+export function SiteNav(props: Props) {
   return (
-    <Suspense fallback={<NavLinks pathname={null} />}>
-      <CurrentNavLinks />
+    <Suspense fallback={<NavLinks {...props} pathname={null} />}>
+      <CurrentNavLinks {...props} />
     </Suspense>
   );
 }
