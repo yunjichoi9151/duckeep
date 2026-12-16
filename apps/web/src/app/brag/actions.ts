@@ -9,7 +9,7 @@ import { getViewer } from "@/lib/member";
 import { CONTENT_TAG } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 
-export async function createBrag(input: { photoPaths: string[]; body: string; tags: string[]; linkUrl?: string }) {
+export async function createBrag(input: { photoPaths: string[]; body: string; tags: string[]; linkUrl?: string; nameKo?: string; nameJa?: string }) {
   const viewer = await getViewer();
   if (!viewer?.profile) return { ok: false, message: "회원만 올릴 수 있어요" };
   if (viewer.profile.banned) return { ok: false, message: "이용이 정지된 계정이에요" };
@@ -32,10 +32,16 @@ export async function createBrag(input: { photoPaths: string[]; body: string; ta
     if (isCoupangPartnersUrl(linkUrl)) return { ok: false, message: "제휴(파트너스) 링크는 넣을 수 없어요. 일반 상품 주소를 넣어 주세요" };
   }
 
+  // 굿즈 이름(찾아보기 버튼용). 한국어는 번개장터, 일본어는 메루카리 검색에 쓴다
+  const nameKo = (input.nameKo ?? "").trim().replace(/\s+/g, " ") || null;
+  const nameJa = (input.nameJa ?? "").trim().replace(/\s+/g, " ") || null;
+  if (nameKo && nameKo.length > 60) return { ok: false, message: "굿즈 이름은 60자까지 쓸 수 있어요" };
+  if (nameJa && nameJa.length > 80) return { ok: false, message: "일본어 이름은 80자까지 쓸 수 있어요" };
+
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("brags")
-    .insert({ author_id: viewer.id, photo_paths: photos, body, link_url: linkUrl })
+    .insert({ author_id: viewer.id, photo_paths: photos, body, link_url: linkUrl, name_ko: nameKo, name_ja: nameJa })
     .select("id")
     .single();
   if (error?.message.includes("하루에")) return { ok: false, message: error.message };

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Avatar, Carousel, Skeleton, Tag, TagGroup, TextButton } from "@otbon/react";
-import { ChevronRightIcon, ExternalIcon } from "@/components/icons";
+import { bunjangSearchUrl, mercaringSearchUrl } from "@duckeep/shared";
+import { ChevronRightIcon, ExternalIcon, SearchIcon } from "@/components/icons";
 import { BragCardGrid } from "@/components/brag/brag-card";
 import { PageShell } from "@/components/page-shell";
 import { BragOwnerActions } from "@/components/brag/brag-owner-actions";
@@ -101,6 +102,33 @@ async function BragDetailView({ params }: { params: Promise<Params> }) {
               </span>
               <ChevronRightIcon />
             </a>
+          ) : null}
+          {b.nameKo || b.nameJa ? (
+            <section className={styles.find} aria-labelledby="brag-find">
+              <h2 id="brag-find" className={styles.findTitle}>
+                이 굿즈 찾아보기
+                <span className={styles.findName}>{b.nameKo ?? b.nameJa}</span>
+              </h2>
+              {b.nameKo ? (
+                <a href={bunjangSearchUrl(b.nameKo)} target="_blank" rel="noopener noreferrer nofollow" className={styles.linkRow}>
+                  <SearchIcon />
+                  <span className={styles.linkText}>
+                    번개장터에서 찾기 <span className={styles.linkHost}>· 국내 중고</span>
+                  </span>
+                  <ChevronRightIcon />
+                </a>
+              ) : null}
+              {b.nameJa ? (
+                <a href={mercaringSearchUrl(b.nameJa)} target="_blank" rel="noopener noreferrer nofollow" className={styles.linkRow}>
+                  <SearchIcon />
+                  <span className={styles.linkText}>
+                    메루카링에서 찾기 <span className={styles.linkHost}>· 메루카리 직구, 낮은 가격순·새 상품</span>
+                  </span>
+                  <ChevronRightIcon />
+                </a>
+              ) : null}
+              <p className={styles.findNote}>글쓴이가 적은 이름으로 검색한 결과예요. 같은 굿즈인지 사진을 꼭 확인해 주세요.</p>
+            </section>
           ) : null}
           <div className={styles.report}>
             <ReportButton kind="brag" id={b.id} path={b.href} />

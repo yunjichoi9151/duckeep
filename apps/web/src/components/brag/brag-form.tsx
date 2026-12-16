@@ -16,6 +16,8 @@ export function BragForm({ fandomTags }: { fandomTags: { name: string; work: str
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [body, setBody] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
+  const [nameKo, setNameKo] = useState("");
+  const [nameJa, setNameJa] = useState("");
   const [tags, setTags] = useState<Set<string>>(new Set());
   const [pending, setPending] = useState(false);
 
@@ -60,7 +62,7 @@ export function BragForm({ fandomTags }: { fandomTags: { name: string; work: str
     }
     setPending(true);
     try {
-      const res = await createBrag({ photoPaths: ready, body, tags: [...tags], linkUrl });
+      const res = await createBrag({ photoPaths: ready, body, tags: [...tags], linkUrl, nameKo, nameJa });
       if (res && !res.ok) toast.show({ message: res.message, icon: "error" });
     } catch (e) {
       if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) toast.show({ message: "올리지 못했어요", icon: "error" });
@@ -84,6 +86,24 @@ export function BragForm({ fandomTags }: { fandomTags: { name: string; work: str
         description="4장까지. 올릴 때 사진을 줄이고 위치 정보는 지워요. 내가 찍은 사진만 올려 주세요"
       />
       <TextArea label="자랑 한마디 (선택)" value={body} onChange={setBody} maxLength={500} placeholder="드디어 구한 우사기 마스코트! 장식장 한 칸 다 차지했어요" />
+      <div className={formStyles.box}>
+        <TextField
+          label="굿즈 이름 (선택)"
+          value={nameKo}
+          onChange={setNameKo}
+          maxLength={60}
+          placeholder="강해진 우사기 마스코트"
+          description="적으면 '번개장터에서 찾기' 버튼이 생겨요"
+        />
+        <TextField
+          label="일본어 이름 (선택)"
+          value={nameJa}
+          onChange={setNameJa}
+          maxLength={80}
+          placeholder="強くなった うさぎ マスコット"
+          description="메루카리에 올라오는 이름이에요. 적으면 '메루카링에서 찾기' 버튼이 생겨요"
+        />
+      </div>
       <TextField
         label="구매처 링크 (선택)"
         type="url"

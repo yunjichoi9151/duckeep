@@ -78,6 +78,8 @@ export type Database = {
           id: number
           link_url: string | null
           moderated_at: string | null
+          name_ja: string | null
+          name_ko: string | null
           photo_paths: string[]
           status: Database["public"]["Enums"]["post_status"]
           updated_at: string
@@ -90,6 +92,8 @@ export type Database = {
           id?: never
           link_url?: string | null
           moderated_at?: string | null
+          name_ja?: string | null
+          name_ko?: string | null
           photo_paths: string[]
           status?: Database["public"]["Enums"]["post_status"]
           updated_at?: string
@@ -101,6 +105,8 @@ export type Database = {
           id?: never
           link_url?: string | null
           moderated_at?: string | null
+          name_ja?: string | null
+          name_ko?: string | null
           photo_paths?: string[]
           status?: Database["public"]["Enums"]["post_status"]
           updated_at?: string

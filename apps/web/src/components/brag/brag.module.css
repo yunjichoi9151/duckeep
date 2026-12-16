@@ -87,6 +87,40 @@
   color: var(--ob-color-fg-tertiary);
 }
 
+/* 이 굿즈 찾아보기: 번개장터·메루카링 검색 */
+.find {
+  display: flex;
+  flex-direction: column;
+}
+
+.find .linkRow + .linkRow {
+  border-top: none;
+}
+
+.findTitle {
+  margin: 0 0 var(--ob-space-xs);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ob-space-xs);
+  font-size: var(--ob-type-title-sm-font-size);
+  font-weight: var(--ob-type-title-sm-font-weight);
+  line-height: var(--ob-type-title-sm-line-height);
+}
+
+.findName {
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-body-sm-font-size);
+  font-weight: 400;
+}
+
+.findNote {
+  margin: var(--ob-space-xs) 0 0;
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-caption-font-size);
+  line-height: var(--ob-type-caption-line-height);
+}
+
 .report {
   display: flex;
 }
