@@ -15,7 +15,6 @@ import { browserClient, useMember } from "@/components/member/use-member";
 import { IN_APP_LABEL, openExternalUrl, readBrowserEnv, type BrowserEnv } from "@/lib/browser-env";
 import { PUSH_PUBLIC_KEY, type PushDevice } from "@/lib/push-config";
 import { favoriteTags, savedSchedules } from "@/lib/saved";
-import { HomeLoginResume } from "@/app/login/home/resume";
 import styles from "./page.module.css";
 
 const noSubscribe = () => () => {};
@@ -211,12 +210,16 @@ function UnsupportedGuide({ env }: { env: BrowserEnv }) {
 function LoginFirst({ standalone }: { standalone: boolean }) {
   return (
     <section className={styles.card}>
-      <HomeLoginResume />
       <h2 className={styles.cardTitle}>로그인하면 알림을 켤 수 있어요</h2>
       <p className={styles.text}>
         즐겨찾기한 최애와 저장한 일정을 기준으로 알려 드려서, 계정이 필요해요.
-        {standalone ? " 홈 화면에 추가한 덕킵은 Safari와 로그인이 따로라, 여기서 한 번 더 로그인해 주세요." : ""}
       </p>
+      {standalone ? (
+        <p className={styles.caption}>
+          여기서 로그인이 잘 안 되면: 홈 화면의 덕킵 아이콘을 지우고, Safari에서 로그인한 뒤 다시 홈 화면에 추가해 주세요. 로그인한 채로 추가하면 홈
+          화면 덕킵도 로그인된 상태로 시작해요(iOS 17.2 이상).
+        </p>
+      ) : null}
       <Button href={loginHref} isFullWidth>
         로그인하기
       </Button>

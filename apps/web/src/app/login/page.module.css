@@ -103,16 +103,3 @@
   font-size: var(--ob-type-body-sm-font-size);
   line-height: var(--ob-type-body-sm-line-height);
 }
-
-/* 홈 화면 덕킵 로그인 번호(Safari 화면) */
-.code {
-  margin: 0;
-  padding: var(--ob-space-lg);
-  border-radius: var(--ob-radius-card);
-  background: var(--ob-color-bg-subtle);
-  text-align: center;
-  font-size: 32px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  font-variant-numeric: tabular-nums;
-}

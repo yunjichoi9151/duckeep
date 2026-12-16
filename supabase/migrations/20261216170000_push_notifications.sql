@@ -50,9 +50,6 @@ alter table public.push_log enable row level security;
 revoke all on public.push_log from anon, authenticated;
 select cron.schedule('delete-old-push-log', '23 3 * * *', $$delete from public.push_log where sent_at < now() - interval '7 days'$$);
 
--- 홈 화면 앱 로그인 번호는 직접 옮겨 적어야 해서 5분까지 둔다(app_login_codes 기본은 2분)
-comment on table public.app_login_codes is '앱·홈 화면 앱 로그인 일회용 코드. 해시만 저장하고 한 번 쓰면 지운다';
-
 -- 정해진 때에 웹 서버를 부른다. 비밀값은 Vault의 push_cron_secret(웹 서버 PUSH_CRON_SECRET과 같은 값)
 create extension if not exists pg_net with schema extensions;
 
