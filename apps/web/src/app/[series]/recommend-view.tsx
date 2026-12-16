@@ -14,7 +14,7 @@ export function RecommendView({ current, name, posts, series }: Props) {
     <>
       <div className={styles.head}>
         <h1 className={styles.title}>추천</h1>
-        <p className={styles.caption}>덕킵이 직접 써 보고, 가 보고 고른 것들이에요</p>
+        <p className={styles.caption}>덕질에 도움이 될 만한 덕질템·굿즈·장소를 모아 소개해요</p>
       </div>
       {series.length > 1 ? (
         <TagGroup label="추천 종류" selectionMode="single" disallowEmptySelection selectedKeys={[current]}>
@@ -32,7 +32,7 @@ export function RecommendView({ current, name, posts, series }: Props) {
       <div className={styles.suggest}>
         <div>
           <b>소개해 줬으면 하는 게 있나요?</b>
-          <p>써 보고 좋았던 덕질템이나 가 볼 만한 곳을 알려 주시면 확인 후 소개해요</p>
+          <p>소개됐으면 하는 덕질템이나 장소를 알려 주시면 확인 후 소개해요</p>
         </div>
         <Button href="/contact" variant="secondary" size="sm">
           알려 주기
