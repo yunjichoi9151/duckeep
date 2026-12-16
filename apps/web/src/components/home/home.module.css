@@ -381,3 +381,15 @@
   font-size: var(--ob-type-body-sm-font-size);
   text-align: center;
 }
+
+.chipCount {
+  margin-left: 2px;
+  color: var(--ob-color-fg-tertiary);
+  font-size: 12px;
+  font-weight: var(--ob-type-label-md-font-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.chipOn .chipCount {
+  color: color-mix(in srgb, var(--ob-color-fg-on-accent) 80%, transparent);
+}
