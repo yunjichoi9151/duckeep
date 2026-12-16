@@ -2,7 +2,8 @@
 
 // 홈 위쪽: 작품 칩 + "이번 주 덕질 일정". 칩은 페이지를 바꾸지 않고 바로 아래 일정만 거른다.
 // 기본은 [전체](여러 작품이 섞여 보인다). 작품을 고르면 제목 옆에 "그 작품 모아보기 ›"가 나와 작품 화면으로 간다.
-// 칩 순서: 내 관심 작품(★) → 지금 열린 일정이 많은 작품 → 나머지. 끝의 "+ 고르기"로 관심 작품을 정한다.
+// 칩 순서: [전체] → 내 관심 작품(★) → 지금 열린 일정이 많은 순. 일정이 0개인 작품도 모두 보여
+// 어떤 작품들을 다루는지 한눈에 보이게 한다(숫자는 1개 이상일 때만). 끝의 "+ 고르기"로 관심 작품을 정한다.
 import { useState } from "react";
 import { scheduleStatus } from "@duckeep/shared";
 import type { ScheduleCard } from "@/lib/content";
@@ -27,8 +28,7 @@ export function HomeSchedules({ schedules, fandomTags }: { schedules: ScheduleCa
   const ordered = [...works].sort(
     (a, b) => Number(favorites.has(b)) - Number(favorites.has(a)) || count(b) - count(a) || a.localeCompare(b, "ko"),
   );
-  // 관심 작품이 아니면서 지금 일정도 없는 작품은 칩에서 뺀다(눌러도 빈 화면이라)
-  const chips = ordered.filter((w) => favorites.has(w) || count(w) > 0).slice(0, 30);
+  const chips = ordered;
   const selected = work !== ALL && chips.includes(work) ? work : ALL;
   const shown = selected === ALL ? schedules : schedules.filter((s) => inWork(s, selected));
 
@@ -39,12 +39,12 @@ export function HomeSchedules({ schedules, fandomTags }: { schedules: ScheduleCa
         type="button"
         className={`${styles.chip} ${selected === id ? styles.chipOn : ""}`}
         aria-pressed={selected === id}
-        aria-label={`${label} 일정 ${n}개`}
+        aria-label={n > 0 ? `${label} 일정 ${n}개` : `${label} 일정 없음`}
         onClick={() => setWork(id)}
       >
         {star ? <StarIcon filled /> : null}
         {label}
-        <span className={styles.chipCount}>{n}</span>
+        {n > 0 ? <span className={styles.chipCount}>{n}</span> : null}
       </button>
     </li>
   );
