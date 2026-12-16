@@ -183,7 +183,7 @@ export const FlagIcon = () => (
   </Svg>
 );
 
-/** 찜(북마크). filled면 속을 채운다 */
+/** 저장(북마크). filled면 속을 채운다 */
 export const BookmarkIcon = ({ filled = false }: { filled?: boolean }) => (
   <svg
     viewBox="0 0 24 24"

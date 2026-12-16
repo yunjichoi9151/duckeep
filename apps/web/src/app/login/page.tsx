@@ -7,6 +7,7 @@ import { PageShell } from "@/components/page-shell";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
 import { LoginButtons } from "./login-buttons";
 import styles from "./page.module.css";
+import { PUSH_ENABLED } from "@/lib/push-config";
 
 export const metadata: Metadata = { title: "로그인", robots: { index: false, follow: false } };
 
@@ -15,7 +16,7 @@ const ERRORS: Record<string, string> = {
   banned: "이용이 정지된 계정이에요. 문의하기로 알려 주세요.",
 };
 
-// 회원 로그인. 로그인 없이도 찜·일정 저장은 이 기기에서 쓸 수 있고, 로그인하면 다른 기기에서도 이어져요.
+// 회원 로그인. 로그인 없이도 저장은 이 기기에서 쓸 수 있고, 로그인하면 다른 기기에서도 이어지고 알림을 받아요.
 export default function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
   return (
     <PageShell>
@@ -28,7 +29,7 @@ export default function LoginPage({ searchParams }: { searchParams: Promise<{ ne
         ) : (
           <EmptyState
             title="회원 기능은 준비 중이에요"
-            description="지금은 로그인 없이 찜·일정 저장을 이 기기에서 쓸 수 있어요."
+            description="지금은 로그인 없이 게시물·일정 저장을 이 기기에서 쓸 수 있어요."
           />
         )}
       </div>
@@ -41,8 +42,9 @@ async function LoginBody({ searchParams }: { searchParams: Promise<{ next?: stri
   return (
     <>
       <ul className={styles.points}>
-        <li>찜한 덕질템·저장한 일정이 다른 기기에서도 이어져요</li>
-        <li>내가 아는 일정을 올리고, 좋아요로 다른 덕후에게 알려요</li>
+        {PUSH_ENABLED ? <li>저장한 일정·최애 일정을 알림으로 받아요(아침 브리핑, 시작 10분 전)</li> : null}
+        <li>저장한 덕질템·일정이 다른 기기에서도 이어져요</li>
+        <li>내가 아는 일정과 굿즈 자랑을 올려 다른 덕후와 나눠요</li>
         <li>사이트에는 직접 정한 활동명만 보여요</li>
       </ul>
       {error && ERRORS[error] ? (

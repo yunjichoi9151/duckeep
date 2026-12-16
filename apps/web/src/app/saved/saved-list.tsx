@@ -1,13 +1,16 @@
 "use client";
 
-// 찜(이 기기에 저장): 게시물·일정·즐겨찾기한 최애. 로그인한 회원은 계정과도 맞춘다.
+// 저장 목록(이 기기): 게시물·일정·등록한 최애. 로그인한 회원은 계정과도 맞춘다.
 import { Button, EmptyState, List, ListItem, TabPanel, Tabs, TextButton } from "@otbon/react";
 import { formatPeriod } from "@duckeep/shared";
 import { PostList } from "@/components/post-list";
 import { favoriteTags, removeSaved, savedSchedules, useSavedPosts } from "@/lib/saved";
+import { useMember } from "@/components/member/use-member";
+import { MEMBERS_ENABLED } from "@/lib/login-config";
 import styles from "./page.module.css";
 
 export function SavedList() {
+  const { ready, userId } = useMember();
   const posts = useSavedPosts();
   const schedules = savedSchedules.useList();
   const favorites = favoriteTags.useList();
@@ -21,12 +24,12 @@ export function SavedList() {
           { id: "favorites", label: "최애", count: favorites.length },
         ]}
         defaultSelectedId="posts"
-        accessibilityLabel="찜한 것"
+        accessibilityLabel="저장한 것"
       >
         <TabPanel id="posts">
           {posts.length ? (
             <PostList
-              label="찜한 게시물"
+              label="저장한 게시물"
               posts={posts.map((p) => ({
                 id: p.id,
                 href: p.href,
@@ -41,7 +44,7 @@ export function SavedList() {
               }))}
             />
           ) : (
-            <Empty title="아직 찜한 게시물이 없어요" description="게시물 화면의 ‘찜’을 누르면 여기에 모여요." href="/" action="게시물 보러 가기" />
+            <Empty title="아직 저장한 게시물이 없어요" description="게시물 화면의 ‘저장’을 누르면 여기에 모여요." href="/" action="게시물 보러 가기" />
           )}
         </TabPanel>
         <TabPanel id="schedules">
@@ -59,7 +62,7 @@ export function SavedList() {
         </TabPanel>
         <TabPanel id="favorites">
           {favorites.length ? (
-            <List aria-label="즐겨찾기한 최애">
+            <List aria-label="등록한 최애">
               {favorites.map((f) => (
                 <ListItem
                   key={f.id}
@@ -71,8 +74,8 @@ export function SavedList() {
             </List>
           ) : (
             <Empty
-              title="아직 즐겨찾기한 최애가 없어요"
-              description="최애 페이지(태그)에서 ‘최애로 즐겨찾기’를 누르면 홈의 이번 주 일정에서 먼저 보여 줘요."
+              title="아직 등록한 최애가 없어요"
+              description="작품·캐릭터 화면에서 ‘최애 등록’을 누르면 그 일정을 먼저 보여 주고 알림으로도 알려 드려요."
               href="/schedule"
               action="일정 보러 가기"
             />
@@ -80,13 +83,25 @@ export function SavedList() {
         </TabPanel>
       </Tabs>
       <p className={styles.note}>
-        찜은 이 기기에만 저장돼요. 브라우저 기록을 지우면 함께 지워져요.{" "}
+        {MEMBERS_ENABLED && ready && userId ? (
+          "계정에 함께 저장돼서 로그인한 다른 기기에서도 보여요. "
+        ) : MEMBERS_ENABLED && ready ? (
+          <>
+            지금은 이 기기에만 저장돼요.{" "}
+            <TextButton href="/login?next=%2Fsaved" isInline>
+              로그인
+            </TextButton>
+            하면 다른 기기에서도 이어 보고, 저장한 일정을 알림으로 받아요.{" "}
+          </>
+        ) : (
+          "이 기기에만 저장돼요. 브라우저 기록을 지우면 함께 지워져요. "
+        )}
         {posts.length || schedules.length || favorites.length ? (
           <TextButton
             variant="neutral"
             isInline
             onPress={() => {
-              if (!window.confirm("찜한 게시물·일정·최애를 모두 지울까요?")) return;
+              if (!window.confirm("저장한 게시물·일정·최애를 모두 지울까요?")) return;
               posts.forEach((p) => removeSaved(p.id));
               savedSchedules.replaceAll([]);
               favoriteTags.replaceAll([]);

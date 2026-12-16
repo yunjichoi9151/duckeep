@@ -121,7 +121,7 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
       </TagGroup>
       <TagGroup label="최애" selectionMode="multiple" selectedKeys={onlyFavorites ? ["fav"] : []} onSelectionChange={(keys) => setOnlyFavorites(keys.has("fav"))}>
         <Tag id="fav" isDisabled={!favorites.size}>
-          {favorites.size ? "내 최애만" : "내 최애만 (최애 페이지에서 ☆로 즐겨찾기)"}
+          {favorites.size ? "내 최애만" : "내 최애만 (작품·캐릭터 화면에서 최애 등록)"}
         </Tag>
       </TagGroup>
     </>

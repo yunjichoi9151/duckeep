@@ -136,10 +136,10 @@ export default async function MePage() {
           <h2 id="me-account" className={styles.sectionTitle}>
             계정
           </h2>
-          <p className={styles.help}>찜한 게시물·저장한 일정·최애는 로그인한 기기 어디서나 같게 보여요.</p>
+          <p className={styles.help}>저장한 게시물·일정과 등록한 최애는 로그인한 기기 어디서나 같게 보여요.</p>
           <div className={styles.row}>
             <TextButton href="/saved" size="sm">
-              찜 보기
+              저장 보기
             </TextButton>
             <form action={signOut}>
               <Button type="submit" variant="secondary" size="sm">

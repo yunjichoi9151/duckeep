@@ -37,7 +37,7 @@ export async function PageShell({ children, width = "narrow" }: { children: Reac
             <span className={styles.searchIcon}>
               <IconButton href="/search" icon={<SearchIcon />} accessibilityLabel="검색" variant="ghost" />
             </span>
-            <IconButton href="/saved" icon={<BookmarkIcon />} accessibilityLabel="찜" variant="ghost" />
+            <IconButton href="/saved" icon={<BookmarkIcon />} accessibilityLabel="저장" variant="ghost" />
             {MEMBERS_ENABLED ? (
               <>
                 <IconButton href="/me" icon={<PersonIcon />} accessibilityLabel="내 정보" variant="ghost" />

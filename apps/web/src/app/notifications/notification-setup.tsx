@@ -211,9 +211,12 @@ function LoginFirst({ standalone }: { standalone: boolean }) {
   return (
     <section className={styles.card}>
       <h2 className={styles.cardTitle}>로그인하면 알림을 켤 수 있어요</h2>
-      <p className={styles.text}>
-        즐겨찾기한 최애와 저장한 일정을 기준으로 알려 드려서, 계정이 필요해요.
-      </p>
+      <ul className={styles.text}>
+        <li>매일 아침 9시: 오늘 열리는 최애·저장 일정 브리핑</li>
+        <li>티켓팅·선착순처럼 시작 시각이 있는 일정은 10분 전에</li>
+        <li>오래 열리는 팝업·전시는 여는 날과 마지막 날에</li>
+      </ul>
+      <p className={styles.caption}>등록한 최애와 저장한 일정을 기준으로 알려 드려서, 계정이 필요해요.</p>
       {standalone ? (
         <p className={styles.caption}>
           여기서 로그인이 잘 안 되면: 홈 화면의 덕킵 아이콘을 지우고, Safari에서 로그인한 뒤 다시 홈 화면에 추가해 주세요. 로그인한 채로 추가하면 홈
@@ -405,7 +408,7 @@ function PushPanel({ env }: { env: BrowserEnv }) {
         <Banner
           tone="info"
           title="아직 알려 드릴 최애가 없어요"
-          description="작품·캐릭터 태그 화면에서 '최애로 즐겨찾기'를 누르거나 일정을 저장하면, 그 일정을 알려 드려요."
+          description="작품·캐릭터 태그 화면에서 '최애 등록'을 누르거나 일정을 저장하면, 그 일정을 알려 드려요."
         />
       ) : (
         <p className={styles.caption}>

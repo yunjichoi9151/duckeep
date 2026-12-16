@@ -17,10 +17,10 @@ export function SaveButton({ post }: { post: Omit<SavedPost, "savedAt"> }) {
       onPress={() => {
         const now = toggleSaved(post);
         if (now) track({ kind: "save", postId: post.id });
-        toast.show({ message: now ? "찜했어요. 위쪽 찜에서 다시 볼 수 있어요" : "찜을 풀었어요", icon: "success" });
+        toast.show({ message: now ? "저장했어요. 위쪽 저장에서 다시 볼 수 있어요" : "저장을 풀었어요", icon: "success" });
       }}
     >
-      {saved ? "찜함" : "찜"}
+      {saved ? "저장함" : "저장"}
     </Button>
   );
 }

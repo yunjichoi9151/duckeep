@@ -130,3 +130,11 @@
   flex-wrap: wrap;
   gap: var(--ob-space-md);
 }
+
+/* 로그인 전 안내: 받는 알림 목록 */
+ul.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 1.2em;
+}

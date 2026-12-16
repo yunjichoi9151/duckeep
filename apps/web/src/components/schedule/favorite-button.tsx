@@ -17,10 +17,10 @@ export function FavoriteButton({ name, kind }: { name: string; kind: "work" | "c
       onPress={() => {
         const now = favoriteTags.toggle({ id: name, kind });
         if (now) track({ kind: "favorite", tag: name });
-        toast.show({ message: now ? `#${name}을(를) 최애로 즐겨찾기했어요. 홈에서 이 일정을 먼저 보여 줘요` : "즐겨찾기를 풀었어요", icon: "success" });
+        toast.show({ message: now ? `#${name}을(를) 최애로 등록했어요. 이 최애 일정을 먼저 보여 드려요` : "최애 등록을 풀었어요", icon: "success" });
       }}
     >
-      {on ? "최애 즐겨찾기함" : "최애로 즐겨찾기"}
+      {on ? "최애 등록함" : "최애 등록"}
     </Button>
   );
 }

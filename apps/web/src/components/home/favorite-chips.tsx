@@ -1,6 +1,6 @@
 "use client";
 
-// 홈 맨 위 최애 칩. 즐겨찾기한 최애(이 기기 저장)가 있으면 그 칩을, 없으면 많이 찾는 이름을 보여 준다.
+// 홈 맨 위 최애 칩. 등록한 최애(이 기기 저장)가 있으면 그 칩을, 없으면 많이 찾는 이름을 보여 준다.
 // 칩을 누르면 그 최애의 일정·게시물·자랑이 모인 화면(/tag/이름)으로 간다.
 import { Tag, TagGroup } from "@otbon/react";
 import { favoriteTags } from "@/lib/saved";

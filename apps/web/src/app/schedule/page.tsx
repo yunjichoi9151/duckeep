@@ -11,7 +11,7 @@ import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "덕질 일정",
-  description: "생일카페·팝업·콜라보카페 같은 행사와 발매·예약 판매 일정을 한곳에서 봐요. 최애를 즐겨찾기하면 그 일정부터 보여 줘요.",
+  description: "생일카페·팝업·콜라보카페 같은 행사와 발매·예약 판매 일정을 한곳에서 봐요. 최애를 등록하면 그 일정부터 보여 줘요.",
   alternates: { canonical: "/schedule" },
 };
 
