@@ -20,6 +20,7 @@ import { CardGallery } from "@/components/post/card-gallery";
 import { FactList, FactRow, PerkBox } from "@/components/schedule/schedule-facts";
 import { CalendarIcon, InfoIcon, LinkIcon, MapPinIcon } from "@/components/icons";
 import { describeLink } from "@/lib/link-label";
+import { RelatedSchedules } from "@/components/schedule/related-schedules";
 import styles from "../page.module.css";
 
 type Params = { id: string };
@@ -54,7 +55,7 @@ export default function ScheduleDetailPage({ params }: { params: Promise<Params>
 }
 
 async function ScheduleDetail({ params }: { params: Promise<Params> }) {
-  const s = await getSchedule(Number((await params).id));
+  const [s, all] = await Promise.all([getSchedule(Number((await params).id)), getSchedules()]);
   if (!s) notFound();
   const online = !s.place && (s.kind === "release" || s.kind === "preorder");
   const location = s.place ? [s.place.name, s.place.address].filter(Boolean).join(", ") : null;
@@ -69,112 +70,115 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
   };
 
   return (
-    <article className={`${styles.detailLayout} ${s.imageUrls.length ? "" : styles.detailNoMedia}`}>
-      <ScheduleViewTracker id={s.id} />
-      {/* 넓은 화면에서는 이미지(왼쪽) 옆에 정보(오른쪽) */}
-      {s.imageUrls.length > 1 ? (
-        <div className={styles.detailMedia}>
-          <CardGallery urls={s.imageUrls} title={s.title} />
-        </div>
-      ) : s.imageUrls[0] ? (
-        <div className={styles.detailMedia}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={s.imageUrls[0]} alt="" className={styles.cover} />
-        </div>
-      ) : null}
-
-      <div className={styles.detail}>
-        <header className={styles.head}>
-          <p className={styles.meta}>
-            <Badge tone="accent">{SCHEDULE_KIND_LABEL[s.kind]}</Badge>
-            <ScheduleStatusBadge startsOn={s.startsOn} endsOn={s.endsOn} />
-          </p>
-          <div className={styles.titleRow}>
-            <h1 className={styles.title}>{keepNumbers(s.title)}</h1>
-            {/* 공유는 제목 옆, 신고처럼 드문 행동은 "⋯" 메뉴 안 */}
-            <span className={styles.titleTools}>
-              <ShareButton title={s.title} path={s.href} iconOnly />
-              <ReportButton kind="schedule" id={s.id} path={s.href} asMenu />
-            </span>
+    <>
+      <article className={`${styles.detailLayout} ${s.imageUrls.length ? "" : styles.detailNoMedia}`}>
+        <ScheduleViewTracker id={s.id} />
+        {/* 넓은 화면에서는 이미지(왼쪽) 옆에 정보(오른쪽) */}
+        {s.imageUrls.length > 1 ? (
+          <div className={styles.detailMedia}>
+            <CardGallery urls={s.imageUrls} title={s.title} />
           </div>
-        </header>
-
-        {/* 파트너스 문구는 운영자가 넣은 쿠팡 링크에만(회원은 제휴 링크를 넣을 수 없다) */}
-        {!s.author && s.buyUrl && isCoupangUrl(s.buyUrl) ? (
-          <p className={styles.notice}>
-            <Badge tone="warning">광고</Badge>
-            <span>{COUPANG_NOTICE}</span>
-          </p>
+        ) : s.imageUrls[0] ? (
+          <div className={styles.detailMedia}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={s.imageUrls[0]} alt="" className={styles.cover} />
+          </div>
         ) : null}
 
-        {/* 핵심 정보: 아이콘 칸 + 굵은 첫 줄 + 회색 둘째 줄. 지도·공지는 줄 전체가 링크 */}
-        <FactList>
-          <FactRow
-            icon={<CalendarIcon />}
-            emphasis
-            main={`${formatPeriod(s.startsOn, s.endsOn)}${s.startsAt ? ` · ${s.startsAt}${s.place && s.place.country !== "KR" ? " (현지 시각)" : ""}` : ""}`}
-          />
+        <div className={styles.detail}>
+          <header className={styles.head}>
+            <p className={styles.meta}>
+              <Badge tone="accent">{SCHEDULE_KIND_LABEL[s.kind]}</Badge>
+              <ScheduleStatusBadge startsOn={s.startsOn} endsOn={s.endsOn} />
+            </p>
+            <div className={styles.titleRow}>
+              <h1 className={styles.title}>{keepNumbers(s.title)}</h1>
+              {/* 공유는 제목 옆, 신고처럼 드문 행동은 "⋯" 메뉴 안 */}
+              <span className={styles.titleTools}>
+                <ShareButton title={s.title} path={s.href} iconOnly />
+                <ReportButton kind="schedule" id={s.id} path={s.href} asMenu />
+              </span>
+            </div>
+          </header>
 
-          {s.place ? (
+          {/* 파트너스 문구는 운영자가 넣은 쿠팡 링크에만(회원은 제휴 링크를 넣을 수 없다) */}
+          {!s.author && s.buyUrl && isCoupangUrl(s.buyUrl) ? (
+            <p className={styles.notice}>
+              <Badge tone="warning">광고</Badge>
+              <span>{COUPANG_NOTICE}</span>
+            </p>
+          ) : null}
+
+          {/* 핵심 정보: 아이콘 칸 + 굵은 첫 줄 + 회색 둘째 줄. 지도·공지는 줄 전체가 링크 */}
+          <FactList>
             <FactRow
-              icon={<MapPinIcon />}
-              main={s.place.name}
-              href={(s.place.country === "KR" ? s.place.naverUrl ?? s.place.googleUrl : s.place.googleUrl ?? s.place.naverUrl) ?? undefined}
-              trackAs={{ scheduleId: s.id, placeId: s.place.id }}
+              icon={<CalendarIcon />}
+              emphasis
+              main={`${formatPeriod(s.startsOn, s.endsOn)}${s.startsAt ? ` · ${s.startsAt}${s.place && s.place.country !== "KR" ? " (현지 시각)" : ""}` : ""}`}
             />
-          ) : s.placeText ? (
-            <FactRow icon={<MapPinIcon />} main={s.placeText} />
-          ) : online ? (
-            <FactRow icon={<MapPinIcon />} main="온라인" />
+
+            {s.place ? (
+              <FactRow
+                icon={<MapPinIcon />}
+                main={s.place.name}
+                href={(s.place.country === "KR" ? s.place.naverUrl ?? s.place.googleUrl : s.place.googleUrl ?? s.place.naverUrl) ?? undefined}
+                trackAs={{ scheduleId: s.id, placeId: s.place.id }}
+              />
+            ) : s.placeText ? (
+              <FactRow icon={<MapPinIcon />} main={s.placeText} />
+            ) : online ? (
+              <FactRow icon={<MapPinIcon />} main="온라인" />
+            ) : null}
+
+
+            {s.sourceUrl ? (
+              <FactRow icon={<LinkIcon />} main={describeLink(s.sourceUrl).main} href={s.sourceUrl} trackAs={{ scheduleId: s.id }} />
+            ) : null}
+          </FactList>
+
+          {s.perks.length || s.perkNote ? <PerkBox perks={s.perks} note={s.perkNote} /> : null}
+
+          {s.note ? (
+            <p className={styles.noteBox}>
+              <span className={styles.noteIcon} aria-hidden="true">
+                <InfoIcon />
+              </span>
+              <span>{s.note}</span>
+            </p>
           ) : null}
 
-
-          {s.sourceUrl ? (
-            <FactRow icon={<LinkIcon />} main={describeLink(s.sourceUrl).main} href={s.sourceUrl} trackAs={{ scheduleId: s.id }} />
+          {s.buyUrl ? (
+            <ScheduleOutLink href={s.buyUrl} scheduleId={s.id} variant="primary">
+              구매처 열기
+            </ScheduleOutLink>
           ) : null}
-        </FactList>
 
-        {s.perks.length || s.perkNote ? <PerkBox perks={s.perks} note={s.perkNote} /> : null}
+          {s.tags.length ? (
+            <TagGroup label="태그">
+              {s.tags.map((t) => (
+                <Tag key={t.name} id={t.name} href={`/tag/${encodeURIComponent(t.name)}`}>
+                  {`#${t.name}`}
+                </Tag>
+              ))}
+            </TagGroup>
+          ) : null}
 
-        {s.note ? (
-          <p className={styles.noteBox}>
-            <span className={styles.noteIcon} aria-hidden="true">
-              <InfoIcon />
-            </span>
-            <span>{s.note}</span>
-          </p>
-        ) : null}
+          {/* 회원이 올린 일정만 올린 사람을 밝힌다(운영자가 정리한 일정은 따로 적지 않는다) */}
+          {s.author ? (
+            <p className={styles.byline}>
+              <span>
+                <AuthorName nickname={s.author.nickname} threads={s.author.threads} /> 님이 올린 일정
+              </span>
+            </p>
+          ) : null}
 
-        {s.buyUrl ? (
-          <ScheduleOutLink href={s.buyUrl} scheduleId={s.id} variant="primary">
-            구매처 열기
-          </ScheduleOutLink>
-        ) : null}
-
-        {s.tags.length ? (
-          <TagGroup label="태그">
-            {s.tags.map((t) => (
-              <Tag key={t.name} id={t.name} href={`/tag/${encodeURIComponent(t.name)}`}>
-                {`#${t.name}`}
-              </Tag>
-            ))}
-          </TagGroup>
-        ) : null}
-
-        {/* 회원이 올린 일정만 올린 사람을 밝힌다(운영자가 정리한 일정은 따로 적지 않는다) */}
-        {s.author ? (
-          <p className={styles.byline}>
-            <span>
-              <AuthorName nickname={s.author.nickname} threads={s.author.threads} /> 님이 올린 일정
-            </span>
-          </p>
-        ) : null}
-
-        <div className={styles.saveBar}>
-          <ScheduleSaveButton item={saveItem} withAlert={PUSH_ENABLED} />
+          <div className={styles.saveBar}>
+            <ScheduleSaveButton item={saveItem} withAlert={PUSH_ENABLED} />
+          </div>
         </div>
-      </div>
-    </article>
+      </article>
+      <RelatedSchedules currentId={s.id} tags={s.tags} schedules={all} />
+    </>
   );
 }
 
