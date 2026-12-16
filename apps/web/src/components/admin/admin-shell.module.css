@@ -1,13 +1,122 @@
-.shell {
-  max-width: var(--ob-layout-container-narrow);
-  margin: 0 auto;
+/* 관리 화면 틀. 넓은 화면은 왼쪽 메뉴 + 본문(shadcn 대시보드 예시 실측: 메뉴 폭 255·항목 32px/14px) */
+.layout {
   min-height: 100dvh;
-  background: var(--ob-color-bg-surface);
+  background: var(--ob-color-bg-canvas);
+}
+
+.sidebar {
+  display: none;
+}
+
+.body {
+  min-width: 0;
 }
 
 .main {
+  max-width: 720px;
+  margin: 0 auto;
   padding: var(--ob-space-lg) var(--ob-layout-margin-mobile) var(--ob-space-3xl);
   display: flex;
   flex-direction: column;
   gap: var(--ob-space-xl);
+}
+
+.main.wide {
+  max-width: 1200px;
+  gap: var(--ob-space-lg);
+}
+
+/* 쪽 제목은 넓은 화면에서만(좁은 화면은 제목줄이 제목을 맡는다) */
+.pageHead {
+  display: none;
+}
+
+.navFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-xs);
+}
+
+@media (min-width: 960px) {
+  .layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ob-space-md);
+    padding: var(--ob-space-md) var(--ob-space-sm);
+    background: var(--ob-color-bg-subtle);
+    border-right: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--ob-space-xs);
+    padding: var(--ob-space-xs) var(--ob-space-sm);
+    color: var(--ob-color-fg-default);
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .brandSub {
+    color: var(--ob-color-fg-tertiary);
+    font-weight: 500;
+  }
+
+  .navScroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .navFooter {
+    padding: var(--ob-space-sm) var(--ob-space-xs) 0;
+    border-top: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
+  }
+
+  .mobileBar {
+    display: none;
+  }
+
+  .main {
+    padding: var(--ob-space-2xl) var(--ob-space-2xl) var(--ob-space-3xl);
+  }
+
+  .pageHead {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ob-space-2xs);
+  }
+
+  .titleRow {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ob-space-md);
+  }
+
+  .title {
+    margin: 0;
+    font-size: var(--ob-type-title-lg-font-size);
+    font-weight: var(--ob-type-title-lg-font-weight);
+    line-height: var(--ob-type-title-lg-line-height);
+    letter-spacing: var(--ob-type-title-lg-letter-spacing);
+  }
+
+  .end {
+    display: flex;
+    align-items: center;
+    gap: var(--ob-space-xs);
+  }
 }

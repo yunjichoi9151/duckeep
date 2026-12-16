@@ -6,15 +6,15 @@ import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { TopBar } from "@otbon/react";
 
-type Props = { title: string; back?: { href: string; label: string }; end?: ReactNode };
+type Props = { title: string; back?: { href: string; label: string }; end?: ReactNode; menu?: ReactNode };
 
-export function AdminTopBar({ title, back, end }: Props) {
+export function AdminTopBar({ title, back, end, menu }: Props) {
   const router = useRouter();
   return (
     <TopBar
-      variant={back ? "default" : "large"}
+      variant="default"
       title={title}
-      start={back ? "back" : undefined}
+      start={back ? "back" : menu}
       onBack={back ? () => router.push(back.href) : undefined}
       backLabel={back ? `${back.label}로 돌아가기` : undefined}
       end={end}

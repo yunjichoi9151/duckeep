@@ -13,7 +13,7 @@ export default async function MapListsPage() {
   const lists = await listMapLists();
 
   return (
-    <AdminShell title="저장 목록" back={{ href: "/admin", label: "관리" }}>
+    <AdminShell title="저장 목록" back={{ href: "/admin", label: "대시보드" }}>
       <p className={styles.note}>
         지역·주제별 목록(예: 서울 팝업, 일본 덕질 여행)을 지도 앱에서 만들고 공유 링크를 넣어 두세요. 국내 목록은 네이버지도, 해외 목록은 구글맵 링크만 넣으면 돼요. 지도 페이지 위에 “내 지도 앱에 저장” 버튼으로 보여요.
       </p>

@@ -23,7 +23,7 @@ export default async function AdminThreadsPage() {
   const fmt = new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "short", day: "numeric", timeZone: "Asia/Seoul" });
 
   return (
-    <AdminShell title="스레드 인증" back={{ href: "/admin", label: "관리" }}>
+    <AdminShell title="스레드 인증" back={{ href: "/admin", label: "대시보드" }}>
       <p className={styles.note}>
         회원이 문의하기로 요청하면, 그 스레드 계정이 본인인지 확인한 뒤 붙여요(예: 그 계정에서 받은 DM). 붙이면 그 회원의 일정·자랑에 &lsquo;@아이디 ✓&rsquo;가 보여요.
         스레드 아이디는 인스타 아이디를 따라 바뀌니, 아이디를 바꿨다는 연락을 받으면 다시 붙이거나 떼요.

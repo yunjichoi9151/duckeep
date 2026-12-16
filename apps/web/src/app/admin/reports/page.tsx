@@ -51,7 +51,7 @@ export default async function AdminReportsPage() {
   const authorById = new Map((authors ?? []).map((a) => [a.id, a]));
 
   return (
-    <AdminShell title="신고" back={{ href: "/admin", label: "관리" }}>
+    <AdminShell title="신고" back={{ href: "/admin", label: "대시보드" }}>
       <p className={styles.note}>
         일정과 굿즈 자랑글의 신고예요. 서로 다른 회원 3명이 신고하면 바로 가려져요. 확인한 뒤 다시 공개하거나, 가린 채로 두거나, 신고만 닫아요.
       </p>

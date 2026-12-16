@@ -39,7 +39,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
   const dailyMax = Math.max(1, ...stats.daily.map((d) => d.visits));
 
   return (
-    <AdminShell title="통계" back={{ href: "/admin", label: "관리" }}>
+    <AdminShell title="통계" back={{ href: "/admin", label: "대시보드" }} width="wide">
       {!stats.recording ? (
         <p className={styles.warn} role="note">
           이 서버에서는 기록을 남기지 않아요. 실제 사이트(운영 배포)에서만 기록하고, 개발 서버·미리보기 배포·로그인한 운영자의 방문은 세지 않아요.

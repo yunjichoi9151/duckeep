@@ -16,7 +16,7 @@ export default async function AdminPostsPage() {
   return (
     <AdminShell
       title="게시물"
-      back={{ href: "/admin", label: "관리" }}
+      back={{ href: "/admin", label: "대시보드" }}
       end={
         <Button href="/admin/posts/new" iconStart={<PlusIcon />}>
           새 게시물

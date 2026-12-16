@@ -18,7 +18,7 @@ export default async function TagsPage() {
   const all = tags.map((t) => ({ id: t.id, name: t.name }));
 
   return (
-    <AdminShell title="태그" back={{ href: "/admin", label: "관리" }}>
+    <AdminShell title="태그" back={{ href: "/admin", label: "대시보드" }}>
       <p className={styles.note}>
         태그는 작품·캐릭터·브랜드·판매처만 써요. 캐릭터는 속한 작품을 골라 주세요(예: 우사기 → 치이카와). 작품과 캐릭터 이름이 같으면 작품 하나로 둬요.
         장소는 장소 아이템으로, 굿즈 이름·종류는 제목과 아이템에 적어요. 게시물에서 새로 친 태그는 &lsquo;정리 필요&rsquo;로 들어오니 종류를 고르거나

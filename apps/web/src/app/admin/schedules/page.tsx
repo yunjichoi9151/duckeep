@@ -33,7 +33,7 @@ export default async function AdminSchedulesPage() {
   return (
     <AdminShell
       title="일정"
-      back={{ href: "/admin", label: "관리" }}
+      back={{ href: "/admin", label: "대시보드" }}
       end={
         <Button href="/admin/schedules/new" iconStart={<PlusIcon />}>
           새 일정

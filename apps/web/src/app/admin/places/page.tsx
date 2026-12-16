@@ -17,7 +17,7 @@ export default async function AdminPlacesPage() {
   return (
     <AdminShell
       title="장소"
-      back={{ href: "/admin", label: "관리" }}
+      back={{ href: "/admin", label: "대시보드" }}
       end={
         <Button href="/admin/places/new" iconStart={<PlusIcon />}>
           새 장소

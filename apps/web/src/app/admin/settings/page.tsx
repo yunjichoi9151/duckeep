@@ -17,7 +17,7 @@ export default async function SettingsPage() {
   const [profile, series] = await Promise.all([getProfileForEdit(), listSeries()]);
 
   return (
-    <AdminShell title="프로필·시리즈" back={{ href: "/admin", label: "관리" }}>
+    <AdminShell title="프로필·시리즈" back={{ href: "/admin", label: "대시보드" }}>
       <section className={styles.section} aria-labelledby="profile-title">
         <h2 id="profile-title" className={styles.sectionTitle}>
           홈 프로필
