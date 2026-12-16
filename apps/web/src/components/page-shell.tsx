@@ -65,11 +65,6 @@ export async function PageShell({ children, width = "narrow" }: { children: Reac
             <TextButton href="/privacy" variant="neutral" size="sm">
               개인정보 처리방침
             </TextButton>
-            {MEMBERS_ENABLED ? (
-              <TextButton href="/me" variant="neutral" size="sm">
-                내 정보
-              </TextButton>
-            ) : null}
           </nav>
           {profile.links.length ? <SocialLinks links={profile.links} /> : null}
           <p>덕질템·굿즈·장소·일정을 모아 보는 곳 · © 2026 Duckeep</p>

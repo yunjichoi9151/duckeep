@@ -1,23 +1,29 @@
+/* 이용약관·개인정보 처리방침 공용. 크기 순서: 페이지 제목(22) > 소제목(16) > 본문(14) > 시행일(12).
+   본문은 오늘의집 약관(14/24)에 맞췄다(당근 16, 오늘의집 개인정보 처리방침 12~13).
+   제목은 문의하기 화면과 같은 크기·위치(카드 없이 화면 여백에 맞춤) */
 .article {
-  background: var(--ob-color-bg-surface);
-  border-radius: var(--ob-radius-card);
-  padding: var(--ob-space-xl) var(--ob-space-lg);
-  font-size: var(--ob-type-body-reading-font-size);
-  line-height: var(--ob-type-body-reading-line-height);
+  max-width: 640px;
+  margin-inline: auto;
+  color: var(--ob-color-fg-secondary);
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: 1.7;
 }
 
 .article h1 {
-  margin: 0 0 var(--ob-space-xs);
-  font-size: var(--ob-type-title-md-font-size);
-  font-weight: var(--ob-type-title-md-font-weight);
-  line-height: var(--ob-type-title-md-line-height);
+  margin: 0;
+  color: var(--ob-color-fg-default);
+  font-size: var(--ob-type-title-lg-font-size);
+  font-weight: var(--ob-type-title-lg-font-weight);
+  line-height: var(--ob-type-title-lg-line-height);
+  letter-spacing: var(--ob-type-title-lg-letter-spacing);
 }
 
 .article h2 {
-  margin: var(--ob-space-xl) 0 var(--ob-space-sm);
-  font-size: var(--ob-type-title-xs-font-size);
-  font-weight: var(--ob-type-title-xs-font-weight);
-  line-height: var(--ob-type-title-xs-line-height);
+  margin: var(--ob-space-xl) 0 var(--ob-space-xs);
+  color: var(--ob-color-fg-default);
+  font-size: var(--ob-type-title-sm-font-size);
+  font-weight: var(--ob-type-title-sm-font-weight);
+  line-height: var(--ob-type-title-sm-line-height);
 }
 
 .article p,
@@ -25,7 +31,21 @@
   margin: 0 0 var(--ob-space-sm);
 }
 
-.updated {
+.article ul {
+  padding-inline-start: 1.25em;
+}
+
+.article li + li {
+  margin-top: var(--ob-space-2xs);
+}
+
+.article a {
+  color: var(--ob-color-fg-accent);
+}
+
+.article .updated {
+  margin: var(--ob-space-2xs) 0 0;
   color: var(--ob-color-fg-tertiary);
   font-size: var(--ob-type-caption-font-size);
+  line-height: var(--ob-type-caption-line-height);
 }
