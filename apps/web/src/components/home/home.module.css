@@ -311,3 +311,7 @@
   line-height: var(--ob-type-caption-line-height);
   font-weight: var(--ob-type-label-md-font-weight);
 }
+
+.chipsAction {
+  margin-top: var(--ob-space-sm);
+}

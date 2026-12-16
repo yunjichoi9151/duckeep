@@ -30,7 +30,7 @@ export default async function HomePage() {
     <PageShell width="wide">
       <div className={styles.top}>
         {PUSH_ENABLED ? <NotificationNudge /> : null}
-        <FavoriteChips popular={suggestions} />
+        <FavoriteChips popular={suggestions} fandomTags={fandom} />
       </div>
 
       <PosterRail schedules={schedules} />

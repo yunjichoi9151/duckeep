@@ -1,6 +1,6 @@
 "use client";
 
-// 일정 페이지: 주간 날짜 줄(넓은 화면은 월 달력) → 종류·지역·내 최애 → 고른 날 열려 있는 일정.
+// 일정 페이지: 주간 날짜 줄(넓은 화면은 월 달력) → 종류·내 최애 → 고른 날 열려 있는 일정.
 // 날짜를 고르면 그날 열려 있는 일정(진행 중 포함)을 보여 준다. 처음엔 오늘. 지난 일정은 맨 아래에서 따로 연다.
 import { useState } from "react";
 import { Button, EmptyState, IconButton, Tag, TagGroup } from "@otbon/react";
@@ -11,32 +11,21 @@ import { useSeoulToday } from "@/lib/use-seoul-today";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import { matchesFavorites } from "./match";
 import { ScheduleRows } from "./schedule-rows";
+import { FavoritePicker, type FandomTag } from "./favorite-picker";
 import styles from "./schedule-browser.module.css";
 
-type Region = "all" | "kr" | "abroad" | "online";
-const REGIONS: { id: Region; label: string }[] = [
-  { id: "all", label: "모든 지역" },
-  { id: "kr", label: "국내" },
-  { id: "abroad", label: "해외" },
-  { id: "online", label: "온라인" },
-];
 const WEEKDAY = ["일", "월", "화", "수", "목", "금", "토"];
 
 const dow = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay();
 const md = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8, 10))}일`;
-function regionOf(s: ScheduleCard): Exclude<Region, "all"> {
-  if (!s.place) return "online";
-  return s.place.country === "KR" ? "kr" : "abroad";
-}
 const openOn = (s: ScheduleCard, day: string) => s.startsOn <= day && scheduleLastDay(s.startsOn, s.endsOn) >= day;
 
-export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
+export function ScheduleBrowser({ schedules, fandomTags }: { schedules: ScheduleCard[]; fandomTags: FandomTag[] }) {
   const today = useSeoulToday();
   const favorites = new Set(favoriteTags.useList().map((f) => f.id));
   const [picked, setPicked] = useState<string | null>(null);
   const [month, setMonth] = useState<string | null>(null);
   const [kind, setKind] = useState<ScheduleKind | "all">("all");
-  const [region, setRegion] = useState<Region>("all");
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [showPast, setShowPast] = useState(false);
 
@@ -47,9 +36,8 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
   const kinds = [...new Set(schedules.map((s) => scheduleKindGroup(s.kind)))];
 
   const filtered = schedules
-    .filter((s) => region === "all" || regionOf(s) === region)
     .filter((s) => kind === "all" || scheduleKindGroup(s.kind) === kind)
-    .filter((s) => !onlyFavorites || matchesFavorites(s.tags, favorites));
+    .filter((s) => !onlyFavorites || !favorites.size || matchesFavorites(s.tags, favorites));
   const hasOn = (d: string) => filtered.some((s) => openOn(s, d));
   const list = filtered.filter((s) => openOn(s, day)).sort((a, b) => compareSchedules(a, b, today));
   const past = filtered.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today).state === "ended").sort((a, b) => compareSchedules(a, b, today));
@@ -112,18 +100,15 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
           ]}
         </TagGroup>
       ) : null}
-      <TagGroup label="지역" selectionMode="single" disallowEmptySelection selectedKeys={[region]} onSelectionChange={(keys) => setRegion(([...keys][0] as Region) ?? "all")}>
-        {REGIONS.map((r) => (
-          <Tag key={r.id} id={r.id}>
-            {r.label}
-          </Tag>
-        ))}
-      </TagGroup>
-      <TagGroup label="최애" selectionMode="multiple" selectedKeys={onlyFavorites ? ["fav"] : []} onSelectionChange={(keys) => setOnlyFavorites(keys.has("fav"))}>
-        <Tag id="fav" isDisabled={!favorites.size}>
-          {favorites.size ? "내 최애만" : "내 최애만 (작품·캐릭터 화면에서 최애 등록)"}
-        </Tag>
-      </TagGroup>
+      {/* 최애: 등록한 최애가 있으면 "내 최애만"으로 거르고, 옆 버튼으로 바로 고르거나 바꾼다 */}
+      <div className={styles.favRow}>
+        {favorites.size ? (
+          <TagGroup label="최애" selectionMode="multiple" selectedKeys={onlyFavorites ? ["fav"] : []} onSelectionChange={(keys) => setOnlyFavorites(keys.has("fav"))}>
+            <Tag id="fav">{`내 최애만 (${favorites.size})`}</Tag>
+          </TagGroup>
+        ) : null}
+        <FavoritePicker tags={fandomTags} label={favorites.size ? "최애 바꾸기" : "최애 고르기"} />
+      </div>
     </>
   );
 

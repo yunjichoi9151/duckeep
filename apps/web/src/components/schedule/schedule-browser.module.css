@@ -283,3 +283,11 @@
     line-height: 25px;
   }
 }
+
+/* 최애 줄: "내 최애만" 칩 + 최애 고르기 버튼 */
+.favRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ob-space-xs);
+}
