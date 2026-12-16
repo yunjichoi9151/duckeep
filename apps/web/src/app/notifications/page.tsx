@@ -14,13 +14,13 @@ export default function NotificationsPage() {
   return (
     <PageShell>
       <div className={styles.page}>
-        <h1 className={styles.title}>최애 일정 알림</h1>
+        <h1 className={styles.title}>일정 알림</h1>
         {PUSH_ENABLED ? (
           <Suspense fallback={<Skeleton lines={3} />}>
             <Body />
           </Suspense>
         ) : (
-          <EmptyState title="알림은 준비 중이에요" description="곧 최애 일정을 아침 브리핑과 10분 전 알림으로 알려 드릴게요." />
+          <EmptyState title="알림은 준비 중이에요" description="곧 관심 작품·저장한 일정을 아침 브리핑과 10분 전 알림으로 알려 드릴게요." />
         )}
       </div>
     </PageShell>

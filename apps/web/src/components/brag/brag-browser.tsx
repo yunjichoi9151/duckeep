@@ -25,7 +25,7 @@ export function BragBrowser({ brags }: { brags: RankedBrag[] }) {
       <div className={styles.controls}>
         {tags.length ? (
           <div className={styles.chips}>
-            <TagGroup label="최애로 거르기" selectionMode="single" disallowEmptySelection selectedKeys={[tag]} onSelectionChange={(k) => setTag(([...k][0] as string) ?? ALL)}>
+            <TagGroup label="작품으로 거르기" selectionMode="single" disallowEmptySelection selectedKeys={[tag]} onSelectionChange={(k) => setTag(([...k][0] as string) ?? ALL)}>
               {[
                 <Tag key={ALL} id={ALL}>
                   전체
@@ -50,7 +50,7 @@ export function BragBrowser({ brags }: { brags: RankedBrag[] }) {
           onChange={(v) => setSort(v as "popular" | "latest")}
         />
       </div>
-      {sorted.length ? <BragCardGrid brags={sorted} /> : <EmptyState title="이 최애의 자랑은 아직 없어요" />}
+      {sorted.length ? <BragCardGrid brags={sorted} /> : <EmptyState title="이 작품의 자랑은 아직 없어요" />}
     </div>
   );
 }

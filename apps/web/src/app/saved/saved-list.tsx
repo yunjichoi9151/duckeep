@@ -20,7 +20,7 @@ export function SavedList() {
       <Tabs
         items={[
           { id: "schedules", label: "일정", count: schedules.length },
-          { id: "favorites", label: "최애", count: favorites.length },
+          { id: "favorites", label: "관심 작품", count: favorites.length },
           { id: "posts", label: "추천", count: posts.length },
         ]}
         // 처음 열 때는 저장한 것이 있는 첫 탭(일정 → 최애 → 추천)
@@ -63,7 +63,7 @@ export function SavedList() {
         </TabPanel>
         <TabPanel id="favorites">
           {favorites.length ? (
-            <List aria-label="등록한 최애">
+            <List aria-label="관심 작품">
               {favorites.map((f) => (
                 <ListItem
                   key={f.id}
@@ -75,8 +75,8 @@ export function SavedList() {
             </List>
           ) : (
             <Empty
-              title="아직 등록한 최애가 없어요"
-              description="작품·캐릭터 화면에서 ‘최애 등록’을 누르면 그 일정을 먼저 보여 주고 알림으로도 알려 드려요."
+              title="아직 고른 관심 작품이 없어요"
+              description="홈이나 일정 화면에서 관심 작품을 고르면 그 작품 일정을 먼저 보여 주고 알림으로도 알려 드려요."
               href="/schedule"
               action="일정 보러 가기"
             />
@@ -102,7 +102,7 @@ export function SavedList() {
             variant="neutral"
             isInline
             onPress={() => {
-              if (!window.confirm("저장한 게시물·일정·최애를 모두 지울까요?")) return;
+              if (!window.confirm("저장한 일정·관심 작품·추천 글을 모두 지울까요?")) return;
               posts.forEach((p) => removeSaved(p.id));
               savedSchedules.replaceAll([]);
               favoriteTags.replaceAll([]);

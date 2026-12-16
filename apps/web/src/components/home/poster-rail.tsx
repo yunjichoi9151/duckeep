@@ -35,7 +35,7 @@ export function PosterRail({ schedules }: { schedules: ScheduleCard[] }) {
       <SectionHead
         id="week-title"
         title={thisWeek.length ? "이번 주 덕질 일정" : "다가오는 덕질 일정"}
-        description={mine ? `내 최애 일정 ${mine}개가 있어요` : undefined}
+        description={mine ? `관심 작품 일정 ${mine}개가 있어요` : undefined}
         moreHref="/schedule"
         moreLabel="전체 일정"
       />

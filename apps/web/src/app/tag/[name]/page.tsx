@@ -7,7 +7,6 @@ import { TAG_KIND_LABEL } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
 import { PostGrid } from "@/components/post-grid";
 import { getPopularTagNames, getSchedules, getTagPosts, type TagPage } from "@/lib/content";
-import { FavoriteButton } from "@/components/schedule/favorite-button";
 import { TagSchedules } from "@/components/schedule/tag-schedules";
 import { BragCardGrid } from "@/components/brag/brag-card";
 import { getBragsWithLikes } from "@/lib/brag";
@@ -85,7 +84,6 @@ async function TagContent({ params }: { params: Promise<Params> }) {
         ) : null}
         <div className={styles.titleRow}>
           <h1 className={styles.title}>#{data.name}</h1>
-          {fandom ? <FavoriteButton name={data.name} kind={data.kind as "work" | "character"} /> : null}
         </div>
         {data.aliases.length ? <p className={styles.aliases}>같은 말: {data.aliases.join(", ")}</p> : null}
         {data.characters.length ? (
@@ -128,7 +126,7 @@ async function TagContent({ params }: { params: Promise<Params> }) {
         <TagPosts data={data} />
       ) : (
         <div className={styles.empty}>
-          <EmptyState title="아직 모인 일정이나 글이 없어요" description={fandom ? "최애로 등록해 두면 새 일정이 올라올 때 먼저 보여 드려요." : undefined} />
+          <EmptyState title="아직 모인 일정이나 글이 없어요" description={fandom ? "관심 작품으로 골라 두면 새 일정이 올라올 때 먼저 보여 드려요." : undefined} />
         </div>
       )}
     </>

@@ -42,7 +42,7 @@ async function LoginBody({ searchParams }: { searchParams: Promise<{ next?: stri
   return (
     <>
       <ul className={styles.points}>
-        {PUSH_ENABLED ? <li>저장한 일정·최애 일정을 알림으로 받아요(아침 브리핑, 시작 10분 전)</li> : null}
+        {PUSH_ENABLED ? <li>저장한 일정·관심 작품 일정을 알림으로 받아요(아침 브리핑, 시작 10분 전)</li> : null}
         <li>저장한 덕질템·일정이 다른 기기에서도 이어져요</li>
         <li>내가 아는 일정과 굿즈 자랑을 올려 다른 덕후와 나눠요</li>
         <li>사이트에는 직접 정한 활동명만 보여요</li>

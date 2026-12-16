@@ -115,7 +115,7 @@ export function BragForm({ fandomTags }: { fandomTags: { name: string; work: str
       />
       {fandomTags.length ? (
         <div className={formStyles.box}>
-          <TagGroup label="최애 태그 (선택)" selectionMode="multiple" selectedKeys={tags} onSelectionChange={(keys) => setTags(new Set([...keys].map(String)))}>
+          <TagGroup label="작품·캐릭터 태그 (선택)" selectionMode="multiple" selectedKeys={tags} onSelectionChange={(keys) => setTags(new Set([...keys].map(String)))}>
             {fandomTags.map((t) => (
               <Tag key={t.name} id={t.name}>
                 {t.work ? `${t.name} (${t.work})` : t.name}

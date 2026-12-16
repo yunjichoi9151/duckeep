@@ -1,8 +1,8 @@
 "use client";
 
-// 홈 맨 위 최애 칩. 등록한 최애(이 기기 저장)가 있으면 그 칩을, 없으면 많이 찾는 이름을 보여 준다.
-// 칩을 누르면 그 최애의 일정·게시물·자랑이 모인 화면(/tag/이름)으로 간다.
-import { Tag, TagGroup } from "@otbon/react";
+// 홈 맨 위 작품 칩. 고른 관심 작품(이 기기 저장)이 있으면 그 칩을, 없으면 많이 찾는 작품을 보여 준다.
+// 칩을 누르면 그 작품의 일정·추천·굿즈 자랑이 모인 화면(/tag/이름)으로 간다. 끝의 칩으로 관심 작품을 고른다.
+import Link from "next/link";
 import { favoriteTags } from "@/lib/saved";
 import { StarIcon } from "@/components/icons";
 import { FavoritePicker, type FandomTag } from "@/components/schedule/favorite-picker";
@@ -12,21 +12,24 @@ export function FavoriteChips({ popular, fandomTags }: { popular: string[]; fand
   const favorites = favoriteTags.useList().map((f) => f.id);
   const names = favorites.length ? favorites : popular;
   if (!names.length && !fandomTags.length) return null;
+  const title = favorites.length ? "관심 작품" : "많이 찾는 작품";
   return (
-    <div className={styles.chips}>
-      {/* 검색창을 머리글 돋보기 하나로 줄여서, 칩이 무엇인지 짧은 제목으로 알려 준다 */}
-      <p className={styles.chipsLabel}>{favorites.length ? "내 최애" : "많이 찾는 최애"}</p>
-      <TagGroup label={favorites.length ? "내 최애" : "많이 찾는 최애"}>
+    // 한 줄: 제목 + 작품 칩 + 끝에 "고르기" 칩. 넘치면 옆으로 민다
+    <nav className={styles.chips} aria-label={title}>
+      <span className={styles.chipsLabel}>{title}</span>
+      <ul className={styles.chipRow}>
         {names.slice(0, 12).map((name) => (
-          <Tag key={name} id={name} href={`/tag/${encodeURIComponent(name)}`} icon={favorites.length ? <StarIcon filled /> : undefined}>
-            {name}
-          </Tag>
+          <li key={name}>
+            <Link href={`/tag/${encodeURIComponent(name)}`} className={styles.chip}>
+              {favorites.length ? <StarIcon filled /> : null}
+              {name}
+            </Link>
+          </li>
         ))}
-      </TagGroup>
-      {/* 최애를 어디서 고르는지 바로 보이게: 칩 옆에서 시트로 고른다 */}
-      <div className={styles.chipsAction}>
-        <FavoritePicker tags={fandomTags} label={favorites.length ? "최애 바꾸기" : "내 최애 고르기"} />
-      </div>
-    </div>
+        <li>
+          <FavoritePicker tags={fandomTags} label={favorites.length ? "바꾸기" : "고르기"} trigger="chip" />
+        </li>
+      </ul>
+    </nav>
   );
 }

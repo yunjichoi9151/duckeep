@@ -102,7 +102,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags }: Props) {
 
       <div className={formStyles.box}>
         <TagGroup
-          label="최애 태그"
+          label="작품·캐릭터 태그"
           selectionMode="multiple"
           selectedKeys={tags}
           onSelectionChange={(keys) => setTags(new Set([...keys].map(String)))}
@@ -118,7 +118,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags }: Props) {
             {err("tags")}
           </p>
         ) : (
-          <p className={formStyles.help}>찾는 최애가 없으면 문의하기로 알려 주세요. 운영자가 태그를 만들어 둘게요.</p>
+          <p className={formStyles.help}>찾는 작품이 없으면 문의하기로 알려 주세요. 운영자가 태그를 만들어 둘게요.</p>
         )}
       </div>
 

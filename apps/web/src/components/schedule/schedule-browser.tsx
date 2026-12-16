@@ -1,6 +1,6 @@
 "use client";
 
-// 일정 페이지: 주간 날짜 줄(넓은 화면은 월 달력) → 종류·내 최애 → 고른 날 열려 있는 일정.
+// 일정 페이지: 주간 날짜 줄(넓은 화면은 월 달력) → 종류·관심 작품 → 고른 날 열려 있는 일정.
 // 날짜를 고르면 그날 열려 있는 일정(진행 중 포함)을 보여 준다. 처음엔 오늘. 지난 일정은 맨 아래에서 따로 연다.
 import { useState } from "react";
 import { Button, EmptyState, IconButton, Tag, TagGroup } from "@otbon/react";
@@ -103,11 +103,11 @@ export function ScheduleBrowser({ schedules, fandomTags }: { schedules: Schedule
       {/* 최애: 등록한 최애가 있으면 "내 최애만"으로 거르고, 옆 버튼으로 바로 고르거나 바꾼다 */}
       <div className={styles.favRow}>
         {favorites.size ? (
-          <TagGroup label="최애" selectionMode="multiple" selectedKeys={onlyFavorites ? ["fav"] : []} onSelectionChange={(keys) => setOnlyFavorites(keys.has("fav"))}>
-            <Tag id="fav">{`내 최애만 (${favorites.size})`}</Tag>
+          <TagGroup label="관심 작품" selectionMode="multiple" selectedKeys={onlyFavorites ? ["fav"] : []} onSelectionChange={(keys) => setOnlyFavorites(keys.has("fav"))}>
+            <Tag id="fav">{`관심 작품만 (${favorites.size})`}</Tag>
           </TagGroup>
         ) : null}
-        <FavoritePicker tags={fandomTags} label={favorites.size ? "최애 바꾸기" : "최애 고르기"} />
+        <FavoritePicker tags={fandomTags} label={favorites.size ? "관심 작품 바꾸기" : "관심 작품 고르기"} />
       </div>
     </>
   );

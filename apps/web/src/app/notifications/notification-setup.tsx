@@ -212,11 +212,11 @@ function LoginFirst({ standalone }: { standalone: boolean }) {
     <section className={styles.card}>
       <h2 className={styles.cardTitle}>로그인하면 알림을 켤 수 있어요</h2>
       <ul className={styles.text}>
-        <li>매일 아침 9시: 오늘 열리는 최애·저장 일정 브리핑</li>
+        <li>매일 아침 9시: 오늘 열리는 관심 작품·저장한 일정 브리핑</li>
         <li>티켓팅·선착순처럼 시작 시각이 있는 일정은 10분 전에</li>
         <li>오래 열리는 팝업·전시는 여는 날과 마지막 날에</li>
       </ul>
-      <p className={styles.caption}>등록한 최애와 저장한 일정을 기준으로 알려 드려서, 계정이 필요해요.</p>
+      <p className={styles.caption}>고른 관심 작품과 저장한 일정을 기준으로 알려 드려서, 계정이 필요해요.</p>
       {standalone ? (
         <p className={styles.caption}>
           여기서 로그인이 잘 안 되면: 홈 화면의 덕킵 아이콘을 지우고, Safari에서 로그인한 뒤 다시 홈 화면에 추가해 주세요. 로그인한 채로 추가하면 홈
@@ -389,7 +389,7 @@ function PushPanel({ env }: { env: BrowserEnv }) {
         <Banner tone="success" title="이 기기에서 알림을 받고 있어요" />
       ) : (
         <section className={styles.card}>
-          <h2 className={styles.cardTitle}>최애 일정을 놓치지 않게 알려 드려요</h2>
+          <h2 className={styles.cardTitle}>관심 작품 일정을 놓치지 않게 알려 드려요</h2>
           <ul className={styles.points}>
             <li>
               <b>아침 9시 브리핑</b> 오늘 열리는 일정, 팝업·전시는 오픈 날과 마감 날
@@ -407,12 +407,12 @@ function PushPanel({ env }: { env: BrowserEnv }) {
       {favorites + saved === 0 ? (
         <Banner
           tone="info"
-          title="아직 알려 드릴 최애가 없어요"
-          description="작품·캐릭터 태그 화면에서 '최애 등록'을 누르거나 일정을 저장하면, 그 일정을 알려 드려요."
+          title="아직 알려 드릴 작품이 없어요"
+          description="홈이나 일정 화면에서 관심 작품을 고르거나 일정을 저장하면, 그 일정을 알려 드려요."
         />
       ) : (
         <p className={styles.caption}>
-          최애 {favorites}개 · 저장한 일정 {saved}개를 기준으로 알려 드려요.
+          관심 작품 {favorites}개 · 저장한 일정 {saved}개를 기준으로 알려 드려요.
         </p>
       )}
 
@@ -421,7 +421,7 @@ function PushPanel({ env }: { env: BrowserEnv }) {
           받을 알림
         </h2>
         <p className={styles.caption}>내 계정의 모든 기기에 같이 적용돼요.</p>
-        <Switch isSelected={prefs.briefing} onChange={(v) => void savePref("briefing", v)} description="매일 아침 9시, 오늘의 최애 일정을 한 번에">
+        <Switch isSelected={prefs.briefing} onChange={(v) => void savePref("briefing", v)} description="매일 아침 9시, 오늘의 관심 작품·저장 일정을 한 번에">
           아침 브리핑
         </Switch>
         <Switch isSelected={prefs.soon} onChange={(v) => void savePref("soon", v)} description="시작 시각이 있는 일정이 10분 뒤 시작할 때">

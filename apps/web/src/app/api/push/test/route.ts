@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
     .eq("endpoint", body.endpoint);
   const sent = await sendPush(data ?? [], {
     title: "덕킵 알림이 켜졌어요",
-    body: "최애 일정이 있는 날 아침 9시에 브리핑을, 시작 시각이 있는 일정은 10분 전에 알려 드릴게요.",
+    body: "관심 작품·저장한 일정이 있는 날 아침 9시에 브리핑을, 시작 시각이 있는 일정은 10분 전에 알려 드릴게요.",
     url: "/notifications",
     tag: "test",
   });

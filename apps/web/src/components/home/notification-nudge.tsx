@@ -27,7 +27,7 @@ export function NotificationNudge() {
   return (
     <Banner
       tone="info"
-      title="최애 일정 알림을 켜 보세요"
+      title="관심 작품 일정 알림을 켜 보세요"
       description="아침 9시 브리핑과 티켓팅 10분 전 알림을 보내 드려요."
       action={<TextButton href="/notifications">알림 켜기</TextButton>}
       onClose={() => {

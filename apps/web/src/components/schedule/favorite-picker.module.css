@@ -21,13 +21,10 @@
   gap: var(--ob-space-xs);
 }
 
-/* 작품 아래 캐릭터: 살짝 들여서 묶음으로 보이게 */
 .chars {
   display: flex;
   flex-wrap: wrap;
   gap: var(--ob-space-xs);
-  padding-left: var(--ob-space-md);
-  border-left: 2px solid var(--ob-color-border-subtle);
 }
 
 .chip {
@@ -61,6 +58,30 @@
 }
 
 .chip:focus-visible {
+  outline: 2px solid var(--ob-color-border-focus);
+  outline-offset: 2px;
+}
+
+/* 칩 줄 끝에 붙는 "+ 고르기" 칩 */
+.addChip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px dashed color-mix(in srgb, var(--ob-color-border-accent) 50%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ob-color-fg-accent);
+  font: inherit;
+  font-size: var(--ob-type-body-sm-font-size);
+  font-weight: var(--ob-type-label-md-font-weight);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.addChip:focus-visible {
   outline: 2px solid var(--ob-color-border-focus);
   outline-offset: 2px;
 }

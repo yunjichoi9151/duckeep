@@ -11,7 +11,7 @@ import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "덕질 일정",
-  description: "생일카페·팝업·콜라보카페 같은 행사와 발매·예약 판매 일정을 한곳에서 봐요. 최애를 등록하면 그 일정부터 보여 줘요.",
+  description: "생일카페·팝업·콜라보카페 같은 행사와 발매·예약 판매 일정을 한곳에서 봐요. 관심 작품을 고르면 그 일정부터 보여 줘요.",
   alternates: { canonical: "/schedule" },
 };
 
@@ -25,7 +25,7 @@ export default function SchedulePage() {
         {PUSH_ENABLED ? (
           <div className={styles.notify}>
             <Button href="/notifications" variant="outline" size="sm" iconStart={<BellIcon />}>
-              최애 일정 알림 받기
+              관심 작품 일정 알림 받기
             </Button>
           </div>
         ) : null}
