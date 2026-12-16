@@ -5,10 +5,8 @@ import { Badge, Skeleton, Tag, TagGroup } from "@otbon/react";
 import { COUPANG_NOTICE, formatPeriod, isCoupangUrl, SCHEDULE_KIND_LABEL } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
 import {
-  GoogleCalendarLink,
   ScheduleActions,
   ScheduleOutLink,
-  ScheduleTextLink,
   ScheduleStatusBadge,
   ScheduleViewTracker,
 } from "@/components/schedule/schedule-actions";
@@ -18,6 +16,7 @@ import { ReportButton } from "@/components/member/report-button";
 import { getSchedule, getSchedules } from "@/lib/content";
 import { keepNumbers } from "@/lib/text";
 import { CardGallery } from "@/components/post/card-gallery";
+import { LinkCard, LinkChip } from "@/components/schedule/link-card";
 import styles from "../page.module.css";
 
 type Params = { id: string };
@@ -107,7 +106,6 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
                 {formatPeriod(s.startsOn, s.endsOn)}
                 {s.startsAt ? ` · ${s.startsAt}${s.place && s.place.country !== "KR" ? " (현지 시각)" : ""}` : ""}
               </span>
-              <GoogleCalendarLink item={calendarItem} />
             </dd>
           </div>
 
@@ -120,16 +118,8 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
                     <span className={styles.factMain}>{s.place.name}</span>
                     {s.place.address ? <span className={styles.factSub}>{s.place.address}</span> : null}
                     <span className={styles.factLinks}>
-                      {s.place.naverUrl ? (
-                        <ScheduleTextLink href={s.place.naverUrl} scheduleId={s.id} placeId={s.place.id}>
-                          네이버지도
-                        </ScheduleTextLink>
-                      ) : null}
-                      {s.place.googleUrl ? (
-                        <ScheduleTextLink href={s.place.googleUrl} scheduleId={s.id} placeId={s.place.id}>
-                          구글맵
-                        </ScheduleTextLink>
-                      ) : null}
+                      {s.place.naverUrl ? <LinkChip href={s.place.naverUrl} scheduleId={s.id} placeId={s.place.id} /> : null}
+                      {s.place.googleUrl ? <LinkChip href={s.place.googleUrl} scheduleId={s.id} placeId={s.place.id} /> : null}
                     </span>
                   </>
                 ) : s.placeText ? (
@@ -166,9 +156,7 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
             <div className={styles.fact}>
               <dt>공지</dt>
               <dd>
-                <ScheduleTextLink href={s.sourceUrl} scheduleId={s.id}>
-                  공식 공지 보기
-                </ScheduleTextLink>
+                <LinkCard href={s.sourceUrl} scheduleId={s.id} label="공식 공지" />
               </dd>
             </div>
           ) : null}

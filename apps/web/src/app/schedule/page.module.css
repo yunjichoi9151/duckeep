@@ -199,6 +199,7 @@
 
 .fact dd {
   margin: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -228,5 +229,6 @@
 .factLinks {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--ob-space-md);
+  gap: var(--ob-space-xs);
+  margin-top: var(--ob-space-2xs);
 }
