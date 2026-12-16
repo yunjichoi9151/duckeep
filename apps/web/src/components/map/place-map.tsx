@@ -151,23 +151,29 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
                 }}
                 className={`${styles.card} ${selected === p.id ? styles.selected : ""} ${status?.state === "ended" ? styles.ended : ""}`}
               >
-                {/* 이름과 상태 → 종류·기간 한 줄 → 주소 → 소개한 글. 나머지는 지도 링크로 넘긴다 */}
-                <div className={styles.cardHead}>
-                  <h2 className={styles.name}>{p.name}</h2>
-                  {p.startsOn ? (
-                    <ScheduleBadges startsOn={p.startsOn} endsOn={p.endsOn} />
-                  ) : status ? (
-                    <Badge tone={status.state === "ongoing" ? "success" : "neutral"}>{status.label.replace("진행 중 · ", "")}</Badge>
-                  ) : null}
-                </div>
-                <p className={styles.meta}>{[PLACE_KIND_LABEL[p.kind], period].filter(Boolean).join(" · ")}</p>
+                {/* 카카오맵 목록처럼: 이름(+종류) → 상태·기간 → 주소 → 소개한 글 → 같은 모양의 두 버튼 */}
+                <h2 className={styles.name}>
+                  {p.name}
+                  <span className={styles.kind}>{PLACE_KIND_LABEL[p.kind]}</span>
+                </h2>
+                {p.startsOn || status || period ? (
+                  <div className={styles.status}>
+                    {p.startsOn ? (
+                      <ScheduleBadges startsOn={p.startsOn} endsOn={p.endsOn} />
+                    ) : status ? (
+                      <Badge tone={status.state === "ongoing" ? "success" : "neutral"}>{status.label.replace("진행 중 · ", "")}</Badge>
+                    ) : null}
+                    {period ? <span className={styles.period}>{period}</span> : null}
+                  </div>
+                ) : null}
                 {p.address ? <p className={styles.address}>{p.address}</p> : null}
                 {p.posts.length || p.schedules.length ? (
-                  <ul className={styles.posts} aria-label="소개한 게시물과 일정">
+                  <ul className={styles.posts} aria-label="소개한 일정과 글">
                     {p.schedules.map((sc) => (
                       <li key={`s${sc.id}`}>
                         <Link href={sc.href} className={styles.postLink}>
-                          <span className={styles.postTitle}>일정 · {sc.title}</span>
+                          <span className={styles.postKind}>일정</span>
+                          <span className={styles.postTitle}>{sc.title}</span>
                           <ChevronRightIcon />
                         </Link>
                       </li>
@@ -175,6 +181,7 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
                     {p.posts.map((post) => (
                       <li key={post.id}>
                         <Link href={post.href} className={styles.postLink}>
+                          <span className={styles.postKind}>추천</span>
                           <span className={styles.postTitle}>{post.title}</span>
                           <ChevronRightIcon />
                         </Link>
@@ -182,11 +189,11 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
                     ))}
                   </ul>
                 ) : null}
-                {/* 이 페이지 지도에서 보기(채운 버튼) / 지도 앱으로 길찾기(테두리 버튼). 글자만으로 뜻이 갈리게 한다 */}
+                {/* 이 페이지 지도에서 보기 / 지도 앱으로 길찾기. 둘 다 같은 모양·너비(카카오맵 "지도 | 길찾기") */}
                 <div className={styles.actions}>
                   {showMap && p.lat != null ? (
-                    <Button variant="secondary" size="sm" iconStart={<MapPinIcon />} onPress={() => showOnMap(p.id)} isFullWidth>
-                      위치 보기
+                    <Button variant="outline" size="sm" iconStart={<MapPinIcon />} onPress={() => showOnMap(p.id)} isFullWidth>
+                      지도에서 보기
                     </Button>
                   ) : null}
                   {p.naverUrl ? (
@@ -194,8 +201,12 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
                       href={p.naverUrl}
                       isExternal
                       onPress={() => track({ kind: "route", placeId: p.id })}
-                      variant="outline" size="sm" iconEnd={<ExternalIcon />} isFullWidth>
-                      네이버지도로 길찾기
+                      variant="outline"
+                      size="sm"
+                      iconEnd={<ExternalIcon />}
+                      isFullWidth
+                    >
+                      네이버지도 길찾기
                     </Button>
                   ) : null}
                   {p.googleUrl ? (
@@ -203,8 +214,12 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
                       href={p.googleUrl}
                       isExternal
                       onPress={() => track({ kind: "route", placeId: p.id })}
-                      variant="outline" size="sm" iconEnd={<ExternalIcon />} isFullWidth>
-                      구글맵으로 길찾기
+                      variant="outline"
+                      size="sm"
+                      iconEnd={<ExternalIcon />}
+                      isFullWidth
+                    >
+                      구글맵 길찾기
                     </Button>
                   ) : null}
                 </div>

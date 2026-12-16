@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Button } from "@otbon/react";
+import { ExternalIcon } from "@/components/icons";
 import { PlaceMap } from "@/components/map/place-map";
 import { PageShell } from "@/components/page-shell";
 import { getMapData } from "@/lib/content";
@@ -26,23 +28,26 @@ export default async function MapPage() {
             </header>
             {saveable.length ? (
               <section className={styles.save} aria-labelledby="save-title">
-                <h2 id="save-title" className={styles.saveTitle}>
-                  내 지도 앱에 한 번에 저장
-                </h2>
+                <div>
+                  <h2 id="save-title" className={styles.saveTitle}>
+                    내 지도 앱에 한 번에 저장
+                  </h2>
+                  <p className={styles.saveDesc}>소개한 장소를 목록째 내 지도 앱 저장 목록에 담아요.</p>
+                </div>
                 <ul className={styles.saveList}>
                   {saveable.map((l) => (
                     <li key={l.id} className={styles.saveRow}>
                       <span className={styles.saveName}>{l.name}</span>
                       <span className={styles.saveLinks}>
-                        {l.googleUrl ? (
-                          <a href={l.googleUrl} target="_blank" rel="noopener noreferrer" className={styles.saveLink}>
-                            구글맵
-                          </a>
-                        ) : null}
                         {l.naverUrl ? (
-                          <a href={l.naverUrl} target="_blank" rel="noopener noreferrer" className={styles.saveLink}>
+                          <Button href={l.naverUrl} isExternal variant="outline" size="sm" iconEnd={<ExternalIcon />}>
                             네이버지도
-                          </a>
+                          </Button>
+                        ) : null}
+                        {l.googleUrl ? (
+                          <Button href={l.googleUrl} isExternal variant="outline" size="sm" iconEnd={<ExternalIcon />}>
+                            구글맵
+                          </Button>
                         ) : null}
                       </span>
                     </li>
