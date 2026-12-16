@@ -5,6 +5,7 @@ import { Button, Carousel, Skeleton, Tag, TagGroup, TextButton } from "@otbon/re
 import { ExternalIcon } from "@/components/icons";
 import { PageShell } from "@/components/page-shell";
 import { BragOwnerActions } from "@/components/brag/brag-owner-actions";
+import { AuthorName } from "@/components/member/author-name";
 import { LikeButton } from "@/components/member/like-button";
 import { ReportButton } from "@/components/member/report-button";
 import { getBrag, getBrags } from "@/lib/brag";
@@ -78,7 +79,7 @@ async function BragDetailView({ params }: { params: Promise<Params> }) {
       </div>
       <footer className={styles.byline}>
         <span>
-          {b.author ?? "회원"} 님 · {date}
+          <AuthorName nickname={b.author ?? "회원"} threads={b.authorThreads} /> 님 · {date}
         </span>
         <ReportButton kind="brag" id={b.id} path={b.href} />
       </footer>

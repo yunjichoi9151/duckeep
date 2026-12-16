@@ -21,6 +21,7 @@ const SECTIONS = [
   { id: "settings", title: "프로필·시리즈", description: "홈 프로필, 시리즈 이름과 번호 표기, 제휴 안내 문구", href: "/admin/settings" },
   { id: "schedules", title: "일정", description: "생일카페·팝업·발매·예약 판매 일정. 홈 ‘이번 주 일정’에 나와요", href: "/admin/schedules" },
   { id: "tags", title: "태그", description: "작품·캐릭터·브랜드·판매처 정리, 캐릭터의 작품 연결, 같은 태그 합치기", href: "/admin/tags" },
+  { id: "threads", title: "스레드 인증", description: "회원이 요청한 스레드 아이디 확인. 소개글에 코드가 있으면 승인", href: "/admin/threads" },
   { id: "reports", title: "신고", description: "회원이 신고한 일정·자랑글 확인. 3명이 신고하면 바로 가려져요", href: "/admin/reports" },
   { id: "places", title: "장소", description: "지도에 찍을 장소. 게시물의 장소 아이템으로 넣어요", href: "/admin/places" },
   { id: "lists", title: "저장 목록", description: "지역·주제별 구글맵·네이버지도 목록", href: "/admin/lists" },

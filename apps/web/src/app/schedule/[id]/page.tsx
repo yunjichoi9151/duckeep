@@ -11,6 +11,7 @@ import {
   ScheduleStatusBadge,
   ScheduleViewTracker,
 } from "@/components/schedule/schedule-actions";
+import { AuthorName } from "@/components/member/author-name";
 import { LikeButton } from "@/components/member/like-button";
 import { ReportButton } from "@/components/member/report-button";
 import { getSchedule, getSchedules } from "@/lib/content";
@@ -155,7 +156,13 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
       ) : null}
 
       <footer className={styles.byline}>
-        <span>{s.author ? `${s.author} 님이 올린 일정` : "덕킵이 정리한 일정"}</span>
+        {s.author ? (
+          <span>
+            <AuthorName nickname={s.author.nickname} threads={s.author.threads} /> 님이 올린 일정
+          </span>
+        ) : (
+          <span>덕킵이 정리한 일정</span>
+        )}
         <ReportButton kind="schedule" id={s.id} path={s.href} />
       </footer>
 

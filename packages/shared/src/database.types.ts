@@ -520,6 +520,8 @@ export type Database = {
           id: string
           nickname: string
           terms_agreed_at: string
+          threads_handle: string | null
+          threads_verified_at: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -530,6 +532,8 @@ export type Database = {
           id: string
           nickname: string
           terms_agreed_at?: string
+          threads_handle?: string | null
+          threads_verified_at?: string | null
           updated_at?: string
         }
         Update: {
@@ -539,6 +543,8 @@ export type Database = {
           id?: string
           nickname?: string
           terms_agreed_at?: string
+          threads_handle?: string | null
+          threads_verified_at?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -784,6 +790,34 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      threads_claims: {
+        Row: {
+          code: string
+          created_at: string
+          handle: string
+          rejected_at: string | null
+          requested_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          handle: string
+          rejected_at?: string | null
+          requested_at?: string | null
+          user_id?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          handle?: string
+          rejected_at?: string | null
+          requested_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
       }
     }
     Views: {

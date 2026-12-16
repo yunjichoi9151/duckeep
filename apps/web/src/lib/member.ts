@@ -9,7 +9,7 @@ export type Viewer = {
   id: string;
   isAdmin: boolean;
   /** 활동명을 정하기 전(가입 마무리 전)이면 null */
-  profile: { nickname: string; banned: boolean; createdAt: string } | null;
+  profile: { nickname: string; banned: boolean; createdAt: string; threadsHandle: string | null } | null;
   /** 카카오·네이버(·스레드)로 로그인했는지(이메일 계정은 회원이 될 수 없다) */
   social: boolean;
 };
@@ -22,14 +22,16 @@ export async function getViewer(): Promise<Viewer | null> {
   if (!claims?.sub) return null;
   const { data: profile } = await supabase
     .from("profiles")
-    .select("nickname, banned_at, created_at")
+    .select("nickname, banned_at, created_at, threads_handle")
     .eq("id", claims.sub)
     .maybeSingle();
   return {
     id: claims.sub,
     isAdmin: isAdminClaims(claims),
     social: isSocialLogin(claims.app_metadata),
-    profile: profile ? { nickname: profile.nickname, banned: !!profile.banned_at, createdAt: profile.created_at } : null,
+    profile: profile
+      ? { nickname: profile.nickname, banned: !!profile.banned_at, createdAt: profile.created_at, threadsHandle: profile.threads_handle }
+      : null,
   };
 }
 

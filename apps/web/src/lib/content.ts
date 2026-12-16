@@ -395,8 +395,8 @@ export type ScheduleDetail = ScheduleCard & {
   coverUrl: string | null;
   /** 등록된 장소가 없을 때 회원이 글로 적은 장소 */
   placeText: string | null;
-  /** 회원이 올린 일정이면 그 회원의 활동명(운영자가 올린 일정은 null) */
-  author: string | null;
+  /** 회원이 올린 일정이면 그 회원(운영자가 올린 일정은 null). threads는 운영자가 확인한 스레드 아이디 */
+  author: { nickname: string; threads: string | null } | null;
 };
 
 const SCHEDULE_COLUMNS =
@@ -477,7 +477,7 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
   const card = toScheduleCard(row);
   // 활동명은 profiles에 있다(운영자는 profiles가 없어서 null)
   const { data: author } = row.author_id
-    ? await createPublicClient().from("profiles").select("nickname").eq("id", row.author_id).maybeSingle()
+    ? await createPublicClient().from("profiles").select("nickname, threads_handle").eq("id", row.author_id).maybeSingle()
     : { data: null };
   return {
     ...card,
@@ -488,7 +488,7 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
     post: row.posts?.series ? { href: postPath(row.posts.series.slug, row.posts), title: row.posts.title } : null,
     coverUrl: mediaUrl(row.posts?.cover_path),
     placeText: row.place_text,
-    author: author?.nickname ?? null,
+    author: author ? { nickname: author.nickname, threads: author.threads_handle } : null,
   };
 }
 

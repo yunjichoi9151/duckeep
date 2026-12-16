@@ -90,3 +90,28 @@
   font-size: var(--ob-type-caption-font-size);
   text-align: center;
 }
+
+.threads {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-xs);
+  margin: 0;
+  padding-inline-start: 1.4em;
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: var(--ob-type-body-sm-line-height);
+}
+
+.code {
+  padding: 0 var(--ob-space-2xs);
+  border-radius: var(--ob-radius-control);
+  background: var(--ob-color-bg-accent-subtle);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.05em;
+  user-select: all;
+}
