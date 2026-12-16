@@ -10,6 +10,9 @@ export type RankedBrag = {
   authorThreads: string | null;
   authorId: string;
   linkUrl: string | null;
+  /** 굿즈 이름(검색에 쓴다) */
+  nameKo?: string | null;
+  nameJa?: string | null;
   createdAt: string;
   tags: { name: string; kind: TagKind }[];
   likes: number;

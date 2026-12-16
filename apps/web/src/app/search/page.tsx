@@ -6,6 +6,9 @@ import { PageShell } from "@/components/page-shell";
 import { PostList } from "@/components/post-list";
 import { SearchForm } from "@/components/search-form";
 import { searchContent } from "@/lib/content";
+import { getBragsWithLikes } from "@/lib/brag";
+import { ScheduleList } from "@/components/schedule/schedule-list";
+import { BragCardGrid } from "@/components/brag/brag-card";
 import { isOwnerRequest, logEvent } from "@/lib/events";
 import styles from "./page.module.css";
 
@@ -27,8 +30,15 @@ export default function SearchPage({ searchParams }: { searchParams: SearchParam
 async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
   const raw = (await searchParams).q;
   const q = (Array.isArray(raw) ? raw[0] : raw)?.trim().slice(0, 100) ?? "";
-  const { posts, tags } = await searchContent(q);
-  const total = posts.length;
+  const [{ posts, tags, schedules }, allBrags] = await Promise.all([searchContent(q), q ? getBragsWithLikes(90) : Promise.resolve([])]);
+  // 굿즈 자랑: 굿즈 이름(한국어·일본어)·한마디·태그로 찾는다
+  const needle = q.toLowerCase().replace(/\s+/g, "");
+  const has = (v: string | null | undefined) => !!v && v.toLowerCase().replace(/\s+/g, "").includes(needle);
+  const tagNames = new Set(tags.map((t) => t.name));
+  const brags = q
+    ? allBrags.filter((b) => has(b.nameKo) || has(b.nameJa) || has(b.body) || b.tags.some((t) => has(t.name) || tagNames.has(t.name))).slice(0, 8)
+    : [];
+  const total = posts.length + schedules.length + brags.length;
 
   if (q) {
     // 기록은 요청마다 한 번씩. 미리 만들어 두는 화면에 섞이지 않게 요청 시점으로 미룬다.
@@ -40,7 +50,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
     <>
       <SearchForm defaultValue={q} autoFocus={!q} />
       {!q ? (
-        <p className={styles.hint}>캐릭터·작품·상품 이름을 넣어 보세요. 예: 우사기, 치이카와</p>
+        <p className={styles.hint}>작품·캐릭터·굿즈 이름이나 장소를 넣어 보세요. 예: 우사기, 하이큐, 홍대</p>
       ) : (
         <>
           <h1 className={styles.heading}>
@@ -55,17 +65,40 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
               ))}
             </TagGroup>
           ) : null}
+          {/* 일정 → 추천 → 굿즈 자랑 순. 찾은 것이 있는 묶음만 보여 준다 */}
+          {schedules.length ? (
+            <section className={styles.group} aria-labelledby="found-schedules">
+              <h2 id="found-schedules" className={styles.groupTitle}>
+                일정 <span className={styles.count}>{schedules.length}</span>
+              </h2>
+              <ScheduleList items={schedules} label={`‘${q}’ 일정`} />
+            </section>
+          ) : null}
           {posts.length ? (
-            <PostList posts={posts} />
-          ) : (
+            <section className={styles.group} aria-labelledby="found-posts">
+              <h2 id="found-posts" className={styles.groupTitle}>
+                추천 <span className={styles.count}>{posts.length}</span>
+              </h2>
+              <PostList posts={posts} />
+            </section>
+          ) : null}
+          {brags.length ? (
+            <section className={styles.group} aria-labelledby="found-brags">
+              <h2 id="found-brags" className={styles.groupTitle}>
+                굿즈 자랑 <span className={styles.count}>{brags.length}</span>
+              </h2>
+              <BragCardGrid brags={brags} columns={2} />
+            </section>
+          ) : null}
+          {!total ? (
             <div className={styles.empty}>
               <EmptyState
-                title="찾는 게시물이 없어요"
-                description="다른 이름이나 짧은 단어로 찾아보세요. 일본어 이름으로도 찾을 수 있어요."
+                title="찾는 결과가 없어요"
+                description="다른 이름이나 짧은 단어로 찾아보세요. 줄임말(예: 전독시)이나 일본어 이름으로도 찾을 수 있어요."
                 announce
               />
             </div>
-          )}
+          ) : null}
         </>
       )}
     </>

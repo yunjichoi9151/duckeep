@@ -22,3 +22,17 @@
   border-radius: var(--ob-radius-card);
 }
 
+
+/* 결과 묶음(일정·추천·굿즈 자랑) */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+}
+
+.groupTitle {
+  margin: var(--ob-space-sm) 0 0;
+  font-size: var(--ob-type-title-xs-font-size);
+  font-weight: var(--ob-type-title-xs-font-weight);
+  line-height: var(--ob-type-title-xs-line-height);
+}

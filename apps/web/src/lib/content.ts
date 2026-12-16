@@ -148,6 +148,8 @@ export async function getRecentPostParams(): Promise<{ series: string; key: stri
 export type SearchResult = {
   posts: PostCard[];
   tags: { id: number; name: string }[];
+  /** 이름·장소·태그가 맞는 일정(지난 90일 안에 끝났거나 앞으로 열리는 것) */
+  schedules: ScheduleCard[];
 };
 
 /** 검색. 게시물(제목·요약·태그·아이템)과, 이름이 맞는 태그 */
@@ -157,13 +159,19 @@ export async function searchContent(query: string): Promise<SearchResult> {
   cacheLife("minutes");
 
   const q = query.trim().slice(0, 100);
-  if (!q) return { posts: [], tags: [] };
+  if (!q) return { posts: [], tags: [], schedules: [] };
   const supabase = createPublicClient();
   const escaped = q.replace(/[\\%_]/g, (c) => `\\${c}`);
 
   const [postsRes, tagsRes, seriesRes] = await Promise.all([
     supabase.rpc("search_posts", { q }),
-    supabase.from("tags").select("id, name").ilike("name", `%${escaped}%`).order("name").limit(10),
+    // 태그는 이름과 같은 말(aliases, 예: 전독시 ↔ 전지적 독자 시점) 둘 다로 찾는다
+    supabase
+      .from("tags")
+      .select("id, name")
+      .or(`name.ilike.%${escaped.replace(/[,()]/g, " ")}%,aliases.cs.{"${q.replace(/["\\{},]/g, "")}"}`)
+      .order("name")
+      .limit(10),
     supabase.from("series").select("id, slug, name, number_format"),
   ]);
 
@@ -172,7 +180,15 @@ export async function searchContent(query: string): Promise<SearchResult> {
     const s = series.get(p.series_id);
     return s ? [toPostCard(p, s)] : [];
   });
-  return { posts, tags: tagsRes.data ?? [] };
+  const tags = tagsRes.data ?? [];
+  // 일정: 캐시된 공개 일정에서 이름·장소·태그로 거른다(태그는 같은 말로 찾은 태그도 포함)
+  const needle = q.toLowerCase().replace(/\s+/g, "");
+  const has = (v: string | null | undefined) => !!v && v.toLowerCase().replace(/\s+/g, "").includes(needle);
+  const tagNames = new Set(tags.map((t) => t.name));
+  const schedules = (await getSchedules())
+    .filter((sc) => has(sc.title) || has(sc.place?.name) || sc.tags.some((t) => has(t.name) || has(t.work) || tagNames.has(t.name)))
+    .slice(0, 30);
+  return { posts, tags, schedules };
 }
 
 export type MapPlace = {
