@@ -143,3 +143,8 @@
   gap: var(--ob-space-md);
   flex-wrap: wrap;
 }
+
+.notify {
+  display: flex;
+  margin-top: var(--ob-space-xs);
+}

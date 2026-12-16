@@ -6,12 +6,14 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Duckeep",
     short_name: "Duckeep",
     description: "덕질템·굿즈·장소 추천 링크를 모아 보는 곳",
+    id: "/",
     start_url: "/",
+    scope: "/",
     display: "standalone",
     lang: "ko",
-    // 바탕(연한 초록, 옷본 brand-50)과 같은 색
-    background_color: "#f0faf0",
-    theme_color: "#f0faf0",
+    // 사이트 바탕(흰색)과 같은 색
+    background_color: "#ffffff",
+    theme_color: "#ffffff",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },

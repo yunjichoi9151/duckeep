@@ -2,15 +2,29 @@
 
 // 카카오·네이버(·스레드) 로그인 버튼. 각 서비스의 버튼 안내(색·로고)를 따르기 위해 옷본 Button 대신 직접 그린다.
 // 카카오·네이버는 덕킵 서버(/auth/<서비스>/start)를 거쳐, 스레드는 Supabase를 거쳐 /auth/callback으로 돌아온다.
+// 아이폰 홈 화면 덕킵에서는 ?home=<challenge>를 붙여 시작한다(Safari에서 끝나도 번호로 넘겨받도록, lib/home-login.ts).
 import { useState } from "react";
 import { toast } from "@otbon/react";
 import type { Provider } from "@supabase/supabase-js";
+import { beginHomeLogin, isIosHomeScreen } from "@/lib/home-login";
+import { HomeLoginResume } from "./home/resume";
 import { createClient } from "@/lib/supabase/client";
 import { LOGIN_PROVIDERS, THREADS_PROVIDER } from "@/lib/login-config";
 import styles from "./page.module.css";
 
 export function LoginButtons({ next }: { next: string }) {
   const [pending, setPending] = useState<string | null>(null);
+
+  // 홈 화면 덕킵이면 비밀 값을 만들어 두고 ?home=을 붙여 이동한다. 그 밖에는 링크 그대로
+  async function go(event: React.MouseEvent<HTMLAnchorElement>, provider: "kakao" | "naver") {
+    setPending(provider);
+    if (!isIosHomeScreen()) return;
+    event.preventDefault();
+    const challenge = await beginHomeLogin(next);
+    // 서버 경로(route handler)가 카카오·네이버로 보내는 주소라 화면 이동이 아니라 전체 이동이 맞다
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.href = `/auth/${provider}/start?next=${encodeURIComponent(next)}&home=${challenge}`;
+  }
 
   async function signIn(provider: string) {
     setPending(provider);
@@ -26,11 +40,12 @@ export function LoginButtons({ next }: { next: string }) {
 
   return (
     <div className={styles.buttons}>
+      <HomeLoginResume />
       {LOGIN_PROVIDERS.kakao ? (
         <a
           className={styles.kakao}
           href={`/auth/kakao/start?next=${encodeURIComponent(next)}`}
-          onClick={() => setPending("kakao")}
+          onClick={(e) => void go(e, "kakao")}
           aria-disabled={!!pending}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.mark}>
@@ -46,7 +61,7 @@ export function LoginButtons({ next }: { next: string }) {
         <a
           className={styles.naver}
           href={`/auth/naver/start?next=${encodeURIComponent(next)}`}
-          onClick={() => setPending("naver")}
+          onClick={(e) => void go(e, "naver")}
           aria-disabled={!!pending}
         >
           <svg viewBox="0 0 20 20" aria-hidden="true" className={styles.mark}>

@@ -8,6 +8,8 @@ import { LatestPicks } from "@/components/home/latest-picks";
 import { getPopularBrags } from "@/lib/brag";
 import { getFandomTags, getLatestPosts, getPopularTagNames, getSchedules, getSeriesList } from "@/lib/content";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
+import { PUSH_ENABLED } from "@/lib/push-config";
+import { NotificationNudge } from "@/components/home/notification-nudge";
 import styles from "@/components/home/home.module.css";
 
 // 홈. 스레드에서 들어온 사람이 "지금 뭐가 열려 있고, 다른 덕후들은 뭘 올렸는지"를 먼저 보게 한다.
@@ -29,6 +31,7 @@ export default async function HomePage() {
   return (
     <PageShell width="wide">
       <div className={styles.top}>
+        {PUSH_ENABLED ? <NotificationNudge /> : null}
         <SearchForm variant="search" />
         <FavoriteChips popular={suggestions} />
       </div>

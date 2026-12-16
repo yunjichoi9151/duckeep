@@ -5,6 +5,7 @@ import { formatPeriod, SCHEDULE_KIND_LABEL } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
 import { bragPhotoUrl } from "@/lib/brag";
 import { requireMember } from "@/lib/member";
+import { PUSH_ENABLED } from "@/lib/push-config";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./actions";
 import { DeleteAccount } from "./delete-account";
@@ -102,6 +103,20 @@ export default async function MePage() {
             <p className={styles.help}>장식장·최애 굿즈 사진을 올려 보세요.</p>
           )}
         </section>
+
+        {PUSH_ENABLED ? (
+          <section className={styles.section} aria-labelledby="me-notify">
+            <h2 id="me-notify" className={styles.sectionTitle}>
+              알림
+            </h2>
+            <p className={styles.help}>아침 9시 최애 일정 브리핑과, 시작 시각이 있는 일정의 10분 전 알림을 받을 수 있어요.</p>
+            <div className={styles.row}>
+              <Button href="/notifications" variant="outline" size="sm">
+                알림 설정
+              </Button>
+            </div>
+          </section>
+        ) : null}
 
         <section className={styles.section} aria-labelledby="me-name">
           <h2 id="me-name" className={styles.sectionTitle}>

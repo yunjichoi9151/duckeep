@@ -5,6 +5,8 @@ import { PageShell } from "@/components/page-shell";
 import { ScheduleBrowser } from "@/components/schedule/schedule-browser";
 import { getSchedules } from "@/lib/content";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
+import { PUSH_ENABLED } from "@/lib/push-config";
+import { BellIcon } from "@/components/icons";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -20,6 +22,13 @@ export default function SchedulePage() {
       <div className={styles.head}>
         <h1 className={styles.title}>덕질 일정</h1>
         <p className={styles.caption}>팝업·카페·전시·공연 같은 행사와 발매·예약 판매 일정을 모았어요.</p>
+        {PUSH_ENABLED ? (
+          <div className={styles.notify}>
+            <Button href="/notifications" variant="outline" size="sm" iconStart={<BellIcon />}>
+              최애 일정 알림 받기
+            </Button>
+          </div>
+        ) : null}
       </div>
       <Suspense fallback={<Skeleton lines={4} />}>
         <ScheduleContent />

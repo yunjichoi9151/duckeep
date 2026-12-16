@@ -383,6 +383,28 @@ export type Database = {
         }
         Relationships: []
       }
+      notification_settings: {
+        Row: {
+          briefing: boolean
+          soon: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          briefing?: boolean
+          soon?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          briefing?: boolean
+          soon?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       places: {
         Row: {
           address: string
@@ -571,6 +593,59 @@ export type Database = {
           threads_handle?: string | null
           threads_verified_at?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      push_log: {
+        Row: {
+          key: string
+          sent_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          sent_at?: string
+          user_id: string
+        }
+        Update: {
+          key?: string
+          sent_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          device: string
+          endpoint: string
+          id: number
+          last_sent_at: string | null
+          p256dh: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          device?: string
+          endpoint: string
+          id?: number
+          last_sent_at?: string | null
+          p256dh: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          device?: string
+          endpoint?: string
+          id?: number
+          last_sent_at?: string | null
+          p256dh?: string
+          user_id?: string
         }
         Relationships: []
       }

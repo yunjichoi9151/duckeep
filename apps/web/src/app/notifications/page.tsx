@@ -1,0 +1,33 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { EmptyState, Skeleton } from "@otbon/react";
+import { PageShell } from "@/components/page-shell";
+import { getViewer } from "@/lib/member";
+import { PUSH_ENABLED } from "@/lib/push-config";
+import { NotificationSetup } from "./notification-setup";
+import styles from "./page.module.css";
+
+export const metadata: Metadata = { title: "알림 받기", robots: { index: false, follow: false } };
+
+// 최애 일정 알림 켜기. 접속한 환경(앱 안 브라우저·아이폰·안드로이드·PC)에 따라 안내가 달라진다
+export default function NotificationsPage() {
+  return (
+    <PageShell>
+      <div className={styles.page}>
+        <h1 className={styles.title}>최애 일정 알림</h1>
+        {PUSH_ENABLED ? (
+          <Suspense fallback={<Skeleton lines={3} />}>
+            <Body />
+          </Suspense>
+        ) : (
+          <EmptyState title="알림은 준비 중이에요" description="곧 최애 일정을 아침 브리핑과 10분 전 알림으로 알려 드릴게요." />
+        )}
+      </div>
+    </PageShell>
+  );
+}
+
+async function Body() {
+  const viewer = await getViewer();
+  return <NotificationSetup loggedIn={!!viewer?.profile} />;
+}

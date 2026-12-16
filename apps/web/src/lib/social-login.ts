@@ -7,13 +7,23 @@
 //   3) 회원 번호를 해시한 내부용 이메일의 Supabase 계정을 찾거나 만들고, 일회용 값으로 바로 로그인 쿠키를 만든다
 // 앱(apps/mobile)은 같은 흐름을 앱 안 브라우저로 연다(?app=<challenge>&redirect=duckeep://auth).
 //   이때 3)에서 로그인 쿠키 대신 일회용 코드를 만들어 앱 주소로 돌려주고, 앱은 /api/app-login에서 코드를 로그인 값으로 바꾼다(lib/app-login.ts).
+// 아이폰 홈 화면 덕킵은 ?home=<challenge>로 시작한다. Safari에서 끝나면 번호로 넘겨준다(lib/app-login.ts 아래쪽).
 // 이름·별명·사진·이메일은 받지도 저장하지도 않는다. Supabase의 "새 가입 허용"은 꺼 둔 채로 동작한다(서버 비밀 키로 계정을 만든다).
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { safeNextPath } from "@duckeep/shared";
-import { appRedirect, createAppLoginCode, readAppLoginStart, type AppLoginStart } from "@/lib/app-login";
+import {
+  appRedirect,
+  createAppLoginCode,
+  createHomeLoginCode,
+  homeState,
+  readAppLoginStart,
+  readHomeChallenge,
+  verifyHomeState,
+  type AppLoginStart,
+} from "@/lib/app-login";
 import { afterSocialLogin } from "@/lib/auth-finish";
 import { LOGIN_PROVIDERS } from "@/lib/login-config";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -80,7 +90,8 @@ export async function startSocialLogin(provider: SocialProvider, request: NextRe
   }
 
   const next = safeNextPath(searchParams.get("next"), "/me");
-  const state = randomBytes(24).toString("base64url");
+  const home = app ? null : readHomeChallenge(searchParams);
+  const state = home ? homeState(provider, home) : randomBytes(24).toString("base64url");
   const url = new URL(spec.authorizeUrl);
   url.searchParams.set("response_type", "code");
   url.searchParams.set("client_id", clientId);
@@ -142,8 +153,11 @@ export async function finishSocialLogin(provider: SocialProvider, request: NextR
   if (!PROVIDERS[provider].enabled()) return fail();
   const code = searchParams.get("code");
   const state = searchParams.get("state");
+  // 시작한 쿠키가 없는데 홈 화면 덕킵에서 시작한 서명된 state면: Safari에서 끝난 것. 번호로 넘겨준다
+  const homeChallenge = !expected.state && state ? verifyHomeState(provider, state) : null;
   // 사용자가 동의를 취소했거나, state가 다르면(다른 브라우저·위조) 로그인하지 않는다
-  if (!code || !state || !expected.state || state !== expected.state) return fail();
+  if (!code || !state) return fail();
+  if (!homeChallenge && (!expected.state || state !== expected.state)) return fail();
   const next = safeNextPath(expected.next, "/me");
 
   const providerId = await fetchProviderId(provider, origin, code, state);
@@ -167,6 +181,12 @@ export async function finishSocialLogin(provider: SocialProvider, request: NextR
   if (app) {
     const appCode = await createAppLoginCode(app.challenge, tokenHash);
     return NextResponse.redirect(appCode ? appRedirect(app.redirect, { code: appCode }) : appRedirect(app.redirect, { error: "link" }));
+  }
+
+  // 홈 화면 덕킵에서 시작했는데 Safari에서 끝남: 로그인 쿠키를 Safari에 만들지 않고, 홈 화면 덕킵에 입력할 번호를 보여 준다
+  if (homeChallenge) {
+    const homeCode = await createHomeLoginCode(homeChallenge, tokenHash);
+    return NextResponse.redirect(homeCode ? `${origin}/login/home?code=${homeCode}` : `${origin}/login?error=link`);
   }
 
   const supabase = await createClient();

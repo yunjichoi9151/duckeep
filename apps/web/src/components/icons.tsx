@@ -182,3 +182,10 @@ export const PersonIcon = () => (
     <path d="M4.5 20c1.2-3.6 4-5.3 7.5-5.3s6.3 1.7 7.5 5.3" />
   </svg>
 );
+
+export const BellIcon = () => (
+  <Svg>
+    <path d="M6 9.5a6 6 0 0 1 12 0c0 4.2 1.6 6 2.5 7H3.5c.9-1 2.5-2.8 2.5-7Z" />
+    <path d="M10 19.5a2.2 2.2 0 0 0 4 0" />
+  </Svg>
+);

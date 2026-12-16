@@ -24,13 +24,15 @@
     "react-aria-components": "1.23.0",
     "react-dom": "19.3.0",
     "server-only": "^0.0.1",
-    "simple-icons": "16.40.0"
+    "simple-icons": "16.40.0",
+    "web-push": "3.6.7"
   },
   "devDependencies": {
     "@otbon/cli": "0.4.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/web-push": "3.6.4",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "typescript": "^5"
