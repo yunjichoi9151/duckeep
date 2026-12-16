@@ -17,8 +17,8 @@ import { PUSH_ENABLED } from "@/lib/push-config";
 import { getSchedule, getSchedules } from "@/lib/content";
 import { keepNumbers } from "@/lib/text";
 import { CardGallery } from "@/components/post/card-gallery";
-import { FactList, FactRow, PerkList } from "@/components/schedule/schedule-facts";
-import { CalendarIcon, GiftIcon, InfoIcon, LinkIcon, MapPinIcon } from "@/components/icons";
+import { FactList, FactRow, PerkBox } from "@/components/schedule/schedule-facts";
+import { CalendarIcon, InfoIcon, LinkIcon, MapPinIcon } from "@/components/icons";
 import { describeLink } from "@/lib/link-label";
 import styles from "../page.module.css";
 
@@ -128,12 +128,13 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
             <FactRow icon={<MapPinIcon />} main="온라인" />
           ) : null}
 
-          {s.perks.length || s.perkNote ? <FactRow icon={<GiftIcon />} main={<PerkList perks={s.perks} note={s.perkNote} />} /> : null}
 
           {s.sourceUrl ? (
             <FactRow icon={<LinkIcon />} main={describeLink(s.sourceUrl).main} href={s.sourceUrl} trackAs={{ scheduleId: s.id }} />
           ) : null}
         </FactList>
+
+        {s.perks.length || s.perkNote ? <PerkBox perks={s.perks} note={s.perkNote} /> : null}
 
         {s.note ? (
           <p className={styles.noteBox}>

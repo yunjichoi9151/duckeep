@@ -1,9 +1,9 @@
 "use client";
 
-// 일정 핵심 정보 줄: 왼쪽 아이콘 칸 + 정보. 강조는 기간 줄 하나만(emphasis).
+// 일정 핵심 정보 줄: 왼쪽 작은 아이콘(첫 줄 높이에 맞춤) + 정보. 강조는 기간 줄 하나만(emphasis).
 // 지도·공지 줄은 글자에 밑줄과 ↗를 붙여 누르면 다른 곳으로 간다는 걸 알린다. 사이트 로고는 쓰지 않는다.
 import type { ReactNode } from "react";
-import { ExternalIcon } from "@/components/icons";
+import { ExternalIcon, GiftIcon } from "@/components/icons";
 import type { Perk } from "@/lib/perks";
 import { track } from "@/components/post/track";
 import styles from "./schedule-facts.module.css";
@@ -73,17 +73,25 @@ export function FactList({ children }: { children: ReactNode }) {
 }
 
 
-/** 특전: 단계마다 "조건"(작은 회색 글자)과 "받는 것"을 나눠 보여 주고, 참고는 맨 아래 한 줄 */
-export function PerkList({ perks, note }: { perks: Perk[]; note: string }) {
+/** 특전 상자: 제목 아래 "조건 | 받는 것" 두 칸 표. 조건이 없으면 받는 것만 한 줄을 다 쓴다. 참고는 맨 아래 */
+export function PerkBox({ perks, note }: { perks: Perk[]; note: string }) {
   return (
-    <span className={styles.perks}>
-      {perks.map((p, i) => (
-        <span key={i} className={styles.perk}>
-          {p.condition ? <span className={styles.perkCondition}>{p.condition}</span> : null}
-          <span className={styles.perkReward}>{p.reward}</span>
-        </span>
-      ))}
-      {note ? <span className={styles.perkNote}>※ {note}</span> : null}
-    </span>
+    <section className={styles.perkBox} aria-labelledby="perk-title">
+      <h2 id="perk-title" className={styles.perkTitle}>
+        <GiftIcon />
+        특전
+      </h2>
+      {perks.length ? (
+        <dl className={styles.perkTable}>
+          {perks.map((p, i) => (
+            <div key={i} className={`${styles.perkRow} ${p.condition ? "" : styles.perkRowFull}`}>
+              {p.condition ? <dt className={styles.perkCondition}>{p.condition}</dt> : null}
+              <dd className={styles.perkReward}>{p.reward}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      {note ? <p className={styles.perkNote}>{note}</p> : null}
+    </section>
   );
 }
