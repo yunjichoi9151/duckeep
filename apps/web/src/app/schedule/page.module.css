@@ -37,9 +37,11 @@
 }
 
 @media (min-width: 960px) {
+  /* 넓은 화면: 사진 520 + 정보 최대 440. 정보가 화면 끝까지 늘어나지 않게 막고 두 칸을 가운데로 */
   .detailLayout {
     display: grid;
-    grid-template-columns: 520px minmax(0, 1fr);
+    grid-template-columns: 520px minmax(0, 440px);
+    justify-content: center;
     gap: var(--ob-space-3xl);
     align-items: start;
   }

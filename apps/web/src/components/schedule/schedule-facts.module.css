@@ -9,7 +9,7 @@
 
 .row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--ob-space-sm);
 }
 
@@ -17,8 +17,8 @@
   flex: 1;
   min-width: 0;
   display: flex;
-  align-items: flex-start;
-  gap: var(--ob-space-sm);
+  align-items: center;
+  gap: var(--ob-space-md);
   padding: var(--ob-space-2xs) 0;
   color: inherit;
   text-decoration: none;
@@ -40,14 +40,16 @@
   outline-offset: 2px;
 }
 
-/* 왼쪽 아이콘: 첫 줄 높이(24px)에 맞춰 가운데 */
+/* 왼쪽 아이콘 칸: 연한 초록 네모. 글자는 칸 높이 가운데에 맞춘다 */
 .tile {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 24px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--ob-color-bg-accent-subtle);
   color: var(--ob-color-fg-accent);
   font-size: 20px;
 }
@@ -113,27 +115,36 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--ob-space-xs);
+  gap: var(--ob-space-sm);
 }
 
 .perkRow {
-  display: grid;
-  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
-  gap: var(--ob-space-md);
-  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ob-space-xs) var(--ob-space-sm);
 }
 
 .perkRowFull {
-  grid-template-columns: minmax(0, 1fr);
+  display: block;
 }
 
+/* 조건: 초록 바탕 흰 글씨 이름표. 받는 것과 확실히 갈린다 */
 .perkCondition {
-  color: var(--ob-color-fg-secondary);
-  font-size: 14px;
-  line-height: 22px;
+  flex: none;
+  max-width: 100%;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ob-color-bg-accent);
+  color: var(--ob-color-fg-on-accent);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: var(--ob-font-weight-bold);
 }
 
 .perkReward {
+  flex: 1;
+  min-width: 0;
   margin: 0;
   font-size: 15px;
   line-height: 22px;
