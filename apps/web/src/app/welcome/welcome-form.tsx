@@ -20,13 +20,12 @@ export function WelcomeForm({ next }: { next: string }) {
         isInvalid={!!err("nickname")}
         errorMessage={err("nickname")}
       />
-      <div className={formStyles.field}>
+      {/* 두 확인란은 한 묶음이라 서로 붙여 둔다(폼 칸 사이 간격 lg 대신 xs) */}
+      <div className={formStyles.checks}>
         <Checkbox name="age" isInvalid={!!err("age")}>
           만 14세 이상이에요
         </Checkbox>
         {err("age") ? <p className={formStyles.error}>{err("age")}</p> : null}
-      </div>
-      <div className={formStyles.field}>
         <Checkbox name="terms" isInvalid={!!err("terms")}>
           <span>
             <a href="/terms" target="_blank">
