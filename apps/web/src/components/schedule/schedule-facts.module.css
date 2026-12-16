@@ -9,7 +9,7 @@
 
 .row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--ob-space-sm);
 }
 
@@ -17,7 +17,7 @@
   flex: 1;
   min-width: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--ob-space-md);
   padding: var(--ob-space-xs) 0;
   color: inherit;
@@ -57,6 +57,7 @@
 .main {
   flex: 1;
   min-width: 0;
+  padding-top: 8px;
   font-size: var(--ob-type-body-md-font-size);
   line-height: var(--ob-type-body-md-line-height);
   font-weight: var(--ob-font-weight-regular, 400);
@@ -71,13 +72,51 @@
   font-weight: var(--ob-font-weight-bold);
 }
 
-/* 링크 줄 오른쪽 "지도 보기 ›" */
-.action {
-  flex: none;
+/* 링크 글자: 밑줄 + ↗ */
+.linkText {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 3px;
+}
+
+.link:hover .linkText {
+  text-decoration-color: currentColor;
+}
+
+.ext {
   display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  color: var(--ob-color-fg-accent);
+  margin-left: 4px;
+  vertical-align: -2px;
+  color: var(--ob-color-fg-tertiary);
+  font-size: 15px;
+}
+
+/* 특전 */
+.perks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+}
+
+.perk {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.perkCondition {
+  color: var(--ob-color-fg-tertiary);
   font-size: var(--ob-type-body-sm-font-size);
-  font-weight: var(--ob-type-label-md-font-weight);
+  line-height: var(--ob-type-body-sm-line-height);
+}
+
+.perkReward {
+  font-size: var(--ob-type-body-md-font-size);
+  line-height: var(--ob-type-body-md-line-height);
+}
+
+.perkNote {
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-caption-font-size);
+  line-height: var(--ob-type-caption-line-height);
 }

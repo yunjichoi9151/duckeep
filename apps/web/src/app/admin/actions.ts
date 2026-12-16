@@ -21,6 +21,7 @@ import {
 import { downloadImage, fetchLinkPreview, safeFetch } from "@/lib/link-preview";
 import { CONTENT_TAG } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
+import { parsePerks } from "@/lib/perks";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -647,8 +648,9 @@ export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Pr
   if (buyUrl === false) errors.buy_url = "https://로 시작하는 주소를 넣어 주세요";
   const note = text(fd, "note", 400);
   if (note.length > 300) errors.note = "300자까지 쓸 수 있어요";
-  const perk = text(fd, "perk", 400);
-  if (perk.length > 300) errors.perk = "300자까지 쓸 수 있어요";
+  const perkNote = text(fd, "perk_note", 400);
+  if (perkNote.length > 200) errors.perk_note = "200자까지 쓸 수 있어요";
+  const perks = parsePerks(text(fd, "perks", 5000));
   const tags = parseTags(text(fd, "tags", 2000));
   if (Object.keys(errors).length) return { ok: false, errors, message: "입력한 내용을 확인해 주세요" };
 
@@ -690,7 +692,8 @@ export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Pr
     source_url: sourceUrl || null,
     buy_url: buyUrl || null,
     note,
-    perk,
+    perk_note: perkNote,
+    perks,
     image_paths: parseCardPaths(fd, "image_paths"),
     status: visible ? ("published" as const) : ("hidden" as const),
     published_at: visible ? new Date().toISOString() : null,

@@ -2,6 +2,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { addDays, formatPrice, parsePostKey, postPath, scheduleLastDay, thumbPathOf, toSeoulDate, type ScheduleKind, type TagKind } from "@duckeep/shared";
+import { parsePerks, type Perk } from "@/lib/perks";
 import { selectPost, toPostDetail, type PostDetail } from "@/lib/post";
 import { CONTENT_TAG, createPublicClient, mediaUrl } from "@/lib/supabase/public";
 
@@ -416,8 +417,9 @@ export type ScheduleCard = {
 
 export type ScheduleDetail = ScheduleCard & {
   note: string;
-  /** 특전 안내(없으면 빈 글자) */
-  perk: string;
+  /** 특전 단계(조건 → 받는 것)와 참고(중복 수령 불가 등) */
+  perks: Perk[];
+  perkNote: string;
   sourceUrl: string | null;
   buyUrl: string | null;
   place: (ScheduleCard["place"] & { address: string; lat: number | null; lng: number | null }) | null;
@@ -496,14 +498,15 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
   const { data } = await createPublicClient()
     .from("schedules")
     .select(
-      "id, kind, title, starts_on, ends_on, starts_at, note, perk, source_url, buy_url, place_text, author_id, image_paths, places(id, name, country, naver_url, google_url, address, lat, lng), schedule_tags(tags(name, kind, work:work_id(name))), posts(number, slug, title, cover_path, cover_thumb_path, card_paths, series(slug))",
+      "id, kind, title, starts_on, ends_on, starts_at, note, perks, perk_note, source_url, buy_url, place_text, author_id, image_paths, places(id, name, country, naver_url, google_url, address, lat, lng), schedule_tags(tags(name, kind, work:work_id(name))), posts(number, slug, title, cover_path, cover_thumb_path, card_paths, series(slug))",
     )
     .eq("id", id)
     .maybeSingle();
   if (!data) return null;
   const row = data as unknown as ScheduleRow & {
     note: string;
-    perk: string;
+    perks: unknown;
+    perk_note: string;
     source_url: string | null;
     buy_url: string | null;
     place_text: string | null;
@@ -521,7 +524,8 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
   return {
     ...card,
     note: row.note,
-    perk: row.perk,
+    perks: parsePerks(row.perks),
+    perkNote: row.perk_note,
     sourceUrl: row.source_url,
     buyUrl: row.buy_url,
     place: row.places && card.place ? { ...card.place, address: row.places.address, lat: row.places.lat, lng: row.places.lng } : null,

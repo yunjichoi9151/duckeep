@@ -1,0 +1,7 @@
+/* 신고 창 입력칸 사이 간격(Dialog 본문은 칸 사이를 띄워 주지 않는다) */
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-lg);
+  margin-top: var(--ob-space-xs);
+}

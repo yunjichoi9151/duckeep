@@ -7,7 +7,9 @@ import { Button, Checkbox, DatePicker, Select, TextArea, TextButton, TextField, 
 import { SCHEDULE_KIND_LABEL, SCHEDULE_KINDS, scheduleKindGroup, type ScheduleKind } from "@duckeep/shared";
 import { saveSchedule, type ScheduleActionState } from "@/app/admin/actions";
 import { CardsField } from "@/components/admin/cards-field";
+import { PerksField } from "@/components/admin/perks-field";
 import { TagInput } from "@/components/admin/tag-input";
+import { parsePerks } from "@/lib/perks";
 import { FormStatus } from "@/components/form/form-status";
 import { useFormAction } from "@/components/form/use-form-action";
 import type { AdminSchedule, getScheduleFormOptions } from "@/lib/admin-data";
@@ -129,14 +131,15 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
         isInvalid={!!err("source_url")}
         errorMessage={err("source_url")}
       />
-      <TextArea
-        label="특전 (선택)"
-        name="perk"
-        defaultValue={schedule?.perk ?? ""}
-        placeholder="MD 5만 원 구매마다 클리어 북마크 4종 중 랜덤 1종"
-        maxLength={300}
-        isInvalid={!!err("perk")}
-        errorMessage={err("perk")}
+      <PerksField name="perks" defaultPerks={parsePerks(schedule?.perks)} />
+      <TextField
+        label="특전 참고 (선택)"
+        name="perk_note"
+        defaultValue={schedule?.perk_note ?? ""}
+        placeholder="중복 수령 불가, 소진 시 종료"
+        maxLength={200}
+        isInvalid={!!err("perk_note")}
+        errorMessage={err("perk_note")}
       />
       <TextArea
         label="메모 (선택)"

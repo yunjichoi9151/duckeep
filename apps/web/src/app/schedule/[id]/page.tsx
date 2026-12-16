@@ -17,7 +17,7 @@ import { PUSH_ENABLED } from "@/lib/push-config";
 import { getSchedule, getSchedules } from "@/lib/content";
 import { keepNumbers } from "@/lib/text";
 import { CardGallery } from "@/components/post/card-gallery";
-import { FactList, FactRow } from "@/components/schedule/schedule-facts";
+import { FactList, FactRow, PerkList } from "@/components/schedule/schedule-facts";
 import { CalendarIcon, GiftIcon, InfoIcon, LinkIcon, MapPinIcon } from "@/components/icons";
 import { describeLink } from "@/lib/link-label";
 import styles from "../page.module.css";
@@ -65,7 +65,7 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
     startsOn: s.startsOn,
     endsOn: s.endsOn,
     location: location ?? s.placeText,
-    note: [s.perk && `특전: ${s.perk}`, s.note].filter(Boolean).join("\n"),
+    note: s.note,
   };
 
   return (
@@ -120,7 +120,6 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
               icon={<MapPinIcon />}
               main={s.place.name}
               href={(s.place.country === "KR" ? s.place.naverUrl ?? s.place.googleUrl : s.place.googleUrl ?? s.place.naverUrl) ?? undefined}
-              action="지도 보기"
               trackAs={{ scheduleId: s.id, placeId: s.place.id }}
             />
           ) : s.placeText ? (
@@ -129,10 +128,10 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
             <FactRow icon={<MapPinIcon />} main="온라인" />
           ) : null}
 
-          {s.perk ? <FactRow icon={<GiftIcon />} main={s.perk} /> : null}
+          {s.perks.length || s.perkNote ? <FactRow icon={<GiftIcon />} main={<PerkList perks={s.perks} note={s.perkNote} />} /> : null}
 
           {s.sourceUrl ? (
-            <FactRow icon={<LinkIcon />} main={describeLink(s.sourceUrl).main} href={s.sourceUrl} action="공지 보기" trackAs={{ scheduleId: s.id }} />
+            <FactRow icon={<LinkIcon />} main={describeLink(s.sourceUrl).main} href={s.sourceUrl} trackAs={{ scheduleId: s.id }} />
           ) : null}
         </FactList>
 

@@ -9,6 +9,7 @@ import { FlagIcon, MoreIcon } from "@/components/icons";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
 import { REPORT_REASONS, type ReportReason } from "@/lib/report-reasons";
 import { useMember } from "./use-member";
+import styles from "./report-button.module.css";
 
 const OPTIONS = Object.entries(REPORT_REASONS).map(([value, label]) => ({ value, label }));
 
@@ -58,8 +59,10 @@ export function ReportButton({ kind, id, path, asMenu = false }: { kind: "schedu
           setDetail("");
         }}
       >
+        <div className={styles.fields}>
         <Select label="이유" options={OPTIONS} value={reason} onChange={(v) => setReason((v as ReportReason) ?? null)} placeholder="골라 주세요" />
         <TextArea label="자세히 (선택)" value={detail} onChange={setDetail} maxLength={300} placeholder="어디가 틀렸는지 알려 주면 빨리 고칠 수 있어요" />
+        </div>
       </Dialog>
     </>
   );

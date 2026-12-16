@@ -731,7 +731,8 @@ export type Database = {
           kind: Database["public"]["Enums"]["schedule_kind"]
           moderated_at: string | null
           note: string
-          perk: string
+          perk_note: string
+          perks: Json
           place_id: number | null
           place_text: string | null
           post_id: number | null
@@ -754,7 +755,8 @@ export type Database = {
           kind: Database["public"]["Enums"]["schedule_kind"]
           moderated_at?: string | null
           note?: string
-          perk?: string
+          perk_note?: string
+          perks?: Json
           place_id?: number | null
           place_text?: string | null
           post_id?: number | null
@@ -776,7 +778,8 @@ export type Database = {
           kind?: Database["public"]["Enums"]["schedule_kind"]
           moderated_at?: string | null
           note?: string
-          perk?: string
+          perk_note?: string
+          perks?: Json
           place_id?: number | null
           place_text?: string | null
           post_id?: number | null
