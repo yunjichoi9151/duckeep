@@ -30,8 +30,12 @@ const noSubscribe = () => () => {};
 
 /** 일정 저장 = 알림 신청. 화면 아래 큰 버튼(좁은 화면에서는 아래에 붙어 있다).
  *  저장했는데 알림을 못 받는 상태면(로그인 전·이 기기 알림 꺼짐) 버튼 바로 위에 다음 할 일을 알려 준다 */
-export function ScheduleSaveButton({ item, withAlert }: { item: Item; withAlert: boolean }) {
+export function ScheduleSaveButton({ item, withAlert: alertOn }: { item: Item; withAlert: boolean }) {
   const saved = savedSchedules.useHas(item.id);
+  // 끝난 일정은 알릴 게 없으니 그냥 "저장하기"
+  const today = useSeoulToday();
+  const ended = !!today && scheduleStatus(item.startsOn, item.endsOn, today).state === "ended";
+  const withAlert = alertOn && !ended;
   const { ready, userId } = useMember();
   // 이 기기의 알림 허용 상태(서버에서 그릴 때는 모름 → null)
   const permission = useSyncExternalStore(

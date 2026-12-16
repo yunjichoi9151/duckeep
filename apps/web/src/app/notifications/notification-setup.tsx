@@ -15,6 +15,7 @@ import { browserClient, useMember } from "@/components/member/use-member";
 import { IN_APP_LABEL, openExternalUrl, readBrowserEnv, type BrowserEnv } from "@/lib/browser-env";
 import { PUSH_PUBLIC_KEY, type PushDevice } from "@/lib/push-config";
 import { favoriteTags, savedSchedules } from "@/lib/saved";
+import { FavoritePicker, type FandomTag } from "@/components/schedule/favorite-picker";
 import styles from "./page.module.css";
 
 const noSubscribe = () => () => {};
@@ -66,7 +67,7 @@ async function copyAddress() {
   }
 }
 
-export function NotificationSetup({ loggedIn }: { loggedIn: boolean }) {
+export function NotificationSetup({ loggedIn, fandomTags }: { loggedIn: boolean; fandomTags: FandomTag[] }) {
   const env = useSyncExternalStore(noSubscribe, getEnv, () => null);
   if (!env) return null;
 
@@ -74,7 +75,7 @@ export function NotificationSetup({ loggedIn }: { loggedIn: boolean }) {
   if (env.platform === "ios" && !env.standalone) return <IosHomeScreenGuide env={env} loggedIn={loggedIn} />;
   if (!env.pushSupported) return <UnsupportedGuide env={env} />;
   if (!loggedIn) return <LoginFirst standalone={env.standalone} />;
-  return <PushPanel env={env} />;
+  return <PushPanel env={env} fandomTags={fandomTags} />;
 }
 
 function Steps({ children }: { children: React.ReactNode }) {
@@ -262,7 +263,7 @@ function DeniedGuide({ env }: { env: BrowserEnv }) {
 
 type Status = "checking" | "off" | "on";
 
-function PushPanel({ env }: { env: BrowserEnv }) {
+function PushPanel({ env, fandomTags }: { env: BrowserEnv; fandomTags: FandomTag[] }) {
   const { userId } = useMember();
   const [status, setStatus] = useState<Status>("checking");
   const [endpoint, setEndpoint] = useState<string | null>(null);
@@ -407,16 +408,21 @@ function PushPanel({ env }: { env: BrowserEnv }) {
         </section>
       )}
 
+      {/* 알림은 관심 작품·저장한 일정 기준이라, 여기서 바로 고를 수 있게 한다 */}
       {favorites + saved === 0 ? (
         <Banner
           tone="info"
           title="아직 알려 드릴 작품이 없어요"
-          description="홈이나 일정 화면에서 관심 작품을 고르거나 일정을 저장하면, 그 일정을 알려 드려요."
+          description="관심 작품을 고르면 그 작품의 새 일정과 오늘 일정을 알려 드려요."
+          action={<FavoritePicker tags={fandomTags} label="관심 작품 고르기" />}
         />
       ) : (
-        <p className={styles.caption}>
-          관심 작품 {favorites}개 · 저장한 일정 {saved}개를 기준으로 알려 드려요.
-        </p>
+        <div className={styles.favRow}>
+          <p className={styles.caption}>
+            관심 작품 {favorites}개 · 저장한 일정 {saved}개를 기준으로 알려 드려요.
+          </p>
+          <FavoritePicker tags={fandomTags} label="관심 작품 바꾸기" />
+        </div>
       )}
 
       <section className={styles.card} aria-labelledby="kinds-title">

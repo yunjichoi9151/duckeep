@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EmptyState, Skeleton } from "@otbon/react";
 import { PageShell } from "@/components/page-shell";
+import { getFandomTags } from "@/lib/content";
 import { getViewer } from "@/lib/member";
 import { PUSH_ENABLED } from "@/lib/push-config";
 import { NotificationSetup } from "./notification-setup";
@@ -28,6 +29,6 @@ export default function NotificationsPage() {
 }
 
 async function Body() {
-  const viewer = await getViewer();
-  return <NotificationSetup loggedIn={!!viewer?.profile} />;
+  const [viewer, fandomTags] = await Promise.all([getViewer(), getFandomTags()]);
+  return <NotificationSetup loggedIn={!!viewer?.profile} fandomTags={fandomTags} />;
 }
