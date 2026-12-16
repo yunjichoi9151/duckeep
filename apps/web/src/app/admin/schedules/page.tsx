@@ -35,7 +35,7 @@ export default async function AdminSchedulesPage() {
       title="일정"
       back={{ href: "/admin", label: "대시보드" }}
       end={
-        <Button href="/admin/schedules/new" iconStart={<PlusIcon />}>
+        <Button href="/admin/schedules/new" size="sm" iconStart={<PlusIcon />}>
           새 일정
         </Button>
       }

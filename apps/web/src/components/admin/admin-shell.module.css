@@ -12,7 +12,12 @@
   min-width: 0;
 }
 
+/* 글씨 6단계(숫자 28 · 쪽 제목 22 · 카드 제목 15 · 본문 14 · 보조 13 · 라벨 12)에 맞춰 옷본 목록 글씨를 덮어쓴다 */
 .main {
+  --ob-list-item-title-type-font-size: 14px;
+  --ob-list-item-title-type-line-height: 20px;
+  --ob-list-item-description-type-font-size: 13px;
+  --ob-list-item-description-type-line-height: 18px;
   max-width: 720px;
   margin: 0 auto;
   padding: var(--ob-space-lg) var(--ob-layout-margin-mobile) var(--ob-space-3xl);
@@ -22,7 +27,7 @@
 }
 
 .main.wide {
-  max-width: 1200px;
+  max-width: 1064px;
   gap: var(--ob-space-lg);
 }
 
@@ -56,13 +61,17 @@
     border-right: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
   }
 
+  .sidebar {
+    gap: var(--ob-space-xs);
+  }
+
   .brand {
     display: flex;
     align-items: center;
     gap: var(--ob-space-xs);
     padding: var(--ob-space-xs) var(--ob-space-sm);
     color: var(--ob-color-fg-default);
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 700;
     text-decoration: none;
   }
@@ -108,10 +117,10 @@
 
   .title {
     margin: 0;
-    font-size: var(--ob-type-title-lg-font-size);
-    font-weight: var(--ob-type-title-lg-font-weight);
-    line-height: var(--ob-type-title-lg-line-height);
-    letter-spacing: var(--ob-type-title-lg-letter-spacing);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 30px;
+    letter-spacing: -0.5px;
   }
 
   .end {

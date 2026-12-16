@@ -7,10 +7,22 @@ import Link from "next/link";
 import { TextButton } from "@otbon/react";
 import { ChevronLeftIcon } from "@/components/icons";
 import { AdminMenuButton } from "./admin-menu-button";
-import { AdminNav } from "./admin-nav";
+import { AdminNav, type AdminNavCounts } from "./admin-nav";
 import { AdminNavFooter } from "./admin-nav-footer";
 import { AdminTopBar } from "./admin-top-bar";
+import { countNewInquiries } from "@/lib/admin-data";
+import { createClient } from "@/lib/supabase/server";
 import styles from "./admin-shell.module.css";
+
+/** 메뉴 옆 개수: 처리 안 한 신고, 새 문의 */
+async function navCounts(): Promise<AdminNavCounts> {
+  const supabase = await createClient();
+  const [reports, inquiries] = await Promise.all([
+    supabase.from("reports").select("id", { count: "exact", head: true }).is("resolved_at", null),
+    countNewInquiries(),
+  ]);
+  return { reports: reports.count ?? 0, inquiries };
+}
 
 type Props = {
   title: string;
@@ -20,7 +32,8 @@ type Props = {
   children: ReactNode;
 };
 
-export function AdminShell({ title, back, end, width = "narrow", children }: Props) {
+export async function AdminShell({ title, back, end, width = "narrow", children }: Props) {
+  const counts = await navCounts();
   return (
     <div className={styles.layout}>
       <aside className={styles.sidebar}>
@@ -32,14 +45,14 @@ export function AdminShell({ title, back, end, width = "narrow", children }: Pro
           </span>
         </Link>
         <div className={styles.navScroll}>
-          <AdminNav />
+          <AdminNav counts={counts} />
         </div>
         <AdminNavFooter />
       </aside>
 
       <div className={styles.body}>
         <div className={styles.mobileBar}>
-          <AdminTopBar title={title} back={back} end={end} menu={back ? undefined : <AdminMenuButton />} />
+          <AdminTopBar title={title} back={back} end={end} menu={back ? undefined : <AdminMenuButton counts={counts} />} />
         </div>
         <main className={`${styles.main} ${width === "wide" ? styles.wide : ""}`}>
           <header className={styles.pageHead}>

@@ -19,7 +19,7 @@ export default async function AdminPlacesPage() {
       title="장소"
       back={{ href: "/admin", label: "대시보드" }}
       end={
-        <Button href="/admin/places/new" iconStart={<PlusIcon />}>
+        <Button href="/admin/places/new" size="sm" iconStart={<PlusIcon />}>
           새 장소
         </Button>
       }
