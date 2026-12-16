@@ -392,6 +392,7 @@ export type Database = {
       notification_settings: {
         Row: {
           briefing: boolean
+          fresh: boolean
           soon: boolean
           updated_at: string
           user_id: string
@@ -399,12 +400,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           briefing?: boolean
+          fresh?: boolean
           soon?: boolean
           updated_at?: string
           user_id: string
         }
         Update: {
           briefing?: boolean
+          fresh?: boolean
           soon?: boolean
           updated_at?: string
           user_id?: string

@@ -126,7 +126,7 @@ async function TagContent({ params }: { params: Promise<Params> }) {
         <TagPosts data={data} />
       ) : (
         <div className={styles.empty}>
-          <EmptyState title="아직 모인 일정이나 글이 없어요" description={fandom ? "관심 작품으로 골라 두면 새 일정이 올라올 때 먼저 보여 드려요." : undefined} />
+          <EmptyState title="아직 모인 일정이나 글이 없어요" description={fandom ? "관심 작품으로 골라 두고 알림을 켜면, 새 일정이 올라올 때 알려 드려요." : undefined} />
         </div>
       )}
     </>

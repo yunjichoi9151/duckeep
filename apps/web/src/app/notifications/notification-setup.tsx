@@ -268,7 +268,7 @@ function PushPanel({ env }: { env: BrowserEnv }) {
   const [endpoint, setEndpoint] = useState<string | null>(null);
   const [permission, setPermission] = useState(env.permission);
   const [busy, setBusy] = useState(false);
-  const [prefs, setPrefs] = useState<{ briefing: boolean; soon: boolean }>({ briefing: true, soon: true });
+  const [prefs, setPrefs] = useState<{ briefing: boolean; soon: boolean; fresh: boolean }>({ briefing: true, soon: true, fresh: true });
   const favorites = favoriteTags.useList().length;
   const saved = savedSchedules.useList().length;
 
@@ -301,10 +301,10 @@ function PushPanel({ env }: { env: BrowserEnv }) {
     let alive = true;
     browserClient()
       .from("notification_settings")
-      .select("briefing, soon")
+      .select("briefing, soon, fresh")
       .maybeSingle()
       .then(({ data }) => {
-        if (alive && data) setPrefs({ briefing: data.briefing, soon: data.soon });
+        if (alive && data) setPrefs({ briefing: data.briefing, soon: data.soon, fresh: data.fresh });
       });
     return () => {
       alive = false;
@@ -369,7 +369,7 @@ function PushPanel({ env }: { env: BrowserEnv }) {
     }
   }
 
-  async function savePref(key: "briefing" | "soon", value: boolean) {
+  async function savePref(key: "briefing" | "soon" | "fresh", value: boolean) {
     if (!userId) return;
     const next = { ...prefs, [key]: value };
     setPrefs(next);
@@ -392,7 +392,10 @@ function PushPanel({ env }: { env: BrowserEnv }) {
           <h2 className={styles.cardTitle}>관심 작품 일정을 놓치지 않게 알려 드려요</h2>
           <ul className={styles.points}>
             <li>
-              <b>아침 9시 브리핑</b> 오늘 열리는 일정, 팝업·전시는 오픈 날과 마감 날
+              <b>새 일정 알림</b> 관심 작품에 새 일정이 올라오면 바로
+            </li>
+            <li>
+              <b>아침 9시 브리핑</b> 오늘 열리는 일정, 저장한 팝업·전시는 마감 3일 전과 마감 날도
             </li>
             <li>
               <b>10분 전 알림</b> 발매·예매·선착순처럼 시작 시각이 있는 일정
@@ -421,7 +424,10 @@ function PushPanel({ env }: { env: BrowserEnv }) {
           받을 알림
         </h2>
         <p className={styles.caption}>내 계정의 모든 기기에 같이 적용돼요.</p>
-        <Switch isSelected={prefs.briefing} onChange={(v) => void savePref("briefing", v)} description="매일 아침 9시, 오늘의 관심 작품·저장 일정을 한 번에">
+        <Switch isSelected={prefs.fresh} onChange={(v) => void savePref("fresh", v)} description="관심 작품에 새 일정이 올라오면 바로. 밤 10시 이후에 올라온 건 아침 브리핑에 같이 넣어요">
+          새 일정 알림
+        </Switch>
+        <Switch isSelected={prefs.briefing} onChange={(v) => void savePref("briefing", v)} description="매일 아침 9시, 오늘 열리는 일정과 저장한 일정의 마감 소식을 한 번에">
           아침 브리핑
         </Switch>
         <Switch isSelected={prefs.soon} onChange={(v) => void savePref("soon", v)} description="시작 시각이 있는 일정이 10분 뒤 시작할 때">

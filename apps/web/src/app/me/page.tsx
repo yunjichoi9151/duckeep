@@ -109,7 +109,7 @@ export default async function MePage() {
             <h2 id="me-notify" className={styles.sectionTitle}>
               알림
             </h2>
-            <p className={styles.help}>아침 9시 관심 작품·저장한 일정 브리핑과, 시작 시각이 있는 일정의 10분 전 알림을 받을 수 있어요.</p>
+            <p className={styles.help}>관심 작품의 새 일정 알림, 아침 9시 브리핑, 시작 시각이 있는 일정의 10분 전 알림을 받을 수 있어요.</p>
             <div className={styles.row}>
               <Button href="/notifications" variant="outline" size="sm">
                 알림 설정

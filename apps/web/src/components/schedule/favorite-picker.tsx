@@ -46,7 +46,7 @@ export function FavoritePicker({ tags, label = "관심 작품 고르기", trigge
         </Button>
       )}
       <BottomSheet isOpen={open} onOpenChange={setOpen} title="관심 작품 고르기" showClose footer={<Button isFullWidth onPress={() => setOpen(false)}>다 골랐어요</Button>}>
-        <p className={styles.help}>고른 작품의 일정을 먼저 보여 드려요. 로그인하면 그 작품의 새 일정과 오늘 일정을 알림으로도 받아요.</p>
+        <p className={styles.help}>고른 작품의 일정은 홈에서 먼저 보여 드려요. 로그인하고 알림을 켜면 그 작품에 새 일정이 올라올 때와 일정이 열리는 날 알려 드려요.</p>
         {works.length ? (
           <div className={styles.chars}>
             {works.map((w) => (

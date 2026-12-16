@@ -6,12 +6,13 @@
 
 | 알림 | 언제 | 대상 일정 |
 | --- | --- | --- |
-| 아침 브리핑 | 매일 9시(한국), 한 통으로 묶음 | 오늘 열리는 하루짜리 일정, 기간이 긴 일정은 오픈 날·마감 날 |
+| 새 일정 알림 | 5분마다 확인, 회원별로 묶어 한 통. 보낸 뒤 30분은 쉬고 쌓인 것을 다음에 묶음. 밤 10시~아침 9시 5분은 보내지 않음 | 관심 작품 태그가 붙은 일정이 새로 공개되면(최근 36시간, 끝나지 않은 일정) |
+| 아침 브리핑 | 매일 9시(한국), 한 통으로 묶음 | 오늘 열리는 하루짜리 일정. 기간이 긴 일정은 저장했으면 오픈 날·마감 3일 전·마감 날, 관심 작품이기만 하면 오픈 날만. 밤사이 공개된 새 일정도 같이 |
 | 10분 전 알림 | 5분마다 확인, 일정마다 한 통 | 시작 시각(`starts_at`)이 있는 하루짜리 국내·온라인 일정 |
 
-- 받는 사람: 그 일정을 저장했거나, 일정 태그(캐릭터면 속한 작품까지)를 최애로 즐겨찾기한 회원
-- 회원은 `/notifications`에서 두 종류를 따로 끌 수 있다(`notification_settings`)
-- 같은 알림은 `push_log`로 한 번만 보낸다
+- 받는 사람: 그 일정을 저장했거나, 일정 태그(캐릭터면 속한 작품까지)를 관심 작품으로 고른 회원
+- 회원은 `/notifications`에서 세 종류를 따로 끌 수 있다(`notification_settings`: briefing, soon, fresh)
+- 같은 알림은 `push_log`로 한 번만 보낸다. 새 일정은 일정마다 `new:<id>`, 쉬는 시간은 `fresh:<시각>`으로 남긴다
 - 공연 예매처럼 오픈 시각이 따로 중요한 건 "예매 오픈"을 일정으로 따로 올려야 10분 전 알림이 간다
 
 ## 구조
@@ -19,7 +20,7 @@
 - `public/sw.js`: 알림을 띄우고, 누르면 해당 페이지를 연다(페이지 저장은 하지 않음)
 - `/api/push/subscribe`: 기기 알림 주소 저장·삭제(서버 비밀 키로만 `push_subscriptions`에 씀)
 - `/api/push/test`: 내 기기로 시험 알림
-- `/api/push/run?task=briefing|soon`: Supabase 예약 작업(`push-briefing`, `push-soon`)이 `pg_net`으로 부른다
+- `/api/push/run?task=briefing|soon|fresh`: Supabase 예약 작업(`push-briefing`, `push-soon`, `push-fresh`)이 `pg_net`으로 부른다
 - `lib/push-plan.ts`: 누구에게 무엇을 보낼지 정한다
 - `lib/browser-env.ts`: 접속 환경(앱 안 브라우저·아이폰·안드로이드·PC) 판별. 알림 안내가 환경마다 다르다
   - 개발 서버에서는 `/notifications?env=threads-android`, `instagram-ios`, `kakaotalk-android`, `safari-ios`, `home-ios`, `old-ios`, `nopush-android`처럼 다른 환경 안내를 미리 볼 수 있다

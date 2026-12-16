@@ -1,15 +1,22 @@
 // 무엇을 누구에게 알릴지 정하고 보낸다(서버 전용). /api/push/run이 Supabase 예약 작업에 불려서 실행한다.
-//   briefing(매일 9시): 오늘 열리는 하루짜리 일정 + 기간이 긴 일정의 오픈 날·마감 날. 한 통으로 묶는다
+//   briefing(매일 9시): 오늘의 일정을 한 통으로 묶는다
+//     - 하루짜리 일정: 오늘 열리면
+//     - 기간이 긴 일정: 저장한 일정은 오픈 날·마감 3일 전·마감 날, 관심 작품이기만 하면 오픈 날만
+//     - 밤사이(22시~) 새로 공개된 관심 작품 일정도 "새 일정"으로 같이 넣는다
 //   soon(5분마다): 시작 시각이 있는 하루짜리 일정이 10~15분 뒤에 시작하면 일정마다 한 통(티켓팅·선착순)
-// 받는 사람: 알림을 켠 회원 중 그 일정을 저장했거나, 일정의 태그(작품이면 작품, 캐릭터면 캐릭터·속한 작품)를 최애로 즐겨찾기한 사람.
-// 같은 알림은 push_log로 한 번만 보낸다(예약 작업이 겹치거나 다시 불려도).
+//   fresh(5분마다): 관심 작품에 새 일정이 공개되면 회원별로 묶어 한 통. 보낸 뒤 30분은 쉬고 쌓인 것을 다음에 묶는다.
+//     밤 10시~아침 9시 5분에는 보내지 않는다(아침 브리핑이 대신 알린다)
+// 받는 사람: 알림을 켠 회원 중 그 일정을 저장했거나, 일정의 태그(작품이면 작품, 캐릭터면 캐릭터·속한 작품)를 관심 작품으로 고른 사람.
+// 같은 알림은 push_log로 한 번만 보낸다(예약 작업이 겹치거나 다시 불려도). 새 일정은 일정마다 new:<id>로 남긴다.
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPush, type PushTarget } from "@/lib/push";
 import type { PushPayload } from "@/lib/push-config";
+import { addDays } from "@duckeep/shared";
 
 type Row = {
   id: number;
+  published_at: string | null;
   title: string;
   starts_on: string;
   ends_on: string | null;
@@ -18,9 +25,19 @@ type Row = {
   schedule_tags: { tags: { name: string; work: { name: string } | null } | null }[];
 };
 
-type Item = { id: number; title: string; label: string; sortKey: string; names: string[] };
+type Item = {
+  id: number;
+  title: string;
+  label: string;
+  sortKey: string;
+  names: string[];
+  /** 저장한 사람에게만 보낸다(관심 작품만으로는 받지 않음) */
+  savedOnly?: boolean;
+};
 
-const COLUMNS = "id, title, starts_on, ends_on, starts_at, places(country), schedule_tags(tags(name, work:work_id(name)))";
+type Prefs = { briefing: boolean; soon: boolean; fresh: boolean };
+
+const COLUMNS = "id, published_at, title, starts_on, ends_on, starts_at, places(country), schedule_tags(tags(name, work:work_id(name)))";
 
 /** 공개된 일정(비밀 키로 읽으므로 공개 조건을 직접 건다) */
 function baseQuery() {
@@ -60,7 +77,7 @@ type Audience = {
   devices: Map<string, PushTarget[]>;
   favorites: Map<string, Set<string>>;
   saved: Map<string, Set<number>>;
-  settings: Map<string, { briefing: boolean; soon: boolean }>;
+  settings: Map<string, Prefs>;
 };
 
 /** 알림을 켠 회원과 그 회원의 최애·저장한 일정 */
@@ -76,12 +93,12 @@ async function loadAudience(): Promise<Audience> {
   const users = [...devices.keys()];
   const favorites = new Map<string, Set<string>>();
   const saved = new Map<string, Set<number>>();
-  const settings = new Map<string, { briefing: boolean; soon: boolean }>();
+  const settings = new Map<string, Prefs>();
   if (users.length === 0) return { devices, favorites, saved, settings };
 
   const [{ data: saves }, { data: prefs }] = await Promise.all([
     admin.from("member_saves").select("user_id, kind, ref").in("user_id", users).in("kind", ["tag", "schedule"]),
-    admin.from("notification_settings").select("user_id, briefing, soon").in("user_id", users),
+    admin.from("notification_settings").select("user_id, briefing, soon, fresh").in("user_id", users),
   ]);
   for (const s of saves ?? []) {
     if (s.kind === "tag") {
@@ -94,14 +111,70 @@ async function loadAudience(): Promise<Audience> {
       saved.set(s.user_id, set);
     }
   }
-  for (const p of prefs ?? []) settings.set(p.user_id, { briefing: p.briefing, soon: p.soon });
+  for (const p of prefs ?? []) settings.set(p.user_id, { briefing: p.briefing, soon: p.soon, fresh: p.fresh });
   return { devices, favorites, saved, settings };
 }
 
 function wants(a: Audience, userId: string, item: Item): boolean {
   if (a.saved.get(userId)?.has(item.id)) return true;
+  if (item.savedOnly) return false;
+  return favoriteNames(a, userId, item).length > 0;
+}
+
+/** 그 일정에서 이 회원의 관심 작품과 겹치는 이름 */
+function favoriteNames(a: Audience, userId: string, item: Pick<Item, "names">): string[] {
   const fav = a.favorites.get(userId);
-  return !!fav && item.names.some((n) => fav.has(n));
+  return fav ? [...new Set(item.names.filter((n) => fav.has(n)))] : [];
+}
+
+const pref = (a: Audience, userId: string, key: keyof Prefs) => a.settings.get(userId)?.[key] !== false;
+
+/** 새 일정을 찾는 범위: 최근 하루 반 사이에 공개됐고 아직 끝나지 않은 일정 */
+const FRESH_WINDOW_MS = 36 * 60 * 60 * 1000;
+/** 새 일정 알림을 보낸 뒤 쉬는 시간 */
+const FRESH_COOLDOWN_MS = 30 * 60 * 1000;
+
+async function loadFresh(now: Date, today: string): Promise<Item[]> {
+  const { data } = await baseQuery()
+    .gte("published_at", new Date(now.getTime() - FRESH_WINDOW_MS).toISOString())
+    .or(`ends_on.gte.${today},and(ends_on.is.null,starts_on.gte.${today})`);
+  return ((data ?? []) as unknown as Row[]).map((r) => ({
+    id: r.id,
+    title: r.title,
+    label: r.title,
+    sortKey: r.published_at ?? "",
+    names: tagNames(r),
+  }));
+}
+
+/** 이 회원에게 아직 알리지 않은 새 일정만 남긴다 */
+async function unsentFresh(userIds: string[], items: Item[]): Promise<Map<string, Item[]>> {
+  const out = new Map<string, Item[]>();
+  if (userIds.length === 0 || items.length === 0) return out;
+  const { data } = await createAdminClient()
+    .from("push_log")
+    .select("user_id, key")
+    .in("user_id", userIds)
+    .in("key", items.map((i) => `new:${i.id}`));
+  const sent = new Set((data ?? []).map((r) => `${r.user_id}|${r.key}`));
+  for (const u of userIds) {
+    const left = items.filter((i) => !sent.has(`${u}|new:${i.id}`));
+    if (left.length) out.set(u, left);
+  }
+  return out;
+}
+
+async function markFresh(userId: string, items: Item[], extraKey?: string): Promise<void> {
+  const rows = items.map((i) => ({ user_id: userId, key: `new:${i.id}` }));
+  if (extraKey) rows.push({ user_id: userId, key: extraKey });
+  await createAdminClient().from("push_log").upsert(rows, { onConflict: "user_id,key", ignoreDuplicates: true });
+}
+
+/** 줄 목록: 3개까지, 나머지는 "외 n개" */
+function lines(list: string[]): string[] {
+  const shown = list.slice(0, 3).map((l) => `· ${l}`);
+  if (list.length > 3) shown.push(`외 ${list.length - 3}개`);
+  return shown;
 }
 
 /** 처음 보내는 알림만 남긴다(이미 보낸 key는 빠진다) */
@@ -121,46 +194,58 @@ async function claim(userIds: string[], key: (userId: string) => string): Promis
 /** 아침 브리핑 */
 export async function runBriefing(now = new Date()): Promise<{ users: number; devices: number }> {
   const { today } = seoulNow(now);
-  const { data } = await baseQuery().or(`starts_on.eq.${today},ends_on.eq.${today}`);
+  const d3 = addDays(today, 3);
+  const { data } = await baseQuery().or(`starts_on.eq.${today},ends_on.eq.${today},ends_on.eq.${d3}`);
   const rows = (data ?? []) as unknown as Row[];
   const items: Item[] = [];
   for (const r of rows) {
-    let label: string | null = null;
+    const base = { id: r.id, title: r.title, names: tagNames(r) };
     if (isOneDay(r)) {
-      if (r.starts_on === today) label = r.starts_at ? `${shortTime(r.starts_at)} ${r.title}` : `오늘 ${r.title}`;
+      // 시각이 있는 일정을 먼저(시각 순)
+      if (r.starts_on === today)
+        items.push({ ...base, label: r.starts_at ? `${shortTime(r.starts_at)} ${r.title}` : `오늘 ${r.title}`, sortKey: `0${r.starts_at ?? "99"}` });
     } else if (r.starts_on === today) {
-      label = `오픈 ${r.title}`;
+      items.push({ ...base, label: `오픈 ${r.title}`, sortKey: `1${r.title}` });
     } else if (r.ends_on === today) {
-      label = `마지막 날 ${r.title}`;
+      items.push({ ...base, label: `마지막 날 ${r.title}`, sortKey: `2${r.title}`, savedOnly: true });
+    } else if (r.ends_on === d3) {
+      items.push({ ...base, label: `3일 뒤 마감 ${r.title}`, sortKey: `3${r.title}`, savedOnly: true });
     }
-    // 시각이 있는 일정을 먼저(시각 순), 그다음 오픈·마감
-    if (label) items.push({ id: r.id, title: r.title, label, sortKey: r.starts_at && isOneDay(r) ? `0${r.starts_at}` : `1${r.title}`, names: tagNames(r) });
   }
-  if (items.length === 0) return { users: 0, devices: 0 };
   items.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+  const freshItems = await loadFresh(now, today);
+  if (items.length === 0 && freshItems.length === 0) return { users: 0, devices: 0 };
 
   const a = await loadAudience();
-  const plan = new Map<string, Item[]>();
-  for (const userId of a.devices.keys()) {
-    if (a.settings.get(userId)?.briefing === false) continue;
+  const users = [...a.devices.keys()].filter((u) => pref(a, u, "briefing"));
+  const freshLeft = await unsentFresh(
+    users.filter((u) => pref(a, u, "fresh")),
+    freshItems,
+  );
+  const plan = new Map<string, { today: Item[]; fresh: Item[]; seen: Item[] }>();
+  for (const userId of users) {
     const mine = items.filter((i) => wants(a, userId, i));
-    if (mine.length) plan.set(userId, mine);
+    // 오늘 일정 목록에 이미 있는 새 일정은 "새 일정"에 또 쓰지 않지만, 알린 것으로는 남긴다
+    const seen = (freshLeft.get(userId) ?? []).filter((i) => favoriteNames(a, userId, i).length > 0);
+    const fresh = seen.filter((i) => !mine.some((m) => m.id === i.id));
+    if (mine.length || fresh.length) plan.set(userId, { today: mine, fresh, seen });
   }
-  const fresh = await claim([...plan.keys()], () => `briefing:${today}`);
+  const claimed = await claim([...plan.keys()], () => `briefing:${today}`);
   let devices = 0;
-  for (const [userId, mine] of plan) {
-    if (!fresh.has(userId)) continue;
-    const shown = mine.slice(0, 3).map((i) => `· ${i.label}`);
-    if (mine.length > 3) shown.push(`외 ${mine.length - 3}개`);
+  for (const [userId, { today: mine, fresh, seen }] of plan) {
+    if (!claimed.has(userId)) continue;
+    if (seen.length) await markFresh(userId, seen);
+    const body = [...lines(mine.map((i) => i.label)), ...(fresh.length ? [`새 일정 ${fresh.length}개`, ...lines(fresh.map((i) => i.title))] : [])];
+    const only = mine.length + fresh.length === 1 ? (mine[0] ?? fresh[0]) : null;
     const payload: PushPayload = {
-      title: `오늘의 덕질 일정 ${mine.length}개`,
-      body: shown.join("\n"),
-      url: mine.length === 1 ? `/schedule/${mine[0].id}` : "/schedule",
+      title: mine.length ? `오늘의 덕질 일정 ${mine.length}개` : `관심 작품 새 일정 ${fresh.length}개`,
+      body: body.join("\n"),
+      url: only ? `/schedule/${only.id}` : "/schedule",
       tag: `briefing-${today}`,
     };
     devices += await sendPush(a.devices.get(userId) ?? [], payload);
   }
-  return { users: fresh.size, devices };
+  return { users: claimed.size, devices };
 }
 
 /** 10분 전 알림. 5분마다 불려서 10~15분 뒤에 시작하는 일정을 알린다 */
@@ -184,7 +269,7 @@ export async function runSoon(now = new Date()): Promise<{ users: number; device
   let users = 0;
   let devices = 0;
   for (const item of items) {
-    const targets = [...a.devices.keys()].filter((u) => a.settings.get(u)?.soon !== false && wants(a, u, item));
+    const targets = [...a.devices.keys()].filter((u) => pref(a, u, "soon") && wants(a, u, item));
     const fresh = await claim(targets, () => `soon:${item.id}:${today}`);
     for (const userId of fresh) {
       users++;
@@ -195,6 +280,47 @@ export async function runSoon(now = new Date()): Promise<{ users: number; device
         tag: `soon-${item.id}`,
       });
     }
+  }
+  return { users, devices };
+}
+
+/** 새 일정 알림. 5분마다 불려서, 최근 공개된 관심 작품 일정 중 아직 안 알린 것을 회원별로 한 통에 묶는다 */
+export async function runFresh(now = new Date()): Promise<{ users: number; devices: number }> {
+  const { today, minutes } = seoulNow(now);
+  // 밤 10시~아침 9시 5분은 쉰다. 9시 브리핑이 밤사이 일정을 먼저 묶어 보내게 5분 늦게 시작한다
+  if (minutes >= 22 * 60 || minutes < 9 * 60 + 5) return { users: 0, devices: 0 };
+  const items = await loadFresh(now, today);
+  if (items.length === 0) return { users: 0, devices: 0 };
+
+  const a = await loadAudience();
+  const candidates = [...a.devices.keys()].filter((u) => pref(a, u, "fresh") && a.favorites.get(u)?.size);
+  const left = await unsentFresh(candidates, items);
+  if (left.size === 0) return { users: 0, devices: 0 };
+
+  // 30분 안에 새 일정 알림을 받은 사람은 이번엔 건너뛴다(쌓였다가 다음에 한 통으로)
+  const { data: recent } = await createAdminClient()
+    .from("push_log")
+    .select("user_id")
+    .in("user_id", [...left.keys()])
+    .like("key", "fresh:%")
+    .gte("sent_at", new Date(now.getTime() - FRESH_COOLDOWN_MS).toISOString());
+  const resting = new Set((recent ?? []).map((r) => r.user_id));
+
+  let users = 0;
+  let devices = 0;
+  for (const [userId, list] of left) {
+    if (resting.has(userId)) continue;
+    const mine = list.filter((i) => favoriteNames(a, userId, i).length > 0).sort((x, y) => y.sortKey.localeCompare(x.sortKey));
+    if (mine.length === 0) continue;
+    await markFresh(userId, mine, `fresh:${now.toISOString()}`);
+    const works = [...new Set(mine.flatMap((i) => favoriteNames(a, userId, i)))];
+    users++;
+    devices += await sendPush(a.devices.get(userId) ?? [], {
+      title: works.length === 1 ? `${works[0]} 새 일정${mine.length > 1 ? ` ${mine.length}개` : ""}` : `관심 작품 새 일정 ${mine.length}개`,
+      body: lines(mine.map((i) => i.title)).join("\n"),
+      url: mine.length === 1 ? `/schedule/${mine[0].id}` : "/schedule",
+      tag: `fresh-${now.getTime()}`,
+    });
   }
   return { users, devices };
 }

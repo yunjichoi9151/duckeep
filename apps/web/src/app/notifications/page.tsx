@@ -20,7 +20,7 @@ export default function NotificationsPage() {
             <Body />
           </Suspense>
         ) : (
-          <EmptyState title="알림은 준비 중이에요" description="곧 관심 작품·저장한 일정을 아침 브리핑과 10분 전 알림으로 알려 드릴게요." />
+          <EmptyState title="알림은 준비 중이에요" description="곧 관심 작품의 새 일정과 저장한 일정을 알림으로 알려 드릴게요." />
         )}
       </div>
     </PageShell>
