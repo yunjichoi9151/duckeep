@@ -98,16 +98,11 @@ function parseCardPaths(fd: FormData): string[] {
   }
 }
 
-/** 대표 사진·작은 사진·게시물 이미지. 대표 사진을 비우면 첫 번째 이미지를 쓴다 */
+/** 게시물 이미지와 대표 사진. 대표 사진(과 목록용 작은 사진)은 늘 첫 번째 이미지다 */
 function coverFields(fd: FormData): Pick<TablesInsert<"posts">, "cover_path" | "cover_thumb_path" | "card_paths"> {
   const cards = parseCardPaths(fd);
-  const cover = mediaPath(fd, "cover_path");
-  if (!cover) {
-    // 카드는 올릴 때 작은 사진도 함께 만든다(thumbs/같은이름.webp)
-    return { cover_path: cards[0] ?? null, cover_thumb_path: cards[0] ? thumbPathOf(cards[0]) : null, card_paths: cards };
-  }
-  const thumb = text(fd, "cover_thumb_path", 200);
-  return { cover_path: cover, cover_thumb_path: thumb === thumbPathOf(cover) ? thumb : null, card_paths: cards };
+  // 이미지는 올릴 때 작은 사진도 함께 만든다(thumbs/같은이름.webp)
+  return { cover_path: cards[0] ?? null, cover_thumb_path: cards[0] ? thumbPathOf(cards[0]) : null, card_paths: cards };
 }
 
 function parseTags(raw: string): string[] {

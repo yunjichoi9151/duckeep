@@ -7,7 +7,6 @@ import type { Tables } from "@duckeep/shared";
 import { createPost, updatePost } from "@/app/admin/actions";
 import { FormStatus } from "@/components/form/form-status";
 import { CardsField } from "@/components/admin/cards-field";
-import { ImageField } from "@/components/admin/image-field";
 import { TagInput } from "@/components/admin/tag-input";
 import { useFormAction } from "@/components/form/use-form-action";
 import formStyles from "@/components/form/form.module.css";
@@ -82,16 +81,6 @@ export function PostForm({ series, nextNumbers, allTags, post }: Props) {
         maxLength={500}
         minRows={2}
         description="한두 줄. 공유 미리보기 설명으로도 쓰여요"
-      />
-
-      <ImageField
-        label="대표 사진"
-        name="cover_path"
-        folder="posts"
-        defaultPath={post?.cover_path ?? null}
-        thumbName="cover_thumb_path"
-        defaultThumbPath={post?.cover_thumb_path ?? null}
-        description="목록과 공유 미리보기에 쓰여요. 비워 두면 첫 번째 이미지를 써요."
       />
 
       <CardsField name="card_paths" defaultPaths={post?.card_paths ?? []} />
