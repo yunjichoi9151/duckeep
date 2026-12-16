@@ -163,10 +163,22 @@
 }
 
 .perkNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
   margin: 0;
   padding-top: var(--ob-space-xs);
   border-top: 1px solid color-mix(in srgb, var(--ob-color-border-accent) 25%, transparent);
   color: var(--ob-color-fg-tertiary);
   font-size: 13px;
   line-height: 20px;
+}
+
+/* 주의사항 앞 ⓘ: 첫 줄 높이(20px)에 맞춘다 */
+.perkNoteIcon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  font-size: 14px;
 }

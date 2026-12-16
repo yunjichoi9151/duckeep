@@ -3,7 +3,7 @@
 // 일정 핵심 정보 줄: 왼쪽 작은 아이콘(첫 줄 높이에 맞춤) + 정보. 강조는 기간 줄 하나만(emphasis).
 // 지도·공지 줄은 글자에 밑줄과 ↗를 붙여 누르면 다른 곳으로 간다는 걸 알린다. 사이트 로고는 쓰지 않는다.
 import type { ReactNode } from "react";
-import { ExternalIcon, GiftIcon } from "@/components/icons";
+import { ExternalIcon, GiftIcon, InfoIcon } from "@/components/icons";
 import type { Perk } from "@/lib/perks";
 import { track } from "@/components/post/track";
 import styles from "./schedule-facts.module.css";
@@ -91,7 +91,14 @@ export function PerkBox({ perks, note }: { perks: Perk[]; note: string }) {
           ))}
         </dl>
       ) : null}
-      {note ? <p className={styles.perkNote}>{note}</p> : null}
+      {note ? (
+        <p className={styles.perkNote}>
+          <span className={styles.perkNoteIcon} aria-hidden="true">
+            <InfoIcon />
+          </span>
+          <span>{note}</span>
+        </p>
+      ) : null}
     </section>
   );
 }
