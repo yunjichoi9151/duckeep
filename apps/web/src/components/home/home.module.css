@@ -45,7 +45,8 @@
   height: 36px;
   padding: 0 14px;
   border-radius: 999px;
-  background: var(--ob-color-bg-subtle);
+  /* 회색은 '못 누름'처럼 보여서 쓰지 않는다: 일정 있는 작품은 연한 초록 */
+  background: var(--ob-color-bg-accent-subtle);
   color: inherit;
   font-size: var(--ob-type-body-sm-font-size);
   font-weight: var(--ob-type-label-md-font-weight);
@@ -58,7 +59,7 @@
 }
 
 .chip:hover {
-  background: var(--ob-color-bg-subtle-pressed, var(--ob-color-bg-subtle));
+  background: var(--ob-color-bg-accent-subtle-pressed, var(--ob-color-bg-accent-subtle));
 }
 
 .section {
@@ -391,7 +392,7 @@
 
 .chipCount {
   margin-left: 2px;
-  color: var(--ob-color-fg-tertiary);
+  color: var(--ob-color-fg-accent);
   font-size: 12px;
   font-weight: var(--ob-type-label-md-font-weight);
   font-variant-numeric: tabular-nums;
@@ -401,9 +402,12 @@
   color: color-mix(in srgb, var(--ob-color-fg-on-accent) 80%, transparent);
 }
 
-/* 지금 일정이 없는 작품: 테두리만 있는 칩으로 한 단계 낮춘다(고르면 .chipOn이 덮는다) */
+/* 지금 일정이 없는 작품: 흰 바탕 + 연한 초록 테두리로 한 단계 낮춘다(고르면 .chipOn이 덮는다) */
 .chipEmpty:not(.chipOn) {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--ob-color-border-default);
-  color: var(--ob-color-fg-secondary);
+  background: var(--ob-color-bg-surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ob-color-bg-accent) 35%, transparent);
+}
+
+.chipEmpty:not(.chipOn):hover {
+  background: var(--ob-color-bg-accent-subtle);
 }
