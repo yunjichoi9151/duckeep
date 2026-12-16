@@ -253,25 +253,6 @@
   margin-top: 0;
 }
 
-/* 태그: 칩 대신 글자 링크 */
-.tagLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ob-space-xs) var(--ob-space-sm);
-  margin: 0;
-  font-size: var(--ob-type-body-sm-font-size);
-  line-height: var(--ob-type-body-sm-line-height);
-}
-
-.tagLinks a {
-  color: var(--ob-color-fg-accent);
-  font-weight: var(--ob-type-label-md-font-weight);
-  text-decoration: none;
-}
-
-.tagLinks a:hover {
-  text-decoration: underline;
-}
 
 
 .sub {

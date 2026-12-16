@@ -1,6 +1,6 @@
 // 게시물 화면 본문. 방문자 게시물 페이지와 관리자 미리보기가 같은 것을 쓴다.
 import Link from "next/link";
-import { Badge, TextButton } from "@otbon/react";
+import { Badge, Tag, TagGroup, TextButton } from "@otbon/react";
 import { COUPANG_NOTICE, formatDay, formatPrice, toSeoulDate } from "@duckeep/shared";
 import type { ItemView, PostDetail } from "@/lib/post";
 import { ChevronRightIcon, ExternalIcon, MapPinIcon } from "@/components/icons";
@@ -62,15 +62,14 @@ export function PostView({ post, affiliateNotice, isPreview = false }: Props) {
 
       {post.summary ? <p className={styles.summary}>{post.summary}</p> : null}
 
-      {/* 태그는 글자 링크로. 아래 찜·공유 버튼과 모양이 겹치지 않게 한다 */}
       {post.tags.length ? (
-        <p className={styles.tagLinks}>
+        <TagGroup label="태그">
           {post.tags.map((t) => (
-            <Link key={t.id} href={`/tag/${encodeURIComponent(t.name)}`}>
-              #{t.name}
-            </Link>
+            <Tag key={t.id} id={t.id} href={`/tag/${encodeURIComponent(t.name)}`}>
+              {`#${t.name}`}
+            </Tag>
           ))}
-        </p>
+        </TagGroup>
       ) : null}
 
       <div className={styles.actions}>
