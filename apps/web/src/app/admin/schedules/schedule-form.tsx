@@ -130,10 +130,19 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
         errorMessage={err("source_url")}
       />
       <TextArea
+        label="특전 (선택)"
+        name="perk"
+        defaultValue={schedule?.perk ?? ""}
+        placeholder="MD 5만 원 구매마다 클리어 북마크 4종 중 랜덤 1종"
+        maxLength={300}
+        isInvalid={!!err("perk")}
+        errorMessage={err("perk")}
+      />
+      <TextArea
         label="메모 (선택)"
         name="note"
         defaultValue={schedule?.note ?? ""}
-        placeholder="특전: 포토카드 랜덤 1종 / 예약제, 네이버 예약"
+        placeholder="예약제, 네이버 예약 / 입장 마감 30분 전"
         maxLength={300}
         isInvalid={!!err("note")}
         errorMessage={err("note")}

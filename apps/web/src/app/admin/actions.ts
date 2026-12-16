@@ -647,6 +647,8 @@ export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Pr
   if (buyUrl === false) errors.buy_url = "https://로 시작하는 주소를 넣어 주세요";
   const note = text(fd, "note", 400);
   if (note.length > 300) errors.note = "300자까지 쓸 수 있어요";
+  const perk = text(fd, "perk", 400);
+  if (perk.length > 300) errors.perk = "300자까지 쓸 수 있어요";
   const tags = parseTags(text(fd, "tags", 2000));
   if (Object.keys(errors).length) return { ok: false, errors, message: "입력한 내용을 확인해 주세요" };
 
@@ -688,6 +690,7 @@ export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Pr
     source_url: sourceUrl || null,
     buy_url: buyUrl || null,
     note,
+    perk,
     image_paths: parseCardPaths(fd, "image_paths"),
     status: visible ? ("published" as const) : ("hidden" as const),
     published_at: visible ? new Date().toISOString() : null,

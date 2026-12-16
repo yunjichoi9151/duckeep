@@ -1,8 +1,8 @@
 "use client";
 
-// 일정 화면의 버튼: 저장(이 기기), 휴대폰 캘린더에 추가(.ics), 구글 캘린더, 공유, 그리고 눌렀는지 세는 링크들.
+// 일정 화면의 버튼: 저장(이 기기), 휴대폰 캘린더에 추가(.ics), 공유, 구글 캘린더 글자 링크, 그리고 눌렀는지 세는 링크들.
 import { useEffect, type ReactNode } from "react";
-import { Badge, Button, toast } from "@otbon/react";
+import { Badge, Button, TextButton, toast } from "@otbon/react";
 import { addDays, scheduleStatus } from "@duckeep/shared";
 import { CalendarIcon, ExternalIcon, BookmarkIcon } from "@/components/icons";
 import { track } from "@/components/post/track";
@@ -63,19 +63,39 @@ export function ScheduleActions({ item }: { item: Item }) {
       >
         캘린더에 추가
       </Button>
-      <Button
-        variant="neutral"
-        size="sm"
-        iconEnd={<ExternalIcon />}
-        onPress={() => {
-          track({ kind: "calendar", scheduleId: item.id });
-          window.open(googleCalendarUrl(item), "_blank", "noopener");
-        }}
-      >
-        구글 캘린더
-      </Button>
       <ShareButton title={item.title} path={item.href} />
     </>
+  );
+}
+
+/** 정보 표의 "구글 캘린더에 추가" 글자 링크. 버튼 줄을 줄이려고 기간 줄 아래에 둔다 */
+export function GoogleCalendarLink({ item }: { item: Item }) {
+  return (
+    <TextButton
+      size="sm"
+      iconEnd={<ExternalIcon />}
+      onPress={() => {
+        track({ kind: "calendar", scheduleId: item.id });
+        window.open(googleCalendarUrl(item), "_blank", "noopener");
+      }}
+    >
+      구글 캘린더에 추가
+    </TextButton>
+  );
+}
+
+/** 정보 표 안의 바깥 링크(길찾기·공식 공지). 글자 링크 모양, 눌렀는지 센다 */
+export function ScheduleTextLink({ href, scheduleId, placeId, children }: { href: string; scheduleId: number; placeId?: number; children: ReactNode }) {
+  return (
+    <TextButton
+      href={href}
+      isExternal
+      size="sm"
+      iconEnd={<ExternalIcon />}
+      onPress={() => track(placeId ? { kind: "route", placeId, scheduleId } : { kind: "click", scheduleId })}
+    >
+      {children}
+    </TextButton>
   );
 }
 
