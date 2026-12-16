@@ -30,6 +30,8 @@
 
 ## 준비할 계정
 
+만드는 방법은 [store-setup.md](store-setup.md).
+
 | 계정 | 비용 | 언제 |
 | --- | --- | --- |
 | Apple Developer Program | 연 $99 | 3단계 전(TestFlight 시험부터 필요) |
