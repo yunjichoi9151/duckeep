@@ -10,6 +10,8 @@ import { saveMemberSchedule, type MemberScheduleState } from "@/app/schedule/act
 import { FormStatus } from "@/components/form/form-status";
 import { useFormAction } from "@/components/form/use-form-action";
 import formStyles from "@/components/form/form.module.css";
+import { PerksField } from "@/components/admin/perks-field";
+import { parsePerks } from "@/lib/perks";
 
 const KIND_OPTIONS = SCHEDULE_KINDS.map((k) => ({ value: k, label: SCHEDULE_KIND_LABEL[k] }));
 
@@ -22,9 +24,12 @@ export type MemberScheduleValues = {
   starts_at: string | null;
   place_id: number | null;
   place_text: string | null;
+  place_url: string | null;
   source_url: string | null;
   buy_url: string | null;
   note: string;
+  perks: unknown;
+  perk_note: string;
   status: string;
   tags: string[];
 };
@@ -138,6 +143,19 @@ export function MemberScheduleForm({ schedule, places, fandomTags }: Props) {
           errorMessage={err("place_text")}
         />
       )}
+      {placeId || online ? null : (
+        <TextField
+          label="지도 링크 (선택)"
+          name="place_url"
+          type="url"
+          inputMode="url"
+          defaultValue={schedule?.place_url ?? ""}
+          placeholder="https://naver.me/… 또는 구글 지도 공유 링크"
+          description="지도 앱의 ‘공유 → 링크 복사’ 주소를 넣어 주면, 운영자가 확인해 지도에도 올려요"
+          isInvalid={!!err("place_url")}
+          errorMessage={err("place_url")}
+        />
+      )}
 
       <TextField
         label="출처 주소"
@@ -161,11 +179,21 @@ export function MemberScheduleForm({ schedule, places, fandomTags }: Props) {
         isInvalid={!!err("buy_url")}
         errorMessage={err("buy_url")}
       />
+      <PerksField name="perks" defaultPerks={parsePerks(schedule?.perks)} />
+      <TextField
+        label="특전 참고 (선택)"
+        name="perk_note"
+        defaultValue={schedule?.perk_note ?? ""}
+        placeholder="중복 수령 불가, 소진 시 종료"
+        maxLength={200}
+        isInvalid={!!err("perk_note")}
+        errorMessage={err("perk_note")}
+      />
       <TextArea
         label="메모 (선택)"
         name="note"
         defaultValue={schedule?.note ?? ""}
-        placeholder="특전: 컵홀더 1종 / 예약제"
+        placeholder="예약제, 입장 마감 30분 전"
         maxLength={300}
         isInvalid={!!err("note")}
         errorMessage={err("note")}

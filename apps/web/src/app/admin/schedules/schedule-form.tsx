@@ -150,6 +150,21 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
         isInvalid={!!err("note")}
         errorMessage={err("note")}
       />
+      {/* 회원이 장소 목록에 없는 곳으로 올렸을 때: 받은 장소 글·지도 링크를 보고 장소를 만들어 위에서 골라 주세요 */}
+      {schedule && !schedule.place_id && (schedule.place_text || schedule.place_url) ? (
+        <div className={formStyles.box}>
+          <span className={formStyles.label}>회원이 알려 준 장소</span>
+          {schedule.place_text ? <p className={formStyles.help}>{schedule.place_text}</p> : null}
+          {schedule.place_url ? (
+            <TextButton href={schedule.place_url} isExternal size="sm">
+              지도 링크 열기
+            </TextButton>
+          ) : null}
+          <TextButton href="/admin/places/new" size="sm" variant="neutral">
+            장소 만들기
+          </TextButton>
+        </div>
+      ) : null}
       <Select
         label="소개한 게시물 (선택)"
         name="post_id"

@@ -738,6 +738,7 @@ export type Database = {
           perks: Json
           place_id: number | null
           place_text: string | null
+          place_url: string | null
           post_id: number | null
           published_at: string | null
           source_url: string | null
@@ -762,6 +763,7 @@ export type Database = {
           perks?: Json
           place_id?: number | null
           place_text?: string | null
+          place_url?: string | null
           post_id?: number | null
           published_at?: string | null
           source_url?: string | null
@@ -785,6 +787,7 @@ export type Database = {
           perks?: Json
           place_id?: number | null
           place_text?: string | null
+          place_url?: string | null
           post_id?: number | null
           published_at?: string | null
           source_url?: string | null

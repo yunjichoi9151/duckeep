@@ -61,6 +61,7 @@ export default async function AdminHome() {
   const tasks = [
     { label: "새 문의", count: newInquiries, href: "/admin/inquiries" },
     { label: "처리 안 한 신고", count: openReports, href: "/admin/reports" },
+    { label: "장소 등록이 필요한 일정", count: todo.needsPlace.length, href: todo.needsPlace[0] ? `/admin/schedules/${todo.needsPlace[0].id}` : "/admin/schedules" },
     { label: "끊긴 링크", count: todo.brokenCount, href: "/admin/links" },
     { label: "가격 확인 30일 지남", count: todo.staleCount, href: todo.stalePrices[0] ? `/admin/posts/${todo.stalePrices[0].postId}` : "/admin/posts" },
     { label: "일반 쿠팡 주소", count: todo.plainCoupang.length, href: todo.plainCoupang[0] ? `/admin/posts/${todo.plainCoupang[0].postId}` : "/admin/posts" },

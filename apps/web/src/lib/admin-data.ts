@@ -338,6 +338,8 @@ export type AdminTodo = {
   zeroSearches: { query: string; count: number }[];
   /** 파트너스 링크가 아닌 일반 쿠팡 주소(눌러도 수수료가 생기지 않는다) */
   plainCoupang: { itemId: number; postId: number; title: string }[];
+  /** 장소가 목록에 없어서 글·지도 링크로만 받은 일정(장소로 등록하면 지도에 뜬다) */
+  needsPlace: { id: number; title: string }[];
 };
 
 /** 관리 홈의 "할 일" */
@@ -347,7 +349,7 @@ export async function getTodo(): Promise<AdminTodo> {
   const cutoff = new Date(Date.parse(`${seoulToday}T00:00:00Z`) - 30 * 86400_000).toISOString().slice(0, 10);
   const since = new Date(Date.now() - 30 * 86400_000).toISOString();
 
-  const [stale, broken, searches, coupang] = await Promise.all([
+  const [stale, broken, searches, coupang, unplaced] = await Promise.all([
     supabase
       .from("items")
       .select("id, post_id, title, price_checked_on, posts!inner(status)", { count: "exact" })
@@ -361,6 +363,14 @@ export async function getTodo(): Promise<AdminTodo> {
     supabase.from("items").select("id", { count: "exact", head: true }).eq("link_status", "broken"),
     supabase.from("events").select("query").eq("kind", "search").eq("result_count", 0).gte("created_at", since).limit(2000),
     supabase.from("items").select("id, post_id, title, url").or("url.ilike.%coupang.com%,url.ilike.%coupa.ng%").limit(500),
+    supabase
+      .from("schedules")
+      .select("id, title")
+      .is("place_id", null)
+      .or("place_text.not.is.null,place_url.not.is.null")
+      .or(`ends_on.gte.${seoulToday},and(ends_on.is.null,starts_on.gte.${seoulToday})`)
+      .order("starts_on")
+      .limit(50),
   ]);
 
   const counts = new Map<string, number>();
@@ -380,6 +390,7 @@ export async function getTodo(): Promise<AdminTodo> {
     plainCoupang: (coupang.data ?? [])
       .filter((i) => isCoupangUrl(i.url) && !isCoupangPartnersUrl(i.url))
       .map((i) => ({ itemId: i.id, postId: i.post_id, title: i.title })),
+    needsPlace: (unplaced.data ?? []).map((sc) => ({ id: sc.id, title: sc.title })),
   };
 }
 

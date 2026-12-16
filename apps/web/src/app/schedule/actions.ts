@@ -10,6 +10,7 @@ import { getViewer } from "@/lib/member";
 import { REPORT_REASONS, type ReportReason } from "@/lib/report-reasons";
 import { CONTENT_TAG } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
+import { parsePerks } from "@/lib/perks";
 
 export type MemberScheduleState = (NonNullable<ActionState> & { duplicates?: { id: number; title: string; period: string }[] }) | null;
 
@@ -53,8 +54,13 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   const placeId = Number(text(fd, "place_id", 20)) || null;
   const placeText = text(fd, "place_text", 200);
   if (placeText.length > 100) errors.place_text = "100자까지 쓸 수 있어요";
+  const placeUrl = optionalUrl(fd, "place_url");
+  if (placeUrl === false) errors.place_url = "https://로 시작하는 지도 주소를 넣어 주세요";
   const note = text(fd, "note", 400);
   if (note.length > 300) errors.note = "300자까지 쓸 수 있어요";
+  const perkNote = text(fd, "perk_note", 400);
+  if (perkNote.length > 200) errors.perk_note = "200자까지 쓸 수 있어요";
+  const perks = parsePerks(text(fd, "perks", 5000));
   let tagNames: string[] = [];
   try {
     const raw: unknown = JSON.parse(text(fd, "tags", 2000) || "[]");
@@ -94,9 +100,12 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
     starts_at: startsAt || null,
     place_id: placeId,
     place_text: placeId ? null : placeText || null,
+    place_url: placeId ? null : (placeUrl as string | null) || null,
     source_url: sourceUrl as string,
     buy_url: (buyUrl as string | null) || null,
     note,
+    perks,
+    perk_note: perkNote,
     status: visible ? ("published" as const) : ("draft" as const),
     published_at: visible ? new Date().toISOString() : null,
   };
