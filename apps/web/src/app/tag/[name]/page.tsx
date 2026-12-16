@@ -33,8 +33,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const data = await getTagPosts(decode((await params).name));
   if (!data) return {};
   return {
-    title: `#${data.name} 덕질템·장소 모음`,
-    description: `${data.name} 관련 게시물 ${data.posts.length}개. Duckeep에서 소개한 덕질템·굿즈·장소를 모아 봤어요.`,
+    title: `#${data.name} 일정·굿즈 모음`,
+    description: `${data.name} 팝업·전시·카페 일정과 굿즈 자랑, 추천 덕질템을 한곳에서 봐요.`,
     alternates: { canonical: `/tag/${encodeURIComponent(data.name)}` },
   };
 }
@@ -62,8 +62,8 @@ async function TagContent({ params }: { params: Promise<Params> }) {
   const fandom = data.kind === "work" || data.kind === "character";
   const tabs = [
     schedules.length ? { id: "schedules", label: "일정", count: schedules.length } : null,
-    { id: "posts", label: "게시물", count: data.posts.length },
-    brags.length ? { id: "brags", label: "자랑", count: brags.length } : null,
+    data.posts.length ? { id: "posts", label: "추천", count: data.posts.length } : null,
+    brags.length ? { id: "brags", label: "굿즈 자랑", count: brags.length } : null,
   ].filter((t) => t !== null);
   return (
     <>
@@ -101,24 +101,35 @@ async function TagContent({ params }: { params: Promise<Params> }) {
         ) : null}
       </div>
 
+      {/* 묶음이 둘 이상이면 탭, 하나면 그 묶음만, 아무것도 없으면 빈 안내 */}
       {tabs.length > 1 ? (
-        <Tabs items={tabs} defaultSelectedId={tabs[0].id} accessibilityLabel={`#${data.name} 일정·게시물·자랑`}>
+        <Tabs items={tabs} defaultSelectedId={tabs[0].id} accessibilityLabel={`#${data.name} 일정·추천·굿즈 자랑`}>
           {schedules.length ? (
             <TabPanel id="schedules">
               <TagSchedules schedules={schedules} name={data.name} />
             </TabPanel>
           ) : null}
-          <TabPanel id="posts">
-            <TagPosts data={data} />
-          </TabPanel>
+          {data.posts.length ? (
+            <TabPanel id="posts">
+              <TagPosts data={data} />
+            </TabPanel>
+          ) : null}
           {brags.length ? (
             <TabPanel id="brags">
               <BragCardGrid brags={brags} />
             </TabPanel>
           ) : null}
         </Tabs>
-      ) : (
+      ) : tabs[0]?.id === "schedules" ? (
+        <TagSchedules schedules={schedules} name={data.name} />
+      ) : tabs[0]?.id === "brags" ? (
+        <BragCardGrid brags={brags} />
+      ) : data.posts.length ? (
         <TagPosts data={data} />
+      ) : (
+        <div className={styles.empty}>
+          <EmptyState title="아직 모인 일정이나 글이 없어요" description={fandom ? "최애로 등록해 두면 새 일정이 올라올 때 먼저 보여 드려요." : undefined} />
+        </div>
       )}
     </>
   );
@@ -126,10 +137,10 @@ async function TagContent({ params }: { params: Promise<Params> }) {
 
 function TagPosts({ data }: { data: TagPage }) {
   return data.posts.length ? (
-    <PostGrid posts={data.posts} label={`#${data.name} 게시물`} />
+    <PostGrid posts={data.posts} label={`#${data.name} 추천`} />
   ) : (
     <div className={styles.empty}>
-      <EmptyState title="아직 공개한 게시물이 없어요" />
+      <EmptyState title="아직 추천 글이 없어요" />
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { PostList } from "@/components/post-list";
 import { SearchForm } from "@/components/search-form";
 import { searchContent } from "@/lib/content";
 import { getBragsWithLikes } from "@/lib/brag";
-import { ScheduleList } from "@/components/schedule/schedule-list";
+import { ScheduleRows } from "@/components/schedule/schedule-rows";
 import { BragCardGrid } from "@/components/brag/brag-card";
 import { isOwnerRequest, logEvent } from "@/lib/events";
 import styles from "./page.module.css";
@@ -71,7 +71,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
               <h2 id="found-schedules" className={styles.groupTitle}>
                 일정 <span className={styles.count}>{schedules.length}</span>
               </h2>
-              <ScheduleList items={schedules} label={`‘${q}’ 일정`} />
+              <ScheduleRows items={schedules} />
             </section>
           ) : null}
           {posts.length ? (

@@ -4,7 +4,7 @@
 import { compareSchedules, scheduleStatus } from "@duckeep/shared";
 import type { ScheduleCard } from "@/lib/content";
 import { useSeoulToday } from "@/lib/use-seoul-today";
-import { ScheduleList } from "./schedule-list";
+import { ScheduleRows } from "./schedule-rows";
 import styles from "./schedule.module.css";
 
 export function TagSchedules({ schedules, name }: { schedules: ScheduleCard[]; name: string }) {
@@ -14,16 +14,16 @@ export function TagSchedules({ schedules, name }: { schedules: ScheduleCard[]; n
   const live = sorted.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today).state !== "ended");
   const past = sorted.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today).state === "ended");
   return (
-    <div className={styles.section}>
+    <div className={styles.section} aria-label={`#${name} 일정`}>
       {live.length ? (
-        <ScheduleList items={live} label={`#${name} 다가오는 일정`} />
+        <ScheduleRows items={live} />
       ) : (
         <p className={styles.caption}>지금 진행 중이거나 다가오는 일정이 없어요.</p>
       )}
       {past.length ? (
         <>
           <h3 className={styles.title}>지난 일정</h3>
-          <ScheduleList items={past} label={`#${name} 지난 일정`} />
+          <ScheduleRows items={past} />
         </>
       ) : null}
     </div>
