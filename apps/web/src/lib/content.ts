@@ -183,6 +183,9 @@ export type MapPlace = {
   lng: number | null;
   country: string;
   kind: "popup" | "cafe" | "shop" | "exhibition" | "other";
+  /** 상설 매장이면 늘 보인다. 아니면 일정이 진행 중이거나 곧 시작할 때만 */
+  isPermanent: boolean;
+  /** 가장 늦게 끝나는 일정의 기간(없으면 null) */
   startsOn: string | null;
   endsOn: string | null;
   naverUrl: string | null;
@@ -206,7 +209,7 @@ export async function getMapData(): Promise<{ places: MapPlace[]; lists: MapList
     supabase
       .from("places")
       .select(
-        "id, name, address, lat, lng, country, kind, naver_url, google_url, map_list_id, items(posts(id, number, slug, title, status, published_at, series(slug, number_format))), schedules(id, title, starts_on, ends_on, post_id)",
+        "id, name, address, lat, lng, country, kind, is_permanent, naver_url, google_url, map_list_id, items(posts(id, number, slug, title, status, published_at, series(slug, number_format))), schedules(id, title, starts_on, ends_on, post_id)",
       )
       .order("created_at", { ascending: false }),
     supabase.from("map_lists").select("id, name, google_url, naver_url").order("sort_order").order("id"),
@@ -240,6 +243,7 @@ export async function getMapData(): Promise<{ places: MapPlace[]; lists: MapList
       lng: p.lng,
       country: p.country,
       kind: p.kind,
+      isPermanent: p.is_permanent,
       startsOn: period?.starts_on ?? null,
       endsOn: period ? scheduleLastDay(period.starts_on, period.ends_on) : null,
       // 추천 글에서 만든 일정(post_id)은 그 글이 이미 목록에 있으면 빼고 한 줄(추천 글)로 보여 준다

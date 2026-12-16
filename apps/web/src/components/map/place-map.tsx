@@ -6,13 +6,12 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactN
 import { useSeoulToday } from "@/lib/use-seoul-today";
 import Link from "next/link";
 import { APIProvider, AdvancedMarker, Map, Pin, useMap } from "@vis.gl/react-google-maps";
-import { Badge, Button, Switch, Tabs, Tag, TagGroup } from "@otbon/react";
+import { Button, Tabs, Tag, TagGroup } from "@otbon/react";
 import { formatDay, periodStatus, PLACE_KIND_LABEL } from "@duckeep/shared";
 import type { MapList, MapPlace } from "@/lib/content";
 import { ChevronRightIcon, ExternalIcon, MapPinIcon } from "@/components/icons";
 import { hasNaverMap, NaverPinMap } from "./naver-pin-map";
 import { track } from "@/components/post/track";
-import { ScheduleBadges } from "@/components/schedule/schedule-badges";
 import styles from "./place-map.module.css";
 
 const API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? "";
@@ -44,7 +43,6 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
   const today = useSeoulToday();
   const [region, setRegion] = useState<Region>("kr");
   const [listId, setListId] = useState<number | "all">("all");
-  const [hideEnded, setHideEnded] = useState(true);
   const [selected, setSelected] = useState<number | null>(null);
   const cardRefs = useRef(new globalThis.Map<number, HTMLLIElement>());
   const mapRef = useRef<HTMLDivElement>(null);
@@ -61,10 +59,14 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
       places.filter((p) => {
         if (!inRegion(p, region)) return false;
         if (listId !== "all" && p.listId !== listId) return false;
-        if (hideEnded && today && periodStatus(p.startsOn, p.endsOn, today)?.state === "ended") return false;
+        // 상설 매장은 늘 보인다. 아닌 곳은 연결된 일정이 진행 중이거나 곧 시작할 때만
+        if (!p.isPermanent) {
+          if (!p.startsOn) return false;
+          if (today && periodStatus(p.startsOn, p.endsOn, today)?.state === "ended") return false;
+        }
         return true;
       }),
-    [places, region, listId, hideEnded, today],
+    [places, region, listId, today],
   );
   const pinned = visible.filter((p) => p.lat != null && p.lng != null);
   // 지금 고른 지역에 장소가 있는 저장 목록만 칩으로 보여 준다
@@ -158,9 +160,6 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
 
       <div className={styles.listHead}>
         <span className={styles.count}>장소 {visible.length}곳</span>
-        <Switch isSelected={!hideEnded} onChange={(v) => setHideEnded(!v)}>
-          끝난 곳도 보기
-        </Switch>
       </div>
 
       {visible.length ? (
@@ -175,21 +174,23 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
                   if (el) cardRefs.current.set(p.id, el);
                   else cardRefs.current.delete(p.id);
                 }}
-                className={`${styles.card} ${selected === p.id ? styles.selected : ""} ${status?.state === "ended" ? styles.ended : ""}`}
+                className={`${styles.card} ${selected === p.id ? styles.selected : ""}`}
               >
                 {/* 카카오맵 목록처럼: 이름(+종류) → 상태·기간 → 주소 → 소개한 글 → 같은 모양의 두 버튼 */}
                 <h2 className={styles.name}>
                   {p.name}
                   <span className={styles.kind}>{PLACE_KIND_LABEL[p.kind]}</span>
                 </h2>
-                {p.startsOn || status || period ? (
+                {/* 상태: 행사(진행 중·곧 시작)는 채운 초록, 상설은 반투명 초록 유리. 끝난 행사는 상설 매장에서 표시하지 않는다 */}
+                {p.isPermanent || (status && status.state !== "ended") ? (
                   <div className={styles.status}>
-                    {p.startsOn ? (
-                      <ScheduleBadges startsOn={p.startsOn} endsOn={p.endsOn} />
-                    ) : status ? (
-                      <Badge tone={status.state === "ongoing" ? "success" : "neutral"}>{status.label.replace("진행 중 · ", "")}</Badge>
+                    {p.isPermanent ? <span className={styles.permanent}>상설</span> : null}
+                    {status && status.state !== "ended" ? (
+                      <>
+                        <span className={styles.event}>{eventLabel(status, p.isPermanent)}</span>
+                        {period ? <span className={styles.period}>{period}</span> : null}
+                      </>
                     ) : null}
-                    {period ? <span className={styles.period}>{period}</span> : null}
                   </div>
                 ) : null}
                 {p.address ? <p className={styles.address}>{p.address}</p> : null}
@@ -318,4 +319,12 @@ function PinMap({ places, selected, onSelect }: { places: MapPlace[]; selected: 
       ))}
     </Map>
   );
+}
+
+/** 행사 상태 글자: 진행 중이면 "진행 중"(상설 매장은 "행사 중")과 마감 D-day, 곧 시작이면 D-day */
+function eventLabel(status: NonNullable<ReturnType<typeof periodStatus>>, isPermanent: boolean): string {
+  if (status.state === "upcoming") return status.label;
+  const head = isPermanent ? "행사 중" : "진행 중";
+  const rest = status.label.replace(/^진행 중\s*·?\s*/, "");
+  return rest ? `${head} · ${rest}` : head;
 }

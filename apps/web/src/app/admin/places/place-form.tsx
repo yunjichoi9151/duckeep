@@ -101,6 +101,10 @@ export function PlaceForm({ place, lists, returnPost }: Props) {
           errorMessage={err("country")}
         />
       </div>
+      <Checkbox name="is_permanent" defaultSelected={place?.is_permanent ?? false}>
+        상설 매장이에요 (늘 열려 있는 곳)
+      </Checkbox>
+      <p className={formStyles.help}>상설이 아니면 이 장소에 연결된 일정이 진행 중이거나 곧 시작할 때만 지도에 보여요.</p>
       <div className={formStyles.rowEnd}>
         <TextField label="주소" name="address" value={address} onChange={setAddress} maxLength={200} className={formStyles.grow} />
         {isDomestic ? (

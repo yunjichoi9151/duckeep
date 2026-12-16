@@ -419,6 +419,7 @@ export type Database = {
           ends_on: string | null
           google_url: string | null
           id: number
+          is_permanent: boolean
           kind: Database["public"]["Enums"]["place_kind"]
           lat: number | null
           lng: number | null
@@ -437,6 +438,7 @@ export type Database = {
           ends_on?: string | null
           google_url?: string | null
           id?: never
+          is_permanent?: boolean
           kind?: Database["public"]["Enums"]["place_kind"]
           lat?: number | null
           lng?: number | null
@@ -454,6 +456,7 @@ export type Database = {
           ends_on?: string | null
           google_url?: string | null
           id?: never
+          is_permanent?: boolean
           kind?: Database["public"]["Enums"]["place_kind"]
           lat?: number | null
           lng?: number | null

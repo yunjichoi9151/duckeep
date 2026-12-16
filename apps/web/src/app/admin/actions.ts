@@ -523,6 +523,7 @@ export async function savePlace(_prev: ActionState, fd: FormData): Promise<Actio
     lng: lng as number | null,
     map_list_id: listId,
     saved_to_list: fd.get("saved_to_list") != null,
+    is_permanent: fd.get("is_permanent") != null,
   };
 
   if (id) {
