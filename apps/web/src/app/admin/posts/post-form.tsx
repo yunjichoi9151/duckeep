@@ -96,18 +96,6 @@ export function PostForm({ series, nextNumbers, allTags, post }: Props) {
 
       <CardsField name="card_paths" defaultPaths={post?.card_paths ?? []} />
 
-      <TextField
-        label="원본 게시물 주소"
-        name="source_url"
-        type="url"
-        inputMode="url"
-        defaultValue={post?.source_url ?? ""}
-        placeholder="https://www.threads.com/@계정/post/…"
-        description="SNS에 올린 뒤 넣어도 돼요"
-        isInvalid={!!err("source_url")}
-        errorMessage={err("source_url")}
-      />
-
       <TagInput name="tags" allTags={allTags} defaultTags={post?.tags ?? []} />
 
       <FormStatus state={state} />

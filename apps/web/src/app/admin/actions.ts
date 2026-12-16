@@ -67,9 +67,6 @@ async function readPostForm(supabase: Supabase, fd: FormData): Promise<{ fields?
     errors.slug = "영어 소문자·숫자·-로 된 짧은 이름을 넣어 주세요 (예: osaka-popup)";
   }
 
-  const sourceUrl = optionalUrl(fd, "source_url");
-  if (sourceUrl === false) errors.source_url = "https://로 시작하는 주소를 넣어 주세요";
-
   const tags = parseTags(text(fd, "tags", 5000));
   if (Object.keys(errors).length) return { errors };
 
@@ -81,7 +78,6 @@ async function readPostForm(supabase: Supabase, fd: FormData): Promise<{ fields?
         slug: series?.number_format ? null : slug,
         title,
         summary: text(fd, "summary", 500),
-        source_url: sourceUrl || null,
         ...coverFields(fd),
         // 공개 상태는 고치기 화면 위쪽 버튼(setPostStatus)으로 바꾼다. 새 게시물은 늘 초안
       },

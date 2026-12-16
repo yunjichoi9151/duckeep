@@ -23,7 +23,6 @@ type Props = {
 };
 
 export function PostView({ post, affiliateNotice, isPreview = false }: Props) {
-  const sourceLabel = post.sourceUrl ? sourceName(post.sourceUrl) : null;
 
   return (
     <article className={styles.post}>
@@ -78,11 +77,6 @@ export function PostView({ post, affiliateNotice, isPreview = false }: Props) {
           <SaveButton post={{ id: post.id, href: post.href, title: post.title, label: post.seriesName, thumbUrl: post.thumbUrl }} />
         )}
         <ShareButton title={post.title} path={post.href} />
-        {post.sourceUrl ? (
-          <TextButton href={post.sourceUrl} isExternal variant="neutral" size="sm" iconEnd={<ExternalIcon />}>
-            {sourceLabel ? `${sourceLabel}에서 원본 보기` : "원본 게시물 보기"}
-          </TextButton>
-        ) : null}
       </div>
 
       {post.items.length ? (
@@ -283,11 +277,4 @@ function hostOf(url: string): string | null {
   } catch {
     return null;
   }
-}
-
-function sourceName(url: string): string | null {
-  const host = hostOf(url) ?? "";
-  if (/threads\.(net|com)$/.test(host)) return "스레드";
-  if (/instagram\.com$/.test(host)) return "인스타그램";
-  return null;
 }

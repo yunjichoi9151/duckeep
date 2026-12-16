@@ -1,11 +1,10 @@
 "use client";
 
-// 게시물 고치기 화면 위쪽: 공개 상태와 바로 쓰는 버튼(공개·예약 공개, SNS용 주소 복사, 미리보기).
-// 주소는 SNS별로 출처 표시(utm_source)를 붙여 복사한다. 통계에서 어느 SNS로 들어왔는지 보인다.
+// 게시물 고치기 화면 위쪽: 공개 상태와 바로 쓰는 버튼(공개·예약 공개, 미리보기).
 import { useState, useTransition } from "react";
 import { Badge, Button, DatePicker, TimePicker, toast } from "@otbon/react";
 import { schedulePost, setPostStatus } from "@/app/admin/actions";
-import { CalendarIcon, CopyIcon } from "@/components/icons";
+import { CalendarIcon } from "@/components/icons";
 import { formatSeoulDateTime, STATUS_LABEL, STATUS_TONE, type ViewStatus } from "../status";
 import styles from "./page.module.css";
 
@@ -51,19 +50,6 @@ export function StatusBar({ id, status, publishedAt, publicPath, itemCount }: Pr
       if (result.ok) after?.();
     });
 
-  const copyUrl = async (source: "threads" | "instagram") => {
-    if (!publicPath) return;
-    const base = process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
-    const url = new URL(publicPath, base);
-    url.searchParams.set("utm_source", source);
-    try {
-      await navigator.clipboard.writeText(url.toString());
-      toast.show({ message: source === "threads" ? "스레드용 주소를 복사했어요" : "인스타용 주소를 복사했어요", icon: "success" });
-    } catch {
-      toast.show({ message: "복사하지 못했어요", icon: "error" });
-    }
-  };
-
   const openSchedule = () => {
     setWhen((w) => w || defaultWhen());
     setScheduling(true);
@@ -107,18 +93,6 @@ export function StatusBar({ id, status, publishedAt, publicPath, itemCount }: Pr
             ) : null}
             <Button variant="ghost" onPress={() => run(() => setPostStatus(id, "draft"))} isPending={pending}>
               예약 취소
-            </Button>
-          </>
-        ) : null}
-
-        {/* 예약이어도 주소는 미리 복사해 둘 수 있다(SNS 글에 넣어 두고 같은 시각에 올리기) */}
-        {status === "published" || status === "scheduled" ? (
-          <>
-            <Button variant="secondary" iconStart={<CopyIcon />} onPress={() => copyUrl("threads")}>
-              스레드용 주소
-            </Button>
-            <Button variant="secondary" iconStart={<CopyIcon />} onPress={() => copyUrl("instagram")}>
-              인스타용 주소
             </Button>
           </>
         ) : null}
@@ -170,16 +144,11 @@ export function StatusBar({ id, status, publishedAt, publicPath, itemCount }: Pr
               닫기
             </Button>
           </div>
-          <p className={styles.note}>SNS에 올릴 시각으로 맞춰 두면, 그때 링크를 누른 사람도 바로 게시물을 볼 수 있어요.</p>
+          <p className={styles.note}>정한 시각이 되면 방문자에게 보여요.</p>
         </div>
       ) : null}
 
       {status === "draft" && itemCount === 0 ? <p className={styles.note}>아직 아이템이 없어요. 아이템을 넣은 뒤 공개하는 걸 추천해요.</p> : null}
-      {status === "published" || status === "scheduled" ? (
-        <p className={styles.note}>
-          스레드 글에는 스레드용, 인스타 프로필·스토리 링크에는 인스타용 주소를 쓰면 통계에서 어디서 왔는지 보여요.
-        </p>
-      ) : null}
     </div>
   );
 }
