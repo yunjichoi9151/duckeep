@@ -1,7 +1,6 @@
 .links {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: var(--ob-space-sm);
   margin-top: var(--ob-space-2xs);
 }
@@ -9,12 +8,11 @@
 .link {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   width: var(--ob-size-touch-min);
   height: var(--ob-size-touch-min);
   border-radius: var(--ob-radius-full);
-  /* 표지가 이미 초록이라 버튼은 조용하게: 옅은 바탕 + 진한 아이콘 */
-  background: var(--ob-color-bg-subtle);
+  /* 바닥글(회색 띠) 위라 흰 동그라미 + 진한 아이콘 */
+  background: var(--ob-color-bg-surface);
   color: var(--ob-color-fg-default);
   font-size: var(--ob-size-icon-md);
   text-decoration: none;

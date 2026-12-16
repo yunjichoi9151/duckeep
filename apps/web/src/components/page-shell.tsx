@@ -4,16 +4,17 @@ import { IconButton, TextButton } from "@otbon/react";
 import { BookmarkIcon, SearchIcon } from "@/components/icons";
 import { SiteNav } from "@/components/site-nav";
 import { UploadMenu } from "@/components/upload-menu";
-import { getSeriesList } from "@/lib/content";
+import { SocialLinks } from "@/components/social-links";
+import { getSeriesList, getSiteProfile } from "@/lib/content";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
 import styles from "./page-shell.module.css";
 
-// 방문자 화면의 공통 틀.
+// 방문자 화면의 공통 틀. 바닥글에는 SNS(스레드·인스타) 바로가기를 둔다.
 // 머리글: 로고 · 메뉴(홈·일정·굿즈 자랑·추천·지도) · 검색 · 찜 · 내 정보 · 올리기. 좁은 화면은 메뉴가 둘째 줄로 내려간다.
 // 머리글·바닥글은 어느 화면에서나 같은 폭·같은 자리라 화면을 옮겨도 움직이지 않는다. 본문 폭만 width로 고른다
 // (wide: 목록·홈처럼 여러 칸 / narrow: 글 읽기·입력 화면).
 export async function PageShell({ children, width = "narrow" }: { children: ReactNode; width?: "wide" | "narrow" }) {
-  const series = await getSeriesList();
+  const [series, profile] = await Promise.all([getSeriesList(), getSiteProfile()]);
   const seriesSlugs = series.map((s) => s.slug);
 
   return (
@@ -72,6 +73,7 @@ export async function PageShell({ children, width = "narrow" }: { children: Reac
               </TextButton>
             ) : null}
           </nav>
+          {profile.links.length ? <SocialLinks links={profile.links} /> : null}
           <p>덕질템·굿즈·장소·일정을 모아 보는 곳 · © 2026 Duckeep</p>
         </div>
       </footer>
