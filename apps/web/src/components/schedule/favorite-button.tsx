@@ -10,7 +10,7 @@ export function FavoriteButton({ name, kind }: { name: string; kind: "work" | "c
   const on = favoriteTags.useHas(name);
   return (
     <Button
-      variant="neutral"
+      variant="outline"
       size="sm"
       iconStart={<StarIcon filled={!!on} />}
       aria-pressed={!!on}

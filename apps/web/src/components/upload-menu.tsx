@@ -14,7 +14,7 @@ export function UploadMenu() {
       title="무엇을 올릴까요?"
       placement="bottom end"
       trigger={
-        <Button size="sm" iconStart={<PlusIcon />}>
+        <Button size="md" iconStart={<PlusIcon />}>
           올리기
         </Button>
       }

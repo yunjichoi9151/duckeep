@@ -6,14 +6,33 @@
   letter-spacing: var(--ob-type-title-lg-letter-spacing);
 }
 
-.count {
-  color: var(--ob-color-fg-tertiary);
-  font-size: var(--ob-type-title-sm-font-size);
-  font-weight: var(--ob-type-body-md-font-weight);
+/* 제목과 즐겨찾기 버튼을 한 줄에. 좁아서 넘치면 버튼이 아래로 내려간다 */
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-sm) var(--ob-space-md);
+}
+
+.workLink {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.workLink:focus-visible {
+  outline: var(--ob-focus-ring-width) solid var(--ob-color-border-focus);
+  outline-offset: var(--ob-focus-ring-offset);
+  border-radius: var(--ob-radius-4);
+}
+
+.characters {
+  margin-top: var(--ob-space-xs);
+  min-width: 0;
 }
 
 .empty {
-  background: var(--ob-color-bg-surface);
   border-radius: var(--ob-radius-card);
 }
 

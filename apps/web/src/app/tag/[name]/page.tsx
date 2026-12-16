@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EmptyState, Skeleton, TabPanel, Tabs, Tag, TagGroup } from "@otbon/react";
 import { TAG_KIND_LABEL } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
-import { PostList } from "@/components/post-list";
+import { PostGrid } from "@/components/post-grid";
 import { getPopularTagNames, getSchedules, getTagPosts, type TagPage } from "@/lib/content";
 import { FavoriteButton } from "@/components/schedule/favorite-button";
 import { TagSchedules } from "@/components/schedule/tag-schedules";
-import { BragGrid } from "@/components/brag/brag-grid";
-import { getBrags } from "@/lib/brag";
+import { BragCardGrid } from "@/components/brag/brag-card";
+import { getBragsWithLikes } from "@/lib/brag";
 import styles from "./page.module.css";
 
 type Params = { name: string };
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 // 태그 모아보기(예: /tag/하이큐). 게시물 화면과 검색의 태그를 누르면 온다. 공유하기 좋은 주소.
 export default function TagPage({ params }: { params: Promise<Params> }) {
   return (
-    <PageShell>
+    <PageShell width="wide">
       <Suspense fallback={<Skeleton lines={3} />}>
         <TagContent params={params} />
       </Suspense>
@@ -51,7 +52,7 @@ export default function TagPage({ params }: { params: Promise<Params> }) {
 
 async function TagContent({ params }: { params: Promise<Params> }) {
   const name = decode((await params).name);
-  const [data, all, allBrags] = await Promise.all([getTagPosts(name), getSchedules(), getBrags(200)]);
+  const [data, all, allBrags] = await Promise.all([getTagPosts(name), getSchedules(), getBragsWithLikes(90)]);
   if (!data) notFound();
   // 이 태그(작품이면 속한 캐릭터까지)가 달린 일정
   const schedules = all.filter((s) => s.tags.some((t) => t.name === data.name || t.work === data.name));
@@ -66,32 +67,40 @@ async function TagContent({ params }: { params: Promise<Params> }) {
   ].filter((t) => t !== null);
   return (
     <>
+      {/* 머리: (분류 · 속한 작품) / 제목 + 오른쪽 즐겨찾기 / 같은 말 / 작품이면 캐릭터 칩.
+          작품 링크를 칩으로 따로 두면 즐겨찾기 버튼과 모양이 겹쳐 보여서, 분류 줄 안의 글자 링크로 둔다 */}
       <div className={styles.head}>
-        {data.kind !== "other" ? <p className={styles.kind}>{TAG_KIND_LABEL[data.kind]}</p> : null}
-        <h1 className={styles.title}>
-          #{data.name} <span className={styles.count}>{data.posts.length}개</span>
-        </h1>
+        {data.kind !== "other" ? (
+          <p className={styles.kind}>
+            {TAG_KIND_LABEL[data.kind]}
+            {data.work ? (
+              <>
+                {" · "}
+                <Link href={`/tag/${encodeURIComponent(data.work)}`} className={styles.workLink}>
+                  {data.work}
+                </Link>
+              </>
+            ) : null}
+          </p>
+        ) : null}
+        <div className={styles.titleRow}>
+          <h1 className={styles.title}>#{data.name}</h1>
+          {fandom ? <FavoriteButton name={data.name} kind={data.kind as "work" | "character"} /> : null}
+        </div>
         {data.aliases.length ? <p className={styles.aliases}>같은 말: {data.aliases.join(", ")}</p> : null}
-        {data.work ? (
-          <TagGroup label="작품">
-            <Tag id={data.work} href={`/tag/${encodeURIComponent(data.work)}`}>{`#${data.work}`}</Tag>
-          </TagGroup>
-        ) : null}
         {data.characters.length ? (
-          <TagGroup label="캐릭터">
-            {data.characters.map((c) => (
-              <Tag key={c} id={c} href={`/tag/${encodeURIComponent(c)}`}>
-                {`#${c}`}
-              </Tag>
-            ))}
-          </TagGroup>
-        ) : null}
-        {fandom ? (
-          <div>
-            <FavoriteButton name={data.name} kind={data.kind as "work" | "character"} />
+          <div className={styles.characters}>
+            <TagGroup label="캐릭터">
+              {data.characters.map((c) => (
+                <Tag key={c} id={c} href={`/tag/${encodeURIComponent(c)}`}>
+                  {`#${c}`}
+                </Tag>
+              ))}
+            </TagGroup>
           </div>
         ) : null}
       </div>
+
       {tabs.length > 1 ? (
         <Tabs items={tabs} defaultSelectedId={tabs[0].id} accessibilityLabel={`#${data.name} 일정·게시물·자랑`}>
           {schedules.length ? (
@@ -104,7 +113,7 @@ async function TagContent({ params }: { params: Promise<Params> }) {
           </TabPanel>
           {brags.length ? (
             <TabPanel id="brags">
-              <BragGrid brags={brags} />
+              <BragCardGrid brags={brags} />
             </TabPanel>
           ) : null}
         </Tabs>
@@ -117,7 +126,7 @@ async function TagContent({ params }: { params: Promise<Params> }) {
 
 function TagPosts({ data }: { data: TagPage }) {
   return data.posts.length ? (
-    <PostList posts={data.posts} label={`#${data.name} 게시물`} />
+    <PostGrid posts={data.posts} label={`#${data.name} 게시물`} />
   ) : (
     <div className={styles.empty}>
       <EmptyState title="아직 공개한 게시물이 없어요" />
