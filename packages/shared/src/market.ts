@@ -1,9 +1,10 @@
 // 굿즈 자랑의 "찾아보기" 링크. 판매글 하나가 아니라 검색 결과로 보낸다(중고 판매글은 금방 사라진다).
 // 수익(제휴)과 상관없는 편의 기능이다.
 
-/** 번개장터 검색(한국어 이름) */
+/** 번개장터 검색(한국어 이름). 낮은 가격순 */
 export function bunjangSearchUrl(nameKo: string): string {
-  return `https://m.bunjang.co.kr/search/products?q=${encodeURIComponent(nameKo.trim())}`;
+  const keyword = encodeURIComponent(nameKo.trim().replace(/\s+/g, " "));
+  return `https://m.bunjang.co.kr/keywords/${keyword}?sort=${encodeURIComponent('["price_asc"]')}`;
 }
 
 /**

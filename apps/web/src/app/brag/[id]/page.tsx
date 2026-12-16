@@ -113,7 +113,7 @@ async function BragDetailView({ params }: { params: Promise<Params> }) {
                 <a href={bunjangSearchUrl(b.nameKo)} target="_blank" rel="noopener noreferrer nofollow" className={styles.linkRow}>
                   <SearchIcon />
                   <span className={styles.linkText}>
-                    번개장터에서 찾기 <span className={styles.linkHost}>· 국내 중고</span>
+                    번개장터에서 찾기 <span className={styles.linkHost}>· 국내 중고, 낮은 가격순</span>
                   </span>
                   <ChevronRightIcon />
                 </a>
