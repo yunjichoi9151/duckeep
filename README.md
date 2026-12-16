@@ -30,7 +30,8 @@
 | 영역 | 기술 |
 | --- | --- |
 | 웹 | Next.js 16 (App Router), React 19, TypeScript |
-| 디자인 | 옷본 `@otbon/react`, react-aria-components, CSS Modules, Pretendard |
+| 앱 | Expo SDK 58 (React Native), Expo Router — 개발 중([docs/app-plan.md](docs/app-plan.md)) |
+| 디자인 | 옷본 `@otbon/react`(웹)·`@otbon/react-native`(앱), react-aria-components, CSS Modules, Pretendard |
 | 데이터 | Supabase(Postgres), SQL 마이그레이션 |
 | 지도 | 네이버 지도(국내), Google Maps(해외) |
 | 모노레포 | pnpm, Turborepo |
@@ -47,7 +48,8 @@
 
 ```
 apps/web          Next.js 웹 — duckeep.com, 관리자(/admin)
-packages/shared   웹·서버 공통 타입과 규칙
+apps/mobile       Expo 앱 — iOS·안드로이드(개발 중)
+packages/shared   웹·앱·서버 공통 타입과 규칙
 supabase/         DB 마이그레이션
 docs/             설정 방법, 출시 점검표, 옷본 피드백
 ```

@@ -1,0 +1,10 @@
+{
+  "name": "duckeep",
+  "brandColor": "#4CAF50",
+  "grayTemperature": "neutral",
+  "font": [],
+  "shape": "rounded",
+  "density": "default",
+  "onAccent": "auto",
+  "contrast": "perceptual"
+}

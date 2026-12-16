@@ -1,0 +1,63 @@
+{
+  "$extensions": {
+    "com.otbon.accent": {
+      "summary": {
+        "accent": 500,
+        "onAccent": "white",
+        "contrast": "perceptual",
+        "readable": true,
+        "wcag": 2.78,
+        "hover": 600,
+        "pressed": 700,
+        "fgAccent": 700,
+        "fgAccentSubtle": 700,
+        "borderAccent": 600
+      },
+      "notes": [
+        "참고: 버튼 글자 WCAG 2 대비 2.78 (4.5 미만). 공공·인증 프로젝트는 --contrast wcag2 로 검사한다",
+        "fg.accent: 브랜드 색(500)은 바탕 대비 2.59 → 글자는 700단계 사용"
+      ]
+    }
+  },
+  "color": {
+    "bg": {
+      "$type": "color",
+      "accent": {
+        "$value": "{color.brand.500}",
+        "$description": "브랜드 색 배경 (주요 버튼 등). 입력한 브랜드 색 그대로"
+      },
+      "accent-hover": {
+        "$value": "{color.brand.600}"
+      },
+      "accent-pressed": {
+        "$value": "{color.brand.700}"
+      },
+      "accent-subtle": {
+        "$value": "{color.brand.50}"
+      },
+      "accent-subtle-pressed": {
+        "$value": "{color.brand.100}"
+      }
+    },
+    "fg": {
+      "$type": "color",
+      "accent": {
+        "$value": "{color.brand.700}",
+        "$description": "바탕 위 브랜드 색 글자·링크"
+      },
+      "accent-subtle": {
+        "$value": "{color.brand.700}"
+      },
+      "on-accent": {
+        "$value": "{color.white}",
+        "$description": "브랜드 색 배경 위 글자"
+      }
+    },
+    "border": {
+      "$type": "color",
+      "accent": {
+        "$value": "{color.brand.600}"
+      }
+    }
+  }
+}

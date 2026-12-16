@@ -1,0 +1,19 @@
+# Expo
+.expo/
+/dist/
+web-build/
+expo-env.d.ts
+.metro-health-check*
+*.tsbuildinfo
+
+# 네이티브 폴더는 expo prebuild가 만든다
+/ios
+/android
+
+# 서명 키·인증서
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem

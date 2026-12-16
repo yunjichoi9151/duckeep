@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "덕킵",
+    "slug": "duckeep",
+    "scheme": "duckeep",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.duckeep.app",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.duckeep.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 160, "backgroundColor": "#FFFFFF" }]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

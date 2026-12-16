@@ -1,0 +1,1413 @@
+/* 옷본 토큰. 자동 생성 파일이므로 직접 고치지 않는다. */
+:root, [data-mode="light"] {
+  --ob-color-white: #ffffff;
+  --ob-color-black: #000000;
+  --ob-color-red-50: #fff2f0;
+  --ob-color-red-100: #ffe3df;
+  --ob-color-red-200: #ffc7c0;
+  --ob-color-red-300: #ffa29a;
+  --ob-color-red-400: #ff756e;
+  --ob-color-red-500: #eb4848;
+  --ob-color-red-600: #c71f2a;
+  --ob-color-red-700: #a7051a;
+  --ob-color-red-800: #850313;
+  --ob-color-red-900: #62040c;
+  --ob-color-red-950: #420105;
+  --ob-color-orange-50: #fff4ec;
+  --ob-color-orange-100: #ffe7d8;
+  --ob-color-orange-200: #ffceb1;
+  --ob-color-orange-300: #fdad80;
+  --ob-color-orange-400: #f18643;
+  --ob-color-orange-500: #dc6100;
+  --ob-color-orange-600: #b44600;
+  --ob-color-orange-700: #943600;
+  --ob-color-orange-800: #772800;
+  --ob-color-orange-900: #591a00;
+  --ob-color-orange-950: #3d0c00;
+  --ob-color-yellow-50: #fcf6ea;
+  --ob-color-yellow-100: #f7ecd4;
+  --ob-color-yellow-200: #f0d8a8;
+  --ob-color-yellow-300: #e2bd70;
+  --ob-color-yellow-400: #cf9e15;
+  --ob-color-yellow-500: #b38100;
+  --ob-color-yellow-600: #8f6500;
+  --ob-color-yellow-700: #755100;
+  --ob-color-yellow-800: #5d3f00;
+  --ob-color-yellow-900: #452d00;
+  --ob-color-yellow-950: #2e1b00;
+  --ob-color-green-50: #effaf2;
+  --ob-color-green-100: #def3e3;
+  --ob-color-green-200: #bce8c6;
+  --ob-color-green-300: #91d5a3;
+  --ob-color-green-400: #5bbe7b;
+  --ob-color-green-500: #1aa557;
+  --ob-color-green-600: #00863a;
+  --ob-color-green-700: #006d29;
+  --ob-color-green-800: #00561f;
+  --ob-color-green-900: #003f15;
+  --ob-color-green-950: #00290b;
+  --ob-color-teal-50: #eefaf8;
+  --ob-color-teal-100: #dcf2f0;
+  --ob-color-teal-200: #b7e6e2;
+  --ob-color-teal-300: #88d2cd;
+  --ob-color-teal-400: #49bbb4;
+  --ob-color-teal-500: #00a19b;
+  --ob-color-teal-600: #00817c;
+  --ob-color-teal-700: #006964;
+  --ob-color-teal-800: #00534f;
+  --ob-color-teal-900: #003d3a;
+  --ob-color-teal-950: #002725;
+  --ob-color-blue-50: #eff8ff;
+  --ob-color-blue-100: #ddeeff;
+  --ob-color-blue-200: #bcddff;
+  --ob-color-blue-300: #94c4ff;
+  --ob-color-blue-400: #60a6ff;
+  --ob-color-blue-500: #2e86ff;
+  --ob-color-blue-600: #0066de;
+  --ob-color-blue-700: #0050bb;
+  --ob-color-blue-800: #003f96;
+  --ob-color-blue-900: #002d6e;
+  --ob-color-blue-950: #001c4b;
+  --ob-color-purple-50: #f8f4ff;
+  --ob-color-purple-100: #f0e8ff;
+  --ob-color-purple-200: #e2d0ff;
+  --ob-color-purple-300: #ceb1ff;
+  --ob-color-purple-400: #b68cfb;
+  --ob-color-purple-500: #9e69eb;
+  --ob-color-purple-600: #8049c8;
+  --ob-color-purple-700: #6936a9;
+  --ob-color-purple-800: #532987;
+  --ob-color-purple-900: #3c1d63;
+  --ob-color-purple-950: #271043;
+  --ob-color-brand-50: #f0faf0;
+  --ob-color-brand-100: #e1f4e1;
+  --ob-color-brand-200: #c4eac3;
+  --ob-color-brand-300: #a0da9f;
+  --ob-color-brand-400: #74c575;
+  --ob-color-brand-500: #4caf50;
+  --ob-color-brand-600: #248c2d;
+  --ob-color-brand-700: #0c721b;
+  --ob-color-brand-800: #065912;
+  --ob-color-brand-900: #03400a;
+  --ob-color-brand-950: #002803;
+  --ob-color-gray-50: #f6f7f7;
+  --ob-color-gray-100: #eceded;
+  --ob-color-gray-200: #dadbdc;
+  --ob-color-gray-300: #c1c2c4;
+  --ob-color-gray-400: #a4a6a9;
+  --ob-color-gray-500: #898b8e;
+  --ob-color-gray-600: #6b6d70;
+  --ob-color-gray-700: #56585b;
+  --ob-color-gray-800: #444547;
+  --ob-color-gray-900: #303233;
+  --ob-color-gray-950: #1e1f20;
+  --ob-color-bg-overlay: rgba(0, 0, 0, 0.5); /** 모달 뒤 딤 */
+  --ob-color-state-hover: rgba(0, 0, 0, 0.05); /** 마우스를 올렸을 때(포인터 기기만) */
+  --ob-color-state-pressed: rgba(0, 0, 0, 0.1); /** 누르는 동안 */
+  --ob-dimension-0: 0px;
+  --ob-dimension-2: 2px;
+  --ob-dimension-4: 4px;
+  --ob-dimension-6: 6px;
+  --ob-dimension-8: 8px;
+  --ob-dimension-10: 10px;
+  --ob-dimension-12: 12px;
+  --ob-dimension-16: 16px;
+  --ob-dimension-20: 20px;
+  --ob-dimension-24: 24px;
+  --ob-dimension-26: 26px;
+  --ob-dimension-28: 28px;
+  --ob-dimension-32: 32px;
+  --ob-dimension-36: 36px;
+  --ob-dimension-40: 40px;
+  --ob-dimension-44: 44px;
+  --ob-dimension-48: 48px;
+  --ob-dimension-52: 52px;
+  --ob-dimension-56: 56px;
+  --ob-dimension-60: 60px;
+  --ob-dimension-64: 64px;
+  --ob-dimension-80: 80px;
+  --ob-dimension-96: 96px;
+  --ob-radius-0: 0px;
+  --ob-radius-2: 2px;
+  --ob-radius-4: 4px;
+  --ob-radius-8: 8px;
+  --ob-radius-10: 10px;
+  --ob-radius-12: 12px;
+  --ob-radius-14: 14px;
+  --ob-radius-16: 16px;
+  --ob-radius-20: 20px;
+  --ob-radius-24: 24px;
+  --ob-radius-28: 28px;
+  --ob-radius-32: 32px;
+  --ob-radius-full: 9999px;
+  --ob-border-width-1: 1px;
+  --ob-border-width-2: 2px;
+  --ob-duration-100: 0.1s;
+  --ob-duration-200: 0.2s;
+  --ob-duration-300: 0.3s;
+  --ob-duration-400: 0.4s;
+  --ob-easing-standard: cubic-bezier(0.2, 0, 0, 1); /** 대부분의 상태 변화 */
+  --ob-easing-enter: cubic-bezier(0, 0, 0, 1); /** 나타날 때 (감속) */
+  --ob-easing-exit: cubic-bezier(0.3, 0, 1, 1); /** 사라질 때 (가속) */
+  --ob-opacity-40: 0.4;
+  --ob-opacity-50: 0.5;
+  --ob-opacity-64: 0.64;
+  --ob-font-size-12: 0.75rem;
+  --ob-font-size-13: 0.8125rem;
+  --ob-font-size-14: 0.875rem;
+  --ob-font-size-15: 0.9375rem;
+  --ob-font-size-16: 1rem;
+  --ob-font-size-17: 1.0625rem;
+  --ob-font-size-18: 1.125rem;
+  --ob-font-size-20: 1.25rem;
+  --ob-font-size-22: 1.375rem;
+  --ob-font-size-24: 1.5rem;
+  --ob-font-size-28: 1.75rem;
+  --ob-font-size-32: 2rem;
+  --ob-font-size-40: 2.5rem;
+  --ob-font-size-48: 3rem;
+  --ob-line-height-tight: 1.3;
+  --ob-line-height-snug: 1.375;
+  --ob-line-height-normal: 1.5;
+  --ob-line-height-relaxed: 1.6;
+  --ob-font-weight-regular: 400;
+  --ob-font-weight-medium: 500;
+  --ob-font-weight-semibold: 600;
+  --ob-font-weight-bold: 700;
+  --ob-letter-spacing-0: 0px;
+  --ob-letter-spacing-tight-2xs: -0.1px;
+  --ob-letter-spacing-tight-xs: -0.2px;
+  --ob-letter-spacing-tight-sm: -0.3px;
+  --ob-letter-spacing-tight-md: -0.5px;
+  --ob-letter-spacing-tight-lg: -0.8px;
+  --ob-letter-spacing-tight-xl: -1px;
+  --ob-font-family-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ob-z-dropdown: 1000;
+  --ob-z-sticky: 1100;
+  --ob-z-overlay: 1200;
+  --ob-z-modal: 1300;
+  --ob-z-toast: 1400;
+  --ob-motion-pressed-scale: 0.97; /** 누르는 동안 버튼·칩이 작아지는 비율. 토스 0.96, Seed 2px 줄임(40px 버튼 0.95), 원티드는 줄이지 않음. 토스보다 한 단계 약하게 */
+  --ob-layout-breakpoint-sm: 600px;
+  --ob-layout-breakpoint-md: 768px;
+  --ob-layout-breakpoint-lg: 1024px;
+  --ob-layout-breakpoint-xl: 1280px;
+  --ob-layout-container-default: 1200px;
+  --ob-layout-container-wide: 1280px;
+  --ob-layout-container-narrow: 640px;
+  --ob-layout-columns-mobile: 4;
+  --ob-layout-columns-tablet: 8;
+  --ob-layout-columns-desktop: 12;
+  --ob-elevation-0: 0px 0px 0px 0px rgb(0% 0% 0% / 0);
+  --ob-elevation-1: 0px 0px 0px 1px rgb(0% 0% 0% / 0.06), 0px 1px 4px 0px rgb(0% 0% 0% / 0.08); /** 가장자리 1px 고리 + 아래로 옅은 그림자. 위쪽 가장자리도 보이게 둘레 고리를 둔다(Montage 메뉴의 1px 테두리, 쏘카 카드의 둘레 번짐과 같은 역할) */
+  --ob-elevation-2: 0px 0px 0px 1px rgb(0% 0% 0% / 0.06), 0px 4px 12px 0px rgb(0% 0% 0% / 0.12);
+  --ob-elevation-3: 0px 12px 32px 0px rgb(0% 0% 0% / 0.16);
+  --ob-carousel-color-dot-on-media: rgba(255, 255, 255, 0.52); /** 사진 위 점(원티드 흰색 52%) */
+  --ob-carousel-color-counter-bg: rgba(0, 0, 0, 0.4); /** 오늘의집 검정 40% */
+  --ob-file-upload-color-remove-bg: rgba(0, 0, 0, 0.6); /** 사진 위 ✕ 바탕 */
+  --ob-toast-max-width: 480px;
+  --ob-toast-duration: 4s; /** 행동 버튼이 없을 때 보이는 시간. 버튼이 있으면 6000 */
+  --ob-toast-duration-action: 6s;
+  --ob-dialog-max-width: 320px; /** 확인·경고 창. Seed alert 272, Montage alert 320(component-metrics 13절) */
+  --ob-dialog-max-width-lg: 560px;
+  --ob-skeleton-duration: 1.5s;
+  --ob-spinner-duration: 0.8s;
+  --ob-empty-state-max-width: 320px;
+  --ob-side-nav-width: 240px; /** 토스페이먼츠 개발자센터 236 */
+  --ob-bottom-sheet-max-height: 0.9; /** 화면 높이 대비 */
+  --ob-bottom-sheet-max-width: 480px; /** 넓은 화면에서 가운데. Seed·Montage 모두 480 */
+  --ob-tooltip-max-width: 280px; /** Montage 280 */
+  --ob-tooltip-delay: 0.2s; /** 마우스를 올린 뒤 나타나기까지(Montage 200). 한 번 뜬 뒤 옆 요소로 옮기면 바로 */
+  --ob-tooltip-close-delay: 0.25s; /** 벗어난 뒤 사라지기까지(Montage 250) */
+  --ob-menu-min-width: 200px; /** Seed small 200, Montage 최소 140 */
+  --ob-menu-max-width: 320px; /** Montage 최대 320 */
+  --ob-menu-max-height: 400px; /** 넘으면 스크롤(Montage 400, Seed 480) */
+  --ob-popover-min-width: 200px; /** Menu와 같음 */
+  --ob-popover-max-width: 320px; /** 원티드 360, Seed 480보다 좁게: 화면 안의 짧은 설명 */
+  --ob-drawer-width: 320px; /** 앱·좁은 웹. 화면의 85%를 넘지 않는다(Seed 80%) */
+  --ob-drawer-width-wide: 480px; /** 넓은 웹(Seed small 480) */
+  --ob-recipe-blur-header-bg-opacity: 0.85; /** 토스 0.75와 원티드 0.88 사이에서 글자가 잘 읽히는 쪽으로 */
+  --ob-recipe-blur-header-blur: 24px; /** 토스 20, 원티드 32 */
+  --ob-recipe-blur-header-saturate: 1.5; /** 흐려진 뒤 배경색이 바래지 않게(원티드 1.5) */
+  --ob-recipe-lift-distance: 2px; /** 갤러리 사이트들은 4~8. 옷본은 화면이 흔들리지 않게 2 */
+  --ob-recipe-zoom-scale: 1.04; /** 토스·당근 1.05와 원티드 1.025 사이, 덜 요란한 쪽 */
+  --ob-recipe-hero-title-size-min: 2.5rem; /** 375 너비에서 40px. display-lg와 같다(토스 40, 당근·뱅크샐러드 36, 원티드랩 47) */
+  --ob-recipe-hero-title-size-max: 6rem; /** 1440 이상에서 96px. 토스 80과 원티드랩 128 사이 */
+  --ob-recipe-hero-title-size-base: 1.27rem; /** 글자 크기 = size-base + size-slope × 1vw. 375→40, 1440→96이 되게 계산한 값. 사용자가 글자를 키우면 따라 커진다 */
+  --ob-recipe-hero-title-size-slope: 5.26; /** 1vw마다 늘어나는 양 */
+  --ob-recipe-hero-title-line-height: 1.15; /** 원티드랩 1.08, 뱅크샐러드 1.15, 토스 1.2, 당근 1.3~1.4. 한글이 겹치지 않는 선에서 좁게 */
+  --ob-recipe-hero-title-letter-spacing: -0.02em; /** 토스·당근 0, 원티드랩 -0.035em. 갤러리 사이트 -0.02~-0.07em */
+  --ob-recipe-text-roll-easing: cubic-bezier(0.16, 1, 0.3, 1); /** 빠르게 출발해 길게 멈추는 expo-out. 갤러리 사이트 11곳의 주류(디자인 레퍼런스 노트) */
+  --ob-recipe-bounce-easing: linear(0, 0.11, 0.362, 0.652, 0.906, 1.086, 1.182, 1.205, 1.178, 1.124, 1.065, 1.014, 0.979, 0.961, 0.958, 0.965, 0.976, 0.988, 0.998, 1.005, 1); /** 감쇠비 0.45 스프링을 21점으로 그린 곡선. 움직인 거리의 20%를 넘었다가 한 번 작게 되돌아온다. Montage 표시 막대 곡선(cubic-bezier(0.25, 1.25, 0.4, 0.99))은 큰 거리용이라 3%만 움직이는 버튼에서는 튕김이 보이지 않았다(0.97 → 최대 1.0005) */
+  --ob-recipe-bounce-duration: 0.5s; /** Montage 표시 막대와 같은 0.5초. 스프링이 멈추기까지의 시간 */
+  --ob-recipe-bounce-appear-scale: 0.92; /** 나타날 때 이 크기에서 시작한다 */
+  --ob-recipe-glass-light-opacity: 0.7; /** 머리글(토스 0.75, 원티드 0.88)보다 조금 더 비치게. 뒤가 검정이어도 진한 글자의 대비가 4.5:1을 넘는다 */
+  --ob-recipe-glass-dark-opacity: 0.56; /** 당근 사진 위 아이콘 버튼은 0.3. 흰 글자를 올리면 아주 밝은 사진 위에서도 대비 4.5:1이 되도록 0.56(뒤가 흰색일 때 #707070) */
+  --ob-recipe-glass-dark-edge-opacity: 0.06; /** 원티드랩 흰 테두리 6% */
+  --ob-recipe-glass-blur: 16px; /** 당근 10, 원티드랩 16 */
+  --ob-recipe-glass-saturate: 1.5; /** 원티드 머리글 1.5 */
+  --ob-type-display-lg-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 데스크톱 페이지 큰 제목(소개·랜딩) */
+  --ob-type-display-lg-font-size: 2.5rem; /** 데스크톱 페이지 큰 제목(소개·랜딩) */
+  --ob-type-display-lg-letter-spacing: -1px; /** 데스크톱 페이지 큰 제목(소개·랜딩) */
+  --ob-type-display-md-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 데스크톱 페이지 제목 */
+  --ob-type-display-md-font-size: 2rem; /** 데스크톱 페이지 제목 */
+  --ob-type-display-md-letter-spacing: -0.8px; /** 데스크톱 페이지 제목 */
+  --ob-type-title-lg-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 화면 큰 제목(TopBar large) */
+  --ob-type-title-lg-font-size: 1.375rem; /** 화면 큰 제목(TopBar large) */
+  --ob-type-title-lg-letter-spacing: -0.5px; /** 화면 큰 제목(TopBar large) */
+  --ob-type-title-md-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** TopBar·Dialog·BottomSheet 제목 */
+  --ob-type-title-md-font-size: 1.125rem; /** TopBar·Dialog·BottomSheet 제목 */
+  --ob-type-title-md-letter-spacing: -0.3px; /** TopBar·Dialog·BottomSheet 제목 */
+  --ob-type-title-sm-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 묶음 제목, 카드 제목, Tabs */
+  --ob-type-title-sm-font-size: 1rem; /** 묶음 제목, 카드 제목, Tabs */
+  --ob-type-title-sm-letter-spacing: -0.2px; /** 묶음 제목, 카드 제목, Tabs */
+  --ob-type-title-xs-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 작은 굵은 글자(작은 탭). Seed tabs small 14/19 700 */
+  --ob-type-title-xs-font-size: 0.875rem; /** 작은 굵은 글자(작은 탭). Seed tabs small 14/19 700 */
+  --ob-type-title-xs-letter-spacing: -0.2px; /** 작은 굵은 글자(작은 탭). Seed tabs small 14/19 700 */
+  --ob-type-body-lg-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 목록 제목, 입력 글자, 강조 본문 */
+  --ob-type-body-lg-font-size: 1rem; /** 목록 제목, 입력 글자, 강조 본문 */
+  --ob-type-body-lg-letter-spacing: -0.2px; /** 목록 제목, 입력 글자, 강조 본문 */
+  --ob-type-body-md-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 기본 본문, 확인 창 설명 */
+  --ob-type-body-md-font-size: 0.9375rem; /** 기본 본문, 확인 창 설명 */
+  --ob-type-body-md-letter-spacing: -0.2px; /** 기본 본문, 확인 창 설명 */
+  --ob-type-body-sm-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 목록 설명, 보조 본문 */
+  --ob-type-body-sm-font-size: 0.875rem; /** 목록 설명, 보조 본문 */
+  --ob-type-body-sm-letter-spacing: -0.2px; /** 목록 설명, 보조 본문 */
+  --ob-type-body-xs-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 메타 정보(날짜·위치), 목록 설명 */
+  --ob-type-body-xs-font-size: 0.8125rem; /** 메타 정보(날짜·위치), 목록 설명 */
+  --ob-type-body-xs-letter-spacing: -0.1px; /** 메타 정보(날짜·위치), 목록 설명 */
+  --ob-type-body-reading-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 길게 읽는 본문(글 상세, 약관) */
+  --ob-type-body-reading-font-size: 1rem; /** 길게 읽는 본문(글 상세, 약관) */
+  --ob-type-body-reading-letter-spacing: 0px; /** 길게 읽는 본문(글 상세, 약관) */
+  --ob-type-label-2xl-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 큰 버튼 글자. 토스 Button L·XL 17 */
+  --ob-type-label-2xl-font-size: 1.0625rem; /** 큰 버튼 글자. 토스 Button L·XL 17 */
+  --ob-type-label-2xl-letter-spacing: -0.2px; /** 큰 버튼 글자. 토스 Button L·XL 17 */
+  --ob-type-label-xl-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 가장 큰 버튼(하단 고정) */
+  --ob-type-label-xl-font-size: 1rem; /** 가장 큰 버튼(하단 고정) */
+  --ob-type-label-xl-letter-spacing: -0.2px; /** 가장 큰 버튼(하단 고정) */
+  --ob-type-label-lg-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 큰 버튼 */
+  --ob-type-label-lg-font-size: 0.9375rem; /** 큰 버튼 */
+  --ob-type-label-lg-letter-spacing: -0.2px; /** 큰 버튼 */
+  --ob-type-label-md-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 버튼, 칩, 입력 라벨 */
+  --ob-type-label-md-font-size: 0.875rem; /** 버튼, 칩, 입력 라벨 */
+  --ob-type-label-md-letter-spacing: -0.2px; /** 버튼, 칩, 입력 라벨 */
+  --ob-type-label-sm-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-type-label-sm-font-size: 0.75rem;
+  --ob-type-label-sm-letter-spacing: 0px;
+  --ob-type-caption-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 작은 메타, 배지 */
+  --ob-type-caption-font-size: 0.75rem; /** 작은 메타, 배지 */
+  --ob-type-caption-letter-spacing: 0px; /** 작은 메타, 배지 */
+  --ob-button-size-sm-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-button-size-sm-type-font-size: 0.8125rem;
+  --ob-button-size-sm-type-letter-spacing: -0.1px;
+  --ob-button-size-md-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-button-size-md-type-font-size: 0.875rem;
+  --ob-button-size-md-type-letter-spacing: -0.2px;
+  --ob-button-size-lg-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-button-size-lg-type-font-size: 1rem;
+  --ob-button-size-lg-type-letter-spacing: -0.2px;
+  --ob-button-size-xl-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-button-size-xl-type-font-size: 1.0625rem;
+  --ob-button-size-xl-type-letter-spacing: -0.2px;
+  --ob-fab-label-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 16 bold. Seed t5 bold */
+  --ob-fab-label-type-font-size: 1rem; /** 16 bold. Seed t5 bold */
+  --ob-fab-label-type-letter-spacing: -0.2px; /** 16 bold. Seed t5 bold */
+  --ob-badge-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-badge-type-font-size: 0.75rem;
+  --ob-badge-type-letter-spacing: 0px;
+  --ob-tag-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-tag-type-font-size: 0.875rem;
+  --ob-tag-type-letter-spacing: -0.2px;
+  --ob-list-item-title-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-list-item-title-type-font-size: 1rem;
+  --ob-list-item-title-type-letter-spacing: -0.2px;
+  --ob-list-item-description-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-list-item-description-type-font-size: 0.875rem;
+  --ob-list-item-description-type-letter-spacing: -0.2px;
+  --ob-rating-value-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-rating-value-type-font-size: 0.875rem;
+  --ob-rating-value-type-letter-spacing: -0.2px;
+  --ob-rating-count-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-rating-count-type-font-size: 0.875rem;
+  --ob-rating-count-type-letter-spacing: -0.2px;
+  --ob-accordion-title-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 16 medium. Seed t5 medium, 토스 17/500 */
+  --ob-accordion-title-type-font-size: 1rem; /** 16 medium. Seed t5 medium, 토스 17/500 */
+  --ob-accordion-title-type-letter-spacing: -0.2px; /** 16 medium. Seed t5 medium, 토스 17/500 */
+  --ob-accordion-description-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-accordion-description-type-font-size: 0.8125rem;
+  --ob-accordion-description-type-letter-spacing: -0.1px;
+  --ob-accordion-content-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 토스 15/22.5 */
+  --ob-accordion-content-type-font-size: 0.9375rem; /** 토스 15/22.5 */
+  --ob-accordion-content-type-letter-spacing: -0.2px; /** 토스 15/22.5 */
+  --ob-carousel-counter-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 오늘의집 12 */
+  --ob-carousel-counter-type-font-size: 0.75rem; /** 오늘의집 12 */
+  --ob-carousel-counter-type-letter-spacing: 0px; /** 오늘의집 12 */
+  --ob-timeline-title-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-timeline-title-type-font-size: 0.9375rem;
+  --ob-timeline-title-type-letter-spacing: -0.2px;
+  --ob-timeline-description-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-timeline-description-type-font-size: 0.875rem;
+  --ob-timeline-description-type-letter-spacing: -0.2px;
+  --ob-timeline-time-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-timeline-time-type-font-size: 0.75rem;
+  --ob-timeline-time-type-letter-spacing: 0px;
+  --ob-table-head-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 원티드 label2 bold */
+  --ob-table-head-type-font-size: 0.875rem; /** 원티드 label2 bold */
+  --ob-table-head-type-letter-spacing: -0.2px; /** 원티드 label2 bold */
+  --ob-table-cell-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 원티드 body1, 토스 TableRow 16 */
+  --ob-table-cell-type-font-size: 0.9375rem; /** 원티드 body1, 토스 TableRow 16 */
+  --ob-table-cell-type-letter-spacing: -0.2px; /** 원티드 body1, 토스 TableRow 16 */
+  --ob-file-upload-count-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** Seed t2 */
+  --ob-file-upload-count-type-font-size: 0.75rem; /** Seed t2 */
+  --ob-file-upload-count-type-letter-spacing: 0px; /** Seed t2 */
+  --ob-file-upload-name-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-file-upload-name-type-font-size: 0.875rem;
+  --ob-file-upload-name-type-letter-spacing: -0.2px;
+  --ob-file-upload-meta-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-file-upload-meta-type-font-size: 0.75rem;
+  --ob-file-upload-meta-type-letter-spacing: 0px;
+  --ob-file-upload-dropzone-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-file-upload-dropzone-type-font-size: 0.875rem;
+  --ob-file-upload-dropzone-type-letter-spacing: -0.2px;
+  --ob-toast-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 15 medium. 토스·원티드 15 굵게 */
+  --ob-toast-type-font-size: 0.9375rem; /** 15 medium. 토스·원티드 15 굵게 */
+  --ob-toast-type-letter-spacing: -0.2px; /** 15 medium. 토스·원티드 15 굵게 */
+  --ob-dialog-title-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-dialog-title-type-font-size: 1.125rem;
+  --ob-dialog-title-type-letter-spacing: -0.3px;
+  --ob-dialog-body-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-dialog-body-type-font-size: 0.9375rem;
+  --ob-dialog-body-type-letter-spacing: -0.2px;
+  --ob-empty-state-title-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-empty-state-title-type-font-size: 1rem;
+  --ob-empty-state-title-type-letter-spacing: -0.2px;
+  --ob-empty-state-body-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-empty-state-body-type-font-size: 0.875rem;
+  --ob-empty-state-body-type-letter-spacing: -0.2px;
+  --ob-banner-title-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 원티드 15 medium */
+  --ob-banner-title-type-font-size: 0.9375rem; /** 원티드 15 medium */
+  --ob-banner-title-type-letter-spacing: -0.2px; /** 원티드 15 medium */
+  --ob-banner-description-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 원티드 14 회색 */
+  --ob-banner-description-type-font-size: 0.875rem; /** 원티드 14 회색 */
+  --ob-banner-description-type-letter-spacing: -0.2px; /** 원티드 14 회색 */
+  --ob-progress-bar-label-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-progress-bar-label-type-font-size: 0.875rem;
+  --ob-progress-bar-label-type-letter-spacing: -0.2px;
+  --ob-input-label-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 14 medium. 토스 13, 원티드(Montage) 14, Seed 16 */
+  --ob-input-label-type-font-size: 0.875rem; /** 14 medium. 토스 13, 원티드(Montage) 14, Seed 16 */
+  --ob-input-label-type-letter-spacing: -0.2px; /** 14 medium. 토스 13, 원티드(Montage) 14, Seed 16 */
+  --ob-input-description-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 13. 토스 13 */
+  --ob-input-description-type-font-size: 0.8125rem; /** 13. 토스 13 */
+  --ob-input-description-type-letter-spacing: -0.1px; /** 13. 토스 13 */
+  --ob-input-value-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 입력 글자 16px. 웹 iOS Safari는 16px 미만 입력창에 포커스하면 화면을 확대한다 */
+  --ob-input-value-type-font-size: 1rem; /** 입력 글자 16px. 웹 iOS Safari는 16px 미만 입력창에 포커스하면 화면을 확대한다 */
+  --ob-input-value-type-letter-spacing: -0.2px; /** 입력 글자 16px. 웹 iOS Safari는 16px 미만 입력창에 포커스하면 화면을 확대한다 */
+  --ob-search-field-value-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 토스 16 */
+  --ob-search-field-value-type-font-size: 1rem; /** 토스 16 */
+  --ob-search-field-value-type-letter-spacing: -0.2px; /** 토스 16 */
+  --ob-otp-value-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-otp-value-type-font-size: 1.375rem;
+  --ob-otp-value-type-letter-spacing: -0.5px;
+  --ob-calendar-title-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** Seed t5 bold */
+  --ob-calendar-title-type-font-size: 1rem; /** Seed t5 bold */
+  --ob-calendar-title-type-letter-spacing: -0.2px; /** Seed t5 bold */
+  --ob-calendar-weekday-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-calendar-weekday-type-font-size: 0.75rem;
+  --ob-calendar-weekday-type-letter-spacing: 0px;
+  --ob-calendar-day-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** Seed t5 medium, 원티드 label2 medium */
+  --ob-calendar-day-type-font-size: 0.9375rem; /** Seed t5 medium, 원티드 label2 medium */
+  --ob-calendar-day-type-letter-spacing: -0.2px; /** Seed t5 medium, 원티드 label2 medium */
+  --ob-time-picker-item-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 달력 날짜와 같다 */
+  --ob-time-picker-item-type-font-size: 0.9375rem; /** 달력 날짜와 같다 */
+  --ob-time-picker-item-type-letter-spacing: -0.2px; /** 달력 날짜와 같다 */
+  --ob-quantity-picker-size-sm-value-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-quantity-picker-size-sm-value-type-font-size: 0.875rem;
+  --ob-quantity-picker-size-sm-value-type-letter-spacing: -0.2px;
+  --ob-quantity-picker-size-md-value-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-quantity-picker-size-md-value-type-font-size: 0.9375rem;
+  --ob-quantity-picker-size-md-value-type-letter-spacing: -0.2px;
+  --ob-quantity-picker-size-lg-value-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-quantity-picker-size-lg-value-type-font-size: 1rem;
+  --ob-quantity-picker-size-lg-value-type-letter-spacing: -0.2px;
+  --ob-top-bar-title-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 18 굵게. Seed 18/24 700, Montage 17/24 굵게(component-metrics 15절) */
+  --ob-top-bar-title-type-font-size: 1.125rem; /** 18 굵게. Seed 18/24 700, Montage 17/24 굵게(component-metrics 15절) */
+  --ob-top-bar-title-type-letter-spacing: -0.3px; /** 18 굵게. Seed 18/24 700, Montage 17/24 굵게(component-metrics 15절) */
+  --ob-top-bar-large-title-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-top-bar-large-title-type-font-size: 1.375rem;
+  --ob-top-bar-large-title-type-letter-spacing: -0.5px;
+  --ob-tab-bar-label-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-tab-bar-label-type-font-size: 0.75rem;
+  --ob-tab-bar-label-type-letter-spacing: 0px;
+  --ob-tabs-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** md 16 굵게. 선택과 상관없이 굵게 두고 색으로 구분한다(Seed·Montage·오늘의집 모두) */
+  --ob-tabs-type-font-size: 1rem; /** md 16 굵게. 선택과 상관없이 굵게 두고 색으로 구분한다(Seed·Montage·오늘의집 모두) */
+  --ob-tabs-type-letter-spacing: -0.2px; /** md 16 굵게. 선택과 상관없이 굵게 두고 색으로 구분한다(Seed·Montage·오늘의집 모두) */
+  --ob-tabs-type-sm-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** sm 14 굵게 */
+  --ob-tabs-type-sm-font-size: 0.875rem; /** sm 14 굵게 */
+  --ob-tabs-type-sm-letter-spacing: -0.2px; /** sm 14 굵게 */
+  --ob-stepper-indicator-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-stepper-indicator-type-font-size: 0.75rem;
+  --ob-stepper-indicator-type-letter-spacing: 0px;
+  --ob-stepper-label-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 가로. 토스 13/600 */
+  --ob-stepper-label-type-font-size: 0.8125rem; /** 가로. 토스 13/600 */
+  --ob-stepper-label-type-letter-spacing: -0.1px; /** 가로. 토스 13/600 */
+  --ob-stepper-title-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 세로 단계 제목 */
+  --ob-stepper-title-type-font-size: 0.9375rem; /** 세로 단계 제목 */
+  --ob-stepper-title-type-letter-spacing: -0.2px; /** 세로 단계 제목 */
+  --ob-stepper-description-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-stepper-description-type-font-size: 0.875rem;
+  --ob-stepper-description-type-letter-spacing: -0.2px;
+  --ob-pagination-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 14. Seed t4 bold, 원티드 body2 */
+  --ob-pagination-type-font-size: 0.875rem; /** 14. Seed t4 bold, 원티드 body2 */
+  --ob-pagination-type-letter-spacing: -0.2px; /** 14. Seed t4 bold, 원티드 body2 */
+  --ob-breadcrumb-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 오늘의집 15/18. 본문보다 한 단계 작게 */
+  --ob-breadcrumb-type-font-size: 0.875rem; /** 오늘의집 15/18. 본문보다 한 단계 작게 */
+  --ob-breadcrumb-type-letter-spacing: -0.2px; /** 오늘의집 15/18. 본문보다 한 단계 작게 */
+  --ob-side-nav-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 토스페이먼츠 14/500 */
+  --ob-side-nav-type-font-size: 0.875rem; /** 토스페이먼츠 14/500 */
+  --ob-side-nav-type-letter-spacing: -0.2px; /** 토스페이먼츠 14/500 */
+  --ob-side-nav-section-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-side-nav-section-type-font-size: 0.75rem;
+  --ob-side-nav-section-type-letter-spacing: 0px;
+  --ob-bottom-sheet-title-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-bottom-sheet-title-type-font-size: 1.125rem;
+  --ob-bottom-sheet-title-type-letter-spacing: -0.3px;
+  --ob-tooltip-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-tooltip-type-font-size: 0.75rem;
+  --ob-tooltip-type-letter-spacing: 0px;
+  --ob-menu-item-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-menu-item-type-font-size: 1rem;
+  --ob-menu-item-type-letter-spacing: -0.2px;
+  --ob-menu-section-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-menu-section-type-font-size: 0.75rem;
+  --ob-menu-section-type-letter-spacing: 0px;
+  --ob-popover-title-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 16 bold. 원티드 15 bold */
+  --ob-popover-title-type-font-size: 1rem; /** 16 bold. 원티드 15 bold */
+  --ob-popover-title-type-letter-spacing: -0.2px; /** 16 bold. 원티드 15 bold */
+  --ob-popover-description-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-popover-description-type-font-size: 0.875rem;
+  --ob-popover-description-type-letter-spacing: -0.2px;
+  --ob-drawer-title-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 18 bold. Seed t8 */
+  --ob-drawer-title-type-font-size: 1.125rem; /** 18 bold. Seed t8 */
+  --ob-drawer-title-type-letter-spacing: -0.3px; /** 18 bold. Seed t8 */
+  --ob-selection-label-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-selection-label-type-font-size: 0.9375rem;
+  --ob-selection-label-type-letter-spacing: -0.2px;
+  --ob-segmented-control-size-sm-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-segmented-control-size-sm-type-font-size: 0.875rem;
+  --ob-segmented-control-size-sm-type-letter-spacing: -0.2px;
+  --ob-segmented-control-size-md-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 원티드 15 medium */
+  --ob-segmented-control-size-md-type-font-size: 0.9375rem; /** 원티드 15 medium */
+  --ob-segmented-control-size-md-type-letter-spacing: -0.2px; /** 원티드 15 medium */
+  --ob-segmented-control-size-lg-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 토스 17 */
+  --ob-segmented-control-size-lg-type-font-size: 1.0625rem; /** 토스 17 */
+  --ob-segmented-control-size-lg-type-letter-spacing: -0.2px; /** 토스 17 */
+  --ob-slider-mark-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; /** 눈금 글자. 토스 13/500, Seed 13 */
+  --ob-slider-mark-type-font-size: 0.8125rem; /** 눈금 글자. 토스 13/500, Seed 13 */
+  --ob-slider-mark-type-letter-spacing: -0.1px; /** 눈금 글자. 토스 13/500, Seed 13 */
+  --ob-slider-label-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-slider-label-type-font-size: 0.875rem;
+  --ob-slider-label-type-letter-spacing: -0.2px;
+  --ob-text-button-size-sm-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-text-button-size-sm-type-font-size: 0.75rem;
+  --ob-text-button-size-sm-type-letter-spacing: 0px;
+  --ob-text-button-size-md-type-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --ob-text-button-size-md-type-font-size: 0.875rem;
+  --ob-text-button-size-md-type-letter-spacing: -0.2px;
+  --ob-color-bg-canvas: var(--ob-color-white); /** 페이지 바닥 */
+  --ob-color-bg-surface: var(--ob-color-white); /** 카드·시트 */
+  --ob-color-bg-surface-raised: var(--ob-color-white); /** 떠 있는 면 */
+  --ob-color-bg-subtle: var(--ob-color-gray-50); /** 구분 띠, 보조 버튼 */
+  --ob-color-bg-inverse: var(--ob-color-gray-900);
+  --ob-color-bg-success: var(--ob-color-green-600);
+  --ob-color-bg-success-subtle: var(--ob-color-green-50);
+  --ob-color-bg-warning: var(--ob-color-orange-600);
+  --ob-color-bg-warning-subtle: var(--ob-color-orange-50);
+  --ob-color-bg-danger: var(--ob-color-red-600);
+  --ob-color-bg-danger-subtle: var(--ob-color-red-50);
+  --ob-color-bg-info: var(--ob-color-blue-600);
+  --ob-color-bg-info-subtle: var(--ob-color-blue-50);
+  --ob-color-bg-selected: var(--ob-color-gray-100); /** 고른 항목의 연한 면(사이드 내비 등). 진한 선택은 bg.inverse */
+  --ob-color-bg-thumb: var(--ob-color-white); /** 연한 면(bg.subtle) 위에 떠 있는 손잡이(SegmentedControl·Slider). 다크에서는 바탕보다 밝게 */
+  --ob-color-bg-shimmer: var(--ob-color-white); /** Skeleton 위를 지나가는 밝은 띠. 바탕(bg.subtle)보다 밝다 */
+  --ob-color-bg-accent: var(--ob-color-brand-500); /** 브랜드 색 배경 (주요 버튼 등). 입력한 브랜드 색 그대로 */
+  --ob-color-bg-accent-hover: var(--ob-color-brand-600);
+  --ob-color-bg-accent-pressed: var(--ob-color-brand-700);
+  --ob-color-bg-accent-subtle: var(--ob-color-brand-50);
+  --ob-color-bg-accent-subtle-pressed: var(--ob-color-brand-100);
+  --ob-color-fg-default: var(--ob-color-gray-900);
+  --ob-color-fg-secondary: var(--ob-color-gray-700);
+  --ob-color-fg-tertiary: var(--ob-color-gray-600);
+  --ob-color-fg-disabled: var(--ob-color-gray-400);
+  --ob-color-fg-inverse: var(--ob-color-white);
+  --ob-color-fg-success: var(--ob-color-green-700);
+  --ob-color-fg-on-success: var(--ob-color-white);
+  --ob-color-fg-warning: var(--ob-color-orange-700);
+  --ob-color-fg-on-warning: var(--ob-color-white);
+  --ob-color-fg-danger: var(--ob-color-red-700);
+  --ob-color-fg-on-danger: var(--ob-color-white);
+  --ob-color-fg-info: var(--ob-color-blue-700);
+  --ob-color-fg-on-info: var(--ob-color-white);
+  --ob-color-fg-on-accent-strong: var(--ob-color-white); /** bg.accent-strong 위의 표시(체크 표시, 스위치 손잡이) */
+  --ob-color-fg-accent: var(--ob-color-brand-700); /** 바탕 위 브랜드 색 글자·링크 */
+  --ob-color-fg-accent-subtle: var(--ob-color-brand-700);
+  --ob-color-fg-on-accent: var(--ob-color-white); /** 브랜드 색 배경 위 글자 */
+  --ob-color-border-default: var(--ob-color-gray-200);
+  --ob-color-border-subtle: var(--ob-color-gray-100);
+  --ob-color-border-strong: var(--ob-color-gray-500); /** 입력창 테두리 등 눈에 띄어야 하는 경계 */
+  --ob-color-border-success: var(--ob-color-green-600);
+  --ob-color-border-warning: var(--ob-color-orange-600);
+  --ob-color-border-danger: var(--ob-color-red-600);
+  --ob-color-border-info: var(--ob-color-blue-600);
+  --ob-color-border-focus: var(--ob-color-blue-500); /** 키보드 포커스 링. 브랜드와 관계없이 늘 파랑(ADR-0008 보충). 모든 바탕 위 3:1 이상 */
+  --ob-color-border-accent: var(--ob-color-brand-600);
+  --ob-radius-control: var(--ob-radius-10);
+  --ob-radius-control-lg: var(--ob-radius-14);
+  --ob-radius-control-xl: var(--ob-radius-16);
+  --ob-radius-thumbnail: var(--ob-radius-8);
+  --ob-radius-card: var(--ob-radius-16);
+  --ob-radius-sheet: var(--ob-radius-20);
+  --ob-radius-sheet-bottom: var(--ob-radius-24);
+  --ob-border-width-default: var(--ob-border-width-1);
+  --ob-border-width-strong: var(--ob-border-width-2);
+  --ob-opacity-disabled: var(--ob-opacity-40);
+  --ob-opacity-overlay: var(--ob-opacity-50);
+  --ob-size-control-sm: var(--ob-dimension-32);
+  --ob-size-control-md: var(--ob-dimension-40);
+  --ob-size-control-lg: var(--ob-dimension-48);
+  --ob-size-control-xl: var(--ob-dimension-56);
+  --ob-size-icon-sm: var(--ob-dimension-16);
+  --ob-size-icon-md: var(--ob-dimension-20);
+  --ob-size-icon-lg: var(--ob-dimension-24);
+  --ob-size-touch-min: var(--ob-dimension-44); /** 앱에서 누를 수 있는 요소의 최소 크기 */
+  --ob-space-2xs: var(--ob-dimension-2);
+  --ob-space-xs: var(--ob-dimension-4);
+  --ob-space-sm: var(--ob-dimension-8);
+  --ob-space-md: var(--ob-dimension-12);
+  --ob-space-lg: var(--ob-dimension-16);
+  --ob-space-xl: var(--ob-dimension-24);
+  --ob-space-2xl: var(--ob-dimension-32);
+  --ob-space-3xl: var(--ob-dimension-48);
+  --ob-focus-ring-width: var(--ob-border-width-2);
+  --ob-focus-ring-offset: var(--ob-dimension-2);
+  --ob-motion-duration-fast: var(--ob-duration-100);
+  --ob-motion-duration-normal: var(--ob-duration-200);
+  --ob-motion-duration-slow: var(--ob-duration-300);
+  --ob-motion-easing-standard: var(--ob-easing-standard);
+  --ob-motion-easing-enter: var(--ob-easing-enter);
+  --ob-motion-easing-exit: var(--ob-easing-exit);
+  --ob-layout-margin-mobile: var(--ob-dimension-20); /** 모바일 가장자리 여백. 토스·원티드 20, 뱅크샐러드 24, 오늘의집·Seed 16 (2026-12-10 실측) */
+  --ob-button-size-lg-padding-x: var(--ob-dimension-20);
+  --ob-button-font-weight: var(--ob-font-weight-semibold); /** 버튼 글자는 크기와 관계없이 굵게(ADR-0008: 브랜드 색 위 글자 가독성) */
+  --ob-fab-size: var(--ob-dimension-56); /** Seed 56 */
+  --ob-fab-extended-height: var(--ob-dimension-48); /** Seed extended 48 */
+  --ob-fab-extended-padding-x: var(--ob-dimension-20); /** Seed 18 */
+  --ob-fab-elevation: var(--ob-elevation-3);
+  --ob-split-button-divider: var(--ob-dimension-2); /** 두 칸 사이 틈 */
+  --ob-badge-height: var(--ob-dimension-20);
+  --ob-badge-padding-x: var(--ob-dimension-6); /** Seed medium·컬리 6(component-metrics 11절) */
+  --ob-badge-radius: var(--ob-radius-4); /** 오늘의집·무신사 4(component-metrics 11절). 토스의 알약 모양은 따르지 않는다 */
+  --ob-badge-font-weight: var(--ob-font-weight-bold); /** 라벨도 굵게(토스 700) */
+  --ob-badge-dot: var(--ob-dimension-8);
+  --ob-badge-count-font-weight: var(--ob-font-weight-bold); /** 채운 배지는 굵게(Seed solid 700) */
+  --ob-tag-radius: var(--ob-radius-full);
+  --ob-avatar-size-xs: var(--ob-dimension-24);
+  --ob-avatar-size-sm: var(--ob-dimension-32);
+  --ob-avatar-size-md: var(--ob-dimension-40);
+  --ob-avatar-size-lg: var(--ob-dimension-56);
+  --ob-avatar-size-xl: var(--ob-dimension-80);
+  --ob-avatar-radius: var(--ob-radius-full);
+  --ob-card-elevation: var(--ob-elevation-1);
+  --ob-list-item-min-height: var(--ob-dimension-56);
+  --ob-list-item-min-height-compact: var(--ob-dimension-48);
+  --ob-divider-width: var(--ob-border-width-1);
+  --ob-divider-thick: var(--ob-dimension-8);
+  --ob-rating-size-sm-icon: var(--ob-dimension-16);
+  --ob-rating-size-sm-gap: var(--ob-dimension-0);
+  --ob-rating-size-md-icon: var(--ob-dimension-24);
+  --ob-rating-size-md-gap: var(--ob-dimension-4);
+  --ob-rating-size-lg-icon: var(--ob-dimension-32);
+  --ob-rating-size-lg-gap: var(--ob-dimension-6);
+  --ob-rating-color-fill: var(--ob-color-yellow-400); /** 별 노랑. 토스 yellow400(#FFD158)보다 진한 옷본 yellow.400 */
+  --ob-carousel-dot: var(--ob-dimension-6); /** 원티드 small 8·medium 10보다 작게: 사진 위에서 덜 가린다 */
+  --ob-carousel-dot-active: var(--ob-dimension-16); /** 지금 장은 길쭉한 알약 */
+  --ob-carousel-dot-gap: var(--ob-dimension-6);
+  --ob-carousel-counter-padding-y: var(--ob-dimension-2);
+  --ob-carousel-arrow-elevation: var(--ob-elevation-2);
+  --ob-carousel-color-dot-active-on-media: var(--ob-color-white);
+  --ob-carousel-color-counter-fg: var(--ob-color-white);
+  --ob-timeline-dot: var(--ob-dimension-10);
+  --ob-timeline-line: var(--ob-dimension-2); /** 토스 Stepper 선 2 */
+  --ob-file-upload-tile: var(--ob-dimension-80); /** Seed attachment 80 */
+  --ob-file-upload-remove: var(--ob-dimension-24); /** 사진 칸 위 ✕(Seed 24) */
+  --ob-file-upload-row-height: var(--ob-dimension-56); /** 파일 줄 */
+  --ob-file-upload-thumb: var(--ob-dimension-40);
+  --ob-file-upload-dropzone-height: var(--ob-dimension-96); /** Seed 120보다 낮게(웹) */
+  --ob-file-upload-color-remove-fg: var(--ob-color-white);
+  --ob-toast-elevation: var(--ob-elevation-3);
+  --ob-dialog-elevation: var(--ob-elevation-3);
+  --ob-dialog-color-overlay: var(--ob-color-bg-overlay);
+  --ob-skeleton-radius: var(--ob-radius-4);
+  --ob-spinner-size-lg: var(--ob-dimension-40);
+  --ob-spinner-delay: var(--ob-duration-300); /** 이보다 빨리 끝나면 보이지 않는다 */
+  --ob-empty-state-icon: var(--ob-dimension-48);
+  --ob-progress-bar-size-sm: var(--ob-dimension-2); /** 토스 light 2, 원티드 2 */
+  --ob-progress-bar-size-md: var(--ob-dimension-4); /** 토스 normal 5를 4px 격자에 맞춤 */
+  --ob-progress-bar-size-lg: var(--ob-dimension-8); /** 토스 bold 8 */
+  --ob-input-label-gap: var(--ob-dimension-6);
+  --ob-input-textarea-min-height: var(--ob-dimension-96);
+  --ob-search-field-height: var(--ob-dimension-44); /** 토스 44, Seed 44, 원티드 40·48 */
+  --ob-otp-cell-width: var(--ob-dimension-48);
+  --ob-otp-cell-height: var(--ob-dimension-56); /** Seed large 52보다 조금 크게: 숫자 한 자를 크게 보인다 */
+  --ob-calendar-day: var(--ob-dimension-40); /** 날짜 원(Seed 42) */
+  --ob-calendar-header-height: var(--ob-dimension-48); /** Seed 48 */
+  --ob-calendar-weekday-height: var(--ob-dimension-32);
+  --ob-time-picker-column-width: var(--ob-dimension-64); /** 원티드 TimeView 열 60 */
+  --ob-quantity-picker-value-min-width: var(--ob-dimension-32); /** 세 자리까지 흔들리지 않게 */
+  --ob-top-bar-height: var(--ob-dimension-56);
+  --ob-top-bar-height-desktop: var(--ob-dimension-64); /** layout.breakpoint.lg 이상: 머리글(Header). 실측 60~73 */
+  --ob-tab-bar-height: var(--ob-dimension-56); /** 기기 안전 영역(홈 표시줄)은 따로 더한다 */
+  --ob-tabs-height: var(--ob-dimension-48); /** md. Montage medium 48, 무신사 48, Seed medium 44 */
+  --ob-tabs-height-sm: var(--ob-dimension-40); /** sm. Seed small 40, Montage small 40, 오늘의집 40 */
+  --ob-tabs-indicator: var(--ob-border-width-2);
+  --ob-stepper-indicator: var(--ob-dimension-24); /** 원티드 20, 토스 아이콘형 22 */
+  --ob-stepper-connector: var(--ob-dimension-2);
+  --ob-breadcrumb-separator: var(--ob-dimension-12); /** 오늘의집 10 */
+  --ob-side-nav-item-height: var(--ob-dimension-36); /** 토스페이먼츠 34 */
+  --ob-side-nav-item-gap: var(--ob-dimension-2); /** 토스페이먼츠 1 */
+  --ob-side-nav-indent: var(--ob-dimension-28); /** 하위 항목 왼쪽 여백(토스페이먼츠 28) */
+  --ob-bottom-sheet-padding-x: var(--ob-dimension-20); /** 내용 좌우(토스 24, 원티드 20, Seed 16) */
+  --ob-bottom-sheet-handle-width: var(--ob-dimension-36);
+  --ob-bottom-sheet-handle-height: var(--ob-dimension-4);
+  --ob-bottom-sheet-handle-top: var(--ob-dimension-6); /** 면 위 가장자리에서 손잡이까지(Seed 6) */
+  --ob-bottom-sheet-inset: var(--ob-dimension-0); /** 화면 양옆·아래에서 띄우는 거리. 기본 0(아래에 붙음: 원티드·오늘의집·Seed). 토스처럼 띄우려면 테마에서 10 */
+  --ob-bottom-sheet-elevation: var(--ob-elevation-3);
+  --ob-bottom-sheet-color-overlay: var(--ob-color-bg-overlay);
+  --ob-tooltip-radius: var(--ob-radius-8);
+  --ob-menu-radius: var(--ob-radius-20); /** 토스·Seed 20 */
+  --ob-menu-item-padding-x: var(--ob-dimension-20); /** 토스·원티드 20 */
+  --ob-menu-elevation: var(--ob-elevation-2);
+  --ob-popover-radius: var(--ob-radius-16); /** 원티드 12(기본)·16(직접 꾸밈), Seed 20 */
+  --ob-popover-elevation: var(--ob-elevation-2);
+  --ob-drawer-padding-x: var(--ob-dimension-20); /** BottomSheet와 같음(Seed 24) */
+  --ob-drawer-header-height: var(--ob-dimension-56); /** TopBar와 같은 높이 */
+  --ob-drawer-elevation: var(--ob-elevation-3);
+  --ob-drawer-color-overlay: var(--ob-color-bg-overlay);
+  --ob-recipe-blur-header-reveal-distance: var(--ob-dimension-64); /** reveal=scroll일 때 이만큼 내리면 배경이 다 차오른다(머리글 높이쯤) */
+  --ob-recipe-lift-shadow: var(--ob-elevation-2); /** 떠오른 높이 */
+  --ob-recipe-hero-title-font-weight: var(--ob-font-weight-bold); /** 토스·당근 700, 원티드랩·뱅크샐러드 500 */
+  --ob-recipe-text-roll-duration: var(--ob-duration-400); /** 토스 메뉴 0.18~0.3초, 원티드랩 0.35초, 당근 0.2~0.3초. 끝이 길게 멈추는 곡선이라 0.4초여도 빠르게 느껴진다 */
+  --ob-recipe-bounce-pressed-scale: var(--ob-motion-pressed-scale); /** 기본 컴포넌트의 누를 때 크기와 같다(0.97) */
+  --ob-recipe-glass-dark-bg: var(--ob-color-black);
+  --ob-recipe-glass-dark-fg: var(--ob-color-white);
+  --ob-selection-border-width: var(--ob-border-width-1);
+  --ob-selection-checkbox-radius: var(--ob-radius-4);
+  --ob-switch-size-md-track-width: var(--ob-dimension-40);
+  --ob-switch-size-md-track-height: var(--ob-dimension-24);
+  --ob-switch-size-md-thumb: var(--ob-dimension-20);
+  --ob-switch-size-lg-track-width: var(--ob-dimension-52);
+  --ob-switch-size-lg-track-height: var(--ob-dimension-32);
+  --ob-switch-size-lg-thumb: var(--ob-dimension-26);
+  --ob-segmented-control-elevation: var(--ob-elevation-1); /** 토스 0 1 2 9%, 원티드 xsmall */
+  --ob-slider-track-height: var(--ob-dimension-4); /** Seed·원티드 4, 토스 5 */
+  --ob-slider-thumb: var(--ob-dimension-24); /** 토스 24, Seed·원티드 20 */
+  --ob-slider-thumb-elevation: var(--ob-elevation-2);
+  --ob-text-button-underline-thickness: var(--ob-border-width-1);
+  --ob-text-button-underline-offset: var(--ob-dimension-2);
+  --ob-type-display-lg-font-weight: var(--ob-font-weight-bold); /** 데스크톱 페이지 큰 제목(소개·랜딩) */
+  --ob-type-display-lg-line-height: var(--ob-line-height-tight); /** 데스크톱 페이지 큰 제목(소개·랜딩) */
+  --ob-type-display-md-font-weight: var(--ob-font-weight-bold); /** 데스크톱 페이지 제목 */
+  --ob-type-display-md-line-height: var(--ob-line-height-tight); /** 데스크톱 페이지 제목 */
+  --ob-type-title-lg-font-weight: var(--ob-font-weight-bold); /** 화면 큰 제목(TopBar large) */
+  --ob-type-title-lg-line-height: var(--ob-line-height-tight); /** 화면 큰 제목(TopBar large) */
+  --ob-type-title-md-font-weight: var(--ob-font-weight-bold); /** TopBar·Dialog·BottomSheet 제목 */
+  --ob-type-title-md-line-height: var(--ob-line-height-snug); /** TopBar·Dialog·BottomSheet 제목 */
+  --ob-type-title-sm-font-weight: var(--ob-font-weight-bold); /** 묶음 제목, 카드 제목, Tabs */
+  --ob-type-title-sm-line-height: var(--ob-line-height-snug); /** 묶음 제목, 카드 제목, Tabs */
+  --ob-type-title-xs-font-weight: var(--ob-font-weight-bold); /** 작은 굵은 글자(작은 탭). Seed tabs small 14/19 700 */
+  --ob-type-title-xs-line-height: var(--ob-line-height-snug); /** 작은 굵은 글자(작은 탭). Seed tabs small 14/19 700 */
+  --ob-type-body-lg-font-weight: var(--ob-font-weight-regular); /** 목록 제목, 입력 글자, 강조 본문 */
+  --ob-type-body-lg-line-height: var(--ob-line-height-snug); /** 목록 제목, 입력 글자, 강조 본문 */
+  --ob-type-body-md-font-weight: var(--ob-font-weight-regular); /** 기본 본문, 확인 창 설명 */
+  --ob-type-body-md-line-height: var(--ob-line-height-snug); /** 기본 본문, 확인 창 설명 */
+  --ob-type-body-sm-font-weight: var(--ob-font-weight-regular); /** 목록 설명, 보조 본문 */
+  --ob-type-body-sm-line-height: var(--ob-line-height-snug); /** 목록 설명, 보조 본문 */
+  --ob-type-body-xs-font-weight: var(--ob-font-weight-regular); /** 메타 정보(날짜·위치), 목록 설명 */
+  --ob-type-body-xs-line-height: var(--ob-line-height-snug); /** 메타 정보(날짜·위치), 목록 설명 */
+  --ob-type-body-reading-font-weight: var(--ob-font-weight-regular); /** 길게 읽는 본문(글 상세, 약관) */
+  --ob-type-body-reading-line-height: var(--ob-line-height-relaxed); /** 길게 읽는 본문(글 상세, 약관) */
+  --ob-type-label-2xl-font-weight: var(--ob-font-weight-medium); /** 큰 버튼 글자. 토스 Button L·XL 17 */
+  --ob-type-label-2xl-line-height: var(--ob-line-height-snug); /** 큰 버튼 글자. 토스 Button L·XL 17 */
+  --ob-type-label-xl-font-weight: var(--ob-font-weight-medium); /** 가장 큰 버튼(하단 고정) */
+  --ob-type-label-xl-line-height: var(--ob-line-height-snug); /** 가장 큰 버튼(하단 고정) */
+  --ob-type-label-lg-font-weight: var(--ob-font-weight-medium); /** 큰 버튼 */
+  --ob-type-label-lg-line-height: var(--ob-line-height-snug); /** 큰 버튼 */
+  --ob-type-label-md-font-weight: var(--ob-font-weight-medium); /** 버튼, 칩, 입력 라벨 */
+  --ob-type-label-md-line-height: var(--ob-line-height-snug); /** 버튼, 칩, 입력 라벨 */
+  --ob-type-label-sm-font-weight: var(--ob-font-weight-medium);
+  --ob-type-label-sm-line-height: var(--ob-line-height-snug);
+  --ob-type-caption-font-weight: var(--ob-font-weight-regular); /** 작은 메타, 배지 */
+  --ob-type-caption-line-height: var(--ob-line-height-snug); /** 작은 메타, 배지 */
+  --ob-button-size-sm-type-font-weight: var(--ob-font-weight-regular);
+  --ob-button-size-sm-type-line-height: var(--ob-line-height-snug);
+  --ob-button-size-md-type-font-weight: var(--ob-font-weight-medium);
+  --ob-button-size-md-type-line-height: var(--ob-line-height-snug);
+  --ob-button-size-lg-type-font-weight: var(--ob-font-weight-medium);
+  --ob-button-size-lg-type-line-height: var(--ob-line-height-snug);
+  --ob-button-size-xl-type-font-weight: var(--ob-font-weight-medium);
+  --ob-button-size-xl-type-line-height: var(--ob-line-height-snug);
+  --ob-fab-label-type-font-weight: var(--ob-font-weight-bold); /** 16 bold. Seed t5 bold */
+  --ob-fab-label-type-line-height: var(--ob-line-height-snug); /** 16 bold. Seed t5 bold */
+  --ob-badge-type-font-weight: var(--ob-font-weight-medium);
+  --ob-badge-type-line-height: var(--ob-line-height-snug);
+  --ob-tag-type-font-weight: var(--ob-font-weight-medium);
+  --ob-tag-type-line-height: var(--ob-line-height-snug);
+  --ob-list-item-title-type-font-weight: var(--ob-font-weight-regular);
+  --ob-list-item-title-type-line-height: var(--ob-line-height-snug);
+  --ob-list-item-description-type-font-weight: var(--ob-font-weight-regular);
+  --ob-list-item-description-type-line-height: var(--ob-line-height-snug);
+  --ob-rating-value-type-font-weight: var(--ob-font-weight-medium);
+  --ob-rating-value-type-line-height: var(--ob-line-height-snug);
+  --ob-rating-count-type-font-weight: var(--ob-font-weight-regular);
+  --ob-rating-count-type-line-height: var(--ob-line-height-snug);
+  --ob-accordion-title-type-font-weight: var(--ob-font-weight-medium); /** 16 medium. Seed t5 medium, 토스 17/500 */
+  --ob-accordion-title-type-line-height: var(--ob-line-height-snug); /** 16 medium. Seed t5 medium, 토스 17/500 */
+  --ob-accordion-description-type-font-weight: var(--ob-font-weight-regular);
+  --ob-accordion-description-type-line-height: var(--ob-line-height-snug);
+  --ob-accordion-content-type-font-weight: var(--ob-font-weight-regular); /** 토스 15/22.5 */
+  --ob-accordion-content-type-line-height: var(--ob-line-height-snug); /** 토스 15/22.5 */
+  --ob-carousel-counter-type-font-weight: var(--ob-font-weight-medium); /** 오늘의집 12 */
+  --ob-carousel-counter-type-line-height: var(--ob-line-height-snug); /** 오늘의집 12 */
+  --ob-timeline-title-type-font-weight: var(--ob-font-weight-medium);
+  --ob-timeline-title-type-line-height: var(--ob-line-height-snug);
+  --ob-timeline-description-type-font-weight: var(--ob-font-weight-regular);
+  --ob-timeline-description-type-line-height: var(--ob-line-height-snug);
+  --ob-timeline-time-type-font-weight: var(--ob-font-weight-regular);
+  --ob-timeline-time-type-line-height: var(--ob-line-height-snug);
+  --ob-table-head-type-font-weight: var(--ob-font-weight-medium); /** 원티드 label2 bold */
+  --ob-table-head-type-line-height: var(--ob-line-height-snug); /** 원티드 label2 bold */
+  --ob-table-cell-type-font-weight: var(--ob-font-weight-regular); /** 원티드 body1, 토스 TableRow 16 */
+  --ob-table-cell-type-line-height: var(--ob-line-height-snug); /** 원티드 body1, 토스 TableRow 16 */
+  --ob-file-upload-count-type-font-weight: var(--ob-font-weight-regular); /** Seed t2 */
+  --ob-file-upload-count-type-line-height: var(--ob-line-height-snug); /** Seed t2 */
+  --ob-file-upload-name-type-font-weight: var(--ob-font-weight-medium);
+  --ob-file-upload-name-type-line-height: var(--ob-line-height-snug);
+  --ob-file-upload-meta-type-font-weight: var(--ob-font-weight-regular);
+  --ob-file-upload-meta-type-line-height: var(--ob-line-height-snug);
+  --ob-file-upload-dropzone-type-font-weight: var(--ob-font-weight-regular);
+  --ob-file-upload-dropzone-type-line-height: var(--ob-line-height-snug);
+  --ob-toast-type-font-weight: var(--ob-font-weight-medium); /** 15 medium. 토스·원티드 15 굵게 */
+  --ob-toast-type-line-height: var(--ob-line-height-snug); /** 15 medium. 토스·원티드 15 굵게 */
+  --ob-dialog-title-type-font-weight: var(--ob-font-weight-bold);
+  --ob-dialog-title-type-line-height: var(--ob-line-height-snug);
+  --ob-dialog-body-type-font-weight: var(--ob-font-weight-regular);
+  --ob-dialog-body-type-line-height: var(--ob-line-height-snug);
+  --ob-empty-state-title-type-font-weight: var(--ob-font-weight-bold);
+  --ob-empty-state-title-type-line-height: var(--ob-line-height-snug);
+  --ob-empty-state-body-type-font-weight: var(--ob-font-weight-regular);
+  --ob-empty-state-body-type-line-height: var(--ob-line-height-snug);
+  --ob-banner-title-type-font-weight: var(--ob-font-weight-medium); /** 원티드 15 medium */
+  --ob-banner-title-type-line-height: var(--ob-line-height-snug); /** 원티드 15 medium */
+  --ob-banner-description-type-font-weight: var(--ob-font-weight-regular); /** 원티드 14 회색 */
+  --ob-banner-description-type-line-height: var(--ob-line-height-snug); /** 원티드 14 회색 */
+  --ob-progress-bar-label-type-font-weight: var(--ob-font-weight-medium);
+  --ob-progress-bar-label-type-line-height: var(--ob-line-height-snug);
+  --ob-input-label-type-font-weight: var(--ob-font-weight-medium); /** 14 medium. 토스 13, 원티드(Montage) 14, Seed 16 */
+  --ob-input-label-type-line-height: var(--ob-line-height-snug); /** 14 medium. 토스 13, 원티드(Montage) 14, Seed 16 */
+  --ob-input-description-type-font-weight: var(--ob-font-weight-regular); /** 13. 토스 13 */
+  --ob-input-description-type-line-height: var(--ob-line-height-snug); /** 13. 토스 13 */
+  --ob-input-value-type-font-weight: var(--ob-font-weight-regular); /** 입력 글자 16px. 웹 iOS Safari는 16px 미만 입력창에 포커스하면 화면을 확대한다 */
+  --ob-input-value-type-line-height: var(--ob-line-height-snug); /** 입력 글자 16px. 웹 iOS Safari는 16px 미만 입력창에 포커스하면 화면을 확대한다 */
+  --ob-search-field-value-type-font-weight: var(--ob-font-weight-regular); /** 토스 16 */
+  --ob-search-field-value-type-line-height: var(--ob-line-height-snug); /** 토스 16 */
+  --ob-otp-value-type-font-weight: var(--ob-font-weight-bold);
+  --ob-otp-value-type-line-height: var(--ob-line-height-tight);
+  --ob-calendar-title-type-font-weight: var(--ob-font-weight-bold); /** Seed t5 bold */
+  --ob-calendar-title-type-line-height: var(--ob-line-height-snug); /** Seed t5 bold */
+  --ob-calendar-weekday-type-font-weight: var(--ob-font-weight-medium);
+  --ob-calendar-weekday-type-line-height: var(--ob-line-height-snug);
+  --ob-calendar-day-type-font-weight: var(--ob-font-weight-medium); /** Seed t5 medium, 원티드 label2 medium */
+  --ob-calendar-day-type-line-height: var(--ob-line-height-snug); /** Seed t5 medium, 원티드 label2 medium */
+  --ob-time-picker-item-type-font-weight: var(--ob-font-weight-medium); /** 달력 날짜와 같다 */
+  --ob-time-picker-item-type-line-height: var(--ob-line-height-snug); /** 달력 날짜와 같다 */
+  --ob-quantity-picker-size-sm-value-type-font-weight: var(--ob-font-weight-medium);
+  --ob-quantity-picker-size-sm-value-type-line-height: var(--ob-line-height-snug);
+  --ob-quantity-picker-size-md-value-type-font-weight: var(--ob-font-weight-medium);
+  --ob-quantity-picker-size-md-value-type-line-height: var(--ob-line-height-snug);
+  --ob-quantity-picker-size-lg-value-type-font-weight: var(--ob-font-weight-medium);
+  --ob-quantity-picker-size-lg-value-type-line-height: var(--ob-line-height-snug);
+  --ob-top-bar-title-type-font-weight: var(--ob-font-weight-bold); /** 18 굵게. Seed 18/24 700, Montage 17/24 굵게(component-metrics 15절) */
+  --ob-top-bar-title-type-line-height: var(--ob-line-height-snug); /** 18 굵게. Seed 18/24 700, Montage 17/24 굵게(component-metrics 15절) */
+  --ob-top-bar-large-title-type-font-weight: var(--ob-font-weight-bold);
+  --ob-top-bar-large-title-type-line-height: var(--ob-line-height-tight);
+  --ob-tab-bar-label-type-font-weight: var(--ob-font-weight-medium);
+  --ob-tab-bar-label-type-line-height: var(--ob-line-height-snug);
+  --ob-tabs-type-font-weight: var(--ob-font-weight-bold); /** md 16 굵게. 선택과 상관없이 굵게 두고 색으로 구분한다(Seed·Montage·오늘의집 모두) */
+  --ob-tabs-type-line-height: var(--ob-line-height-snug); /** md 16 굵게. 선택과 상관없이 굵게 두고 색으로 구분한다(Seed·Montage·오늘의집 모두) */
+  --ob-tabs-type-sm-font-weight: var(--ob-font-weight-bold); /** sm 14 굵게 */
+  --ob-tabs-type-sm-line-height: var(--ob-line-height-snug); /** sm 14 굵게 */
+  --ob-stepper-indicator-type-font-weight: var(--ob-font-weight-medium);
+  --ob-stepper-indicator-type-line-height: var(--ob-line-height-snug);
+  --ob-stepper-label-type-font-weight: var(--ob-font-weight-regular); /** 가로. 토스 13/600 */
+  --ob-stepper-label-type-line-height: var(--ob-line-height-snug); /** 가로. 토스 13/600 */
+  --ob-stepper-title-type-font-weight: var(--ob-font-weight-medium); /** 세로 단계 제목 */
+  --ob-stepper-title-type-line-height: var(--ob-line-height-snug); /** 세로 단계 제목 */
+  --ob-stepper-description-type-font-weight: var(--ob-font-weight-regular);
+  --ob-stepper-description-type-line-height: var(--ob-line-height-snug);
+  --ob-pagination-type-font-weight: var(--ob-font-weight-medium); /** 14. Seed t4 bold, 원티드 body2 */
+  --ob-pagination-type-line-height: var(--ob-line-height-snug); /** 14. Seed t4 bold, 원티드 body2 */
+  --ob-breadcrumb-type-font-weight: var(--ob-font-weight-regular); /** 오늘의집 15/18. 본문보다 한 단계 작게 */
+  --ob-breadcrumb-type-line-height: var(--ob-line-height-snug); /** 오늘의집 15/18. 본문보다 한 단계 작게 */
+  --ob-side-nav-type-font-weight: var(--ob-font-weight-regular); /** 토스페이먼츠 14/500 */
+  --ob-side-nav-type-line-height: var(--ob-line-height-snug); /** 토스페이먼츠 14/500 */
+  --ob-side-nav-section-type-font-weight: var(--ob-font-weight-medium);
+  --ob-side-nav-section-type-line-height: var(--ob-line-height-snug);
+  --ob-bottom-sheet-title-type-font-weight: var(--ob-font-weight-bold);
+  --ob-bottom-sheet-title-type-line-height: var(--ob-line-height-snug);
+  --ob-tooltip-type-font-weight: var(--ob-font-weight-medium);
+  --ob-tooltip-type-line-height: var(--ob-line-height-snug);
+  --ob-menu-item-type-font-weight: var(--ob-font-weight-regular);
+  --ob-menu-item-type-line-height: var(--ob-line-height-snug);
+  --ob-menu-section-type-font-weight: var(--ob-font-weight-medium);
+  --ob-menu-section-type-line-height: var(--ob-line-height-snug);
+  --ob-popover-title-type-font-weight: var(--ob-font-weight-bold); /** 16 bold. 원티드 15 bold */
+  --ob-popover-title-type-line-height: var(--ob-line-height-snug); /** 16 bold. 원티드 15 bold */
+  --ob-popover-description-type-font-weight: var(--ob-font-weight-regular);
+  --ob-popover-description-type-line-height: var(--ob-line-height-snug);
+  --ob-drawer-title-type-font-weight: var(--ob-font-weight-bold); /** 18 bold. Seed t8 */
+  --ob-drawer-title-type-line-height: var(--ob-line-height-snug); /** 18 bold. Seed t8 */
+  --ob-selection-label-type-font-weight: var(--ob-font-weight-regular);
+  --ob-selection-label-type-line-height: var(--ob-line-height-snug);
+  --ob-segmented-control-size-sm-type-font-weight: var(--ob-font-weight-medium);
+  --ob-segmented-control-size-sm-type-line-height: var(--ob-line-height-snug);
+  --ob-segmented-control-size-md-type-font-weight: var(--ob-font-weight-medium); /** 원티드 15 medium */
+  --ob-segmented-control-size-md-type-line-height: var(--ob-line-height-snug); /** 원티드 15 medium */
+  --ob-segmented-control-size-lg-type-font-weight: var(--ob-font-weight-medium); /** 토스 17 */
+  --ob-segmented-control-size-lg-type-line-height: var(--ob-line-height-snug); /** 토스 17 */
+  --ob-slider-mark-type-font-weight: var(--ob-font-weight-regular); /** 눈금 글자. 토스 13/500, Seed 13 */
+  --ob-slider-mark-type-line-height: var(--ob-line-height-snug); /** 눈금 글자. 토스 13/500, Seed 13 */
+  --ob-slider-label-type-font-weight: var(--ob-font-weight-medium);
+  --ob-slider-label-type-line-height: var(--ob-line-height-snug);
+  --ob-text-button-size-sm-type-font-weight: var(--ob-font-weight-medium);
+  --ob-text-button-size-sm-type-line-height: var(--ob-line-height-snug);
+  --ob-text-button-size-md-type-font-weight: var(--ob-font-weight-medium);
+  --ob-text-button-size-md-type-line-height: var(--ob-line-height-snug);
+  --ob-color-bg-accent-strong: var(--ob-color-fg-accent); /** 작은 컨트롤(체크박스·스위치·탭 표시줄)의 브랜드 색. 바탕 대비 3:1 이상이 보장되는 단계 */
+  --ob-layout-margin-tablet: var(--ob-space-xl);
+  --ob-layout-margin-desktop: var(--ob-space-2xl);
+  --ob-layout-gutter-mobile: var(--ob-space-md);
+  --ob-layout-gutter-desktop: var(--ob-space-xl);
+  --ob-button-radius: var(--ob-radius-control); /** 크기별 모서리는 button.size.(크기).radius. 이 값은 sm·md와 같다 */
+  --ob-button-primary-bg: var(--ob-color-bg-accent);
+  --ob-button-primary-bg-hover: var(--ob-color-bg-accent-hover);
+  --ob-button-primary-bg-pressed: var(--ob-color-bg-accent-pressed);
+  --ob-button-primary-fg: var(--ob-color-fg-on-accent);
+  --ob-button-secondary-bg: var(--ob-color-bg-accent-subtle);
+  --ob-button-secondary-fg: var(--ob-color-fg-accent-subtle);
+  --ob-button-outline-bg: var(--ob-color-bg-surface);
+  --ob-button-outline-fg: var(--ob-color-fg-default);
+  --ob-button-outline-border: var(--ob-color-border-default);
+  --ob-button-ghost-fg: var(--ob-color-fg-default);
+  --ob-button-neutral-bg: var(--ob-color-bg-subtle); /** 회색 면 버튼(확인 창의 '취소' 등). 토스 Dialog 취소 버튼처럼 브랜드 색이 없는 보조 행동 */
+  --ob-button-neutral-fg: var(--ob-color-fg-default);
+  --ob-button-danger-bg: var(--ob-color-bg-danger);
+  --ob-button-danger-fg: var(--ob-color-fg-on-danger);
+  --ob-button-disabled-bg: var(--ob-color-bg-subtle);
+  --ob-button-disabled-fg: var(--ob-color-fg-disabled);
+  --ob-button-size-sm-height: var(--ob-size-control-sm);
+  --ob-button-size-sm-padding-x: var(--ob-space-md);
+  --ob-button-size-sm-gap: var(--ob-space-xs);
+  --ob-button-size-sm-icon: var(--ob-size-icon-sm);
+  --ob-button-size-sm-radius: var(--ob-radius-control);
+  --ob-button-size-md-height: var(--ob-size-control-md);
+  --ob-button-size-md-padding-x: var(--ob-space-lg);
+  --ob-button-size-md-gap: var(--ob-space-xs);
+  --ob-button-size-md-icon: var(--ob-size-icon-md);
+  --ob-button-size-md-radius: var(--ob-radius-control);
+  --ob-button-size-lg-height: var(--ob-size-control-lg);
+  --ob-button-size-lg-gap: var(--ob-space-sm);
+  --ob-button-size-lg-icon: var(--ob-size-icon-md);
+  --ob-button-size-lg-radius: var(--ob-radius-control-lg);
+  --ob-button-size-xl-height: var(--ob-size-control-xl);
+  --ob-button-size-xl-padding-x: var(--ob-space-xl);
+  --ob-button-size-xl-gap: var(--ob-space-sm);
+  --ob-button-size-xl-icon: var(--ob-size-icon-lg);
+  --ob-button-size-xl-radius: var(--ob-radius-control-xl);
+  --ob-fab-icon: var(--ob-size-icon-lg); /** Seed 24 */
+  --ob-fab-extended-icon: var(--ob-size-icon-md);
+  --ob-fab-extended-gap: var(--ob-space-xs);
+  --ob-fab-offset: var(--ob-space-lg); /** 화면 끝에서 */
+  --ob-fab-color-bg: var(--ob-color-bg-accent);
+  --ob-fab-color-bg-pressed: var(--ob-color-bg-accent-pressed);
+  --ob-fab-color-fg: var(--ob-color-fg-on-accent);
+  --ob-fab-color-neutral-bg: var(--ob-color-bg-surface-raised); /** Seed layerFloating: 브랜드 색이 화면에 이미 많을 때 */
+  --ob-fab-color-neutral-fg: var(--ob-color-fg-default);
+  --ob-split-button-arrow-width: var(--ob-size-control-md); /** 오른쪽 ▾ 칸. sm은 size.control.sm */
+  --ob-badge-count-bg: var(--ob-color-bg-danger);
+  --ob-badge-count-fg: var(--ob-color-fg-on-danger);
+  --ob-badge-neutral-bg: var(--ob-color-bg-subtle);
+  --ob-badge-neutral-fg: var(--ob-color-fg-secondary);
+  --ob-badge-accent-bg: var(--ob-color-bg-accent-subtle);
+  --ob-badge-accent-fg: var(--ob-color-fg-accent-subtle);
+  --ob-tag-height: var(--ob-size-control-sm);
+  --ob-tag-padding-x: var(--ob-space-md);
+  --ob-tag-gap: var(--ob-space-xs);
+  --ob-tag-icon: var(--ob-size-icon-sm);
+  --ob-tag-color-bg: var(--ob-color-bg-subtle); /** 테두리 대신 연한 면(docs/research/component-metrics.md 3) */
+  --ob-tag-color-border: var(--ob-color-bg-subtle);
+  --ob-tag-color-fg: var(--ob-color-fg-secondary);
+  --ob-tag-color-bg-selected: var(--ob-color-bg-inverse);
+  --ob-tag-color-fg-selected: var(--ob-color-fg-inverse);
+  --ob-tag-color-fg-disabled: var(--ob-color-fg-disabled);
+  --ob-avatar-color-bg: var(--ob-color-bg-subtle);
+  --ob-avatar-color-fg: var(--ob-color-fg-secondary);
+  --ob-avatar-color-border: var(--ob-color-border-subtle);
+  --ob-avatar-color-ring: var(--ob-color-bg-surface);
+  --ob-card-radius: var(--ob-radius-card);
+  --ob-card-padding: var(--ob-space-lg);
+  --ob-card-gap: var(--ob-space-md);
+  --ob-card-color-bg: var(--ob-color-bg-surface);
+  --ob-card-color-border: var(--ob-color-border-default);
+  --ob-card-media-radius: var(--ob-radius-thumbnail); /** 카드·목록 이미지 모서리 */
+  --ob-list-item-padding-x: var(--ob-layout-margin-mobile); /** 화면 가장자리 여백과 같게(Seed list-item = global-gutter) */
+  --ob-list-item-padding-y: var(--ob-space-md);
+  --ob-list-item-gap: var(--ob-space-md);
+  --ob-list-item-color-title: var(--ob-color-fg-default);
+  --ob-list-item-color-description: var(--ob-color-fg-tertiary);
+  --ob-list-item-color-bg-selected: var(--ob-color-bg-selected);
+  --ob-divider-color-default: var(--ob-color-border-subtle);
+  --ob-divider-color-thick: var(--ob-color-bg-subtle);
+  --ob-rating-color-empty: var(--ob-color-border-default);
+  --ob-rating-color-value: var(--ob-color-fg-default);
+  --ob-rating-color-count: var(--ob-color-fg-tertiary);
+  --ob-accordion-padding-x: var(--ob-space-lg); /** 토스 24(왼쪽), Seed 화면 여백 */
+  --ob-accordion-padding-y: var(--ob-space-lg); /** 토스·Seed medium 16 → 한 줄 56 */
+  --ob-accordion-gap: var(--ob-space-md);
+  --ob-accordion-icon: var(--ob-size-icon-md); /** 펼침 화살표. Seed 20, 토스 24 */
+  --ob-accordion-separated-gap: var(--ob-space-md); /** Seed separated medium 12 */
+  --ob-accordion-separated-radius: var(--ob-radius-control-lg);
+  --ob-accordion-duration: var(--ob-motion-duration-slow); /** Seed d6, 원티드 0.3s */
+  --ob-accordion-color-title: var(--ob-color-fg-default);
+  --ob-accordion-color-description: var(--ob-color-fg-tertiary);
+  --ob-accordion-color-content: var(--ob-color-fg-secondary);
+  --ob-accordion-color-icon: var(--ob-color-fg-tertiary);
+  --ob-accordion-color-divider: var(--ob-color-border-subtle);
+  --ob-accordion-color-border: var(--ob-color-border-default); /** separated 테두리(Seed stroke neutral-weak) */
+  --ob-carousel-radius: var(--ob-radius-card);
+  --ob-carousel-gap: var(--ob-space-sm); /** 슬라이드 사이 */
+  --ob-carousel-peek: var(--ob-space-lg); /** 다음 슬라이드가 보이는 폭(여러 장 보기) */
+  --ob-carousel-counter-padding-x: var(--ob-space-sm); /** 오늘의집 8 */
+  --ob-carousel-arrow: var(--ob-size-control-md); /** 오늘의집 48 흰 원 + 그림자 */
+  --ob-carousel-duration: var(--ob-motion-duration-normal);
+  --ob-carousel-color-dot: var(--ob-color-border-strong);
+  --ob-carousel-color-dot-active: var(--ob-color-fg-default);
+  --ob-carousel-color-arrow-bg: var(--ob-color-bg-surface-raised);
+  --ob-carousel-color-arrow-fg: var(--ob-color-fg-default);
+  --ob-timeline-gap: var(--ob-space-md); /** 점과 글자 사이 */
+  --ob-timeline-item-gap: var(--ob-space-lg); /** 항목 사이 */
+  --ob-timeline-color-dot: var(--ob-color-border-strong);
+  --ob-timeline-color-line: var(--ob-color-border-default);
+  --ob-timeline-color-title: var(--ob-color-fg-default);
+  --ob-timeline-color-title-past: var(--ob-color-fg-secondary);
+  --ob-timeline-color-description: var(--ob-color-fg-secondary);
+  --ob-timeline-color-time: var(--ob-color-fg-tertiary);
+  --ob-table-radius: var(--ob-radius-control-lg); /** 원티드 12 */
+  --ob-table-padding-x: var(--ob-space-lg); /** 원티드 20 */
+  --ob-table-head-padding-y: var(--ob-space-sm); /** 원티드 8 */
+  --ob-table-head-height: var(--ob-size-touch-min); /** 원티드 44 */
+  --ob-table-cell-padding-y: var(--ob-space-md); /** 원티드 16보다 촘촘하게 */
+  --ob-table-sort-icon: var(--ob-size-icon-sm);
+  --ob-table-color-head: var(--ob-color-fg-secondary);
+  --ob-table-color-cell: var(--ob-color-fg-default);
+  --ob-table-color-border: var(--ob-color-border-default); /** 바깥 테두리 */
+  --ob-table-color-divider: var(--ob-color-border-subtle); /** 줄 사이 */
+  --ob-table-color-row-selected: var(--ob-color-bg-selected);
+  --ob-table-color-bg: var(--ob-color-bg-surface);
+  --ob-file-upload-radius: var(--ob-radius-control-lg); /** Seed r3(12) */
+  --ob-file-upload-gap: var(--ob-space-sm); /** Seed 8 */
+  --ob-file-upload-icon: var(--ob-size-icon-lg); /** Seed 24 */
+  --ob-file-upload-row-padding-x: var(--ob-space-md);
+  --ob-file-upload-thumb-radius: var(--ob-radius-thumbnail);
+  --ob-file-upload-color-border: var(--ob-color-border-default);
+  --ob-file-upload-color-border-dragging: var(--ob-color-border-focus);
+  --ob-file-upload-color-bg-dragging: var(--ob-color-bg-selected);
+  --ob-file-upload-color-icon: var(--ob-color-fg-tertiary);
+  --ob-file-upload-color-count: var(--ob-color-fg-secondary);
+  --ob-file-upload-color-name: var(--ob-color-fg-default);
+  --ob-file-upload-color-meta: var(--ob-color-fg-tertiary);
+  --ob-file-upload-color-thumb-bg: var(--ob-color-bg-subtle);
+  --ob-file-upload-color-error: var(--ob-color-border-danger);
+  --ob-toast-radius: var(--ob-radius-control-lg); /** 원티드 12, Seed 8. 토스(알약)는 따르지 않는다 */
+  --ob-toast-padding-x: var(--ob-space-lg);
+  --ob-toast-padding-y: var(--ob-space-md);
+  --ob-toast-gap: var(--ob-space-md);
+  --ob-toast-offset: var(--ob-space-lg); /** 화면 가장자리·TabBar에서 띄우는 거리 */
+  --ob-toast-color-bg: var(--ob-color-bg-inverse);
+  --ob-toast-color-fg: var(--ob-color-fg-inverse);
+  --ob-dialog-radius: var(--ob-radius-sheet);
+  --ob-dialog-padding: var(--ob-space-xl);
+  --ob-dialog-gap: var(--ob-space-sm);
+  --ob-dialog-actions-gap: var(--ob-space-sm);
+  --ob-dialog-margin: var(--ob-space-xl); /** 화면 가장자리와 최소 거리 */
+  --ob-dialog-color-bg: var(--ob-color-bg-surface-raised);
+  --ob-dialog-color-title: var(--ob-color-fg-default);
+  --ob-dialog-color-body: var(--ob-color-fg-secondary);
+  --ob-skeleton-color-bg: var(--ob-color-bg-subtle);
+  --ob-skeleton-color-highlight: var(--ob-color-bg-shimmer);
+  --ob-spinner-size-sm: var(--ob-size-icon-sm);
+  --ob-spinner-size-md: var(--ob-size-icon-lg);
+  --ob-spinner-color-default: var(--ob-color-fg-tertiary);
+  --ob-spinner-color-track: var(--ob-color-border-subtle);
+  --ob-empty-state-gap: var(--ob-space-sm);
+  --ob-empty-state-padding-y: var(--ob-space-3xl);
+  --ob-empty-state-color-icon: var(--ob-color-fg-disabled);
+  --ob-empty-state-color-title: var(--ob-color-fg-default);
+  --ob-empty-state-color-body: var(--ob-color-fg-tertiary);
+  --ob-banner-radius: var(--ob-radius-control-lg); /** 원티드 12, Seed 10. Toast와 같은 단계 */
+  --ob-banner-padding: var(--ob-space-md); /** 원티드 12, Seed 14 */
+  --ob-banner-gap: var(--ob-space-md); /** 아이콘과 글 사이. Seed 12 */
+  --ob-banner-icon: var(--ob-size-icon-md);
+  --ob-banner-color-title: var(--ob-color-fg-default);
+  --ob-banner-color-description: var(--ob-color-fg-secondary);
+  --ob-banner-color-neutral-bg: var(--ob-color-bg-subtle);
+  --ob-banner-color-neutral-icon: var(--ob-color-fg-secondary);
+  --ob-banner-color-info-bg: var(--ob-color-bg-info-subtle);
+  --ob-banner-color-info-icon: var(--ob-color-fg-info);
+  --ob-banner-color-success-bg: var(--ob-color-bg-success-subtle);
+  --ob-banner-color-success-icon: var(--ob-color-fg-success);
+  --ob-banner-color-warning-bg: var(--ob-color-bg-warning-subtle);
+  --ob-banner-color-warning-icon: var(--ob-color-fg-warning);
+  --ob-banner-color-danger-bg: var(--ob-color-bg-danger-subtle);
+  --ob-banner-color-danger-icon: var(--ob-color-fg-danger);
+  --ob-progress-bar-color-track: var(--ob-color-border-default); /** 토스 회색 200 */
+  --ob-progress-bar-color-label: var(--ob-color-fg-secondary);
+  --ob-progress-bar-duration: var(--ob-motion-duration-slow); /** 토스 500ms, 원티드 200ms */
+  --ob-icon-button-radius: var(--ob-radius-control);
+  --ob-icon-button-size-sm-box: var(--ob-size-control-sm);
+  --ob-icon-button-size-sm-icon: var(--ob-size-icon-sm);
+  --ob-icon-button-size-md-box: var(--ob-size-control-md);
+  --ob-icon-button-size-md-icon: var(--ob-size-icon-md);
+  --ob-icon-button-size-lg-box: var(--ob-size-control-lg);
+  --ob-icon-button-size-lg-icon: var(--ob-size-icon-lg);
+  --ob-icon-button-size-xl-box: var(--ob-size-control-xl);
+  --ob-icon-button-size-xl-icon: var(--ob-size-icon-lg);
+  --ob-input-radius: var(--ob-radius-control);
+  --ob-input-default-bg: var(--ob-color-bg-surface);
+  --ob-input-default-fg: var(--ob-color-fg-default);
+  --ob-input-default-placeholder: var(--ob-color-fg-tertiary);
+  --ob-input-default-border: var(--ob-color-border-default); /** Seed·Montage·인프런처럼 연한 테두리. 라벨이 입력창을 알려 주므로 테두리 대비 3:1은 요구하지 않는다(component-metrics 10절) */
+  --ob-input-default-border-hover: var(--ob-color-border-strong);
+  --ob-input-default-border-focus: var(--ob-color-border-focus);
+  --ob-input-default-border-error: var(--ob-color-border-danger);
+  --ob-input-disabled-bg: var(--ob-color-bg-subtle);
+  --ob-input-disabled-fg: var(--ob-color-fg-disabled);
+  --ob-input-disabled-border: var(--ob-color-border-default);
+  --ob-input-size-md-height: var(--ob-size-control-md);
+  --ob-input-size-md-radius: var(--ob-radius-control);
+  --ob-input-size-lg-height: var(--ob-size-control-lg);
+  --ob-input-size-lg-radius: var(--ob-radius-control-lg);
+  --ob-input-size-lg-padding-x: var(--ob-space-lg);
+  --ob-input-padding-x: var(--ob-space-md);
+  --ob-input-label-fg: var(--ob-color-fg-default);
+  --ob-input-description-fg: var(--ob-color-fg-tertiary);
+  --ob-input-description-fg-error: var(--ob-color-fg-danger);
+  --ob-input-description-gap: var(--ob-space-xs); /** 입력창-도움말 간격 */
+  --ob-input-icon: var(--ob-size-icon-md);
+  --ob-input-textarea-padding-y: var(--ob-space-md);
+  --ob-input-search-bg: var(--ob-color-bg-subtle);
+  --ob-input-search-bg-focus: var(--ob-color-bg-surface);
+  --ob-input-search-radius: var(--ob-radius-control-lg);
+  --ob-search-field-padding-x: var(--ob-space-md); /** 토스 10, 원티드 8+4, Seed 16 */
+  --ob-search-field-gap: var(--ob-space-sm);
+  --ob-search-field-icon: var(--ob-size-icon-md); /** 원티드 18~20, Seed 20, 토스 24 */
+  --ob-search-field-icon-color: var(--ob-color-fg-tertiary); /** 토스 회색 600 */
+  --ob-otp-radius: var(--ob-radius-control-lg);
+  --ob-otp-gap: var(--ob-space-sm);
+  --ob-otp-color-caret: var(--ob-color-border-focus);
+  --ob-calendar-cell: var(--ob-size-touch-min); /** Seed 48, 원티드 36 */
+  --ob-calendar-padding: var(--ob-space-md); /** 원티드 12 */
+  --ob-calendar-color-title: var(--ob-color-fg-default);
+  --ob-calendar-color-weekday: var(--ob-color-fg-tertiary);
+  --ob-calendar-color-day: var(--ob-color-fg-default);
+  --ob-calendar-color-day-outside: var(--ob-color-fg-disabled);
+  --ob-calendar-color-today: var(--ob-color-fg-accent); /** 원티드: 오늘은 브랜드 글자 */
+  --ob-calendar-color-selected-fg: var(--ob-color-fg-on-accent-strong);
+  --ob-time-picker-item-height: var(--ob-size-touch-min); /** Seed time-picker 44 */
+  --ob-time-picker-gap: var(--ob-space-sm); /** 원티드 좌우 8 */
+  --ob-time-picker-item-radius: var(--ob-radius-control); /** Seed r2 8, 원티드 8 */
+  --ob-time-picker-color-item: var(--ob-color-fg-default);
+  --ob-time-picker-color-item-disabled: var(--ob-color-fg-disabled);
+  --ob-time-picker-color-selected-bg: var(--ob-color-bg-selected); /** Seed 선택 띠 bg.neutral-weak(옅은 회색) */
+  --ob-time-picker-color-selected-fg: var(--ob-color-fg-default);
+  --ob-quantity-picker-size-sm-height: var(--ob-size-control-sm);
+  --ob-quantity-picker-size-sm-radius: var(--ob-radius-control);
+  --ob-quantity-picker-size-sm-icon: var(--ob-size-icon-sm);
+  --ob-quantity-picker-size-md-height: var(--ob-size-control-md);
+  --ob-quantity-picker-size-md-radius: var(--ob-radius-control);
+  --ob-quantity-picker-size-md-icon: var(--ob-size-icon-sm);
+  --ob-quantity-picker-size-lg-height: var(--ob-size-control-lg);
+  --ob-quantity-picker-size-lg-radius: var(--ob-radius-control-lg);
+  --ob-quantity-picker-size-lg-icon: var(--ob-size-icon-md);
+  --ob-quantity-picker-value-padding-x: var(--ob-space-xs); /** Seed 8의 절반: 버튼이 이미 여백을 갖는다 */
+  --ob-quantity-picker-color-value: var(--ob-color-fg-default);
+  --ob-quantity-picker-color-icon: var(--ob-color-fg-default);
+  --ob-quantity-picker-color-disabled: var(--ob-color-fg-disabled);
+  --ob-top-bar-padding-x: var(--ob-space-xs); /** 양 끝 IconButton(lg 48)이 터치 영역을 갖도록 작게 */
+  --ob-top-bar-color-bg: var(--ob-color-bg-surface);
+  --ob-top-bar-color-fg: var(--ob-color-fg-default);
+  --ob-top-bar-color-border: var(--ob-color-border-subtle);
+  --ob-tab-bar-icon: var(--ob-size-icon-lg);
+  --ob-tab-bar-gap: var(--ob-space-2xs);
+  --ob-tab-bar-color-bg: var(--ob-color-bg-surface);
+  --ob-tab-bar-color-border: var(--ob-color-border-subtle);
+  --ob-tab-bar-color-fg: var(--ob-color-fg-tertiary);
+  --ob-tab-bar-color-fg-selected: var(--ob-color-fg-default);
+  --ob-tabs-padding-x: var(--ob-space-md); /** 탭 하나의 좌우 여백(Montage 12, Seed 10) */
+  --ob-tabs-list-padding-x: var(--ob-space-xs); /** scrollable 목록 양 끝. 첫 탭 글자가 화면 여백 16에 맞는다 */
+  --ob-tabs-color-fg: var(--ob-color-fg-tertiary);
+  --ob-tabs-color-fg-selected: var(--ob-color-fg-default);
+  --ob-tabs-color-indicator: var(--ob-color-fg-default); /** 선택 표시줄. 글자와 같은 진한 색(Seed·Montage 검정) */
+  --ob-tabs-color-border: var(--ob-color-border-subtle);
+  --ob-stepper-check: var(--ob-size-icon-sm);
+  --ob-stepper-gap: var(--ob-space-sm); /** 표시와 글자 사이 */
+  --ob-stepper-color-indicator: var(--ob-color-bg-subtle);
+  --ob-stepper-color-indicator-fg: var(--ob-color-fg-tertiary);
+  --ob-stepper-color-indicator-active-fg: var(--ob-color-fg-on-accent-strong);
+  --ob-stepper-color-connector: var(--ob-color-border-default);
+  --ob-stepper-color-label: var(--ob-color-fg-tertiary);
+  --ob-stepper-color-label-active: var(--ob-color-fg-default);
+  --ob-stepper-color-description: var(--ob-color-fg-secondary);
+  --ob-pagination-item: var(--ob-size-control-md); /** Seed 40 */
+  --ob-pagination-radius: var(--ob-radius-control); /** Seed r2(8) */
+  --ob-pagination-gap: var(--ob-space-xs);
+  --ob-pagination-icon: var(--ob-size-icon-sm); /** Seed 16 */
+  --ob-pagination-color-fg: var(--ob-color-fg-secondary);
+  --ob-pagination-color-fg-selected: var(--ob-color-fg-default);
+  --ob-pagination-color-bg-selected: var(--ob-color-bg-selected); /** 원티드처럼 옅은 면 + 진한 글자. Seed는 검정 면 */
+  --ob-pagination-color-fg-disabled: var(--ob-color-fg-disabled);
+  --ob-breadcrumb-gap: var(--ob-space-xs); /** 오늘의집 5 */
+  --ob-breadcrumb-color-link: var(--ob-color-fg-secondary);
+  --ob-breadcrumb-color-current: var(--ob-color-fg-default);
+  --ob-breadcrumb-color-separator: var(--ob-color-border-strong); /** 꾸밈. 오늘의집 #bdbdbd */
+  --ob-side-nav-padding-x: var(--ob-space-sm); /** 토스페이먼츠 8 */
+  --ob-side-nav-item-padding-x: var(--ob-space-md); /** 토스페이먼츠 12 */
+  --ob-side-nav-item-radius: var(--ob-radius-control); /** 토스페이먼츠 10 */
+  --ob-side-nav-icon: var(--ob-size-icon-md);
+  --ob-side-nav-chevron: var(--ob-size-icon-sm); /** 토스페이먼츠 16 */
+  --ob-side-nav-section-gap: var(--ob-space-lg);
+  --ob-side-nav-color-fg: var(--ob-color-fg-secondary);
+  --ob-side-nav-color-fg-current: var(--ob-color-fg-default);
+  --ob-side-nav-color-bg-current: var(--ob-color-bg-selected); /** 토스페이먼츠 네이비 5% */
+  --ob-side-nav-color-section: var(--ob-color-fg-tertiary);
+  --ob-side-nav-color-icon: var(--ob-color-fg-tertiary);
+  --ob-bottom-sheet-radius: var(--ob-radius-sheet-bottom); /** 위 두 모서리. 테마 모양을 따른다: rounded 28, pill 32, sharp 8. 토스 28, 원티드(Montage) 32, Seed 24, 오늘의집 16(component-metrics 16절) */
+  --ob-bottom-sheet-padding-bottom: var(--ob-space-lg); /** 기기 안전 영역(홈 표시줄)에 더한다 */
+  --ob-bottom-sheet-footer-padding-top: var(--ob-space-md); /** 하단 고정 버튼 위(Seed 12) */
+  --ob-bottom-sheet-header-padding-top: var(--ob-space-xl); /** 면 위에서 제목까지. 손잡이는 이 여백 안에 떠 있다(Seed 24) */
+  --ob-bottom-sheet-header-padding-bottom: var(--ob-space-lg); /** 제목 아래(Seed 16) */
+  --ob-bottom-sheet-color-bg: var(--ob-color-bg-surface-raised);
+  --ob-bottom-sheet-color-handle: var(--ob-color-border-default);
+  --ob-tooltip-padding-x: var(--ob-space-sm);
+  --ob-tooltip-padding-y: var(--ob-space-xs);
+  --ob-tooltip-offset: var(--ob-space-xs);
+  --ob-tooltip-color-bg: var(--ob-color-bg-inverse);
+  --ob-tooltip-color-fg: var(--ob-color-fg-inverse);
+  --ob-menu-padding-y: var(--ob-space-sm); /** 위아래 여백(토스 10, Seed 8). 항목 면은 좌우 끝까지 닿는다 */
+  --ob-menu-item-height: var(--ob-size-control-lg); /** 48. Montage 48, Seed 46 */
+  --ob-menu-item-gap: var(--ob-space-sm);
+  --ob-menu-icon: var(--ob-size-icon-md);
+  --ob-menu-color-bg: var(--ob-color-bg-surface-raised);
+  --ob-menu-color-border: var(--ob-color-border-subtle); /** 다크 모드에서 떠 있는 면과 바탕을 가른다(Montage도 1px 테두리 + 그림자) */
+  --ob-menu-color-item-fg: var(--ob-color-fg-default);
+  --ob-menu-color-item-fg-danger: var(--ob-color-fg-danger);
+  --ob-menu-color-item-fg-disabled: var(--ob-color-fg-disabled);
+  --ob-menu-color-item-check: var(--ob-color-fg-accent);
+  --ob-menu-color-section: var(--ob-color-fg-tertiary);
+  --ob-popover-padding: var(--ob-space-lg); /** 원티드 직접 꾸밈 16 */
+  --ob-popover-offset: var(--ob-space-sm); /** 원티드 10, Seed 8 */
+  --ob-popover-gap: var(--ob-space-xs); /** 제목과 설명 사이 */
+  --ob-popover-color-bg: var(--ob-color-bg-surface-raised);
+  --ob-popover-color-border: var(--ob-color-border-subtle);
+  --ob-popover-color-title: var(--ob-color-fg-default);
+  --ob-popover-color-description: var(--ob-color-fg-secondary);
+  --ob-drawer-duration: var(--ob-motion-duration-normal);
+  --ob-drawer-color-bg: var(--ob-color-bg-surface-raised);
+  --ob-drawer-color-title: var(--ob-color-fg-default);
+  --ob-recipe-blur-header-bg: var(--ob-color-bg-surface);
+  --ob-recipe-blur-header-border: var(--ob-color-border-subtle); /** 스크롤하면 아래에 1px 선(원티드) */
+  --ob-recipe-lift-duration: var(--ob-motion-duration-normal); /** 토스·원티드 0.2초, 당근 0.22초 */
+  --ob-recipe-lift-easing: var(--ob-motion-easing-standard);
+  --ob-recipe-zoom-duration: var(--ob-motion-duration-normal); /** 토스·원티드 0.2초, 당근 0.22초 */
+  --ob-recipe-zoom-easing: var(--ob-motion-easing-standard);
+  --ob-recipe-glass-light-bg: var(--ob-color-bg-surface);
+  --ob-recipe-glass-light-edge: var(--ob-color-border-subtle);
+  --ob-selection-box: var(--ob-size-icon-md);
+  --ob-selection-gap: var(--ob-space-sm); /** 상자와 라벨 사이 */
+  --ob-selection-color-border: var(--ob-color-border-strong);
+  --ob-selection-color-bg: var(--ob-color-bg-surface);
+  --ob-selection-color-mark: var(--ob-color-fg-on-accent-strong);
+  --ob-selection-color-border-error: var(--ob-color-border-danger);
+  --ob-selection-color-disabled: var(--ob-color-fg-disabled);
+  --ob-selection-color-bg-disabled: var(--ob-color-bg-subtle);
+  --ob-switch-color-track-off: var(--ob-color-border-strong);
+  --ob-switch-color-thumb-off: var(--ob-color-bg-surface);
+  --ob-switch-color-thumb-on: var(--ob-color-fg-on-accent-strong);
+  --ob-switch-color-track-disabled: var(--ob-color-bg-subtle);
+  --ob-switch-color-thumb-disabled: var(--ob-color-fg-disabled);
+  --ob-segmented-control-padding: var(--ob-space-xs); /** 토스 4·5, 원티드 4, Seed 4 */
+  --ob-segmented-control-size-sm-height: var(--ob-size-control-sm);
+  --ob-segmented-control-size-sm-radius: var(--ob-radius-control); /** 원티드 32→10 */
+  --ob-segmented-control-size-md-height: var(--ob-size-control-md);
+  --ob-segmented-control-size-md-radius: var(--ob-radius-control); /** 원티드 40→12 */
+  --ob-segmented-control-size-lg-height: var(--ob-size-control-lg);
+  --ob-segmented-control-size-lg-radius: var(--ob-radius-control-lg); /** 토스·원티드 48→14 */
+  --ob-segmented-control-color-track: var(--ob-color-bg-subtle); /** 토스 남색 5%, 원티드 회색 면 */
+  --ob-segmented-control-color-thumb: var(--ob-color-bg-thumb); /** 흰 손잡이 + 옅은 그림자(토스·원티드). 다크는 바탕보다 밝은 회색 */
+  --ob-segmented-control-color-fg: var(--ob-color-fg-tertiary); /** 토스 회색 600, 굵기 500 */
+  --ob-segmented-control-color-fg-selected: var(--ob-color-fg-default); /** 굵기 600 */
+  --ob-slider-height: var(--ob-size-touch-min); /** 누르는 영역. 토스 40, Seed 26 */
+  --ob-slider-color-track: var(--ob-color-border-default);
+  --ob-slider-color-thumb: var(--ob-color-bg-thumb); /** 흰 손잡이 + 그림자(토스). 다크는 바탕보다 밝은 회색 */
+  --ob-slider-color-thumb-border: var(--ob-color-border-default);
+  --ob-slider-color-fill-disabled: var(--ob-color-fg-disabled);
+  --ob-slider-color-mark: var(--ob-color-fg-tertiary);
+  --ob-slider-color-label: var(--ob-color-fg-secondary);
+  --ob-text-button-accent-fg: var(--ob-color-fg-accent);
+  --ob-text-button-neutral-fg: var(--ob-color-fg-secondary);
+  --ob-text-button-neutral-fg-hover: var(--ob-color-fg-default);
+  --ob-text-button-disabled-fg: var(--ob-color-fg-disabled);
+  --ob-timeline-color-dot-active: var(--ob-color-bg-accent-strong);
+  --ob-progress-bar-color-fill: var(--ob-color-bg-accent-strong); /** 작은 표시는 바탕 대비가 보장되는 브랜드 단계(스펙 README) */
+  --ob-search-field-radius: var(--ob-input-search-radius); /** 토스·원티드 12, Seed 10. TextField search와 같게 둔다 */
+  --ob-search-field-bg: var(--ob-input-search-bg); /** 토스 남색 5%, 원티드·Seed 연한 회색 면 */
+  --ob-otp-color-bg: var(--ob-input-default-bg);
+  --ob-otp-color-fg: var(--ob-input-default-fg);
+  --ob-otp-color-border: var(--ob-input-default-border);
+  --ob-otp-color-border-focus: var(--ob-input-default-border-focus);
+  --ob-otp-color-border-error: var(--ob-input-default-border-error);
+  --ob-calendar-color-selected-bg: var(--ob-color-bg-accent-strong);
+  --ob-quantity-picker-color-bg: var(--ob-input-default-bg);
+  --ob-quantity-picker-color-border: var(--ob-input-default-border); /** Seed stroke.neutral-weak 1px, TextField와 같다 */
+  --ob-quantity-picker-color-border-invalid: var(--ob-input-default-border-error);
+  --ob-stepper-color-indicator-active: var(--ob-color-bg-accent-strong);
+  --ob-stepper-color-connector-done: var(--ob-color-bg-accent-strong);
+  --ob-selection-color-bg-checked: var(--ob-color-bg-accent-strong);
+  --ob-switch-color-track-on: var(--ob-color-bg-accent-strong);
+  --ob-slider-color-fill: var(--ob-color-bg-accent-strong);
+}
+[data-mode="dark"] {
+  --ob-color-bg-overlay: rgba(0, 0, 0, 0.64); /** 모달 뒤 딤 */
+  --ob-color-state-hover: rgba(255, 255, 255, 0.06); /** 마우스를 올렸을 때(포인터 기기만) */
+  --ob-color-state-pressed: rgba(255, 255, 255, 0.12); /** 누르는 동안 */
+  --ob-elevation-0: 0px 0px 0px 0px rgb(0% 0% 0% / 0);
+  --ob-elevation-1: 0px 1px 3px 0px rgb(0% 0% 0% / 0.4);
+  --ob-elevation-2: 0px 4px 12px 0px rgb(0% 0% 0% / 0.48);
+  --ob-elevation-3: 0px 12px 32px 0px rgb(0% 0% 0% / 0.56);
+  --ob-color-bg-canvas: var(--ob-color-gray-950); /** 페이지 바닥 */
+  --ob-color-bg-surface: var(--ob-color-gray-900); /** 카드·시트 */
+  --ob-color-bg-surface-raised: var(--ob-color-gray-800); /** 떠 있는 면 */
+  --ob-color-bg-subtle: var(--ob-color-gray-800); /** 구분 띠, 보조 버튼 */
+  --ob-color-bg-inverse: var(--ob-color-gray-50);
+  --ob-color-bg-success: var(--ob-color-green-600);
+  --ob-color-bg-success-subtle: var(--ob-color-green-950);
+  --ob-color-bg-warning: var(--ob-color-orange-600);
+  --ob-color-bg-warning-subtle: var(--ob-color-orange-950);
+  --ob-color-bg-danger: var(--ob-color-red-600);
+  --ob-color-bg-danger-subtle: var(--ob-color-red-950);
+  --ob-color-bg-info: var(--ob-color-blue-600);
+  --ob-color-bg-info-subtle: var(--ob-color-blue-950);
+  --ob-color-bg-selected: var(--ob-color-gray-700); /** 고른 항목의 연한 면(사이드 내비 등). 진한 선택은 bg.inverse */
+  --ob-color-bg-thumb: var(--ob-color-gray-700); /** 연한 면(bg.subtle) 위에 떠 있는 손잡이(SegmentedControl·Slider). 다크에서는 바탕보다 밝게 */
+  --ob-color-bg-shimmer: var(--ob-color-gray-700); /** Skeleton 위를 지나가는 밝은 띠. 바탕(bg.subtle)보다 밝다 */
+  --ob-color-bg-accent: var(--ob-color-brand-500); /** 브랜드 색 배경 (주요 버튼 등). 입력한 브랜드 색 그대로 */
+  --ob-color-bg-accent-hover: var(--ob-color-brand-600);
+  --ob-color-bg-accent-pressed: var(--ob-color-brand-700);
+  --ob-color-bg-accent-subtle: var(--ob-color-brand-950);
+  --ob-color-bg-accent-subtle-pressed: var(--ob-color-brand-900);
+  --ob-color-fg-default: var(--ob-color-gray-50);
+  --ob-color-fg-secondary: var(--ob-color-gray-200);
+  --ob-color-fg-tertiary: var(--ob-color-gray-300);
+  --ob-color-fg-disabled: var(--ob-color-gray-600);
+  --ob-color-fg-inverse: var(--ob-color-gray-900);
+  --ob-color-fg-success: var(--ob-color-green-300);
+  --ob-color-fg-on-success: var(--ob-color-white);
+  --ob-color-fg-warning: var(--ob-color-orange-300);
+  --ob-color-fg-on-warning: var(--ob-color-white);
+  --ob-color-fg-danger: var(--ob-color-red-200);
+  --ob-color-fg-on-danger: var(--ob-color-white);
+  --ob-color-fg-info: var(--ob-color-blue-300);
+  --ob-color-fg-on-info: var(--ob-color-white);
+  --ob-color-fg-on-accent-strong: var(--ob-color-gray-950); /** bg.accent-strong 위의 표시(체크 표시, 스위치 손잡이) */
+  --ob-color-fg-accent: var(--ob-color-brand-400); /** 바탕 위 브랜드 색 글자·링크 */
+  --ob-color-fg-accent-subtle: var(--ob-color-brand-400);
+  --ob-color-fg-on-accent: var(--ob-color-white); /** 브랜드 색 배경 위 글자 */
+  --ob-color-border-default: var(--ob-color-gray-700);
+  --ob-color-border-subtle: var(--ob-color-gray-800);
+  --ob-color-border-strong: var(--ob-color-gray-400); /** 입력창 테두리 등 눈에 띄어야 하는 경계 */
+  --ob-color-border-success: var(--ob-color-green-500);
+  --ob-color-border-warning: var(--ob-color-orange-500);
+  --ob-color-border-danger: var(--ob-color-red-500);
+  --ob-color-border-info: var(--ob-color-blue-500);
+  --ob-color-border-focus: var(--ob-color-blue-400); /** 키보드 포커스 링. 브랜드와 관계없이 늘 파랑(ADR-0008 보충). 모든 바탕 위 3:1 이상 */
+  --ob-color-border-accent: var(--ob-color-brand-500);
+  --ob-color-bg-accent-strong: var(--ob-color-fg-accent); /** 작은 컨트롤(체크박스·스위치·탭 표시줄)의 브랜드 색. 바탕 대비 3:1 이상이 보장되는 단계 */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode="light"]) {
+    --ob-color-bg-overlay: rgba(0, 0, 0, 0.64); /** 모달 뒤 딤 */
+    --ob-color-state-hover: rgba(255, 255, 255, 0.06); /** 마우스를 올렸을 때(포인터 기기만) */
+    --ob-color-state-pressed: rgba(255, 255, 255, 0.12); /** 누르는 동안 */
+    --ob-elevation-0: 0px 0px 0px 0px rgb(0% 0% 0% / 0);
+    --ob-elevation-1: 0px 1px 3px 0px rgb(0% 0% 0% / 0.4);
+    --ob-elevation-2: 0px 4px 12px 0px rgb(0% 0% 0% / 0.48);
+    --ob-elevation-3: 0px 12px 32px 0px rgb(0% 0% 0% / 0.56);
+    --ob-color-bg-canvas: var(--ob-color-gray-950); /** 페이지 바닥 */
+    --ob-color-bg-surface: var(--ob-color-gray-900); /** 카드·시트 */
+    --ob-color-bg-surface-raised: var(--ob-color-gray-800); /** 떠 있는 면 */
+    --ob-color-bg-subtle: var(--ob-color-gray-800); /** 구분 띠, 보조 버튼 */
+    --ob-color-bg-inverse: var(--ob-color-gray-50);
+    --ob-color-bg-success: var(--ob-color-green-600);
+    --ob-color-bg-success-subtle: var(--ob-color-green-950);
+    --ob-color-bg-warning: var(--ob-color-orange-600);
+    --ob-color-bg-warning-subtle: var(--ob-color-orange-950);
+    --ob-color-bg-danger: var(--ob-color-red-600);
+    --ob-color-bg-danger-subtle: var(--ob-color-red-950);
+    --ob-color-bg-info: var(--ob-color-blue-600);
+    --ob-color-bg-info-subtle: var(--ob-color-blue-950);
+    --ob-color-bg-selected: var(--ob-color-gray-700); /** 고른 항목의 연한 면(사이드 내비 등). 진한 선택은 bg.inverse */
+    --ob-color-bg-thumb: var(--ob-color-gray-700); /** 연한 면(bg.subtle) 위에 떠 있는 손잡이(SegmentedControl·Slider). 다크에서는 바탕보다 밝게 */
+    --ob-color-bg-shimmer: var(--ob-color-gray-700); /** Skeleton 위를 지나가는 밝은 띠. 바탕(bg.subtle)보다 밝다 */
+    --ob-color-bg-accent: var(--ob-color-brand-500); /** 브랜드 색 배경 (주요 버튼 등). 입력한 브랜드 색 그대로 */
+    --ob-color-bg-accent-hover: var(--ob-color-brand-600);
+    --ob-color-bg-accent-pressed: var(--ob-color-brand-700);
+    --ob-color-bg-accent-subtle: var(--ob-color-brand-950);
+    --ob-color-bg-accent-subtle-pressed: var(--ob-color-brand-900);
+    --ob-color-fg-default: var(--ob-color-gray-50);
+    --ob-color-fg-secondary: var(--ob-color-gray-200);
+    --ob-color-fg-tertiary: var(--ob-color-gray-300);
+    --ob-color-fg-disabled: var(--ob-color-gray-600);
+    --ob-color-fg-inverse: var(--ob-color-gray-900);
+    --ob-color-fg-success: var(--ob-color-green-300);
+    --ob-color-fg-on-success: var(--ob-color-white);
+    --ob-color-fg-warning: var(--ob-color-orange-300);
+    --ob-color-fg-on-warning: var(--ob-color-white);
+    --ob-color-fg-danger: var(--ob-color-red-200);
+    --ob-color-fg-on-danger: var(--ob-color-white);
+    --ob-color-fg-info: var(--ob-color-blue-300);
+    --ob-color-fg-on-info: var(--ob-color-white);
+    --ob-color-fg-on-accent-strong: var(--ob-color-gray-950); /** bg.accent-strong 위의 표시(체크 표시, 스위치 손잡이) */
+    --ob-color-fg-accent: var(--ob-color-brand-400); /** 바탕 위 브랜드 색 글자·링크 */
+    --ob-color-fg-accent-subtle: var(--ob-color-brand-400);
+    --ob-color-fg-on-accent: var(--ob-color-white); /** 브랜드 색 배경 위 글자 */
+    --ob-color-border-default: var(--ob-color-gray-700);
+    --ob-color-border-subtle: var(--ob-color-gray-800);
+    --ob-color-border-strong: var(--ob-color-gray-400); /** 입력창 테두리 등 눈에 띄어야 하는 경계 */
+    --ob-color-border-success: var(--ob-color-green-500);
+    --ob-color-border-warning: var(--ob-color-orange-500);
+    --ob-color-border-danger: var(--ob-color-red-500);
+    --ob-color-border-info: var(--ob-color-blue-500);
+    --ob-color-border-focus: var(--ob-color-blue-400); /** 키보드 포커스 링. 브랜드와 관계없이 늘 파랑(ADR-0008 보충). 모든 바탕 위 3:1 이상 */
+    --ob-color-border-accent: var(--ob-color-brand-500);
+    --ob-color-bg-accent-strong: var(--ob-color-fg-accent); /** 작은 컨트롤(체크박스·스위치·탭 표시줄)의 브랜드 색. 바탕 대비 3:1 이상이 보장되는 단계 */
+  }
+}
