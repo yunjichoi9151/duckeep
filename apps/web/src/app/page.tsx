@@ -6,7 +6,7 @@ import { PosterRail } from "@/components/home/poster-rail";
 import { PopularBrags } from "@/components/home/popular-brags";
 import { LatestPicks } from "@/components/home/latest-picks";
 import { getPopularBrags } from "@/lib/brag";
-import { getFandomTags, getLatestPosts, getPopularTagNames, getSchedules, getSeriesList } from "@/lib/content";
+import { getFandomTags, getLatestPosts, getPopularTagNames, getSchedules } from "@/lib/content";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
 import { PUSH_ENABLED } from "@/lib/push-config";
 import { NotificationNudge } from "@/components/home/notification-nudge";
@@ -16,9 +16,8 @@ import styles from "@/components/home/home.module.css";
 // 검색 → 최애 칩 → 이번 주 덕질 일정 → (회색 띠) → 지금 뜨는 굿즈 자랑 | 덕킵이 고른 추천
 // 좁은 화면은 한 줄로 쌓고, 넓은 화면은 자랑·추천을 두 칸으로 나란히 둔다.
 export default async function HomePage() {
-  const [posts, series, schedules, brags, popular, fandom] = await Promise.all([
+  const [posts, schedules, brags, popular, fandom] = await Promise.all([
     getLatestPosts(3),
-    getSeriesList(),
     getSchedules(),
     getPopularBrags(3),
     getPopularTagNames(),
@@ -42,7 +41,7 @@ export default async function HomePage() {
 
       <div className={styles.columns}>
         <PopularBrags brags={brags} canPost={MEMBERS_ENABLED} />
-        <LatestPicks posts={posts} moreHref={`/${series[0]?.slug ?? "pick"}`} />
+        <LatestPicks posts={posts} moreHref="/recommend" />
       </div>
 
       {!posts.length && !schedules.length ? (
