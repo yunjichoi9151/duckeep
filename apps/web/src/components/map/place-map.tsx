@@ -70,6 +70,11 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
   // 지금 고른 지역에 장소가 있는 저장 목록만 칩으로 보여 준다
   const regionLists = lists.filter((l) => places.some((p) => p.listId === l.id && inRegion(p, region)));
   const regionCount = (r: Region) => places.filter((p) => inRegion(p, r)).length;
+  // 목록째 저장: 국내는 네이버지도, 해외는 구글맵 저장 목록으로 보낸다(지금 고른 지역에 장소가 있는 목록만)
+  const saveable = regionLists.flatMap((l) => {
+    const url = region === "kr" ? l.naverUrl : l.googleUrl;
+    return url ? [{ id: l.id, name: l.name, url }] : [];
+  });
   const showMap = region === "kr" ? hasNaverMap : !!API_KEY;
 
   const select = (id: number) => {
@@ -116,6 +121,27 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
           ))}
         </TagGroup>
         </div>
+      ) : null}
+
+      {saveable.length ? (
+        <section className={styles.save} aria-labelledby="save-title">
+          <div>
+            <h2 id="save-title" className={styles.saveTitle}>
+              {region === "kr" ? "네이버지도에 한 번에 저장" : "구글맵에 한 번에 저장"}
+            </h2>
+            <p className={styles.saveDesc}>소개한 장소를 목록째 내 지도 앱 저장 목록에 담아요.</p>
+          </div>
+          <ul className={styles.saveList}>
+            {saveable.map((l) => (
+              <li key={l.id} className={styles.saveRow}>
+                <span className={styles.saveName}>{l.name}</span>
+                <Button href={l.url} isExternal variant="outline" size="sm" iconEnd={<ExternalIcon />}>
+                  저장하기
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
 
       {showMap ? (

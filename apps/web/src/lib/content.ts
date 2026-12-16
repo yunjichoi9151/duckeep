@@ -205,7 +205,7 @@ export async function getMapData(): Promise<{ places: MapPlace[]; lists: MapList
     supabase
       .from("places")
       .select(
-        "id, name, address, lat, lng, country, kind, naver_url, google_url, map_list_id, items(posts(id, number, slug, title, status, published_at, series(slug, number_format))), schedules(id, title, starts_on, ends_on)",
+        "id, name, address, lat, lng, country, kind, naver_url, google_url, map_list_id, items(posts(id, number, slug, title, status, published_at, series(slug, number_format))), schedules(id, title, starts_on, ends_on, post_id)",
       )
       .order("created_at", { ascending: false }),
     supabase.from("map_lists").select("id, name, google_url, naver_url").order("sort_order").order("id"),
@@ -241,7 +241,10 @@ export async function getMapData(): Promise<{ places: MapPlace[]; lists: MapList
       kind: p.kind,
       startsOn: period?.starts_on ?? null,
       endsOn: period ? scheduleLastDay(period.starts_on, period.ends_on) : null,
-      schedules: schedules.map((sc) => ({ id: sc.id, href: `/schedule/${sc.id}`, title: sc.title })),
+      // 추천 글에서 만든 일정(post_id)은 그 글이 이미 목록에 있으면 빼고 한 줄(추천 글)로 보여 준다
+      schedules: schedules
+        .filter((sc) => sc.post_id == null || !seen.has(sc.post_id))
+        .map((sc) => ({ id: sc.id, href: `/schedule/${sc.id}`, title: sc.title })),
       naverUrl: p.naver_url,
       googleUrl: p.google_url,
       listId: p.map_list_id,
