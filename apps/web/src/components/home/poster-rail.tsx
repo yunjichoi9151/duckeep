@@ -1,7 +1,7 @@
 "use client";
 
 // 홈 "이번 주 덕질 일정": 포스터 카드 가로 줄(넓은 화면은 5칸 격자).
-// 이번 주(서울 기준 월~일)에 열려 있는 일정, 없으면 다가오는 일정. 즐겨찾기한 최애의 일정이 먼저.
+// 이번 주(서울 기준 월~일)에 열려 있는 일정, 없으면 다가오는 일정. 관심 작품 일정이 먼저.
 import Link from "next/link";
 import { compareSchedules, formatPeriod, overlaps, scheduleStatus, weekOf } from "@duckeep/shared";
 import type { ScheduleCard } from "@/lib/content";
@@ -16,10 +16,19 @@ import styles from "./home.module.css";
 
 const LIMIT = 10;
 
-export function PosterRail({ schedules }: { schedules: ScheduleCard[] }) {
+export function PosterRail({
+  schedules,
+  more = { href: "/schedule", label: "전체 일정" },
+  emptyText,
+}: {
+  schedules: ScheduleCard[];
+  more?: { href: string; label: string };
+  /** 작품으로 거른 결과가 비었을 때 보여 줄 말(없으면 섹션을 숨긴다) */
+  emptyText?: string;
+}) {
   const today = useSeoulToday();
   const favorites = new Set(favoriteTags.useList().map((f) => f.id));
-  if (!today || !schedules.length) return null;
+  if (!today) return null;
 
   const week = weekOf(today);
   const live = schedules.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today).state !== "ended");
@@ -27,7 +36,7 @@ export function PosterRail({ schedules }: { schedules: ScheduleCard[] }) {
     Number(matchesFavorites(b.tags, favorites)) - Number(matchesFavorites(a.tags, favorites)) || compareSchedules(a, b, today);
   const thisWeek = live.filter((s) => overlaps(s.startsOn, s.endsOn, week.start, week.end)).sort(order);
   const items = (thisWeek.length ? thisWeek : live.sort(order)).slice(0, LIMIT);
-  if (!items.length) return null;
+  if (!items.length && !emptyText) return null;
   const mine = items.filter((s) => matchesFavorites(s.tags, favorites)).length;
 
   return (
@@ -36,9 +45,10 @@ export function PosterRail({ schedules }: { schedules: ScheduleCard[] }) {
         id="week-title"
         title={thisWeek.length ? "이번 주 덕질 일정" : "다가오는 덕질 일정"}
         description={mine ? `관심 작품 일정 ${mine}개가 있어요` : undefined}
-        moreHref="/schedule"
-        moreLabel="전체 일정"
+        moreHref={more.href}
+        moreLabel={more.label}
       />
+      {!items.length ? <p className={styles.railEmpty}>{emptyText}</p> : null}
       <ul className={styles.rail}>
         {items.map((s) => (
           <li key={s.id} className={styles.posterItem}>

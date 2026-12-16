@@ -36,6 +36,9 @@
 }
 
 .chip {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -354,3 +357,27 @@
 }
 
 
+
+/* 고른 작품 칩: 채운 초록(마우스를 올려도 그대로) */
+.chipOn,
+.chipOn:hover {
+  background: var(--ob-color-bg-accent);
+  color: var(--ob-color-fg-on-accent);
+}
+
+.chipOn svg {
+  color: var(--ob-color-fg-on-accent);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--ob-color-border-focus);
+  outline-offset: 2px;
+}
+
+.railEmpty {
+  margin: 0;
+  padding: var(--ob-space-xl) 0;
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-body-sm-font-size);
+  text-align: center;
+}
