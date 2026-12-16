@@ -19,17 +19,18 @@ export function SavedList() {
     <>
       <Tabs
         items={[
-          { id: "posts", label: "게시물", count: posts.length },
           { id: "schedules", label: "일정", count: schedules.length },
           { id: "favorites", label: "최애", count: favorites.length },
+          { id: "posts", label: "추천", count: posts.length },
         ]}
-        defaultSelectedId="posts"
+        // 처음 열 때는 저장한 것이 있는 첫 탭(일정 → 최애 → 추천)
+        defaultSelectedId={schedules.length ? "schedules" : favorites.length ? "favorites" : posts.length ? "posts" : "schedules"}
         accessibilityLabel="저장한 것"
       >
         <TabPanel id="posts">
           {posts.length ? (
             <PostList
-              label="저장한 게시물"
+              label="저장한 추천 글"
               posts={posts.map((p) => ({
                 id: p.id,
                 href: p.href,
@@ -44,7 +45,7 @@ export function SavedList() {
               }))}
             />
           ) : (
-            <Empty title="아직 저장한 게시물이 없어요" description="게시물 화면의 ‘저장’을 누르면 여기에 모여요." href="/" action="게시물 보러 가기" />
+            <Empty title="아직 저장한 추천 글이 없어요" description="추천 글 화면의 ‘저장’을 누르면 여기에 모여요." href="/recommend" action="추천 보러 가기" />
           )}
         </TabPanel>
         <TabPanel id="schedules">
@@ -120,7 +121,7 @@ function Empty({ title, description, href, action }: { title: string; descriptio
     <div className={styles.empty}>
       <EmptyState
         title={title}
-        description={`${description} 이 휴대폰(브라우저)에만 저장돼요.`}
+        description={description}
         action={
           <Button href={href} variant="outline">
             {action}
