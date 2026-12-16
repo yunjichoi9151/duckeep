@@ -10,6 +10,7 @@ import type { ScheduleCard } from "@/lib/content";
 import { favoriteTags } from "@/lib/saved";
 import { useSeoulToday } from "@/lib/use-seoul-today";
 import { StarIcon } from "@/components/icons";
+import { MEMBERS_ENABLED } from "@/lib/login-config";
 import { FavoritePicker, type FandomTag } from "@/components/schedule/favorite-picker";
 import { PosterRail } from "./poster-rail";
 import styles from "./home.module.css";
@@ -37,7 +38,7 @@ export function HomeSchedules({ schedules, fandomTags }: { schedules: ScheduleCa
     <li key={id}>
       <button
         type="button"
-        className={`${styles.chip} ${selected === id ? styles.chipOn : ""}`}
+        className={`${styles.chip} ${selected === id ? styles.chipOn : ""} ${n === 0 && id !== ALL ? styles.chipEmpty : ""}`}
         aria-pressed={selected === id}
         aria-label={n > 0 ? `${label} 일정 ${n}개` : `${label} 일정 없음`}
         onClick={() => setWork(id)}
@@ -64,6 +65,11 @@ export function HomeSchedules({ schedules, fandomTags }: { schedules: ScheduleCa
         schedules={shown}
         more={selected === ALL ? { href: "/schedule", label: "전체 일정" } : { href: `/tag/${encodeURIComponent(selected)}`, label: `${selected} 모아보기` }}
         emptyText={selected === ALL ? undefined : `${selected}의 다가오는 일정이 아직 없어요`}
+        emptyAction={
+          selected !== ALL && MEMBERS_ENABLED
+            ? { href: `/schedule/new?tag=${encodeURIComponent(selected)}`, label: "알고 있는 일정 올리기" }
+            : undefined
+        }
       />
     </>
   );

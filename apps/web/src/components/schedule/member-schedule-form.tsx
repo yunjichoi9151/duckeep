@@ -38,9 +38,11 @@ type Props = {
   schedule?: MemberScheduleValues;
   places: { id: number; name: string; country: string }[];
   fandomTags: { name: string; kind: string; work: string | null }[];
+  /** 새 일정일 때 미리 골라 둘 태그 */
+  initialTags?: string[];
 };
 
-export function MemberScheduleForm({ schedule, places, fandomTags }: Props) {
+export function MemberScheduleForm({ schedule, places, fandomTags, initialTags }: Props) {
   const { state, pending, onSubmit, onInput, err } = useFormAction(
     saveMemberSchedule as (prev: MemberScheduleState, fd: FormData) => Promise<MemberScheduleState>,
   );
@@ -50,7 +52,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags }: Props) {
   const [startsAt, setStartsAt] = useState<string | null>(schedule?.starts_at?.slice(0, 5) ?? null);
   const [kind, setKind] = useState<string>(schedule?.kind ? scheduleKindGroup(schedule.kind as ScheduleKind) : "event");
   const [placeId, setPlaceId] = useState<string | null>(schedule?.place_id ? String(schedule.place_id) : null);
-  const [tags, setTags] = useState<Set<string>>(new Set(schedule?.tags ?? []));
+  const [tags, setTags] = useState<Set<string>>(new Set(schedule?.tags ?? initialTags ?? []));
   const online = kind === "release" || kind === "preorder";
 
   const placeOptions = places.map((p) => ({ value: String(p.id), label: p.country === "KR" ? p.name : `${p.name} (${p.country})` }));

@@ -8,7 +8,8 @@ import type { ScheduleCard } from "@/lib/content";
 import { favoriteTags } from "@/lib/saved";
 import { useSeoulToday } from "@/lib/use-seoul-today";
 import { keepNumbers } from "@/lib/text";
-import { CalendarIcon } from "@/components/icons";
+import { Button } from "@otbon/react";
+import { CalendarIcon, PlusIcon } from "@/components/icons";
 import { ScheduleBadges } from "@/components/schedule/schedule-badges";
 import { matchesFavorites } from "@/components/schedule/match";
 import { SectionHead } from "./section-head";
@@ -20,11 +21,14 @@ export function PosterRail({
   schedules,
   more = { href: "/schedule", label: "전체 일정" },
   emptyText,
+  emptyAction,
 }: {
   schedules: ScheduleCard[];
   more?: { href: string; label: string };
   /** 작품으로 거른 결과가 비었을 때 보여 줄 말(없으면 섹션을 숨긴다) */
   emptyText?: string;
+  /** 빈 상태 아래 버튼(예: 일정 올리기) */
+  emptyAction?: { href: string; label: string };
 }) {
   const today = useSeoulToday();
   const favorites = new Set(favoriteTags.useList().map((f) => f.id));
@@ -48,7 +52,16 @@ export function PosterRail({
         moreHref={more.href}
         moreLabel={more.label}
       />
-      {!items.length ? <p className={styles.railEmpty}>{emptyText}</p> : null}
+      {!items.length ? (
+        <div className={styles.railEmpty}>
+          <p>{emptyText}</p>
+          {emptyAction ? (
+            <Button href={emptyAction.href} variant="secondary" size="sm" iconStart={<PlusIcon />}>
+              {emptyAction.label}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
       <ul className={styles.rail}>
         {items.map((s) => (
           <li key={s.id} className={styles.posterItem}>
