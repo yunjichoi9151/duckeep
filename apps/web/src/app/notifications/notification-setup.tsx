@@ -43,7 +43,7 @@ function devOverride(env: BrowserEnv): BrowserEnv {
   };
 }
 
-const PAGE_PATH = "/notifications";
+const PAGE_PATH = "/notifications/settings";
 const loginHref = `/login?next=${encodeURIComponent(PAGE_PATH)}`;
 
 /** VAPID 공개 키(base64url) → 브라우저가 받는 바이트 */

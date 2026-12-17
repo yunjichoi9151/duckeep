@@ -1,34 +1,43 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { EmptyState } from "@otbon/react";
+import { IconButton } from "@otbon/react";
 import { PageShell } from "@/components/page-shell";
+import { SettingsIcon } from "@/components/icons";
 import { getFandomTags } from "@/lib/content";
 import { getViewer } from "@/lib/member";
-import { PUSH_ENABLED } from "@/lib/push-config";
+import { createClient } from "@/lib/supabase/server";
+import { Inbox } from "./inbox";
 import { NotificationSetup } from "./notification-setup";
 import styles from "./page.module.css";
 
-export const metadata: Metadata = { title: "알림 받기", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "알림", robots: { index: false, follow: false } };
 
-// 최애 일정 알림 켜기. 접속한 환경(앱 안 브라우저·아이폰·안드로이드·PC)에 따라 안내가 달라진다
+// 알림함: 받은 알림(아침 브리핑·10분 전·새 일정)을 최신순으로. 오른쪽 위 톱니는 알림 설정.
+// 로그인 전이면 알림 설정 화면과 같은 "로그인하면 알림을 켤 수 있어요" 안내를 보여 준다.
 export default function NotificationsPage() {
   return (
     <PageShell>
       <div className={styles.page}>
-        <h1 className={styles.title}>일정 알림</h1>
-        {PUSH_ENABLED ? (
-          <Suspense fallback={<div className={styles.placeholder} aria-hidden="true" />}>
-            <Body />
-          </Suspense>
-        ) : (
-          <EmptyState title="알림은 준비 중이에요" description="곧 관심 작품의 새 일정과 저장한 일정을 알림으로 알려 드릴게요." />
-        )}
+        <div className={styles.headRow}>
+          <h1 className={styles.title}>알림</h1>
+          <IconButton href="/notifications/settings" icon={<SettingsIcon />} accessibilityLabel="알림 설정" variant="ghost" />
+        </div>
+        <Suspense fallback={<div className={styles.placeholder} aria-hidden="true" />}>
+          <Body />
+        </Suspense>
       </div>
     </PageShell>
   );
 }
 
 async function Body() {
-  const [viewer, fandomTags] = await Promise.all([getViewer(), getFandomTags()]);
-  return <NotificationSetup loggedIn={!!viewer?.profile} fandomTags={fandomTags} />;
+  const viewer = await getViewer();
+  if (!viewer?.profile) return <NotificationSetup loggedIn={false} fandomTags={await getFandomTags()} />;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("notifications")
+    .select("id, title, body, url, created_at, read_at")
+    .order("created_at", { ascending: false })
+    .limit(60);
+  return <Inbox items={data ?? []} />;
 }

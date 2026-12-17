@@ -6,8 +6,8 @@
 //   soon(5분마다): 시작 시각이 있는 하루짜리 일정이 10~15분 뒤에 시작하면 일정마다 한 통(티켓팅·선착순)
 //   fresh(5분마다): 관심 작품에 새 일정이 공개되면 회원별로 묶어 한 통. 보낸 뒤 30분은 쉬고 쌓인 것을 다음에 묶는다.
 //     밤 10시~아침 9시 5분에는 보내지 않는다(아침 브리핑이 대신 알린다)
-// 받는 사람: 알림을 켠 회원 중 그 일정을 저장했거나, 일정의 태그(작품이면 작품, 캐릭터면 캐릭터·속한 작품)를 관심 작품으로 고른 사람.
-// 같은 알림은 push_log로 한 번만 보낸다(예약 작업이 겹치거나 다시 불려도). 새 일정은 일정마다 new:<id>로 남긴다.
+// 받는 사람: 회원 중 그 일정을 저장했거나, 일정의 태그(작품이면 작품, 캐릭터면 캐릭터·속한 작품)를 관심 작품으로 고른 사람.
+// 보낸 알림은 알림함(notifications)에도 남는다(기기 알림을 켜지 않았어도). 같은 알림은 push_log로 한 번만 보낸다(예약 작업이 겹치거나 다시 불려도). 새 일정은 일정마다 new:<id>로 남긴다.
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPush, type PushTarget } from "@/lib/push";
@@ -73,14 +73,14 @@ const isOneDay = (r: Row) => !r.ends_on || r.ends_on === r.starts_on;
 const isDomestic = (r: Row) => !r.places?.country || r.places.country === "KR";
 
 type Audience = {
-  /** 회원별 기기 */
+  /** 회원별 기기(알림함만 받는 회원은 빈 목록) */
   devices: Map<string, PushTarget[]>;
   favorites: Map<string, Set<string>>;
   saved: Map<string, Set<number>>;
   settings: Map<string, Prefs>;
 };
 
-/** 알림을 켠 회원과 그 회원의 최애·저장한 일정 */
+/** 알림 받을 회원(기기 알림을 켰거나 관심 작품·저장한 일정이 있는 회원)과 그 회원의 최애·저장한 일정 */
 async function loadAudience(): Promise<Audience> {
   const admin = createAdminClient();
   const { data: subs } = await admin.from("push_subscriptions").select("id, user_id, endpoint, p256dh, auth");
@@ -90,6 +90,9 @@ async function loadAudience(): Promise<Audience> {
     list.push({ id: s.id, endpoint: s.endpoint, p256dh: s.p256dh, auth: s.auth });
     devices.set(s.user_id, list);
   }
+  // 알림함에는 기기에서 알림을 켜지 않은 회원도 받는다: 관심 작품이나 저장한 일정이 있는 회원 모두
+  const { data: savers } = await admin.from("member_saves").select("user_id").in("kind", ["tag", "schedule"]);
+  for (const s of savers ?? []) if (!devices.has(s.user_id)) devices.set(s.user_id, []);
   const users = [...devices.keys()];
   const favorites = new Map<string, Set<string>>();
   const saved = new Map<string, Set<number>>();
@@ -125,6 +128,14 @@ function wants(a: Audience, userId: string, item: Item): boolean {
 function favoriteNames(a: Audience, userId: string, item: Pick<Item, "names">): string[] {
   const fav = a.favorites.get(userId);
   return fav ? [...new Set(item.names.filter((n) => fav.has(n)))] : [];
+}
+
+/** 알림함에 남기고, 켜 둔 기기가 있으면 푸시도 보낸다. 보낸 기기 수를 돌려준다 */
+async function deliver(userId: string, targets: PushTarget[], payload: PushPayload): Promise<number> {
+  await createAdminClient()
+    .from("notifications")
+    .insert({ user_id: userId, title: payload.title.slice(0, 100), body: payload.body.slice(0, 1000), url: payload.url ?? "/" });
+  return targets.length ? sendPush(targets, payload) : 0;
 }
 
 const pref = (a: Audience, userId: string, key: keyof Prefs) => a.settings.get(userId)?.[key] !== false;
@@ -243,7 +254,7 @@ export async function runBriefing(now = new Date()): Promise<{ users: number; de
       url: only ? `/schedule/${only.id}` : "/schedule",
       tag: `briefing-${today}`,
     };
-    devices += await sendPush(a.devices.get(userId) ?? [], payload);
+    devices += await deliver(userId, a.devices.get(userId) ?? [], payload);
   }
   return { users: claimed.size, devices };
 }
@@ -273,7 +284,7 @@ export async function runSoon(now = new Date()): Promise<{ users: number; device
     const fresh = await claim(targets, () => `soon:${item.id}:${today}`);
     for (const userId of fresh) {
       users++;
-      devices += await sendPush(a.devices.get(userId) ?? [], {
+      devices += await deliver(userId, a.devices.get(userId) ?? [], {
         title: "10분 뒤 시작해요",
         body: `${item.title} · ${item.label}`,
         url: `/schedule/${item.id}`,
@@ -315,7 +326,7 @@ export async function runFresh(now = new Date()): Promise<{ users: number; devic
     await markFresh(userId, mine, `fresh:${now.toISOString()}`);
     const works = [...new Set(mine.flatMap((i) => favoriteNames(a, userId, i)))];
     users++;
-    devices += await sendPush(a.devices.get(userId) ?? [], {
+    devices += await deliver(userId, a.devices.get(userId) ?? [], {
       title: works.length === 1 ? `${works[0]} 새 일정${mine.length > 1 ? ` ${mine.length}개` : ""}` : `관심 작품 새 일정 ${mine.length}개`,
       body: lines(mine.map((i) => i.title)).join("\n"),
       url: mine.length === 1 ? `/schedule/${mine[0].id}` : "/schedule",

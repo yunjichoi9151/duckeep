@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Avatar, IconButton } from "@otbon/react";
 import { formatPeriod, thumbPathOf } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
@@ -69,19 +68,17 @@ export default async function MePage() {
           <span className={styles.settings}>
             <IconButton href="/me/settings" icon={<SettingsIcon />} accessibilityLabel="계정 설정" variant="ghost" />
           </span>
+          <div className={styles.cover} aria-hidden="true" />
           <div className={styles.who}>
             <Avatar name={nickname} size="xl" isDecorative />
             <h1 className={styles.name}>{nickname}</h1>
+            {/* 스레드 아이디는 인증했을 때만(인증 요청은 계정 설정에서) */}
             {threadsHandle ? (
               <a href={threadsProfileUrl(threadsHandle)} target="_blank" rel="noopener noreferrer" className={styles.threadsLink} aria-label={`스레드 @${threadsHandle} (인증됨, 새 창)`}>
                 @{threadsHandle}
                 <VerifiedIcon />
               </a>
-            ) : (
-              <Link href="/me/settings#threads" className={styles.threadsAsk}>
-                스레드 아이디 인증하기
-              </Link>
-            )}
+            ) : null}
           </div>
 
           <dl className={styles.stats}>
@@ -95,7 +92,10 @@ export default async function MePage() {
             </div>
             <div>
               <dt>덕킵</dt>
-              <dd>{days}일째</dd>
+              <dd>
+                {days}
+                <small>일째</small>
+              </dd>
             </div>
           </dl>
 

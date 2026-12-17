@@ -45,7 +45,7 @@
   gap: var(--ob-space-md);
   padding: var(--ob-space-md) var(--ob-space-md) var(--ob-space-lg);
   border-radius: 16px;
-  background: var(--ob-color-bg-subtle);
+  background: var(--ob-color-bg-accent-subtle);
 }
 
 .compact .item {

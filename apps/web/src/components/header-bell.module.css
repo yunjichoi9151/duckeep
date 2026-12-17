@@ -1,0 +1,17 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.dot {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--ob-color-bg-canvas);
+  border-radius: 50%;
+  background: var(--ob-color-bg-accent);
+  box-sizing: content-box;
+  pointer-events: none;
+}

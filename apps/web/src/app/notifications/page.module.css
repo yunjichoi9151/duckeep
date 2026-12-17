@@ -156,3 +156,10 @@ ul.text {
   border-radius: var(--ob-radius-card);
   background: var(--ob-color-bg-subtle);
 }
+
+.headRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-sm);
+}

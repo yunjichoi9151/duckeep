@@ -49,7 +49,7 @@ export function ScheduleSaveButton({ item, withAlert: alertOn }: { item: Item; w
     : !userId
       ? { text: "알림은 로그인한 분께만 보내 드려요. 지금은 이 기기에만 저장됐어요.", label: "로그인하고 알림 받기", href: `/login?next=${encodeURIComponent(item.href)}` }
       : permission && permission !== "granted"
-        ? { text: "이 기기에서 알림이 아직 꺼져 있어요.", label: "알림 켜기", href: "/notifications" }
+        ? { text: "이 기기에서 알림이 아직 꺼져 있어요.", label: "알림 켜기", href: "/notifications/settings" }
         : null;
 
   return (

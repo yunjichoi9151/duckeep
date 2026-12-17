@@ -1,10 +1,10 @@
 // 관리자 화면 공통 틀(대시보드형).
 //   넓은 화면(960px~): 왼쪽 메뉴(240px, 옷본 SideNav) + 오른쪽 본문(쪽 제목·버튼 → 내용)
 //   좁은 화면: 위쪽 제목줄(뒤로 가기 또는 메뉴 버튼 · 제목 · 오른쪽 버튼) + 본문
+// 넓은 화면에서는 제목 위 "← 상위 화면" 글자 링크를 두지 않는다(왼쪽 메뉴가 지금 위치를 보여 주고, 위 단계는 메뉴로 간다).
 // width: narrow(입력 양식·목록, 720px) | wide(대시보드·통계, 1200px)
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ChevronLeftIcon } from "@/components/icons";
 import { AdminMenuButton } from "./admin-menu-button";
 import { AdminNav, type AdminNavCounts } from "./admin-nav";
 import { AdminNavFooter } from "./admin-nav-footer";
@@ -55,12 +55,6 @@ export async function AdminShell({ title, back, end, width = "narrow", children 
         </div>
         <main className={`${styles.main} ${width === "wide" ? styles.wide : ""}`}>
           <header className={styles.pageHead}>
-            {back ? (
-              <Link href={back.href} className={styles.back}>
-                <ChevronLeftIcon />
-                {back.label}
-              </Link>
-            ) : null}
             <div className={styles.titleRow}>
               <h1 className={styles.title}>{title}</h1>
               {end ? <div className={styles.end}>{end}</div> : null}

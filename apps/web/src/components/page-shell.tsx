@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import { AccountMenu } from "./account-menu";
+import { HeaderBell } from "./header-bell";
+import { PUSH_ENABLED } from "@/lib/push-config";
 import { IconButton, TextButton } from "@otbon/react";
-import { BookmarkIcon, PersonIcon, SearchIcon } from "@/components/icons";
+import { BookmarkIcon, SearchIcon } from "@/components/icons";
 import { HeaderSearch } from "@/components/header-search";
 import { SiteNav } from "@/components/site-nav";
 import { UploadMenu } from "@/components/upload-menu";
@@ -50,7 +53,8 @@ export async function PageShell({ children, width = "narrow" }: { children: Reac
             <IconButton href="/saved" icon={<BookmarkIcon />} accessibilityLabel="저장" variant="ghost" />
             {MEMBERS_ENABLED ? (
               <>
-                <IconButton href="/me" icon={<PersonIcon />} accessibilityLabel="내 정보" variant="ghost" />
+                {PUSH_ENABLED ? <HeaderBell /> : null}
+                <AccountMenu />
                 <span className={styles.upload}>
                   <UploadMenu />
                 </span>

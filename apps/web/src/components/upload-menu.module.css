@@ -1,0 +1,12 @@
+@media (max-width: 419px) {
+  .label {
+    display: none;
+  }
+
+  /* 글자를 숨기면 + 아이콘만 남으니 정사각형으로 */
+  .button[class] {
+    width: 40px;
+    padding-inline: 0;
+    gap: 0;
+  }
+}
