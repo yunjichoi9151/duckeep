@@ -76,6 +76,8 @@ export async function deleteAccount() {
   // 자랑 사진(내 폴더)도 지운다. 자랑글 자체는 계정을 지우면 함께 지워진다
   const { data: files } = await admin.storage.from("brags").list(viewer.id, { limit: 1000 });
   if (files?.length) await admin.storage.from("brags").remove(files.map((f) => `${viewer.id}/${f.name}`));
+  const { data: schedulePhotos } = await admin.storage.from("media").list(`members/${viewer.id}`, { limit: 1000 });
+  if (schedulePhotos?.length) await admin.storage.from("media").remove(schedulePhotos.map((f) => `members/${viewer.id}/${f.name}`));
   const { data: avatars } = await admin.storage.from("avatars").list(viewer.id, { limit: 100 });
   if (avatars?.length) await admin.storage.from("avatars").remove(avatars.map((f) => `${viewer.id}/${f.name}`));
   const { error } = await admin.auth.admin.deleteUser(viewer.id);

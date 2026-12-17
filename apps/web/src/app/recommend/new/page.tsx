@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/page-shell";
+import { FormPageHead } from "@/components/form/form-section";
 import { BragForm } from "@/components/brag/brag-form";
 import { getFandomTags } from "@/lib/content";
 import { requireMember } from "@/lib/member";
@@ -15,13 +16,13 @@ export default async function NewPickPage() {
   return (
     <PageShell>
       <div className={styles.formPage}>
-        <h1 className={styles.title}>추천템 올리기</h1>
+        <FormPageHead title="추천템 올리기" description="직접 써 보고 좋았던 진열·수납·꾸미기·외출템을 알려 주세요." />
         {viewer.profile.banned ? (
           <p className={styles.warn} role="alert">
             이용이 정지된 계정이라 글을 올릴 수 없어요.
           </p>
         ) : (
-          <BragForm fandomTags={fandomTags} kind="pick" />
+          <BragForm fandomTags={fandomTags} ownerId={viewer.id} kind="pick" />
         )}
       </div>
     </PageShell>

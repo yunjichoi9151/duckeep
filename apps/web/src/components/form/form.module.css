@@ -179,3 +179,19 @@
   align-items: flex-start;
   gap: var(--ob-space-sm);
 }
+
+/* 작성 화면: 카드 묶음을 세로로 */
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-md);
+}
+
+.dupBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+  padding: var(--ob-space-md) var(--ob-space-lg);
+  border-radius: 16px;
+  background: var(--ob-color-bg-warning-subtle);
+}

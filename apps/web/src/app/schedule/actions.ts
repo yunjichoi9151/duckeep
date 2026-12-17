@@ -69,6 +69,16 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
     tagNames = [];
   }
   if (!tagNames.length) errors.tags = "작품을 하나 이상 골라 주세요";
+  // 사진: 브라우저가 media 버킷의 members/회원 id/ 에 올린 경로만 받는다(DB도 한 번 더 막는다)
+  let imagePaths: string[] = [];
+  try {
+    const raw: unknown = JSON.parse(text(fd, "image_paths", 4000) || "[]");
+    imagePaths = Array.isArray(raw)
+      ? raw.filter((p): p is string => typeof p === "string" && p.startsWith(`members/${viewer.id}/`) && p.length <= 200).slice(0, 10)
+      : [];
+  } catch {
+    imagePaths = [];
+  }
   if (Object.keys(errors).length) return { ok: false, errors, message: "입력한 내용을 확인해 주세요" };
 
   const last = (endsOn as string | null) ?? (startsOn as string);
@@ -96,7 +106,9 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
     kind,
     title,
     starts_on: startsOn as string,
-    ends_on: (endsOn as string | null) || null,
+    // 하루짜리(종료일이 시작일과 같음)는 종료일을 비워 저장한다(목록·알림이 하루짜리로 다룬다)
+    ends_on: endsOn && endsOn !== startsOn ? (endsOn as string) : null,
+    image_paths: imagePaths,
     starts_at: startsAt || null,
     place_id: placeId,
     place_text: placeId ? null : placeText || null,
@@ -114,7 +126,7 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   if (id) {
     const { data: before } = await supabase
       .from("schedules")
-      .select("status, published_at, moderated_at")
+      .select("status, published_at, moderated_at, image_paths")
       .eq("id", id)
       .eq("author_id", viewer.id)
       .maybeSingle();
@@ -122,7 +134,10 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
     if (before.moderated_at) return { ok: false, message: "신고로 가려진 일정은 고칠 수 없어요. 문의하기로 알려 주세요" };
     if (before.status === "published" && visible) values.published_at = before.published_at;
     const { error } = await supabase.from("schedules").update(values).eq("id", id);
-    if (error) return { ok: false, message: "저장하지 못했어요. 잠시 후 다시 시도해 주세요" };
+    if (error) return { ok: false, message: error.message.includes("사진") ? error.message : "저장하지 못했어요. 잠시 후 다시 시도해 주세요" };
+    // 뺀 사진은 저장소에서도 지운다(내 폴더 사진만)
+    const dropped = (before.image_paths ?? []).filter((p) => !imagePaths.includes(p) && p.startsWith(`members/${viewer.id}/`));
+    if (dropped.length) await supabase.storage.from("media").remove(dropped);
   } else {
     const { data, error } = await supabase
       .from("schedules")
@@ -147,8 +162,11 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
 export async function deleteMemberSchedule(id: number) {
   const viewer = await activeMember();
   const supabase = await createClient();
+  const { data: before } = await supabase.from("schedules").select("image_paths").eq("id", id).eq("author_id", viewer.id).maybeSingle();
   const { error } = await supabase.from("schedules").delete().eq("id", id).eq("author_id", viewer.id);
   if (error) throw new Error("삭제하지 못했어요");
+  const mine = (before?.image_paths ?? []).filter((p) => p.startsWith(`members/${viewer.id}/`));
+  if (mine.length) await supabase.storage.from("media").remove(mine);
   changed();
   redirect("/me");
 }

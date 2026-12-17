@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/page-shell";
+import { FormPageHead } from "@/components/form/form-section";
 import { MemberScheduleForm } from "@/components/schedule/member-schedule-form";
 import { DeleteMemberSchedule } from "@/components/schedule/delete-member-schedule";
 import { getFandomTags, getPublicPlaces } from "@/lib/content";
 import { requireMember } from "@/lib/member";
 import { createClient } from "@/lib/supabase/server";
+import { mediaUrl } from "@/lib/supabase/public";
 import styles from "@/app/me/page.module.css";
 
 export const metadata: Metadata = { title: "일정 고치기", robots: { index: false, follow: false } };
@@ -20,7 +22,7 @@ export default async function EditMemberSchedulePage({ params }: { params: Promi
   const [{ data: s }, places, fandomTags] = await Promise.all([
     supabase
       .from("schedules")
-      .select("id, kind, title, starts_on, ends_on, starts_at, place_id, place_text, place_url, source_url, buy_url, note, perks, perk_note, status, moderated_at, schedule_tags(tags(name))")
+      .select("id, kind, title, starts_on, ends_on, starts_at, place_id, place_text, place_url, source_url, buy_url, note, perks, perk_note, status, moderated_at, image_paths, schedule_tags(tags(name))")
       .eq("id", id)
       .eq("author_id", viewer.id)
       .maybeSingle(),
@@ -32,14 +34,19 @@ export default async function EditMemberSchedulePage({ params }: { params: Promi
   return (
     <PageShell>
       <div className={styles.formPage}>
-        <h1 className={styles.title}>일정 고치기</h1>
+        <FormPageHead title="일정 고치기" description="바뀐 날짜나 장소가 있으면 고쳐 주세요." />
         {s.moderated_at ? (
           <p className={styles.warn} role="alert">
             신고로 가려진 일정이에요. 고칠 수 없고, 잘못 가려졌다면 문의하기로 알려 주세요.
           </p>
         ) : (
           <MemberScheduleForm
-            schedule={{ ...s, tags: s.schedule_tags.flatMap((st) => (st.tags ? [st.tags.name] : [])) }}
+            schedule={{
+              ...s,
+              tags: s.schedule_tags.flatMap((st) => (st.tags ? [st.tags.name] : [])),
+              photos: (s.image_paths ?? []).map((path) => ({ path, url: mediaUrl(path) ?? "" })),
+            }}
+            ownerId={viewer.id}
             places={places}
             fandomTags={fandomTags}
           />

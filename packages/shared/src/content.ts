@@ -247,6 +247,8 @@ export function linkProblem(url: string | null | undefined): string | null {
 
 /** 목록용 작은 사진 경로. "posts/abc.webp" → "thumbs/abc.webp" */
 export function thumbPathOf(path: string): string {
+  // 회원이 올린 일정 사진(members/회원 id/…)은 브라우저에서 이미 줄여 올려 작은 사진이 따로 없다
+  if (path.startsWith("members/")) return path;
   const base = path.split("/").pop() ?? path;
   return `thumbs/${base.replace(/\.[a-z0-9]+$/i, "")}.webp`;
 }

@@ -5,12 +5,6 @@
   min-width: 0;
 }
 
-.label {
-  font-size: var(--ob-type-label-md-font-size);
-  font-weight: var(--ob-type-label-md-font-weight);
-  color: var(--ob-color-fg-default);
-}
-
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -20,11 +14,36 @@
   list-style: none;
 }
 
-/* 작품 목록은 길어도 칸 안에서 넘긴다 */
-.list {
-  max-height: 168px;
-  overflow-y: auto;
+/* 작품 목록은 한 줄: 옆으로 넘기고(마우스로 끌기), 오른쪽 끝은 흐리게 */
+.row {
+  flex-wrap: nowrap;
+  overflow-x: auto;
   padding: 2px;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+}
+
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+.row li {
+  flex-shrink: 0;
+}
+
+.row[data-dragging] {
+  cursor: grabbing;
+}
+
+.missing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-sm);
+  padding: 8px 8px 8px 14px;
+  border-radius: 12px;
+  background: var(--ob-color-bg-subtle);
+  font-size: var(--ob-type-body-sm-font-size);
 }
 
 .chip {
@@ -63,7 +82,6 @@
   outline-offset: 2px;
 }
 
-.empty,
 .help {
   margin: 0;
   color: var(--ob-color-fg-tertiary);

@@ -1,0 +1,93 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-lg);
+  padding: var(--ob-space-lg);
+  border: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
+  border-radius: 20px;
+  background: var(--ob-color-bg-canvas);
+}
+
+@media (min-width: 640px) {
+  .card {
+    padding: var(--ob-space-xl);
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--ob-type-title-sm-font-size);
+  font-weight: var(--ob-font-weight-bold);
+  line-height: 26px;
+}
+
+.step {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ob-color-bg-accent);
+  color: var(--ob-color-fg-on-accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.optional {
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-accent);
+  font-size: var(--ob-type-caption-font-size);
+  font-weight: var(--ob-type-label-sm-font-weight);
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-secondary);
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: var(--ob-type-body-sm-line-height);
+}
+
+.notice svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--ob-color-fg-accent);
+}
+
+.notice a {
+  color: var(--ob-color-fg-accent);
+  font-weight: var(--ob-type-label-sm-font-weight);
+}
+
+.pageHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-2xs);
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: var(--ob-type-title-lg-font-size);
+  font-weight: var(--ob-type-title-lg-font-weight);
+  line-height: var(--ob-type-title-lg-line-height);
+  letter-spacing: var(--ob-type-title-lg-letter-spacing);
+}
+
+.pageDesc {
+  margin: 0;
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-body-sm-font-size);
+}
