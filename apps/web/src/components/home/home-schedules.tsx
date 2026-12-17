@@ -52,14 +52,13 @@ export function HomeSchedules({ schedules, fandomTags }: { schedules: ScheduleCa
 
   return (
     <>
-      <div className={styles.top}>
+      {/* 작품 칩은 옆으로 밀고, 관심 작품 고르기는 칩이 많아도 보이게 오른쪽에 붙여 둔다 */}
+      <div className={`${styles.top} ${styles.chipBar}`}>
         <ul className={styles.chipRow} aria-label="작품으로 거르기">
           {chip(ALL, "전체", live.length)}
           {chips.map((w) => chip(w, w, count(w), favorites.has(w)))}
-          <li>
-            <FavoritePicker tags={fandomTags} label={favorites.size ? "바꾸기" : "관심 작품"} trigger="chip" />
-          </li>
         </ul>
+        <FavoritePicker tags={fandomTags} label={favorites.size ? "바꾸기" : "관심 작품"} trigger="chip" />
       </div>
       <PosterRail
         schedules={shown}
