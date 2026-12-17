@@ -3,7 +3,8 @@
 // 자랑글 올리기. 사진을 고르면 바로 줄여서(위치 정보 제거) 내 폴더에 올리고, 다 올라가면 글을 저장한다.
 import { useState } from "react";
 import Link from "next/link";
-import { Button, FileUpload, Tag, TagGroup, TextArea, TextField, toast, type FileUploadItem } from "@otbon/react";
+import { Button, FileUpload, TextArea, TextField, toast, type FileUploadItem } from "@otbon/react";
+import { WorkTagSelect } from "@/components/form/work-tag-select";
 import { createBrag } from "@/app/brag/actions";
 import { useMember, browserClient } from "@/components/member/use-member";
 import { shrinkPhoto } from "@/lib/brag-image";
@@ -11,7 +12,7 @@ import formStyles from "@/components/form/form.module.css";
 
 type Photo = FileUploadItem & { path?: string };
 
-export function BragForm({ fandomTags }: { fandomTags: { name: string; work: string | null }[] }) {
+export function BragForm({ fandomTags }: { fandomTags: { name: string; kind: string; work: string | null; aliases?: string[] }[] }) {
   const { userId } = useMember();
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [body, setBody] = useState("");
@@ -74,6 +75,7 @@ export function BragForm({ fandomTags }: { fandomTags: { name: string; work: str
 
   return (
     <div className={formStyles.form}>
+      <h2 className={formStyles.groupTitle}>사진과 한마디</h2>
       <FileUpload
         label="사진"
         variant="image"
@@ -86,9 +88,10 @@ export function BragForm({ fandomTags }: { fandomTags: { name: string; work: str
         description="4장까지. 올릴 때 사진을 줄이고 위치 정보는 지워요. 내가 찍은 사진만 올려 주세요"
       />
       <TextArea label="자랑 한마디 (선택)" value={body} onChange={setBody} maxLength={500} placeholder="드디어 구한 우사기 마스코트! 장식장 한 칸 다 차지했어요" />
+      <h2 className={formStyles.groupTitle}>어떤 굿즈인가요 (선택)</h2>
       <div className={formStyles.box}>
         <TextField
-          label="굿즈 이름 (선택)"
+          label="굿즈 이름"
           value={nameKo}
           onChange={setNameKo}
           maxLength={60}
@@ -96,7 +99,7 @@ export function BragForm({ fandomTags }: { fandomTags: { name: string; work: str
           description="적으면 '번개장터에서 찾기' 버튼이 생겨요"
         />
         <TextField
-          label="일본어 이름 (선택)"
+          label="일본어 이름"
           value={nameJa}
           onChange={setNameJa}
           maxLength={80}
@@ -105,27 +108,17 @@ export function BragForm({ fandomTags }: { fandomTags: { name: string; work: str
         />
       </div>
       <TextField
-        label="구매처 링크 (선택)"
+        label="구매처 링크"
         type="url"
         inputMode="url"
         value={linkUrl}
         onChange={setLinkUrl}
         placeholder="https://… (보관템·굿즈 판매 페이지)"
-        description="제휴(파트너스) 링크는 넣을 수 없어요"
+        description="제휴(수수료) 링크·줄인 주소는 넣을 수 없어요"
       />
-      {fandomTags.length ? (
-        <div className={formStyles.box}>
-          <TagGroup label="작품·캐릭터 태그 (선택)" selectionMode="multiple" selectedKeys={tags} onSelectionChange={(keys) => setTags(new Set([...keys].map(String)))}>
-            {fandomTags.map((t) => (
-              <Tag key={t.name} id={t.name}>
-                {t.work ? `${t.name} (${t.work})` : t.name}
-              </Tag>
-            ))}
-          </TagGroup>
-        </div>
-      ) : null}
+      {fandomTags.length ? <WorkTagSelect label="작품 (선택)" tags={fandomTags} selected={tags} onChange={setTags} /> : null}
       <p className={formStyles.help}>
-        양도·거래 글, 남의 사진, 얼굴·개인정보가 보이는 사진, 내 수익이 되는 제휴 링크는 올릴 수 없어요. <Link href="/terms">이용약관</Link>
+        양도·거래 글, 남의 사진, 얼굴·개인정보가 보이는 사진, 제휴(수수료) 링크는 올릴 수 없어요. <Link href="/terms">이용약관</Link>
       </p>
       <Button size="lg" isFullWidth isPending={pending} onPress={submit}>
         자랑하기

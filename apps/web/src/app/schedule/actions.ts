@@ -68,7 +68,7 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   } catch {
     tagNames = [];
   }
-  if (!tagNames.length) errors.tags = "작품·캐릭터 태그를 하나 이상 골라 주세요";
+  if (!tagNames.length) errors.tags = "작품을 하나 이상 골라 주세요";
   if (Object.keys(errors).length) return { ok: false, errors, message: "입력한 내용을 확인해 주세요" };
 
   const last = (endsOn as string | null) ?? (startsOn as string);

@@ -17,13 +17,34 @@
 
 .points {
   margin: 0;
-  padding-inline-start: 1.2em;
+  padding: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: var(--ob-space-xs);
-  color: var(--ob-color-fg-secondary);
+  gap: var(--ob-space-md);
+  color: var(--ob-color-fg-default);
   font-size: var(--ob-type-body-md-font-size);
   line-height: var(--ob-type-body-md-line-height);
+}
+
+.points li {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-md);
+}
+
+/* 일정 화면 정보 줄과 같은 연한 초록 아이콘 칸 */
+.pointIcon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-accent);
+  font-size: 18px;
 }
 
 .buttons {

@@ -1,0 +1,78 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--ob-type-label-md-font-size);
+  font-weight: var(--ob-type-label-md-font-weight);
+  color: var(--ob-color-fg-default);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ob-space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 작품 목록은 길어도 칸 안에서 넘긴다 */
+.list {
+  max-height: 168px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-default);
+  font: inherit;
+  font-size: var(--ob-type-body-sm-font-size);
+  cursor: pointer;
+}
+
+.chip:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.chip svg {
+  width: 12px;
+  height: 12px;
+}
+
+.on {
+  background: var(--ob-color-bg-accent);
+  color: var(--ob-color-fg-on-accent);
+  font-weight: var(--ob-type-label-md-font-weight);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--ob-color-border-focus);
+  outline-offset: 2px;
+}
+
+.empty,
+.help {
+  margin: 0;
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: var(--ob-type-body-sm-line-height);
+}
+
+.error {
+  margin: 0;
+  color: var(--ob-color-fg-danger);
+  font-size: var(--ob-type-body-sm-font-size);
+}

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Skeleton } from "@otbon/react";
 import { PageShell } from "@/components/page-shell";
-import { getSeriesList, getSeriesPosts } from "@/lib/content";
+import { getAllSeriesPosts, getSeriesList, getSeriesPosts } from "@/lib/content";
 import { RecommendView } from "./recommend-view";
 
 type Params = { series: string };
@@ -31,7 +31,8 @@ export default function SeriesPage({ params }: { params: Promise<Params> }) {
 
 async function SeriesContent({ params }: { params: Promise<Params> }) {
   const slug = (await params).series;
-  const [data, series] = await Promise.all([getSeriesPosts(slug), getSeriesList()]);
+  // 칩으로 다른 종류도 바로 거를 수 있게 전체 글을 넘기고, 처음엔 이 종류로 걸러 보여 준다
+  const [data, all, series] = await Promise.all([getSeriesPosts(slug), getAllSeriesPosts(), getSeriesList()]);
   if (!data) notFound();
-  return <RecommendView current={slug} name={data.name} posts={data.posts} series={series} />;
+  return <RecommendView current={slug} posts={all} series={series} />;
 }

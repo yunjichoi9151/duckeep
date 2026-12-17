@@ -1,9 +1,9 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EmptyState, Skeleton } from "@otbon/react";
 import { safeNextPath } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
+import { BellIcon, BookmarkIcon, PhotoIcon } from "@/components/icons";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
 import { LoginButtons } from "./login-buttons";
 import styles from "./page.module.css";
@@ -41,11 +41,28 @@ async function LoginBody({ searchParams }: { searchParams: Promise<{ next?: stri
   const { next, error } = await searchParams;
   return (
     <>
+      {/* 할 수 있는 것 세 가지: 아이콘 칸 + 한 줄(일정 화면 정보 줄과 같은 모양) */}
       <ul className={styles.points}>
-        {PUSH_ENABLED ? <li>관심 작품의 새 일정과 저장한 일정을 알림으로 받아요</li> : null}
-        <li>저장한 덕질템·일정이 다른 기기에서도 이어져요</li>
-        <li>내가 아는 일정과 굿즈 자랑을 올려 다른 덕후와 나눠요</li>
-        <li>사이트에는 직접 정한 활동명만 보여요</li>
+        {PUSH_ENABLED ? (
+          <li>
+            <span className={styles.pointIcon}>
+              <BellIcon />
+            </span>
+            관심 작품의 새 일정을 알림으로 받아요
+          </li>
+        ) : null}
+        <li>
+          <span className={styles.pointIcon}>
+            <BookmarkIcon />
+          </span>
+          저장한 일정·추천이 어느 기기에서나 이어져요
+        </li>
+        <li>
+          <span className={styles.pointIcon}>
+            <PhotoIcon />
+          </span>
+          아는 일정과 내 굿즈를 올려 덕후들과 나눠요
+        </li>
       </ul>
       {error && ERRORS[error] ? (
         <p className={styles.error} role="alert">
@@ -53,10 +70,8 @@ async function LoginBody({ searchParams }: { searchParams: Promise<{ next?: stri
         </p>
       ) : null}
       <LoginButtons next={safeNextPath(next, "/me")} />
-      <p className={styles.help}>
-        처음 로그인하면 활동명을 정하고, 만 14세 이상인지 확인해요. <Link href="/terms">이용약관</Link>·
-        <Link href="/privacy">개인정보 처리방침</Link>
-      </p>
+      {/* 약관 동의는 처음 로그인한 뒤 가입 마무리 화면에서 받는다(그곳에 약관 링크가 있다). 여기선 안심 문구 한 줄만 */}
+      <p className={styles.help}>사이트에는 직접 정한 활동명만 보여요. 카카오·네이버 이름이나 사진은 쓰지 않아요.</p>
     </>
   );
 }

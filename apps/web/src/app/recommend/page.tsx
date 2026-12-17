@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@otbon/react";
 import { PageShell } from "@/components/page-shell";
 import { getAllSeriesPosts, getSeriesList } from "@/lib/content";
-import { ALL_KEY, RecommendView } from "../[series]/recommend-view";
+import { RecommendView } from "../[series]/recommend-view";
 
 export const metadata: Metadata = { title: "추천", description: "덕질에 도움이 될 만한 덕질템·굿즈·장소 소개" };
 
@@ -20,5 +20,5 @@ export default function RecommendPage() {
 
 async function AllContent() {
   const [posts, series] = await Promise.all([getAllSeriesPosts(), getSeriesList()]);
-  return <RecommendView current={ALL_KEY} name="전체" posts={posts} series={series} />;
+  return <RecommendView current="@all" posts={posts} series={series} />;
 }

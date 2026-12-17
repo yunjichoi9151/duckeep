@@ -46,3 +46,20 @@ a {
 .ob-Switch-field:not(:has(.ob-Switch-description)) {
   grid-template-areas: "label track";
 }
+
+/* 옷본 Tabs(고정 폭): 선택 밑줄이 좌우 여백만큼 안쪽에서 끝나 아래 회색 선과 길이가 어긋난다. 탭 칸 끝까지 채운다. docs/otbon-feedback.md */
+.ob-Tabs-list[data-layout="fixed"] .ob-Tabs-indicator {
+  left: 0;
+  right: 0;
+}
+
+/* 옷본 Menu: 기본(줄 48px·글자 16px·둥글기 20px)이 덕킵 머리글·지도 위 작은 버튼에 비해 크다. 한 단계 작게. docs/otbon-feedback.md */
+:root {
+  --ob-menu-min-width: 168px;
+  --ob-menu-item-height: 40px;
+  --ob-menu-item-type-font-size: var(--ob-type-body-sm-font-size);
+  --ob-menu-item-padding-x: 14px;
+  --ob-menu-padding-y: 6px;
+  --ob-menu-icon: 18px;
+  --ob-menu-radius: 14px;
+}

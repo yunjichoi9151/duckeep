@@ -96,3 +96,22 @@
   flex-direction: column;
   gap: var(--ob-space-sm);
 }
+
+.headBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-2xs);
+}
+
+.divider {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
+}
+
+/* 제목 안 스레드 아이디는 본문 크기로(활동명보다 작게) */
+.title a {
+  font-size: var(--ob-type-body-md-font-size);
+  vertical-align: middle;
+}

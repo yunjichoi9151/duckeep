@@ -189,6 +189,13 @@
   box-shadow: var(--ob-elevation-2);
 }
 
+/* 지도를 덜 가리게 버튼 글자를 한 단계 작게 */
+.saveOnMap :is(a, button)[class] {
+  height: 34px;
+  padding-inline: 12px;
+  font-size: 13px;
+}
+
 /* 이름 줄 오른쪽 끝: 지도 앱에서 열기(작은 글자 + 아이콘) */
 .appLink {
   flex: none;

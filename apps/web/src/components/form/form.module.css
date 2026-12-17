@@ -124,3 +124,17 @@
   background: var(--ob-color-bg-accent-subtle);
 }
 
+
+/* 회원 작성 화면(일정·굿즈 자랑)의 묶음 제목: 묶음 사이에 선을 두고 한 단계 띄운다 */
+.groupTitle {
+  margin: 0;
+  font-size: var(--ob-type-label-lg-font-size);
+  font-weight: var(--ob-font-weight-bold);
+  line-height: 22px;
+}
+
+.groupTitle:not(:first-of-type) {
+  margin-top: var(--ob-space-sm);
+  padding-top: var(--ob-space-lg);
+  border-top: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
+}

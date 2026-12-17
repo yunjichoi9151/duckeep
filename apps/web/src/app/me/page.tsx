@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Badge, Button, EmptyState, List, ListItem, TextButton } from "@otbon/react";
-import { formatPeriod, SCHEDULE_KIND_LABEL } from "@duckeep/shared";
+import { Badge, Button, List, ListItem, TextButton } from "@otbon/react";
+import { formatPeriod } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
 import { bragPhotoUrl } from "@/lib/brag";
 import { getFandomTags } from "@/lib/content";
 import { requireMember } from "@/lib/member";
+import { AuthorName } from "@/components/member/author-name";
 import { MyWorks } from "@/components/member/my-works";
 import { PUSH_ENABLED } from "@/lib/push-config";
 import { createClient } from "@/lib/supabase/server";
@@ -37,7 +38,13 @@ export default async function MePage() {
   return (
     <PageShell>
       <div className={styles.page}>
-        <h1 className={styles.title}>{viewer.profile.nickname}</h1>
+        {/* 머리: 활동명(인증한 스레드 아이디가 있으면 옆에 @아이디 ✓ — 다른 사람에게 보이는 모양 그대로) */}
+        <div className={styles.headBlock}>
+          <h1 className={styles.title}>
+            <AuthorName nickname={viewer.profile.nickname} threads={viewer.profile.threadsHandle} />
+          </h1>
+          <p className={styles.help}>내 글에는 이렇게 보여요</p>
+        </div>
         {viewer.profile.banned ? (
           <p className={styles.warn} role="alert">
             이용이 정지된 계정이에요. 일정 올리기·좋아요·신고를 쓸 수 없어요. 문의하기로 알려 주세요.
@@ -62,19 +69,19 @@ export default async function MePage() {
                   key={s.id}
                   href={s.status === "published" ? `/schedule/${s.id}` : `/schedule/${s.id}/edit`}
                   title={s.title}
-                  description={`${SCHEDULE_KIND_LABEL[s.kind]} · ${formatPeriod(s.starts_on, s.ends_on)}`}
+                  description={formatPeriod(s.starts_on, s.ends_on)}
                   end={
                     s.moderated_at ? (
                       <Badge tone="danger">신고로 가려짐</Badge>
                     ) : s.status !== "published" ? (
-                      <Badge tone="neutral">비공개</Badge>
+                      <Badge tone="warning">비공개</Badge>
                     ) : undefined
                   }
                 />
               ))}
             </List>
           ) : (
-            <EmptyState title="아직 올린 일정이 없어요" description="생일카페·팝업·콜라보 일정을 알고 있다면 올려 주세요." />
+            <p className={styles.help}>생일카페·팝업·콜라보 일정을 알고 있다면 올려 주세요.</p>
           )}
         </section>
 
@@ -106,6 +113,9 @@ export default async function MePage() {
           )}
         </section>
 
+        {/* 여기부터 설정: 내 활동(위)과 줄로 나눈다 */}
+        <hr className={styles.divider} />
+
         <section className={styles.section} aria-labelledby="me-works">
           <h2 id="me-works" className={styles.sectionTitle}>
             관심 작품
@@ -118,7 +128,7 @@ export default async function MePage() {
             <h2 id="me-notify" className={styles.sectionTitle}>
               알림
             </h2>
-            <p className={styles.help}>관심 작품의 새 일정 알림, 아침 9시 브리핑, 시작 시각이 있는 일정의 10분 전 알림을 받을 수 있어요.</p>
+            <p className={styles.help}>새 일정, 아침 9시 브리핑, 시작 10분 전 알림을 받을 수 있어요.</p>
             <div className={styles.row}>
               <Button href="/notifications" variant="outline" size="sm">
                 알림 설정
@@ -145,7 +155,6 @@ export default async function MePage() {
           <h2 id="me-account" className={styles.sectionTitle}>
             계정
           </h2>
-          <p className={styles.help}>저장한 게시물·일정과 관심 작품은 로그인한 기기 어디서나 같게 보여요.</p>
           <div className={styles.row}>
             <TextButton href="/saved" size="sm">
               저장 보기

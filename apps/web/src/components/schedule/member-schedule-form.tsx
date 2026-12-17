@@ -4,11 +4,12 @@
 // 구매처 링크는 넣을 수 있지만 내 수익이 되는 제휴 링크는 받지 않는다.
 import Link from "next/link";
 import { useState } from "react";
-import { Button, Checkbox, DatePicker, Select, Tag, TagGroup, TextArea, TextButton, TextField, TimePicker } from "@otbon/react";
+import { Button, Checkbox, DatePicker, Select, TextArea, TextButton, TextField, TimePicker } from "@otbon/react";
 import { SCHEDULE_KIND_LABEL, SCHEDULE_KINDS, scheduleKindGroup, type ScheduleKind } from "@duckeep/shared";
 import { saveMemberSchedule, type MemberScheduleState } from "@/app/schedule/actions";
 import { FormStatus } from "@/components/form/form-status";
 import { useFormAction } from "@/components/form/use-form-action";
+import { WorkTagSelect } from "@/components/form/work-tag-select";
 import formStyles from "@/components/form/form.module.css";
 import { PerksField } from "@/components/admin/perks-field";
 import { parsePerks } from "@/lib/perks";
@@ -37,7 +38,7 @@ export type MemberScheduleValues = {
 type Props = {
   schedule?: MemberScheduleValues;
   places: { id: number; name: string; country: string }[];
-  fandomTags: { name: string; kind: string; work: string | null }[];
+  fandomTags: { name: string; kind: string; work: string | null; aliases?: string[] }[];
   /** 새 일정일 때 미리 골라 둘 태그 */
   initialTags?: string[];
 };
@@ -61,6 +62,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags }
     <form className={formStyles.form} onSubmit={onSubmit} onInput={onInput} noValidate>
       {schedule ? <input type="hidden" name="id" value={schedule.id} /> : null}
       <input type="hidden" name="tags" value={JSON.stringify([...tags])} />
+      <h2 className={formStyles.groupTitle}>무슨 일정인가요</h2>
       <Select label="종류" name="kind" options={KIND_OPTIONS} value={kind} onChange={(v) => v && setKind(v)} />
       <TextField
         label="일정 이름"
@@ -102,28 +104,16 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags }
         ) : null}
       </div>
 
-      <div className={formStyles.box}>
-        <TagGroup
-          label="작품·캐릭터 태그"
-          selectionMode="multiple"
-          selectedKeys={tags}
-          onSelectionChange={(keys) => setTags(new Set([...keys].map(String)))}
-        >
-          {fandomTags.map((t) => (
-            <Tag key={t.name} id={t.name}>
-              {t.work ? `${t.name} (${t.work})` : t.name}
-            </Tag>
-          ))}
-        </TagGroup>
-        {err("tags") ? (
-          <p className={formStyles.error} role="alert">
-            {err("tags")}
-          </p>
-        ) : (
-          <p className={formStyles.help}>찾는 작품이 없으면 문의하기로 알려 주세요. 운영자가 태그를 만들어 둘게요.</p>
-        )}
-      </div>
+      <WorkTagSelect
+        label="작품"
+        tags={fandomTags}
+        selected={tags}
+        onChange={setTags}
+        error={err("tags")}
+        help="찾는 작품이 없으면 문의하기로 알려 주세요. 확인하고 목록에 넣어 둘게요."
+      />
 
+      <h2 className={formStyles.groupTitle}>어디서 하나요</h2>
       <Select
         label="장소"
         name="place_id"
@@ -159,6 +149,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags }
         />
       )}
 
+      <h2 className={formStyles.groupTitle}>확인할 수 있는 곳</h2>
       <TextField
         label="출처 주소"
         name="source_url"
@@ -177,13 +168,14 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags }
         inputMode="url"
         defaultValue={schedule?.buy_url ?? ""}
         placeholder="https://… (판매·예약 페이지)"
-        description="제휴(파트너스) 링크는 넣을 수 없어요"
+        description="제휴(수수료) 링크·줄인 주소는 넣을 수 없어요"
         isInvalid={!!err("buy_url")}
         errorMessage={err("buy_url")}
       />
+      <h2 className={formStyles.groupTitle}>특전·메모 (선택)</h2>
       <PerksField name="perks" defaultPerks={parsePerks(schedule?.perks)} />
       <TextField
-        label="특전 참고 (선택)"
+        label="특전 참고"
         name="perk_note"
         defaultValue={schedule?.perk_note ?? ""}
         placeholder="중복 수령 불가, 소진 시 종료"
@@ -192,7 +184,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags }
         errorMessage={err("perk_note")}
       />
       <TextArea
-        label="메모 (선택)"
+        label="메모"
         name="note"
         defaultValue={schedule?.note ?? ""}
         placeholder="예약제, 입장 마감 30분 전"

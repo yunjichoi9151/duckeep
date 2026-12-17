@@ -21,7 +21,7 @@ export default async function MapPage() {
           <>
             <header className={styles.header}>
               <h1 className={styles.title}>덕질 장소 지도</h1>
-              <p className={styles.desc}>소개한 팝업·카페·전시·샵을 모았어요. 핀을 누르면 목록에서 찾아 줘요.</p>
+              <p className={styles.desc}>팝업·카페·전시·샵을 지도에서 한눈에 봐요.</p>
             </header>
           </>
         }
