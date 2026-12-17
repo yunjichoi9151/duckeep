@@ -293,3 +293,10 @@
   line-height: 16px;
   pointer-events: none;
 }
+
+/* 칸 끝 단위(원) */
+.unit {
+  color: var(--ob-color-fg-secondary);
+  font-size: var(--ob-type-body-md-font-size);
+  font-style: normal;
+}

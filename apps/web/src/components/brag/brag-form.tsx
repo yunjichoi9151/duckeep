@@ -103,17 +103,22 @@ export function BragForm({ fandomTags, ownerId, kind = "brag" }: { fandomTags: F
               </div>
             </div>
             <TextField label="이름" value={nameKo} onChange={setNameKo} maxLength={60} placeholder="예: 3단 아크릴 진열대" />
-            <TextField label="가격 (선택)" value={price} onChange={setPrice} inputMode="numeric" maxLength={10} placeholder="예: 15000" description="원 단위 숫자만" />
+            {/* 원화가 기본: 칸 끝에 "원", 숫자만 받고 세 자리마다 쉼표를 찍어 보여 준다 */}
+            <TextField
+              label="가격 (선택)"
+              value={price}
+              onChange={(v) => {
+                const digits = v.replace(/\D/g, "").slice(0, 8);
+                setPrice(digits ? Number(digits).toLocaleString("ko-KR") : "");
+              }}
+              inputMode="numeric"
+              placeholder="15,000"
+              iconEnd={<span className={formStyles.unit}>원</span>}
+            />
             {buyLink}
           </FormSection>
           <FormSection step={3} title="추천 이유">
-            <TextArea
-              label="이런 점이 좋아요"
-              value={body}
-              onChange={setBody}
-              maxLength={500}
-              placeholder="예: 아크릴 스탠드 12개가 딱 들어가요. 뒤 칸이 높아서 앞 칸에 가려지지 않아요"
-            />
+            <TextArea label="추천 이유" isLabelHidden value={body} onChange={setBody} maxLength={500} />
           </FormSection>
           <FormSection step={4} title="어울리는 작품" required>
             {works}
