@@ -219,30 +219,16 @@ export async function searchContent(query: string): Promise<SearchResult> {
   return { posts, tags, schedules };
 }
 
-/** 검색칸 아래 "비슷한 검색어"에 쓸 말들: 작품(같은 말 포함)·일정 이름·추천 글 제목·장소 이름 */
-export type SearchSuggestions = { works: { name: string; aliases: string[] }[]; titles: { text: string; kind: "schedule" | "post" | "place" }[] };
+/** 검색칸 아래 "비슷한 검색어": 작품 이름과 같은 말(줄임말·일본어)만 */
+export type SearchSuggestions = { works: { name: string; aliases: string[] }[] };
 
 export async function getSearchSuggestions(): Promise<SearchSuggestions> {
   "use cache";
   cacheTag(CONTENT_TAG);
   cacheLife(await contentLife());
 
-  const supabase = createPublicClient();
-  const [fandom, schedules, postsRes, placesRes] = await Promise.all([
-    getFandomTags(),
-    getSchedules(),
-    supabase.from("posts").select("title").eq("status", "published").order("published_at", { ascending: false }).limit(300),
-    supabase.from("places").select("name").limit(300),
-  ]);
-  const titles: SearchSuggestions["titles"] = [
-    ...schedules.map((sc) => ({ text: sc.title, kind: "schedule" as const })),
-    ...(postsRes.data ?? []).map((p) => ({ text: p.title, kind: "post" as const })),
-    ...(placesRes.data ?? []).map((p) => ({ text: p.name, kind: "place" as const })),
-  ];
-  return {
-    works: fandom.filter((t) => t.kind === "work").map((t) => ({ name: t.name, aliases: t.aliases })),
-    titles: [...new Map(titles.map((t) => [t.text, t])).values()],
-  };
+  const fandom = await getFandomTags();
+  return { works: fandom.filter((t) => t.kind === "work").map((t) => ({ name: t.name, aliases: t.aliases })) };
 }
 
 export type MapPlace = {

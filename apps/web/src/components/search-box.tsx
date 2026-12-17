@@ -2,7 +2,8 @@
 
 // 검색칸(머리글·검색 화면 공용). 포털처럼:
 //   - 칸을 누르면(비어 있을 때) 최근 검색어가 아래로 펼쳐진다. 하나씩 지우거나 모두 지울 수 있다(이 기기에만 저장)
-//   - 입력하면 비슷한 검색어(작품·같은 말, 일정·추천 글·장소 이름)가 아래에 뜬다
+//   - 입력하면 비슷한 작품 이름(같은 말로 걸려도 작품 이름으로)이 아래에 뜬다. 일정·글 제목은 띄우지 않는다
+//   - 글자가 있으면 오른쪽에 지우기(×)
 //   - ↑↓로 고르고 Enter, Esc로 닫는다. 자바스크립트가 없어도 /search?q=… 로 넘어간다
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -12,8 +13,7 @@ import type { SearchSuggestions } from "@/lib/content";
 import styles from "./search-box.module.css";
 
 const LIMIT = 8;
-const KIND_LABEL = { work: "작품", schedule: "일정", post: "추천", place: "장소" } as const;
-type Item = { text: string; kind: keyof typeof KIND_LABEL | "recent"; sub?: string };
+type Item = { text: string; kind: "work" | "recent"; sub?: string };
 
 // 서버의 searchKey와 같은 규칙(띄어쓰기·기호 무시)
 const keyOf = (s: string) => s.toLowerCase().replace(/[\s·:!！?？~\-_.,'"「」『』《》<>()]/g, "");
@@ -37,10 +37,6 @@ function suggest(data: SearchSuggestions | null, value: string): Item[] {
   }
   // 시작이 맞는 것을 앞으로
   out.sort((a, b) => Number(!keyOf(a.text).startsWith(k)) - Number(!keyOf(b.text).startsWith(k)));
-  for (const t of data.titles) {
-    if (out.length >= LIMIT) break;
-    if (keyOf(t.text).includes(k) && !out.some((o) => o.text === t.text)) out.push({ text: t.text, kind: t.kind });
-  }
   return out.slice(0, LIMIT);
 }
 
@@ -78,6 +74,7 @@ export function SearchBox({
   const [active, setActive] = useState(-1);
   const [data, setData] = useState<SearchSuggestions | null>(null);
   const boxRef = useRef<HTMLFormElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const recent = recentSearches.useList();
 
   // 바깥을 누르면 닫는다
@@ -126,6 +123,7 @@ export function SearchBox({
       <span className={styles.field}>
         <SearchIcon />
         <input
+          ref={inputRef}
           name="q"
           type="search"
           value={value}
@@ -161,6 +159,22 @@ export function SearchBox({
           maxLength={100}
           className={styles.input}
         />
+        {value ? (
+          <button
+            type="button"
+            className={styles.clear}
+            aria-label="검색어 지우기"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              setValue("");
+              setActive(-1);
+              setOpen(true);
+              inputRef.current?.focus();
+            }}
+          >
+            <CloseIcon />
+          </button>
+        ) : null}
       </span>
 
       {showPanel ? (
@@ -205,9 +219,7 @@ export function SearchBox({
                     >
                       <CloseIcon />
                     </button>
-                  ) : (
-                    <span className={styles.kind}>{KIND_LABEL[it.kind]}</span>
-                  )}
+                  ) : null}
                 </li>
               ))}
             </ul>
