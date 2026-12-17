@@ -2,7 +2,7 @@
 
 // 일정 목록 줄: 포스터(72×96) · 상태 배지 · 종류 · 제목(16/22) · 기간·장소(14/19)
 import Link from "next/link";
-import { formatPeriod, SCHEDULE_KIND_LABEL, scheduleKindGroup } from "@duckeep/shared";
+import { formatPeriod } from "@duckeep/shared";
 import type { ScheduleCard } from "@/lib/content";
 import { keepNumbers } from "@/lib/text";
 import { CalendarIcon } from "@/components/icons";
@@ -28,7 +28,6 @@ export function ScheduleRows({ items }: { items: ScheduleCard[] }) {
               <span className={styles.rowText}>
                 <span className={styles.rowBadges}>
                   <ScheduleBadges startsOn={s.startsOn} endsOn={s.endsOn} />
-                  <span className={styles.rowKind}>{SCHEDULE_KIND_LABEL[scheduleKindGroup(s.kind)]}</span>
                 </span>
                 <span className={styles.rowTitle}>{keepNumbers(s.title)}</span>
                 <span className={styles.rowMeta}>

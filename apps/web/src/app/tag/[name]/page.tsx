@@ -66,7 +66,7 @@ async function TagContent({ params }: { params: Promise<Params> }) {
   ].filter((t) => t !== null);
   return (
     <>
-      {/* 머리: (분류 · 속한 작품) / 제목 + 오른쪽 즐겨찾기 / 같은 말. 캐릭터 칩은 두지 않는다(작품 단위로만 본다).
+      {/* 머리: (분류 · 속한 작품) / 제목 + 오른쪽 즐겨찾기 . 같은 말은 검색에만 쓰고 보여 주지 않는다. 캐릭터 칩은 두지 않는다(작품 단위로만 본다).
           작품 링크를 칩으로 따로 두면 즐겨찾기 버튼과 모양이 겹쳐 보여서, 분류 줄 안의 글자 링크로 둔다 */}
       <div className={styles.head}>
         {data.kind !== "other" ? (
@@ -85,7 +85,6 @@ async function TagContent({ params }: { params: Promise<Params> }) {
         <div className={styles.titleRow}>
           <h1 className={styles.title}>#{data.name}</h1>
         </div>
-        {data.aliases.length ? <p className={styles.aliases}>같은 말: {data.aliases.join(", ")}</p> : null}
       </div>
 
       {/* 묶음이 둘 이상이면 탭, 하나면 그 묶음만, 아무것도 없으면 빈 안내 */}

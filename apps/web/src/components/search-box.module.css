@@ -181,27 +181,29 @@
   color: var(--ob-color-fg-tertiary);
 }
 
+/* 지우기(×): 최근 검색어 지우기와 같은 모양 */
 .clear {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
-  margin-right: -4px;
+  width: 28px;
+  height: 28px;
+  margin-right: -8px;
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: var(--ob-color-fg-tertiary);
-  color: var(--ob-color-bg-surface);
+  background: none;
+  color: var(--ob-color-fg-tertiary);
   cursor: pointer;
 }
 
 .clear svg {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
 }
 
 .clear:hover {
-  background: var(--ob-color-fg-secondary);
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-default);
 }
