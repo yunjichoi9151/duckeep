@@ -5,6 +5,7 @@
 }
 
 .map {
+  position: relative;
   border-radius: var(--ob-radius-16);
   overflow: hidden;
   background: var(--ob-color-bg-subtle);
@@ -21,73 +22,40 @@
   aspect-ratio: 1 / 1;
 }
 
-.listHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
 
-.count {
-  font-size: var(--ob-type-label-lg-font-size);
-  font-weight: var(--ob-font-weight-bold);
-}
 
-/* 장소 목록: 상자 대신 줄로 나눈다. 고른 장소는 연한 초록 */
+/* 장소 목록: 장소마다 상자로 나눈다. 고른 장소는 초록 테두리 + 연한 초록 */
 .list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
+  gap: var(--ob-space-sm);
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: var(--ob-space-lg) var(--ob-space-sm);
-  margin: 0 calc(var(--ob-space-sm) * -1);
+  gap: 4px;
+  padding: var(--ob-space-md) var(--ob-space-lg);
+  border: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
   border-radius: var(--ob-radius-12);
-  scroll-margin: var(--ob-space-3xl);
-}
-
-.card {
+  background: var(--ob-color-bg-surface);
   cursor: pointer;
-  transition: background-color 0.15s;
+  scroll-margin: var(--ob-space-3xl);
+  transition: border-color 0.15s, background-color 0.15s;
 }
 
 @media (hover: hover) {
   .card:hover {
-    background: color-mix(in srgb, var(--ob-color-bg-accent-subtle) 55%, transparent);
-    border-radius: var(--ob-radius-12);
-    border-top-color: transparent;
-  }
-
-  .card:hover + .card {
-    border-top-color: transparent;
+    border-color: color-mix(in srgb, var(--ob-color-border-accent) 45%, transparent);
   }
 }
 
-.card + .card {
-  border-top: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
-  border-radius: 0;
-}
-
-.selected,
 .card.selected {
+  border-color: var(--ob-color-border-accent);
   background: var(--ob-color-bg-accent-subtle);
-  border-radius: var(--ob-radius-12);
-  border-top-color: transparent;
-}
-
-.selected + .card {
-  border-top-color: transparent;
-}
-
-.ended .name,
-.ended .period,
-.ended .address {
-  color: var(--ob-color-fg-tertiary);
 }
 
 /* 이름(누르면 지도에서 보기) + 상설 표시 */
@@ -95,6 +63,10 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+}
+
+.cardHead .name {
   min-width: 0;
 }
 
@@ -130,32 +102,21 @@
   white-space: nowrap;
 }
 
-/* 소개한 일정·글: 연한 바탕 묶음, 한 줄씩 */
+/* 이곳의 일정·글: 한 줄씩 컴팩트하게(꼬리표 + 제목 + ›) */
 .posts {
   list-style: none;
-  margin: 6px 0 0;
-  padding: 0 var(--ob-space-sm);
-  border-radius: var(--ob-radius-12);
-  background: var(--ob-color-bg-surface);
-  border: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
+  margin: 4px 0 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-}
-
-.selected .posts {
-  background: var(--ob-color-bg-canvas);
-}
-
-.posts > li + li {
-  border-top: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
+  gap: 2px;
 }
 
 .postLink {
   display: flex;
   align-items: center;
-  gap: var(--ob-space-sm);
-  min-height: var(--ob-size-touch-min);
-  padding: var(--ob-space-sm) 0;
+  gap: var(--ob-space-xs);
+  min-height: 30px;
   color: var(--ob-color-fg-default);
   font-size: var(--ob-type-body-sm-font-size);
   text-decoration: none;
@@ -163,10 +124,14 @@
 
 .postKind {
   flex: none;
-  width: 48px;
-  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--ob-color-bg-accent-subtle);
   color: var(--ob-color-fg-accent);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -197,88 +162,62 @@
   outline-offset: var(--ob-focus-ring-offset);
 }
 
-/* 내 지도 앱에 목록째 저장: 한 줄. 목록 이름이 곧 링크 */
-.save {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ob-space-xs) var(--ob-space-sm);
-  font-size: 13px;
+/* 지도 위 왼쪽 위: 내 지도 앱에 목록째 저장 */
+.saveOnMap {
+  position: absolute;
+  top: var(--ob-space-sm);
+  left: var(--ob-space-sm);
+  z-index: 2;
 }
 
-.saveLabel {
-  color: var(--ob-color-fg-secondary);
+/* 지도 위라 바탕이 비치지 않게 흰 바탕 + 살짝 띄운다(지도 확대 버튼과 같은 느낌) */
+.saveOnMap :is(a, button)[class] {
+  background: var(--ob-color-bg-surface);
+  box-shadow: var(--ob-elevation-2);
 }
 
-.saveLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ob-space-xs);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.saveLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 30px;
-  padding: 0 10px;
-  border: var(--ob-border-width-1) solid color-mix(in srgb, var(--ob-color-border-accent) 35%, transparent);
-  border-radius: 999px;
-  color: var(--ob-color-fg-accent);
-  font-weight: var(--ob-type-label-md-font-weight);
-  text-decoration: none;
-}
-
-.saveLink svg,
-.appLink svg {
-  width: 14px;
-  height: 14px;
-}
-
-.saveLink:hover {
-  background: var(--ob-color-bg-accent-subtle);
-}
-
-.saveLink:focus-visible,
-.appLink:focus-visible {
-  outline: var(--ob-focus-ring-width) solid var(--ob-color-border-focus);
-  outline-offset: var(--ob-focus-ring-offset);
-}
-
-/* 지도 앱에서 열기: 작은 글자 링크 */
+/* 이름 줄 오른쪽 끝: 지도 앱에서 열기(작은 글자 + 아이콘) */
 .appLink {
-  align-self: flex-start;
+  flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  margin-top: 2px;
-  color: var(--ob-color-fg-secondary);
-  font-size: 13px;
+  gap: 3px;
+  margin-left: auto;
+  padding: 4px 0 4px 8px;
+  color: var(--ob-color-fg-tertiary);
+  font-size: 12px;
   text-decoration: none;
+}
+
+.appLink svg {
+  width: 13px;
+  height: 13px;
 }
 
 .appLink:hover {
   color: var(--ob-color-fg-accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 
-/* 일정 왼쪽 네모: 진행 중은 채운 초록(마감 D-n), 곧 오픈은 연한 초록(오픈 D-n) */
+.appLink:focus-visible {
+  outline: var(--ob-focus-ring-width) solid var(--ob-color-border-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* 일정 앞 꼬리표: 진행 중은 채운 초록(마감 D-n), 곧 오픈은 연한 초록(오픈 D-n) */
 .dday {
   flex: none;
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 40px;
-  border-radius: 8px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
   background: var(--ob-color-bg-accent);
   color: var(--ob-color-fg-on-accent);
-  line-height: 1.1;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .ddaySoon {
@@ -287,29 +226,6 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ob-color-border-accent) 30%, transparent);
 }
 
-.ddayTop {
-  font-size: 10px;
-  font-weight: 500;
-}
-
-.ddayMain {
-  font-size: 13px;
-  font-weight: var(--ob-font-weight-bold);
-  font-variant-numeric: tabular-nums;
-}
-
-.postText {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.postPeriod {
-  color: var(--ob-color-fg-secondary);
-  font-size: 12px;
-  line-height: 16px;
-}
 
 .empty {
   margin: 0;
