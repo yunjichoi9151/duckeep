@@ -65,7 +65,7 @@
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--ob-space-md);
+  gap: var(--ob-space-sm);
   min-width: 0;
 }
 
@@ -85,7 +85,7 @@
 }
 
 .description {
-  margin: var(--ob-space-2xs) 0 0;
+  margin: calc(var(--ob-space-xs) + var(--ob-space-2xs)) 0 0;
   font-size: var(--ob-type-body-sm-font-size);
   line-height: 19px;
   color: var(--ob-color-fg-tertiary);

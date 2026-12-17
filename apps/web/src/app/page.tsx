@@ -18,11 +18,8 @@ export default async function HomePage() {
 
   return (
     <PageShell width="wide">
-      {PUSH_ENABLED ? (
-        <div className={styles.top}>
-          <NotificationNudge />
-        </div>
-      ) : null}
+      {/* 안내가 없을 때 빈 칸이 생기지 않게 감싸지 않는다(본문 칸 사이 간격이 한 번 더 들어감) */}
+      {PUSH_ENABLED ? <NotificationNudge /> : null}
 
       <HomeSchedules schedules={schedules} fandomTags={fandom} />
 
