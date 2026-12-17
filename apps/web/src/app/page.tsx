@@ -11,7 +11,7 @@ import { NotificationNudge } from "@/components/home/notification-nudge";
 import styles from "@/components/home/home.module.css";
 
 // 홈. 스레드에서 들어온 사람이 "지금 뭐가 열려 있고, 다른 덕후들은 뭘 올렸는지"를 먼저 보게 한다.
-// 작품 칩(아래 일정을 거른다) → 이번 주 덕질 일정 → (회색 띠) → 지금 뜨는 굿즈 자랑 | 덕킵이 고른 추천
+// 작품 칩(아래 일정을 거른다) → 이번 주 덕질 일정 → (회색 띠) → 지금 뜨는 굿즈 자랑 | 덕후들의 추천템
 // 좁은 화면은 한 줄로 쌓고, 넓은 화면은 자랑·추천을 두 칸으로 나란히 둔다.
 export default async function HomePage() {
   const [posts, schedules, brags, fandom] = await Promise.all([getLatestPosts(3), getSchedules(), getPopularBrags(3), getFandomTags()]);

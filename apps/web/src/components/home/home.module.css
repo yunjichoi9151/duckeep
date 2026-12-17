@@ -155,7 +155,8 @@
   scroll-snap-align: start;
 }
 
-/* 사진 오른쪽 위 저장: 저장 전은 아이콘만(그림자로 어떤 사진에서도 보이게), 저장하면 초록 동그라미 */
+/* 사진 오른쪽 위 저장: 바탕 없이 아이콘만. 저장 전은 흰 선, 저장하면 아이콘이 초록으로 채워진다(선도 초록).
+   어떤 사진에서도 보이게 그림자로 테두리를 두른다(저장하면 흰 그림자) */
 .posterSave {
   position: absolute;
   top: 6px;
@@ -168,23 +169,20 @@
   height: 32px;
   padding: 0;
   border: 0;
-  border-radius: 999px;
   background: none;
   color: #fff;
-  /* 밝은 사진에서도 보이게 테두리처럼 감싸는 그림자 두 겹 */
   filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.7)) drop-shadow(0 1px 3px rgb(0 0 0 / 0.45));
   cursor: pointer;
 }
 
 .posterSave svg {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
 }
 
 .posterSaved {
-  background: var(--ob-color-bg-accent);
-  color: var(--ob-color-fg-on-accent);
-  filter: none;
+  color: var(--ob-color-bg-accent);
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 1px 3px rgb(0 0 0 / 0.35));
 }
 
 .posterSave:focus-visible {
@@ -192,21 +190,23 @@
   outline-offset: 2px;
 }
 
-/* 관심 작품 일정: 배지 앞 흰 동그라미 안 초록 별 */
+/* 관심 작품 일정: 배지 앞 "★ 관심"(채운 초록) */
 .favMark {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 22px;
+  gap: 2px;
   height: 22px;
+  padding: 0 7px 0 5px;
   border-radius: 999px;
-  background: var(--ob-color-bg-surface);
-  color: var(--ob-color-fg-accent);
+  background: var(--ob-color-bg-accent);
+  color: var(--ob-color-fg-on-accent);
+  font-size: 12px;
+  font-weight: var(--ob-font-weight-bold);
 }
 
 .favMark svg {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
 }
 
 .poster {
@@ -265,13 +265,25 @@
   overflow: hidden;
 }
 
-.cardMeta {
+.cardMeta,
+.cardPlace,
+.cardPeriod {
   font-size: 13px;
   line-height: 18px;
   color: var(--ob-color-fg-tertiary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* 장소는 한 단계 진하게, 기간은 연하게 + 숫자 폭 고정(예매 사이트 목록 카드처럼) */
+.cardPlace {
+  color: var(--ob-color-fg-secondary);
+}
+
+.cardPeriod {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* 섹션 사이 회색 띠(화면 끝까지) */

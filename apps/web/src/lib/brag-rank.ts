@@ -22,3 +22,17 @@ export type RankedBrag = {
 export function byPopular(a: RankedBrag, b: RankedBrag): number {
   return b.likes - a.likes || b.createdAt.localeCompare(a.createdAt);
 }
+
+/**
+ * "지금 뜨는" 순: 좋아요를 시간으로 나눈 점수(해커뉴스식). 좋아요가 많아도 오래되면 내려가고,
+ * 새 글은 좋아요가 적어도 잠깐 올라온다. 그래서 사람이 적을 때도 칸이 며칠마다 바뀐다.
+ * 점수 = (좋아요 + 1) / (지난 시간 + 2)^1.5. 같으면 최근 순.
+ */
+export function hotScore(b: Pick<RankedBrag, "likes" | "createdAt">, now = Date.now()): number {
+  const hours = Math.max(0, (now - Date.parse(b.createdAt)) / 3_600_000);
+  return (b.likes + 1) / Math.pow(hours + 2, 1.5);
+}
+
+export function byHot(now = Date.now()) {
+  return (a: RankedBrag, b: RankedBrag) => hotScore(b, now) - hotScore(a, now) || b.createdAt.localeCompare(a.createdAt);
+}

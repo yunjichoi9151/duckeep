@@ -4,7 +4,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { TagKind } from "@duckeep/shared";
 import { CONTENT_TAG, createPublicClient } from "@/lib/supabase/public";
-import { byPopular, type RankedBrag } from "./brag-rank";
+import { byHot, type RankedBrag } from "./brag-rank";
 
 const HOURS = { stale: 300, revalidate: 3600, expire: 86400 };
 
@@ -112,7 +112,7 @@ export async function getBragsWithLikes(limit = 90): Promise<RankedBrag[]> {
   return recent.map((b) => ({ ...b, likes: likes.get(b.id) ?? 0 }));
 }
 
-/** 지금 뜨는 자랑: 최근 30개 중 인기순 */
+/** 지금 뜨는 자랑: 최근 30개 중 "좋아요 ÷ 지난 시간" 점수 순(lib/brag-rank.ts byHot). 한 시간마다 다시 계산된다 */
 export async function getPopularBrags(limit = 3): Promise<RankedBrag[]> {
-  return [...(await getBragsWithLikes(30))].sort(byPopular).slice(0, limit);
+  return [...(await getBragsWithLikes(30))].sort(byHot()).slice(0, limit);
 }

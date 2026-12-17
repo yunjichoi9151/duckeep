@@ -3,7 +3,7 @@
 // 홈 "이번 주 덕질 일정": 포스터 카드 가로 줄(넓은 화면은 5칸 격자).
 // 이번 주(서울 기준 월~일)에 열려 있는 일정, 없으면 다가오는 일정. 관심 작품 일정이 먼저.
 import Link from "next/link";
-import { compareSchedules, formatPeriod, overlaps, scheduleStatus, weekOf } from "@duckeep/shared";
+import { compareSchedules, overlaps, scheduleStatus, weekOf } from "@duckeep/shared";
 import type { ScheduleCard } from "@/lib/content";
 import { favoriteTags, savedSchedules } from "@/lib/saved";
 import { useSeoulToday } from "@/lib/use-seoul-today";
@@ -42,14 +42,12 @@ export function PosterRail({
   const thisWeek = live.filter((s) => overlaps(s.startsOn, s.endsOn, week.start, week.end)).sort(order);
   const items = (thisWeek.length ? thisWeek : live.sort(order)).slice(0, LIMIT);
   if (!items.length && !emptyText) return null;
-  const mine = items.filter((s) => matchesFavorites(s.tags, favorites)).length;
 
   return (
     <section className={styles.section} aria-labelledby="week-title">
       <SectionHead
         id="week-title"
         title={thisWeek.length ? "이번 주 덕질 일정" : "다가오는 덕질 일정"}
-        description={mine ? `★ 관심 작품 일정 ${mine}개가 있어요` : undefined}
         moreHref={more.href}
         moreLabel={more.label}
       />
@@ -79,25 +77,33 @@ export function PosterRail({
                   </span>
                 )}
                 <span className={styles.posterBadges}>
-                  {/* 관심 작품 일정이면 맨 앞에 별 */}
+                  {/* 관심 작품 일정이면 맨 앞에 "★ 관심"(글자까지 있어서 설명이 따로 필요 없다) */}
                   {matchesFavorites(s.tags, favorites) ? (
-                    <span className={styles.favMark} aria-label="관심 작품">
+                    <span className={styles.favMark}>
                       <StarIcon filled />
+                      관심
                     </span>
                   ) : null}
                   <ScheduleBadges startsOn={s.startsOn} endsOn={s.endsOn} onImage />
                 </span>
               </span>
               <span className={styles.cardTitle}>{keepNumbers(s.title)}</span>
-              {/* 제목·기간·장소 세 줄. 줄마다 넘치면 말줄임이라 카드 높이가 같다 */}
-              <span className={styles.cardMeta}>{formatPeriod(s.startsOn, s.endsOn)}</span>
-              {placeName(s) ? <span className={styles.cardMeta}>{placeName(s)}</span> : null}
+              {/* 예매 사이트(NOL 티켓 등)처럼: 제목 → 장소(조금 진한 회색) → 기간(숫자만 짧게, 연한 회색).
+                  줄마다 넘치면 말줄임이라 카드 높이가 같다 */}
+              {placeName(s) ? <span className={styles.cardPlace}>{placeName(s)}</span> : null}
+              <span className={styles.cardPeriod}>{shortPeriod(s.startsOn, s.endsOn)}</span>
             </Link>
           </li>
         ))}
       </ul>
     </section>
   );
+}
+
+/** "12.3 ~ 1.13", 하루짜리는 "12.3" */
+function shortPeriod(startsOn: string, endsOn: string | null): string {
+  const d = (x: string) => `${Number(x.slice(5, 7))}.${Number(x.slice(8, 10))}`;
+  return !endsOn || endsOn === startsOn ? d(startsOn) : `${d(startsOn)} ~ ${d(endsOn)}`;
 }
 
 function placeName(s: { kind: string; place?: { name: string } | null }): string | null {

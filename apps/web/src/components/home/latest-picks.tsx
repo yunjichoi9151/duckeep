@@ -4,12 +4,12 @@ import { keepNumbers } from "@/lib/text";
 import { SectionHead } from "./section-head";
 import styles from "./home.module.css";
 
-// "덕킵이 고른 추천": 최근 게시물(덕질템·굿즈·정보·장소) 몇 개를 사진 + 글로
+// "덕후들의 추천템": 최근 게시물(덕질템·굿즈·정보·장소) 몇 개를 사진 + 글로
 export function LatestPicks({ posts, moreHref }: { posts: PostCard[]; moreHref: string }) {
   if (!posts.length) return null;
   return (
     <section className={styles.section} aria-labelledby="pick-title">
-      <SectionHead id="pick-title" title="덕킵이 고른 추천" moreHref={moreHref} />
+      <SectionHead id="pick-title" title="덕후들의 추천템" moreHref={moreHref} />
       <ul className={styles.pickList}>
         {posts.map((p) => (
           <li key={p.id}>

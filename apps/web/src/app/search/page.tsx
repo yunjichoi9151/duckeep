@@ -55,11 +55,14 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
       {!q ? (
         <p className={styles.hint}>작품·캐릭터·굿즈 이름이나 장소를 넣어 보세요. 예: 우사기, 하이큐, 홍대</p>
       ) : (
-        <>
-          <h1 className={styles.heading}>
-            ‘{q}’ 검색 결과 <span className={styles.count}>{total}개</span>
-          </h1>
-          {tags.length ? (
+        <div className={styles.results}>
+          {/* 머리: 검색어 + 결과 수(번개장터처럼 작은 초록 숫자) + 관련 태그 */}
+          <div className={styles.head}>
+            <h1 className={styles.heading}>
+              <span className={styles.query}>‘{q}’</span> 검색 결과
+              {total ? <span className={styles.total}>{total}개</span> : null}
+            </h1>
+            {tags.length ? (
             <TagGroup label="관련 태그">
               {tags.map((t) => (
                 <Tag key={t.id} id={t.id} href={`/tag/${encodeURIComponent(t.name)}`}>
@@ -67,12 +70,13 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
                 </Tag>
               ))}
             </TagGroup>
-          ) : null}
+            ) : null}
+          </div>
           {/* 일정 → 추천 → 굿즈 자랑 순. 찾은 것이 있는 묶음만 보여 준다 */}
           {schedules.length ? (
             <section className={styles.group} aria-labelledby="found-schedules">
               <h2 id="found-schedules" className={styles.groupTitle}>
-                일정 <span className={styles.count}>{schedules.length}</span>
+                일정 <span className={styles.groupCount}>{schedules.length}</span>
               </h2>
               <ScheduleRows items={schedules} />
             </section>
@@ -80,7 +84,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
           {posts.length ? (
             <section className={styles.group} aria-labelledby="found-posts">
               <h2 id="found-posts" className={styles.groupTitle}>
-                추천 <span className={styles.count}>{posts.length}</span>
+                추천 <span className={styles.groupCount}>{posts.length}</span>
               </h2>
               <PostList posts={posts} />
             </section>
@@ -88,7 +92,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
           {brags.length ? (
             <section className={styles.group} aria-labelledby="found-brags">
               <h2 id="found-brags" className={styles.groupTitle}>
-                굿즈 자랑 <span className={styles.count}>{brags.length}</span>
+                굿즈 자랑 <span className={styles.groupCount}>{brags.length}</span>
               </h2>
               <BragCardGrid brags={brags} columns={2} />
             </section>
@@ -102,7 +106,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
               />
             </div>
           ) : null}
-        </>
+        </div>
       )}
     </>
   );

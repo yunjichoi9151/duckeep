@@ -1,13 +1,43 @@
+/* 결과 화면: 머리(검색어·태그) → 묶음들. 간격은 머리 안 12, 묶음 사이 32 */
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-2xl, 32px);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-md);
+}
+
 .heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
   margin: 0;
   font-size: var(--ob-type-title-sm-font-size);
   font-weight: var(--ob-type-title-sm-font-weight);
   line-height: var(--ob-type-title-sm-line-height);
 }
 
-.count {
-  color: var(--ob-color-fg-tertiary);
-  font-weight: var(--ob-type-body-md-font-weight);
+.query {
+  overflow-wrap: anywhere;
+}
+
+/* 결과 수: 제목보다 작게, 같은 글줄(baseline)에 */
+.total {
+  color: var(--ob-color-fg-accent);
+  font-size: var(--ob-type-body-sm-font-size);
+  font-weight: var(--ob-font-weight-bold);
+}
+
+.groupCount {
+  margin-left: 4px;
+  color: var(--ob-color-fg-accent);
+  font-size: var(--ob-type-body-sm-font-size);
+  font-weight: var(--ob-font-weight-bold);
 }
 
 .hint {
@@ -31,7 +61,9 @@
 }
 
 .groupTitle {
-  margin: var(--ob-space-sm) 0 0;
+  display: flex;
+  align-items: baseline;
+  margin: 0;
   font-size: var(--ob-type-title-xs-font-size);
   font-weight: var(--ob-type-title-xs-font-weight);
   line-height: var(--ob-type-title-xs-line-height);
