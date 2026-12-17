@@ -152,7 +152,14 @@ export type SearchResult = {
   schedules: ScheduleCard[];
 };
 
-/** 검색. 게시물(제목·요약·태그·아이템)과, 이름이 맞는 태그 */
+/** 띄어쓰기·대소문자·기호를 빼고 비교한다("블루 록" = "블루록", "ハイキュー!!" = "ハイキュー") */
+export const searchKey = (s: string) => s.toLowerCase().replace(/[\s·:!！?？~\-_.,'"「」『』《》<>()]/g, "");
+
+/**
+ * 검색. 게시물(제목·요약·태그·아이템)·일정(이름·장소·태그)과, 이름이 맞는 태그.
+ * 검색어가 작품 이름이나 같은 말(예: 전독시)에 걸리면 그 작품의 이름·같은 말로도 제목을 찾는다
+ * (태그를 안 단 글도 제목에 "전지적 독자 시점"이 있으면 나오게).
+ */
 export async function searchContent(query: string): Promise<SearchResult> {
   "use cache";
   cacheTag(CONTENT_TAG);
@@ -160,12 +167,19 @@ export async function searchContent(query: string): Promise<SearchResult> {
 
   const q = query.trim().slice(0, 100);
   if (!q) return { posts: [], tags: [], schedules: [] };
+  const key = searchKey(q);
   const supabase = createPublicClient();
-  const escaped = q.replace(/[\\%_]/g, (c) => `\\${c}`);
 
+  // 작품·캐릭터 태그 중 이름이나 같은 말에 검색어가 들어간 것(부분 일치)
+  const fandom = await getFandomTags();
+  const matched = key ? fandom.filter((t) => [t.name, ...t.aliases].some((n) => searchKey(n).includes(key))) : [];
+  // 제목에서 찾을 말: 검색어 + 걸린 작품의 이름·같은 말(너무 많으면 앞의 것만)
+  const terms = [...new Set([q, ...matched.flatMap((t) => [t.name, ...t.aliases])])].slice(0, 6);
+
+  const escaped = q.replace(/[\\%_]/g, (c) => `\\${c}`);
   const [postsRes, tagsRes, seriesRes] = await Promise.all([
-    supabase.rpc("search_posts", { q }),
-    // 태그는 이름과 같은 말(aliases, 예: 전독시 ↔ 전지적 독자 시점) 둘 다로 찾는다
+    Promise.all(terms.map((term) => supabase.rpc("search_posts", { q: term }))),
+    // 태그 목록: 이름 부분 일치 + 같은 말 정확히 일치(작품·캐릭터는 위에서 부분 일치로 이미 찾았다)
     supabase
       .from("tags")
       .select("id, name")
@@ -176,19 +190,59 @@ export async function searchContent(query: string): Promise<SearchResult> {
   ]);
 
   const series = new Map((seriesRes.data ?? []).map((s) => [s.id, s]));
-  const posts: PostCard[] = (postsRes.data ?? []).flatMap((p) => {
-    const s = series.get(p.series_id);
-    return s ? [toPostCard(p, s)] : [];
-  });
-  const tags = tagsRes.data ?? [];
-  // 일정: 캐시된 공개 일정에서 이름·장소·태그로 거른다(태그는 같은 말로 찾은 태그도 포함)
-  const needle = q.toLowerCase().replace(/\s+/g, "");
-  const has = (v: string | null | undefined) => !!v && v.toLowerCase().replace(/\s+/g, "").includes(needle);
+  const seen = new Set<number>();
+  const posts: PostCard[] = postsRes
+    .flatMap((r) => r.data ?? [])
+    .sort((a, b) => (b.published_at ?? "").localeCompare(a.published_at ?? ""))
+    .flatMap((p) => {
+      const s = series.get(p.series_id);
+      if (!s || seen.has(p.id)) return [];
+      seen.add(p.id);
+      return [toPostCard(p, s)];
+    });
+
+  // 태그 칩: DB에서 찾은 것 + 같은 말 부분 일치로 찾은 작품(이름순, 10개까지)
+  const tagById = new Map((tagsRes.data ?? []).map((t) => [t.name, t]));
+  if (matched.length) {
+    const { data: extra } = await supabase.from("tags").select("id, name").in("name", matched.map((t) => t.name)).limit(10);
+    for (const t of extra ?? []) tagById.set(t.name, t);
+  }
+  const tags = [...tagById.values()].sort((a, b) => a.name.localeCompare(b.name, "ko")).slice(0, 10);
+
+  // 일정: 캐시된 공개 일정에서 이름·장소·태그로 거른다(작품의 같은 말로 넓힌 말 포함)
+  const keys = terms.map(searchKey).filter(Boolean);
+  const has = (v: string | null | undefined) => !!v && keys.some((k) => searchKey(v).includes(k));
   const tagNames = new Set(tags.map((t) => t.name));
   const schedules = (await getSchedules())
     .filter((sc) => has(sc.title) || has(sc.place?.name) || sc.tags.some((t) => has(t.name) || has(t.work) || tagNames.has(t.name)))
     .slice(0, 30);
   return { posts, tags, schedules };
+}
+
+/** 검색칸 아래 "비슷한 검색어"에 쓸 말들: 작품(같은 말 포함)·일정 이름·추천 글 제목·장소 이름 */
+export type SearchSuggestions = { works: { name: string; aliases: string[] }[]; titles: { text: string; kind: "schedule" | "post" | "place" }[] };
+
+export async function getSearchSuggestions(): Promise<SearchSuggestions> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife(await contentLife());
+
+  const supabase = createPublicClient();
+  const [fandom, schedules, postsRes, placesRes] = await Promise.all([
+    getFandomTags(),
+    getSchedules(),
+    supabase.from("posts").select("title").eq("status", "published").order("published_at", { ascending: false }).limit(300),
+    supabase.from("places").select("name").limit(300),
+  ]);
+  const titles: SearchSuggestions["titles"] = [
+    ...schedules.map((sc) => ({ text: sc.title, kind: "schedule" as const })),
+    ...(postsRes.data ?? []).map((p) => ({ text: p.title, kind: "post" as const })),
+    ...(placesRes.data ?? []).map((p) => ({ text: p.name, kind: "place" as const })),
+  ];
+  return {
+    works: fandom.filter((t) => t.kind === "work").map((t) => ({ name: t.name, aliases: t.aliases })),
+    titles: [...new Map(titles.map((t) => [t.text, t])).values()],
+  };
 }
 
 export type MapPlace = {

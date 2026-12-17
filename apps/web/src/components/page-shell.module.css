@@ -106,7 +106,7 @@
 }
 
 .navWide,
-.searchPill {
+.searchSlot {
   display: none;
 }
 
@@ -122,28 +122,6 @@
   font-size: var(--ob-type-body-sm-font-size);
   text-decoration: none;
   margin-right: var(--ob-space-sm);
-}
-
-/* 머리글 검색칸 안의 입력: 칸 모양은 바깥(searchPill)이 맡는다 */
-.searchInput {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: var(--ob-color-fg-default);
-  font: inherit;
-  outline: none;
-}
-
-.searchInput::placeholder {
-  color: var(--ob-color-fg-tertiary);
-}
-
-.searchPill:focus-within {
-  outline: var(--ob-focus-ring-width) solid var(--ob-color-border-focus);
-  outline-offset: var(--ob-focus-ring-offset);
 }
 
 .searchPill:focus-visible {
@@ -169,6 +147,10 @@
   .navNarrow,
   .searchIcon {
     display: none;
+  }
+
+  .searchSlot {
+    display: block;
   }
 
   .searchPill {

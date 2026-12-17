@@ -97,7 +97,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
             <div className={styles.empty}>
               <EmptyState
                 title="찾는 결과가 없어요"
-                description="다른 이름이나 짧은 단어로 찾아보세요. 줄임말(예: 전독시)이나 일본어 이름으로도 찾을 수 있어요."
+                description="다른 이름이나 짧은 단어로 찾아보세요. 줄임말(예: 히로아카) 혹은 일본어 이름으로도 찾을 수 있어요."
                 announce
               />
             </div>

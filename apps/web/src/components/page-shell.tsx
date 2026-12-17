@@ -32,16 +32,18 @@ export async function PageShell({ children, width = "narrow" }: { children: Reac
           </div>
           <div className={styles.actions}>
             {/* 검색어를 읽느라 요청 때 그려지는 부분이라 따로 감싼다. 그리기 전에는 같은 모양의 링크 */}
-            <Suspense
-              fallback={
-                <Link href="/search" className={styles.searchPill}>
-                  <SearchIcon />
-                  캐릭터·작품 이름으로 찾기
-                </Link>
-              }
-            >
-              <HeaderSearch />
-            </Suspense>
+            <div className={styles.searchSlot}>
+              <Suspense
+                fallback={
+                  <Link href="/search" className={styles.searchPill}>
+                    <SearchIcon />
+                    캐릭터·작품 이름으로 찾기
+                  </Link>
+                }
+              >
+                <HeaderSearch />
+              </Suspense>
+            </div>
             <span className={styles.searchIcon}>
               <IconButton href="/search" icon={<SearchIcon />} accessibilityLabel="검색" variant="ghost" />
             </span>

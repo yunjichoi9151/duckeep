@@ -21,6 +21,21 @@ export const favoriteTags = createLocalList<FavoriteTag>(
   50,
 );
 
+/** 최근 검색어(이 기기에만, 서버로 보내지 않는다). 최근 것부터 10개 */
+export type RecentSearch = { id: string; savedAt: string };
+export const recentSearches = createLocalList<RecentSearch>(
+  "duckeep:recent-searches",
+  (v): v is RecentSearch => isObj(v) && typeof v.id === "string",
+  10,
+);
+/** 검색할 때마다 맨 앞으로(같은 말은 한 번만) */
+export function rememberSearch(q: string) {
+  const text = q.trim().slice(0, 100);
+  if (!text) return;
+  recentSearches.remove(text);
+  recentSearches.toggle({ id: text });
+}
+
 // 예전 이름 그대로 쓰는 곳을 위해 둔다
 export const useSavedPosts = savedPosts.useList;
 export const useIsSaved = savedPosts.useHas;
