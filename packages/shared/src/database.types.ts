@@ -943,6 +943,31 @@ export type Database = {
         }
         Relationships: []
       }
+      work_requests: {
+        Row: {
+          created_at: string
+          id: number
+          name: string
+          resolved_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          name: string
+          resolved_at?: string | null
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          name?: string
+          resolved_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

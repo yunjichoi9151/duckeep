@@ -74,3 +74,26 @@
   flex: 1 1 10rem;
   min-width: 0;
 }
+
+/* 태그 화면: 작품 추가 요청 */
+.requestList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.requestRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-sm);
+}
+
+.requestButtons {
+  display: inline-flex;
+  gap: var(--ob-space-xs);
+}

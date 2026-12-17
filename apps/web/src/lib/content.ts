@@ -558,17 +558,17 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
 }
 
 /** 최애(작품·캐릭터) 태그와 각 태그의 공개 일정 수. 홈의 최애 칩과 일정 필터에 쓴다 */
-export async function getFandomTags(): Promise<{ name: string; kind: TagKind; work: string | null }[]> {
+export async function getFandomTags(): Promise<{ name: string; kind: TagKind; work: string | null; aliases: string[] }[]> {
   "use cache";
   cacheTag(CONTENT_TAG);
   cacheLife(await contentLife());
 
   const { data } = await createPublicClient()
     .from("tags")
-    .select("name, kind, work:work_id(name)")
+    .select("name, kind, aliases, work:work_id(name)")
     .in("kind", ["work", "character"])
     .order("name");
-  return (data ?? []).map((t) => ({ name: t.name, kind: t.kind, work: t.work?.name ?? null }));
+  return (data ?? []).map((t) => ({ name: t.name, kind: t.kind, work: t.work?.name ?? null, aliases: t.aliases ?? [] }));
 }
 
 /** 공개된 게시물·일정에 쓰인 장소(회원이 일정 올릴 때 고르는 목록) */

@@ -4,7 +4,9 @@ import { Badge, Button, EmptyState, List, ListItem, TextButton } from "@otbon/re
 import { formatPeriod, SCHEDULE_KIND_LABEL } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
 import { bragPhotoUrl } from "@/lib/brag";
+import { getFandomTags } from "@/lib/content";
 import { requireMember } from "@/lib/member";
+import { MyWorks } from "@/components/member/my-works";
 import { PUSH_ENABLED } from "@/lib/push-config";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./actions";
@@ -17,7 +19,7 @@ export const metadata: Metadata = { title: "내 정보", robots: { index: false,
 export const instant = false;
 
 export default async function MePage() {
-  const viewer = await requireMember("/me");
+  const [viewer, fandomTags] = await Promise.all([requireMember("/me"), getFandomTags()]);
   const supabase = await createClient();
   const { data: mine } = await supabase
     .from("schedules")
@@ -102,6 +104,13 @@ export default async function MePage() {
           ) : (
             <p className={styles.help}>장식장·최애 굿즈 사진을 올려 보세요.</p>
           )}
+        </section>
+
+        <section className={styles.section} aria-labelledby="me-works">
+          <h2 id="me-works" className={styles.sectionTitle}>
+            관심 작품
+          </h2>
+          <MyWorks tags={fandomTags} />
         </section>
 
         {PUSH_ENABLED ? (

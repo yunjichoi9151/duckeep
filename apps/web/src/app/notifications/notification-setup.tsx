@@ -213,9 +213,10 @@ function LoginFirst({ standalone }: { standalone: boolean }) {
     <section className={styles.card}>
       <h2 className={styles.cardTitle}>로그인하면 알림을 켤 수 있어요</h2>
       <ul className={styles.text}>
+        <li>관심 작품에 새 일정이 올라오면 바로</li>
         <li>매일 아침 9시: 오늘 열리는 관심 작품·저장한 일정 브리핑</li>
         <li>티켓팅·선착순처럼 시작 시각이 있는 일정은 10분 전에</li>
-        <li>오래 열리는 팝업·전시는 여는 날과 마지막 날에</li>
+        <li>저장한 팝업·전시는 여는 날, 마감 3일 전, 마지막 날에</li>
       </ul>
       <p className={styles.caption}>고른 관심 작품과 저장한 일정을 기준으로 알려 드려서, 계정이 필요해요.</p>
       {standalone ? (

@@ -1,10 +1,11 @@
 "use client";
 
-// 저장 목록(이 기기): 게시물·일정·등록한 최애. 로그인한 회원은 계정과도 맞춘다.
+// 저장 목록(이 기기): 저장한 일정·추천 글. 로그인한 회원은 계정과도 맞춘다.
+// 관심 작품은 저장한 글이 아니라 홈·알림 설정이라 여기 두지 않는다(고르기 창에서 관리).
 import { Button, EmptyState, List, ListItem, TabPanel, Tabs, TextButton } from "@otbon/react";
 import { formatPeriod } from "@duckeep/shared";
 import { PostList } from "@/components/post-list";
-import { favoriteTags, removeSaved, savedSchedules, useSavedPosts } from "@/lib/saved";
+import { removeSaved, savedSchedules, useSavedPosts } from "@/lib/saved";
 import { useMember } from "@/components/member/use-member";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
 import styles from "./page.module.css";
@@ -13,18 +14,16 @@ export function SavedList() {
   const { ready, userId } = useMember();
   const posts = useSavedPosts();
   const schedules = savedSchedules.useList();
-  const favorites = favoriteTags.useList();
 
   return (
     <>
       <Tabs
         items={[
           { id: "schedules", label: "일정", count: schedules.length },
-          { id: "favorites", label: "관심 작품", count: favorites.length },
           { id: "posts", label: "추천", count: posts.length },
         ]}
-        // 처음 열 때는 저장한 것이 있는 첫 탭(일정 → 최애 → 추천)
-        defaultSelectedId={schedules.length ? "schedules" : favorites.length ? "favorites" : posts.length ? "posts" : "schedules"}
+        // 처음 열 때는 저장한 것이 있는 첫 탭(일정 → 추천)
+        defaultSelectedId={schedules.length ? "schedules" : posts.length ? "posts" : "schedules"}
         accessibilityLabel="저장한 것"
       >
         <TabPanel id="posts">
@@ -61,27 +60,6 @@ export function SavedList() {
             <Empty title="아직 저장한 일정이 없어요" description="일정 화면의 ‘저장’을 누르면 여기에 모여요." href="/schedule" action="일정 보러 가기" />
           )}
         </TabPanel>
-        <TabPanel id="favorites">
-          {favorites.length ? (
-            <List aria-label="관심 작품">
-              {favorites.map((f) => (
-                <ListItem
-                  key={f.id}
-                  href={`/tag/${encodeURIComponent(f.id)}`}
-                  title={`#${f.id}`}
-                  description={f.kind === "work" ? "작품" : "캐릭터"}
-                />
-              ))}
-            </List>
-          ) : (
-            <Empty
-              title="아직 고른 관심 작품이 없어요"
-              description="홈이나 일정 화면에서 관심 작품을 고르면 그 작품 일정을 먼저 보여 주고 알림으로도 알려 드려요."
-              href="/schedule"
-              action="일정 보러 가기"
-            />
-          )}
-        </TabPanel>
       </Tabs>
       <p className={styles.note}>
         {MEMBERS_ENABLED && ready && userId ? (
@@ -97,15 +75,14 @@ export function SavedList() {
         ) : (
           "이 기기에만 저장돼요. 브라우저 기록을 지우면 함께 지워져요. "
         )}
-        {posts.length || schedules.length || favorites.length ? (
+        {posts.length || schedules.length ? (
           <TextButton
             variant="neutral"
             isInline
             onPress={() => {
-              if (!window.confirm("저장한 일정·관심 작품·추천 글을 모두 지울까요?")) return;
+              if (!window.confirm("저장한 일정·추천 글을 모두 지울까요?")) return;
               posts.forEach((p) => removeSaved(p.id));
               savedSchedules.replaceAll([]);
-              favoriteTags.replaceAll([]);
             }}
           >
             모두 지우기

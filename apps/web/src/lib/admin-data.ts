@@ -340,6 +340,8 @@ export type AdminTodo = {
   plainCoupang: { itemId: number; postId: number; title: string }[];
   /** 장소가 목록에 없어서 글·지도 링크로만 받은 일정(장소로 등록하면 지도에 뜬다) */
   needsPlace: { id: number; title: string }[];
+  /** 회원이 요청한 작품 이름(아직 처리 안 한 것), 이름별 요청 수 */
+  workRequests: { name: string; count: number; firstAt: string }[];
 };
 
 /** 관리 홈의 "할 일" */
@@ -349,7 +351,7 @@ export async function getTodo(): Promise<AdminTodo> {
   const cutoff = new Date(Date.parse(`${seoulToday}T00:00:00Z`) - 30 * 86400_000).toISOString().slice(0, 10);
   const since = new Date(Date.now() - 30 * 86400_000).toISOString();
 
-  const [stale, broken, searches, coupang, unplaced] = await Promise.all([
+  const [stale, broken, searches, coupang, unplaced, requests] = await Promise.all([
     supabase
       .from("items")
       .select("id, post_id, title, price_checked_on, posts!inner(status)", { count: "exact" })
@@ -371,6 +373,7 @@ export async function getTodo(): Promise<AdminTodo> {
       .or(`ends_on.gte.${seoulToday},and(ends_on.is.null,starts_on.gte.${seoulToday})`)
       .order("starts_on")
       .limit(50),
+    supabase.from("work_requests").select("name, created_at").is("resolved_at", null).order("created_at").limit(500),
   ]);
 
   const counts = new Map<string, number>();
@@ -391,7 +394,20 @@ export async function getTodo(): Promise<AdminTodo> {
       .filter((i) => isCoupangUrl(i.url) && !isCoupangPartnersUrl(i.url))
       .map((i) => ({ itemId: i.id, postId: i.post_id, title: i.title })),
     needsPlace: (unplaced.data ?? []).map((sc) => ({ id: sc.id, title: sc.title })),
+    workRequests: groupRequests(requests.data ?? []),
   };
+}
+
+/** 같은 이름(띄어쓰기·대소문자만 다른 것 포함)끼리 묶는다. 요청 많은 순 */
+function groupRequests(rows: { name: string; created_at: string }[]): AdminTodo["workRequests"] {
+  const map = new Map<string, { name: string; count: number; firstAt: string }>();
+  for (const r of rows) {
+    const key = r.name.trim().toLowerCase().replace(/\s+/g, "");
+    const cur = map.get(key);
+    if (cur) cur.count++;
+    else map.set(key, { name: r.name.trim(), count: 1, firstAt: r.created_at });
+  }
+  return [...map.values()].sort((a, b) => b.count - a.count || a.firstAt.localeCompare(b.firstAt));
 }
 
 /** 게시물 상태별 개수(공개·예약·초안·숨김) */
