@@ -16,6 +16,7 @@ import { FormNotice, FormSection } from "@/components/form/form-section";
 import { usePhotoUploads } from "@/components/form/use-photo-uploads";
 import formStyles from "@/components/form/form.module.css";
 import { PerksField } from "@/components/admin/perks-field";
+import { PlaceField } from "./place-field";
 import { parsePerks } from "@/lib/perks";
 
 const KIND_OPTIONS = SCHEDULE_KINDS.map((k) => ({ value: k, label: SCHEDULE_KIND_LABEL[k] }));
@@ -60,12 +61,10 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
   const [endsOn, setEndsOn] = useState<string | null>(schedule ? (schedule.ends_on ?? schedule.starts_on) : null);
   const [startsAt, setStartsAt] = useState<string | null>(schedule?.starts_at?.slice(0, 5) ?? null);
   const [kind, setKind] = useState<string>(schedule?.kind ? scheduleKindGroup(schedule.kind as ScheduleKind) : "event");
-  const [placeId, setPlaceId] = useState<string | null>(schedule?.place_id ? String(schedule.place_id) : null);
   const [tags, setTags] = useState<Set<string>>(new Set(schedule?.tags ?? initialTags ?? []));
   const photos = usePhotoUploads({ bucket: "media", ownerId, folder: (id) => `members/${id}`, max: 10, initial: schedule?.photos });
   const online = kind === "release" || kind === "preorder";
 
-  const placeOptions = places.map((p) => ({ value: String(p.id), label: p.country === "KR" ? p.name : `${p.name} (${p.country})` }));
   // 시작일을 고르면 종료일이 비었거나 더 앞일 때 같은 날로 맞춘다(하루짜리는 그대로 두면 된다)
   const pickStart = (v: string | null) => {
     setStartsOn(v);
@@ -73,7 +72,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
   };
 
   // 고칠 때 선택 칸에 이미 값이 있으면 "더 알려 주기"를 펼쳐 둔다
-  const hasExtra = !!(schedule && (schedule.starts_at || schedule.buy_url || schedule.place_url || schedule.note || schedule.perk_note || parsePerks(schedule.perks).length || schedule.status !== "published"));
+  const hasExtra = !!(schedule && (schedule.starts_at || schedule.buy_url || schedule.note || schedule.perk_note || parsePerks(schedule.perks).length || schedule.status !== "published"));
   return (
     <form
       className={formStyles.sections}
@@ -135,20 +134,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
             errorMessage={err("buy_url")}
           />
         ) : (
-          <>
-            <Select label="장소" name="place_id" options={placeOptions} value={placeId} onChange={setPlaceId} allowEmpty placeholder="목록에서 고르기" />
-            {placeId ? null : (
-              <TextField
-                label="장소 (목록에 없을 때)"
-                name="place_text"
-                defaultValue={schedule?.place_text ?? ""}
-                placeholder="예: ○○카페 홍대점"
-                maxLength={100}
-                isInvalid={!!err("place_text")}
-                errorMessage={err("place_text")}
-              />
-            )}
-          </>
+          <PlaceField places={places} defaultPlaceId={schedule?.place_id ?? null} defaultText={schedule?.place_text ?? null} defaultUrl={schedule?.place_url ?? null} error={err("place_id") ?? err("place_text")} />
         )}
       </FormSection>
 
@@ -181,7 +167,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
       <details className={formStyles.more} open={hasExtra}>
         <summary>
           <span className={formStyles.moreTitle}>더 알려 주기</span>
-          <span className={formStyles.moreHint}>시작 시각 · {online ? "" : "지도 링크 · 구매처 · "}특전 · 메모</span>
+          <span className={formStyles.moreHint}>시작 시각 · {online ? "" : "구매처 · "}특전 · 메모</span>
         </summary>
         <div className={formStyles.moreBody}>
           <div className={formStyles.rowEnd}>
@@ -202,19 +188,6 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
               </Button>
             ) : null}
           </div>
-          {placeId || online ? null : (
-            <TextField
-              label="지도 링크"
-              name="place_url"
-              type="url"
-              inputMode="url"
-              defaultValue={schedule?.place_url ?? ""}
-              placeholder="https://naver.me/…"
-              description="네이버지도·구글 지도의 ‘공유 → 링크 복사’ 주소. 확인하고 지도에도 올려요"
-              isInvalid={!!err("place_url")}
-              errorMessage={err("place_url")}
-            />
-          )}
           {online ? null : (
             <TextField
               label="구매처 주소"

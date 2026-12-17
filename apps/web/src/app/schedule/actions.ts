@@ -10,6 +10,8 @@ import { getViewer } from "@/lib/member";
 import { REPORT_REASONS, type ReportReason } from "@/lib/report-reasons";
 import { CONTENT_TAG } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { lookupNaverPlace } from "@/lib/naver-place";
 import { parsePerks } from "@/lib/perks";
 
 export type MemberScheduleState = (NonNullable<ActionState> & { duplicates?: { id: number; title: string; period: string }[] }) | null;
@@ -24,6 +26,35 @@ async function activeMember() {
 function changed() {
   updateTag(CONTENT_TAG);
   refresh();
+}
+
+/** 일정 올리기의 "새 장소 추가": 네이버지도 링크로 이름·주소를 불러와 보여 준다(저장은 일정을 저장할 때) */
+export async function previewNaverPlace(url: string): Promise<{ ok: true; name: string; address: string } | { ok: false; message: string }> {
+  const viewer = await activeMember();
+  if (viewer.profile?.banned) return { ok: false, message: "이용이 정지된 계정이에요" };
+  const place = await lookupNaverPlace(url);
+  if (!place) return { ok: false, message: "장소를 불러오지 못했어요. 네이버지도의 ‘공유 → 링크 복사’ 주소인지 확인해 주세요" };
+  return { ok: true, name: place.name, address: place.address };
+}
+
+/** 네이버지도 링크의 장소를 찾거나 새로 넣고 그 id를 돌려준다. 같은 플레이스·같은 이름이 이미 있으면 그걸 쓴다 */
+async function placeFromNaverLink(url: string, userId: string): Promise<number | null> {
+  const place = await lookupNaverPlace(url);
+  if (!place) return null;
+  const admin = createAdminClient();
+  const { data: same } = await admin
+    .from("places")
+    .select("id")
+    .or(`naver_url.ilike.%place/${place.placeId}%,name.eq.${JSON.stringify(place.name)}`)
+    .limit(1)
+    .maybeSingle();
+  if (same) return same.id;
+  const { data, error } = await admin
+    .from("places")
+    .insert({ name: place.name, address: place.address, lat: place.lat, lng: place.lng, country: "KR", naver_url: place.naverUrl, created_by: userId })
+    .select("id")
+    .single();
+  return error || !data ? null : data.id;
 }
 
 export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormData): Promise<MemberScheduleState> {
@@ -51,7 +82,13 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   const buyUrl = optionalUrl(fd, "buy_url");
   if (buyUrl === false) errors.buy_url = "https://로 시작하는 주소를 넣어 주세요";
   else if (buyUrl && linkProblem(buyUrl)) errors.buy_url = linkProblem(buyUrl)!;
-  const placeId = Number(text(fd, "place_id", 20)) || null;
+  let placeId = Number(text(fd, "place_id", 20)) || null;
+  // 목록에 없는 장소: 네이버지도 링크로 새로 더한다
+  const newPlaceUrl = text(fd, "new_place_url", 500);
+  if (!placeId && newPlaceUrl) {
+    placeId = await placeFromNaverLink(newPlaceUrl, viewer.id);
+    if (!placeId) errors.place_id = "장소를 불러오지 못했어요. 링크를 다시 확인하거나 이름만 적어 주세요";
+  }
   const placeText = text(fd, "place_text", 200);
   if (placeText.length > 100) errors.place_text = "100자까지 쓸 수 있어요";
   const placeUrl = optionalUrl(fd, "place_url");

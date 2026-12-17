@@ -1,0 +1,146 @@
+"use client";
+
+// 일정 올리기의 장소. 세 가지 방법:
+//   목록에서 고르기(이미 있는 장소) → 없으면 "새 장소 추가": 네이버지도에서 장소를 찾아 공유 링크를 붙여 넣으면
+//   이름·주소를 불러와 보여 주고, 일정을 저장할 때 장소도 함께 더한다(지도에도 바로 보인다).
+//   링크가 없으면 "이름만 적기"(운영자가 나중에 지도에 올린다).
+import { useState } from "react";
+import { Button, Select, TextButton, TextField } from "@otbon/react";
+import { previewNaverPlace } from "@/app/schedule/actions";
+import { ExternalIcon, MapPinIcon, PlusIcon } from "@/components/icons";
+import formStyles from "@/components/form/form.module.css";
+import styles from "./place-field.module.css";
+
+type Mode = "list" | "add" | "text";
+
+export function PlaceField({
+  places,
+  defaultPlaceId,
+  defaultText,
+  defaultUrl = null,
+  error,
+}: {
+  places: { id: number; name: string; country: string }[];
+  defaultPlaceId: number | null;
+  defaultText: string | null;
+  /** 예전에 이름과 함께 적어 둔 지도 링크(고칠 때 그대로 남긴다) */
+  defaultUrl?: string | null;
+  error?: string;
+}) {
+  const [mode, setMode] = useState<Mode>(!defaultPlaceId && defaultText ? "text" : "list");
+  const [placeId, setPlaceId] = useState<string | null>(defaultPlaceId ? String(defaultPlaceId) : null);
+  const [link, setLink] = useState("");
+  const [found, setFound] = useState<{ url: string; name: string; address: string } | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const options = places.map((p) => ({ value: String(p.id), label: p.country === "KR" ? p.name : `${p.name} (${p.country})` }));
+
+  async function load() {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const res = await previewNaverPlace(link.trim());
+      if (res.ok) setFound({ url: link.trim(), name: res.name, address: res.address });
+      else setMessage(res.message);
+    } catch {
+      setMessage("장소를 불러오지 못했어요. 잠시 후 다시 해 주세요");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (mode === "text") {
+    return (
+      <div className={formStyles.field}>
+        {defaultUrl ? <input type="hidden" name="place_url" value={defaultUrl} /> : null}
+        <TextField label="장소 이름" name="place_text" defaultValue={defaultText ?? ""} placeholder="예: ○○카페 홍대점" maxLength={100} isInvalid={!!error} errorMessage={error} />
+        <span>
+          <TextButton size="sm" onPress={() => setMode("add")}>
+            네이버지도 링크로 추가하기
+          </TextButton>
+        </span>
+      </div>
+    );
+  }
+
+  if (mode === "add") {
+    return (
+      <div className={styles.add}>
+        <div className={styles.addHead}>
+          <span className={formStyles.fieldLabel}>새 장소 추가</span>
+          <TextButton size="sm" variant="neutral" onPress={() => setMode("list")}>
+            목록에서 고르기
+          </TextButton>
+        </div>
+        {found ? (
+          <div className={styles.found}>
+            <MapPinIcon />
+            <span className={styles.foundText}>
+              <b>{found.name}</b>
+              {found.address ? <span>{found.address}</span> : null}
+            </span>
+            <TextButton size="sm" variant="neutral" onPress={() => setFound(null)}>
+              바꾸기
+            </TextButton>
+            <input type="hidden" name="new_place_url" value={found.url} />
+          </div>
+        ) : (
+          <>
+            <ol className={styles.steps}>
+              <li>
+                네이버지도에서 장소를 찾아요
+                <Button href="https://map.naver.com" isExternal variant="secondary" size="sm" iconEnd={<ExternalIcon />}>
+                  네이버지도 열기
+                </Button>
+              </li>
+              <li>장소의 ‘공유 → 링크 복사’를 눌러 아래에 붙여 넣어요</li>
+            </ol>
+            <div className={formStyles.rowTop}>
+              <TextField
+                label="네이버지도 링크"
+                isLabelHidden
+                type="url"
+                inputMode="url"
+                value={link}
+                onChange={setLink}
+                placeholder="https://naver.me/…"
+                isInvalid={!!message || !!error}
+                errorMessage={message ?? error}
+                className={formStyles.grow}
+              />
+              <Button variant="secondary" isPending={busy} isDisabled={!link.trim()} onPress={load}>
+                불러오기
+              </Button>
+            </div>
+          </>
+        )}
+        <span>
+          <TextButton size="sm" variant="neutral" onPress={() => setMode("text")}>
+            링크 없이 이름만 적기
+          </TextButton>
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <div className={formStyles.field}>
+      <Select
+        label="장소"
+        name="place_id"
+        options={options}
+        value={placeId}
+        onChange={setPlaceId}
+        allowEmpty
+        placeholder="목록에서 고르기"
+        isInvalid={!!error}
+        errorMessage={error}
+      />
+      <span>
+        <TextButton size="sm" iconStart={<PlusIcon />} onPress={() => setMode("add")}>
+          목록에 없는 장소 추가
+        </TextButton>
+      </span>
+    </div>
+  );
+}

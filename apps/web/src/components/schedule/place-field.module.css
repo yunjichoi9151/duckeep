@@ -1,0 +1,71 @@
+.add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-md);
+  padding: var(--ob-space-md) var(--ob-space-lg) var(--ob-space-lg);
+  border-radius: 16px;
+  background: var(--ob-color-bg-accent-subtle);
+}
+
+.addHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+  margin: 0;
+  padding-left: 1.3em;
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: 22px;
+}
+
+.steps li::marker {
+  color: var(--ob-color-fg-accent);
+  font-weight: 700;
+}
+
+.steps li:first-child {
+  display: list-item;
+}
+
+.steps li:first-child > a {
+  margin-left: var(--ob-space-sm);
+  vertical-align: middle;
+}
+
+/* 불러온 장소: 흰 칸에 핀 · 이름/주소 · 바꾸기 */
+.found {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-sm);
+  padding: var(--ob-space-md);
+  border-radius: 12px;
+  background: var(--ob-color-bg-canvas);
+}
+
+.found > svg {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: var(--ob-color-fg-accent);
+}
+
+.foundText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--ob-type-body-sm-font-size);
+}
+
+.foundText b {
+  font-size: var(--ob-type-body-md-font-size);
+}
+
+.foundText span {
+  color: var(--ob-color-fg-secondary);
+}

@@ -459,6 +459,7 @@ export type Database = {
           address: string
           country: string
           created_at: string
+          created_by: string | null
           ends_on: string | null
           google_url: string | null
           id: number
@@ -478,6 +479,7 @@ export type Database = {
           address?: string
           country?: string
           created_at?: string
+          created_by?: string | null
           ends_on?: string | null
           google_url?: string | null
           id?: never
@@ -496,6 +498,7 @@ export type Database = {
           address?: string
           country?: string
           created_at?: string
+          created_by?: string | null
           ends_on?: string | null
           google_url?: string | null
           id?: never
