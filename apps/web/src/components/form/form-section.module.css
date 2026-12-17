@@ -37,13 +37,24 @@
   font-weight: 700;
 }
 
+/* 필수: 연한 초록 바탕 / 선택: 테두리만 */
+.required,
 .optional {
   padding: 1px 8px;
   border-radius: 6px;
-  background: var(--ob-color-bg-accent-subtle);
-  color: var(--ob-color-fg-accent);
   font-size: var(--ob-type-caption-font-size);
   font-weight: var(--ob-type-label-sm-font-weight);
+  line-height: 18px;
+}
+
+.required {
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-accent);
+}
+
+.optional {
+  box-shadow: inset 0 0 0 1px var(--ob-color-border-default);
+  color: var(--ob-color-fg-secondary);
 }
 
 .notice {

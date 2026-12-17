@@ -8,6 +8,7 @@ import { linkProblem } from "@duckeep/shared";
 import { getViewer } from "@/lib/member";
 import { CONTENT_TAG } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
+import { japaneseName, mercariQuery } from "@/lib/goods-ja";
 
 const PICK_CATEGORY_IDS = ["display", "storage", "deco", "outing"];
 
@@ -17,7 +18,6 @@ export async function createBrag(input: {
   tags: string[];
   linkUrl?: string;
   nameKo?: string;
-  nameJa?: string;
   /** 추천템이면 "pick": 분류와 이름이 꼭 있어야 하고 가격은 선택 */
   kind?: "brag" | "pick";
   category?: string;
@@ -46,13 +46,22 @@ export async function createBrag(input: {
     if (problem) return { ok: false, message: problem };
   }
 
-  // 굿즈 이름(찾아보기 버튼용). 한국어는 번개장터, 일본어는 메루카리 검색에 쓴다
+  // 굿즈 이름(찾아보기 버튼용). 그대로 번개장터 검색에, 일본어로 만든 검색어는 메루카리(메루카링) 검색에 쓴다
   const nameKo = (input.nameKo ?? "").trim().replace(/\s+/g, " ") || null;
-  const nameJa = (input.nameJa ?? "").trim().replace(/\s+/g, " ") || null;
   if (nameKo && nameKo.length > 60) return { ok: false, message: "굿즈 이름은 60자까지 쓸 수 있어요" };
-  if (nameJa && nameJa.length > 80) return { ok: false, message: "일본어 이름은 80자까지 쓸 수 있어요" };
 
   const isPick = input.kind === "pick";
+
+  // 작품은 꼭 하나 이상(작품 화면·관심 작품 알림에 쓰인다)
+  const supabase = await createClient();
+  const names = input.tags.filter((t) => typeof t === "string").slice(0, 10);
+  const { data: tagRows } = names.length
+    ? await supabase.from("tags").select("id, aliases").in("name", names).in("kind", ["work", "character"])
+    : { data: [] };
+  if (!tagRows?.length) return { ok: false, message: "작품을 골라 주세요" };
+  // 메루카리 검색어: 일본어 이름을 따로 받지 않고, 작품의 일본어 이름 + 굿즈 종류로 만든다(lib/goods-ja.ts)
+  const workJa = tagRows.map((t) => japaneseName(t.aliases)).find(Boolean) ?? null;
+  const nameJa = !isPick && nameKo ? mercariQuery(nameKo, workJa) : null;
   let category: string | null = null;
   let price: number | null = null;
   if (isPick) {
@@ -66,7 +75,6 @@ export async function createBrag(input: {
     }
   }
 
-  const supabase = await createClient();
   const { data, error } = await supabase
     .from("brags")
     .insert({
@@ -75,7 +83,7 @@ export async function createBrag(input: {
       body,
       link_url: linkUrl,
       name_ko: nameKo,
-      name_ja: isPick ? null : nameJa,
+      name_ja: nameJa,
       kind: isPick ? "pick" : "brag",
       category,
       price,
@@ -85,11 +93,7 @@ export async function createBrag(input: {
   if (error?.message.includes("하루에")) return { ok: false, message: error.message };
   if (error || !data) return { ok: false, message: "올리지 못했어요. 잠시 후 다시 시도해 주세요" };
 
-  const names = input.tags.filter((t) => typeof t === "string").slice(0, 10);
-  if (names.length) {
-    const { data: tags } = await supabase.from("tags").select("id").in("name", names).in("kind", ["work", "character"]);
-    if (tags?.length) await supabase.from("brag_tags").insert(tags.map((t) => ({ brag_id: data.id, tag_id: t.id })));
-  }
+  await supabase.from("brag_tags").insert(tagRows.map((t) => ({ brag_id: data.id, tag_id: t.id })));
   updateTag(CONTENT_TAG);
   redirect(isPick ? `/recommend/${data.id}` : `/brag/${data.id}`);
 }

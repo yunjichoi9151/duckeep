@@ -92,7 +92,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
       <input type="hidden" name="tags" value={JSON.stringify([...tags])} />
       <input type="hidden" name="image_paths" value={JSON.stringify(photos.paths)} />
 
-      <FormSection step={1} title="무슨 일정인가요">
+      <FormSection step={1} title="무슨 일정인가요" required>
         <TextField
           label="일정 이름"
           name="title"
@@ -109,7 +109,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
         <Select label="종류" name="kind" options={KIND_OPTIONS} value={kind} onChange={(v) => v && setKind(v)} />
       </FormSection>
 
-      <FormSection step={2} title={online ? "언제, 어디서 사나요" : "언제, 어디서 하나요"}>
+      <FormSection step={2} title={online ? "언제, 어디서 사나요" : "언제, 어디서 하나요"} required>
         <div className={formStyles.split}>
           <DatePicker label="시작일" name="starts_on" value={startsOn} onChange={pickStart} isInvalid={!!err("starts_on")} errorMessage={err("starts_on")} />
           <DatePicker
@@ -152,7 +152,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
         )}
       </FormSection>
 
-      <FormSection step={3} title="사진과 출처">
+      <FormSection step={3} title="사진과 출처" required>
         <FileUpload
           label="포스터·공식 이미지 (선택)"
           variant="image"
@@ -162,7 +162,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
           accept={["image/*"]}
           maxCount={10}
           isDisabled={pending}
-          description="10장까지, 첫 장이 대표 사진이에요"
+          className={formStyles.photosBadge}
         />
         <TextField
           label="출처 주소"
@@ -277,7 +277,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
       ) : null}
 
       <FormNotice>
-        양도·거래, 남의 사진, 개인정보, 제휴(수수료) 링크는 올릴 수 없어요. 신고가 쌓이면 바로 가려져요. <Link href="/terms">이용약관</Link>
+        양도·거래 글은 올릴 수 없어요. 신고가 쌓이면 바로 가려져요. <Link href="/terms">이용약관</Link>
       </FormNotice>
       <FormStatus state={state} />
       <Button type="submit" size="lg" isFullWidth isPending={pending}>

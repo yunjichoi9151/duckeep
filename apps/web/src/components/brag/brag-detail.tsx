@@ -105,7 +105,7 @@ export async function BragDetailView({ id, kind }: { id: number; kind: BragKind 
                   <ChevronRightIcon />
                 </a>
               ) : null}
-              <p className={styles.findNote}>글쓴이가 적은 이름으로 검색한 결과예요. 같은 굿즈인지 사진을 꼭 확인해 주세요.</p>
+              <p className={styles.findNote}>글쓴이가 적은 이름(메루카링은 작품·굿즈 종류의 일본어 이름)으로 찾은 결과예요. 같은 굿즈인지 사진을 꼭 확인해 주세요.</p>
             </section>
           ) : null}
           <div className={styles.report}>

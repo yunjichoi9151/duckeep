@@ -1,9 +1,9 @@
-// 작성 화면(일정·굿즈 자랑·추천템)의 묶음 카드: 번호 동그라미 · 제목 · (한 줄 설명) · 칸들
+// 작성 화면(일정·굿즈 자랑·추천템)의 묶음 카드: 번호 동그라미 · 제목 · 필수/선택 뱃지 · 칸들
 import type { ReactNode } from "react";
 import { InfoIcon } from "@/components/icons";
 import styles from "./form-section.module.css";
 
-export function FormSection({ step, title, optional, children }: { step: number; title: string; optional?: boolean; children: ReactNode }) {
+export function FormSection({ step, title, required = false, children }: { step: number; title: string; required?: boolean; children: ReactNode }) {
   const id = `form-step-${step}`;
   return (
     <section className={styles.card} aria-labelledby={id}>
@@ -12,7 +12,7 @@ export function FormSection({ step, title, optional, children }: { step: number;
           {step}
         </span>
         {title}
-        {optional ? <span className={styles.optional}>선택</span> : null}
+        <span className={required ? styles.required : styles.optional}>{required ? "필수" : "선택"}</span>
       </h2>
       {children}
     </section>
