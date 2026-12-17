@@ -17,6 +17,8 @@ type NaverMap = {
   getZoom(): number;
   fitBounds(b: object, margin?: object): void;
   panTo(p: LatLng): void;
+  /** 옮기기와 확대를 한 번에(따로 부르면 움직이는 도중에 멈춰 엉뚱한 곳을 비춘다) */
+  morph(p: LatLng, zoom?: number, options?: object): void;
 };
 type Marker = { setMap(m: NaverMap | null): void; setZIndex(z: number): void; setIcon(icon: object): void };
 type NaverNS = {
@@ -54,9 +56,18 @@ function pinIcon(naver: NaverNS, selected: boolean) {
   };
 }
 
-type Props = { places: MapPlace[]; selected: number | null; onSelect: (id: number) => void };
+type Props = {
+  places: MapPlace[];
+  /** 고른 장소(핀 강조) */
+  selected: number | null;
+  /** 목록에 마우스를 올린 장소(핀만 강조, 지도는 안 움직인다) */
+  hovered?: number | null;
+  /** 목록에서 장소를 누를 때마다 바뀌는 값. 바뀌면 고른 장소로 지도를 옮긴다(같은 곳을 다시 눌러도) */
+  focusKey?: number;
+  onSelect: (id: number) => void;
+};
 
-export function NaverPinMap({ places, selected, onSelect }: Props) {
+export function NaverPinMap({ places, selected, hovered = null, focusKey = 0, onSelect }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [api, setApi] = useState<{ naver: NaverNS; map: NaverMap } | null>(null);
   const [failed, setFailed] = useState(false);
@@ -126,20 +137,32 @@ export function NaverPinMap({ places, selected, onSelect }: Props) {
     }
   }, [api, places]);
 
-  // 고른 장소 강조 + 그쪽으로 옮기기
+  // 고른 장소·마우스 올린 장소 강조
   useEffect(() => {
     if (!api) return;
-    const { naver, map } = api;
+    const { naver } = api;
     markers.current.forEach((m, id) => {
-      m.setIcon(pinIcon(naver, id === selected));
-      m.setZIndex(id === selected ? 10 : 1);
+      const on = id === selected || id === hovered;
+      m.setIcon(pinIcon(naver, on));
+      m.setZIndex(on ? 10 : 1);
     });
+  }, [api, places, selected, hovered]);
+
+  // 목록에서 누른 장소로 옮기기. 옮기기·확대를 한 번에 해야 정확히 그 자리에 선다
+  useEffect(() => {
+    if (!api || !focusKey) return;
+    const { naver, map } = api;
     const p = places.find((x) => x.id === selected);
-    if (p?.lat != null && p.lng != null) {
-      map.panTo(new naver.maps.LatLng(p.lat, p.lng));
-      if (map.getZoom() < 14) map.setZoom(16, true);
+    if (p?.lat == null || p.lng == null) return;
+    const at = new naver.maps.LatLng(p.lat, p.lng);
+    const zoom = Math.max(map.getZoom(), 16);
+    if (typeof map.morph === "function") map.morph(at, zoom, { duration: 400 });
+    else {
+      map.setZoom(zoom, false);
+      map.setCenter(at);
     }
-  }, [api, places, selected]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 누를 때(focusKey)만 옮긴다
+  }, [api, focusKey]);
 
   if (failed) {
     return <p className={styles.mapError}>네이버 지도를 불러오지 못했어요. 아래 목록에서 장소를 확인해 주세요.</p>;

@@ -1,15 +1,15 @@
 "use client";
 
-// 지도 페이지의 핀 지도와 장소 목록. 핀을 누르면 아래 목록의 그 장소로 옮겨 간다.
+// 지도 페이지의 핀 지도와 장소 목록. 목록의 장소를 누르면 지도가 그 자리로 가고, 핀을 누르면 목록에서 그 장소를 보여 준다.
 // 국내(기본)는 네이버 지도, 해외는 구글 지도로 보여 준다. 키가 없으면 지도 없이 목록만 보여 준다.
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useSeoulToday } from "@/lib/use-seoul-today";
 import Link from "next/link";
 import { APIProvider, AdvancedMarker, Map, Pin, useMap } from "@vis.gl/react-google-maps";
-import { Button, Tabs, Tag, TagGroup } from "@otbon/react";
-import { formatDay, periodStatus, PLACE_KIND_LABEL } from "@duckeep/shared";
+import { Tabs, Tag, TagGroup } from "@otbon/react";
+import { compareSchedules, formatPeriod, periodStatus, scheduleStatus } from "@duckeep/shared";
 import type { MapList, MapPlace } from "@/lib/content";
-import { ChevronRightIcon, ExternalIcon, MapPinIcon } from "@/components/icons";
+import { ChevronRightIcon, ExternalIcon } from "@/components/icons";
 import { hasNaverMap, NaverPinMap } from "./naver-pin-map";
 import { track } from "@/components/post/track";
 import styles from "./place-map.module.css";
@@ -44,15 +44,11 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
   const [region, setRegion] = useState<Region>("kr");
   const [listId, setListId] = useState<number | "all">("all");
   const [selected, setSelected] = useState<number | null>(null);
+  const [hovered, setHovered] = useState<number | null>(null);
+  // 목록에서 누를 때마다 올려서, 같은 장소를 다시 눌러도 지도가 그 자리로 간다
+  const [focusKey, setFocusKey] = useState(0);
   const cardRefs = useRef(new globalThis.Map<number, HTMLLIElement>());
   const mapRef = useRef<HTMLDivElement>(null);
-
-  // 카드의 "위치 보기": 위 지도에서 그 핀을 고르고, 지도가 보이게 올린다
-  const showOnMap = (id: number) => {
-    setSelected(id);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    mapRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
-  };
 
   const visible = useMemo(
     () =>
@@ -60,10 +56,7 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
         if (!inRegion(p, region)) return false;
         if (listId !== "all" && p.listId !== listId) return false;
         // 상설 매장은 늘 보인다. 아닌 곳은 연결된 일정이 끝나지 않았을 때(일정이 아직 없어도 보인다)
-        if (!p.isPermanent) {
-          // 일정이 아직 없는 장소는 보인다(저장하면 바로 지도에 나온다). 연결된 일정이 모두 끝났으면 숨긴다
-          if (today && periodStatus(p.startsOn, p.endsOn, today)?.state === "ended") return false;
-        }
+        if (!p.isPermanent && today && periodStatus(p.startsOn, p.endsOn, today)?.state === "ended") return false;
         return true;
       }),
     [places, region, listId, today],
@@ -72,16 +65,30 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
   // 지금 고른 지역에 장소가 있는 저장 목록만 칩으로 보여 준다
   const regionLists = lists.filter((l) => places.some((p) => p.listId === l.id && inRegion(p, region)));
   const regionCount = (r: Region) => places.filter((p) => inRegion(p, r)).length;
-  // 목록째 저장: 국내는 네이버지도, 해외는 구글맵 저장 목록으로 보낸다(지금 고른 지역에 장소가 있는 목록만)
+  // 목록째 저장: 국내는 네이버지도, 해외는 구글맵. 목록마다 따로 저장돼 있어서 목록별로 링크를 둔다
   const saveable = regionLists.flatMap((l) => {
     const url = region === "kr" ? l.naverUrl : l.googleUrl;
     return url ? [{ id: l.id, name: l.name, url }] : [];
   });
   const showMap = region === "kr" ? hasNaverMap : !!API_KEY;
+  const appName = region === "kr" ? "네이버지도" : "구글맵";
 
-  const select = (id: number) => {
+  // 목록의 장소를 누르면: 고르고, 지도를 그 자리로. 좁은 화면은 지도가 위에 있어서 지도가 보이게 올린다
+  const focusPlace = (p: MapPlace) => {
+    setSelected(p.id);
+    if (!showMap || p.lat == null) return;
+    setFocusKey((k) => k + 1);
+    if (!window.matchMedia("(min-width: 960px)").matches) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      mapRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    }
+  };
+
+  // 지도의 핀을 누르면: 목록에서 그 장소를 고르고 보이게 옮긴다
+  const selectFromMap = (id: number) => {
     setSelected(id);
-    cardRefs.current.get(id)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    cardRefs.current.get(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
   };
 
   return (
@@ -104,55 +111,51 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
 
       {regionLists.length ? (
         <div className={styles.chips}>
-        <TagGroup
-          label="목록"
-          selectionMode="single"
-          disallowEmptySelection
-          selectedKeys={[String(listId)]}
-          onSelectionChange={(keys) => {
-            const key = [...keys][0];
-            setListId(key === "all" || key == null ? "all" : Number(key));
-            setSelected(null);
-          }}
-        >
-          <Tag id="all">전체</Tag>
-          {regionLists.map((l) => (
-            <Tag key={l.id} id={String(l.id)}>
-              {l.name}
-            </Tag>
-          ))}
-        </TagGroup>
+          <TagGroup
+            label="목록"
+            selectionMode="single"
+            disallowEmptySelection
+            selectedKeys={[String(listId)]}
+            onSelectionChange={(keys) => {
+              const key = [...keys][0];
+              setListId(key === "all" || key == null ? "all" : Number(key));
+              setSelected(null);
+            }}
+          >
+            <Tag id="all">전체</Tag>
+            {regionLists.map((l) => (
+              <Tag key={l.id} id={String(l.id)}>
+                {l.name}
+              </Tag>
+            ))}
+          </TagGroup>
         </div>
       ) : null}
 
+      {/* 내 지도 앱에 목록째 저장: 설명 없이 한 줄. 목록마다 따로 저장돼 있어서 목록 이름이 곧 링크다 */}
       {saveable.length ? (
-        <section className={styles.save} aria-labelledby="save-title">
-          <div>
-            <h2 id="save-title" className={styles.saveTitle}>
-              {region === "kr" ? "네이버지도에 한 번에 저장" : "구글맵에 한 번에 저장"}
-            </h2>
-            <p className={styles.saveDesc}>소개한 장소를 목록째 내 지도 앱 저장 목록에 담아요.</p>
-          </div>
-          <ul className={styles.saveList}>
+        <div className={styles.save}>
+          <span className={styles.saveLabel}>{appName}에 저장</span>
+          <ul className={styles.saveLinks}>
             {saveable.map((l) => (
-              <li key={l.id} className={styles.saveRow}>
-                <span className={styles.saveName}>{l.name}</span>
-                <Button href={l.url} isExternal variant="outline" size="sm" iconEnd={<ExternalIcon />}>
-                  저장하기
-                </Button>
+              <li key={l.id}>
+                <a href={l.url} target="_blank" rel="noopener noreferrer" className={styles.saveLink}>
+                  {l.name}
+                  <ExternalIcon />
+                </a>
               </li>
             ))}
           </ul>
-        </section>
+        </div>
       ) : null}
 
       {showMap ? (
         <div className={styles.map} ref={mapRef}>
           {region === "kr" ? (
-            <NaverPinMap places={pinned} selected={selected} onSelect={select} />
+            <NaverPinMap places={pinned} selected={selected} hovered={hovered} focusKey={focusKey} onSelect={selectFromMap} />
           ) : (
             <APIProvider apiKey={API_KEY} language="ko">
-              <PinMap places={pinned} selected={selected} onSelect={select} />
+              <PinMap places={pinned} selected={selected} hovered={hovered} focusKey={focusKey} onSelect={selectFromMap} />
             </APIProvider>
           )}
         </div>
@@ -165,8 +168,10 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
       {visible.length ? (
         <ul className={styles.list}>
           {visible.map((p) => {
-            const status = today ? periodStatus(p.startsOn, p.endsOn, today) : null;
-            const period = p.startsOn || p.endsOn ? `${formatDay(p.startsOn) ?? ""} ~ ${formatDay(p.endsOn) ?? ""}` : null;
+            const live = today
+              ? p.schedules.filter((sc) => scheduleStatus(sc.startsOn, sc.endsOn, today).state !== "ended").sort((a, b) => compareSchedules(a, b, today))
+              : [];
+            const appUrl = p.naverUrl ?? p.googleUrl;
             return (
               <li
                 key={p.id}
@@ -175,32 +180,33 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
                   else cardRefs.current.delete(p.id);
                 }}
                 className={`${styles.card} ${selected === p.id ? styles.selected : ""}`}
+                // 줄 어디를 눌러도 지도에서 그 장소를 보여 준다(안의 링크는 링크대로)
+                onClick={(e) => {
+                  if ((e.target as HTMLElement).closest("a")) return;
+                  focusPlace(p);
+                }}
+                onMouseEnter={() => setHovered(p.id)}
+                onMouseLeave={() => setHovered((h) => (h === p.id ? null : h))}
               >
-                {/* 카카오맵 목록처럼: 이름(+종류) → 상태·기간 → 주소 → 소개한 글 → 같은 모양의 두 버튼 */}
-                <h2 className={styles.name}>
-                  {p.name}
-                  <span className={styles.kind}>{PLACE_KIND_LABEL[p.kind]}</span>
-                </h2>
-                {/* 상태: 행사(진행 중·곧 시작)는 채운 초록, 상설은 반투명 초록 유리. 끝난 행사는 상설 매장에서 표시하지 않는다 */}
-                {p.isPermanent || (status && status.state !== "ended") ? (
-                  <div className={styles.status}>
-                    {p.isPermanent ? <span className={styles.permanent}>상설</span> : null}
-                    {status && status.state !== "ended" ? (
-                      <>
-                        <span className={styles.event}>{eventLabel(status, p.isPermanent)}</span>
-                        {period ? <span className={styles.period}>{period}</span> : null}
-                      </>
-                    ) : null}
-                  </div>
-                ) : null}
+                <div className={styles.cardHead}>
+                  {/* 키보드로도 고를 수 있게 이름이 버튼이다 */}
+                  <button type="button" className={styles.name} aria-pressed={selected === p.id} onClick={() => focusPlace(p)}>
+                    {p.name}
+                  </button>
+                  {p.isPermanent ? <span className={styles.permanent}>상설</span> : null}
+                </div>
                 {p.address ? <p className={styles.address}>{p.address}</p> : null}
-                {p.posts.length || p.schedules.length ? (
-                  <ul className={styles.posts} aria-label="소개한 일정과 글">
-                    {p.schedules.map((sc) => (
+
+                {live.length || p.posts.length ? (
+                  <ul className={styles.posts} aria-label="이곳의 일정과 추천 글">
+                    {live.map((sc) => (
                       <li key={`s${sc.id}`}>
                         <Link href={sc.href} className={styles.postLink}>
-                          <span className={styles.postKind}>일정</span>
-                          <span className={styles.postTitle}>{sc.title}</span>
+                          <DdayBox startsOn={sc.startsOn} endsOn={sc.endsOn} today={today!} />
+                          <span className={styles.postText}>
+                            <span className={styles.postTitle}>{sc.title}</span>
+                            <span className={styles.postPeriod}>{formatPeriod(sc.startsOn, sc.endsOn)}</span>
+                          </span>
                           <ChevronRightIcon />
                         </Link>
                       </li>
@@ -209,47 +215,28 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
                       <li key={post.id}>
                         <Link href={post.href} className={styles.postLink}>
                           <span className={styles.postKind}>추천</span>
-                          <span className={styles.postTitle}>{post.title}</span>
+                          <span className={styles.postText}>
+                            <span className={styles.postTitle}>{post.title}</span>
+                          </span>
                           <ChevronRightIcon />
                         </Link>
                       </li>
                     ))}
                   </ul>
                 ) : null}
-                {/* 이 페이지 지도에서 보기 / 지도 앱으로 길찾기. 둘 다 같은 모양·너비(카카오맵 "지도 | 길찾기") */}
-                <div className={styles.actions}>
-                  {showMap && p.lat != null ? (
-                    <Button variant="outline" size="sm" iconStart={<MapPinIcon />} onPress={() => showOnMap(p.id)} isFullWidth>
-                      지도에서 보기
-                    </Button>
-                  ) : null}
-                  {p.naverUrl ? (
-                    <Button
-                      href={p.naverUrl}
-                      isExternal
-                      onPress={() => track({ kind: "route", placeId: p.id })}
-                      variant="outline"
-                      size="sm"
-                      iconEnd={<ExternalIcon />}
-                      isFullWidth
-                    >
-                      네이버지도 길찾기
-                    </Button>
-                  ) : null}
-                  {p.googleUrl ? (
-                    <Button
-                      href={p.googleUrl}
-                      isExternal
-                      onPress={() => track({ kind: "route", placeId: p.id })}
-                      variant="outline"
-                      size="sm"
-                      iconEnd={<ExternalIcon />}
-                      isFullWidth
-                    >
-                      구글맵 길찾기
-                    </Button>
-                  ) : null}
-                </div>
+
+                {appUrl ? (
+                  <a
+                    href={appUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.appLink}
+                    onClick={() => track({ kind: "route", placeId: p.id })}
+                  >
+                    {p.naverUrl ? "네이버지도에서 보기" : "구글맵에서 보기"}
+                    <ExternalIcon />
+                  </a>
+                ) : null}
               </li>
             );
           })}
@@ -263,18 +250,55 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
   );
 }
 
-function PinMap({ places, selected, onSelect }: { places: MapPlace[]; selected: number | null; onSelect: (id: number) => void }) {
+/** 일정 왼쪽 네모: 진행 중이면 "마감 D-n"(채운 초록), 곧 열리면 "오픈 D-n"(연한 초록). 하루짜리 당일은 "오늘" */
+function DdayBox({ startsOn, endsOn, today }: { startsOn: string; endsOn: string | null; today: string }) {
+  const days = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
+  const st = scheduleStatus(startsOn, endsOn, today).state;
+  let top = "";
+  let main = "";
+  if (st === "upcoming") {
+    top = "오픈";
+    main = `D-${days(today, startsOn)}`;
+  } else if (!endsOn || endsOn === startsOn) {
+    main = "오늘";
+  } else {
+    const left = days(today, endsOn);
+    top = left === 0 ? "오늘" : "마감";
+    main = left === 0 ? "마감" : `D-${left}`;
+  }
+  return (
+    <span className={`${styles.dday} ${st === "upcoming" ? styles.ddaySoon : ""}`} aria-label={`${top} ${main}`.trim()}>
+      {top ? <span className={styles.ddayTop}>{top}</span> : null}
+      <span className={styles.ddayMain}>{main}</span>
+    </span>
+  );
+}
+
+function PinMap({
+  places,
+  selected,
+  hovered = null,
+  focusKey = 0,
+  onSelect,
+}: {
+  places: MapPlace[];
+  selected: number | null;
+  hovered?: number | null;
+  focusKey?: number;
+  onSelect: (id: number) => void;
+}) {
   const colors = useTokenColors();
   const map = useMap();
 
-  // 고른 장소로 지도를 옮긴다
+  // 목록에서 누른 장소로 지도를 옮긴다(누를 때마다)
   useEffect(() => {
+    if (!map || !focusKey) return;
     const p = places.find((x) => x.id === selected);
-    if (map && p?.lat != null && p.lng != null) {
-      map.panTo({ lat: p.lat, lng: p.lng });
-      if ((map.getZoom() ?? 0) < 14) map.setZoom(15);
-    }
-  }, [map, places, selected]);
+    if (p?.lat == null || p.lng == null) return;
+    if ((map.getZoom() ?? 0) < 15) map.setZoom(15);
+    map.setCenter({ lat: p.lat, lng: p.lng });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 누를 때(focusKey)만 옮긴다
+  }, [map, focusKey]);
 
   // 보이는 장소가 바뀌면 모두 들어오게 맞춘다
   useEffect(() => {
@@ -306,25 +330,17 @@ function PinMap({ places, selected, onSelect }: { places: MapPlace[]; selected: 
       className={styles.mapCanvas}
     >
       {places.map((p) => (
-        <AdvancedMarker key={p.id} position={{ lat: p.lat!, lng: p.lng! }} title={p.name} onClick={() => onSelect(p.id)} zIndex={selected === p.id ? 10 : 1}>
+        <AdvancedMarker key={p.id} position={{ lat: p.lat!, lng: p.lng! }} title={p.name} onClick={() => onSelect(p.id)} zIndex={selected === p.id || hovered === p.id ? 10 : 1}>
           {colors ? (
             <Pin
               background={colors.bg}
               borderColor={colors.border}
               glyphColor={colors.glyph}
-              scale={selected === p.id ? 1.3 : 1}
+              scale={selected === p.id || hovered === p.id ? 1.3 : 1}
             />
           ) : null}
         </AdvancedMarker>
       ))}
     </Map>
   );
-}
-
-/** 행사 상태 글자: 진행 중이면 "진행 중"(상설 매장은 "행사 중")과 마감 D-day, 곧 시작이면 D-day */
-function eventLabel(status: NonNullable<ReturnType<typeof periodStatus>>, isPermanent: boolean): string {
-  if (status.state === "upcoming") return status.label;
-  const head = isPermanent ? "행사 중" : "진행 중";
-  const rest = status.label.replace(/^진행 중\s*·?\s*/, "");
-  return rest ? `${head} · ${rest}` : head;
 }

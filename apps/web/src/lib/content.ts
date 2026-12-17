@@ -208,8 +208,8 @@ export type MapPlace = {
   googleUrl: string | null;
   listId: number | null;
   posts: { id: number; href: string; title: string; label: string | null }[];
-  /** 이 장소에서 열리는(열렸던) 공개 일정 */
-  schedules: { id: number; href: string; title: string }[];
+  /** 이 장소에서 열리는(열렸던) 공개 일정. 기간 표시(D-day)는 장소가 아니라 일정마다 한다 */
+  schedules: { id: number; href: string; title: string; startsOn: string; endsOn: string | null }[];
 };
 
 export type MapList = { id: number; name: string; googleUrl: string | null; naverUrl: string | null };
@@ -232,25 +232,20 @@ export async function getMapData(): Promise<{ places: MapPlace[]; lists: MapList
   ]);
 
   const places: MapPlace[] = (placesRes.data ?? []).map((p) => {
-    const seen = new Set<number>();
-    const posts = (p.items ?? []).flatMap((i) => {
-      const post = i.posts;
-      if (!post || post.status !== "published" || !post.series || seen.has(post.id)) return [];
-      seen.add(post.id);
-      return [
-        {
-          id: post.id,
-          href: postPath(post.series.slug, post),
-          title: post.title,
-          label: null,
-        },
-      ];
-    });
-    // 기간은 일정이 맡는다. 일정이 여럿이면 가장 늦게 끝나는 일정의 기간을 지도에 보여 준다
+    // 기간은 일정이 맡는다. 일정이 여럿이면 가장 늦게 끝나는 일정의 기간으로 장소를 보일지 정한다
     const schedules = [...(p.schedules ?? [])].sort((a, b) =>
       scheduleLastDay(b.starts_on, b.ends_on).localeCompare(scheduleLastDay(a.starts_on, a.ends_on)),
     );
     const period = schedules[0];
+    // 일정으로 만든 추천 글은 일정 줄이 대신한다(기간이 보이는 쪽을 남긴다)
+    const fromSchedule = new Set(schedules.flatMap((sc) => (sc.post_id != null ? [sc.post_id] : [])));
+    const seen = new Set<number>();
+    const posts = (p.items ?? []).flatMap((i) => {
+      const post = i.posts;
+      if (!post || post.status !== "published" || !post.series || seen.has(post.id) || fromSchedule.has(post.id)) return [];
+      seen.add(post.id);
+      return [{ id: post.id, href: postPath(post.series.slug, post), title: post.title, label: null }];
+    });
     return {
       id: p.id,
       name: p.name,
@@ -262,10 +257,7 @@ export async function getMapData(): Promise<{ places: MapPlace[]; lists: MapList
       isPermanent: p.is_permanent,
       startsOn: period?.starts_on ?? null,
       endsOn: period ? scheduleLastDay(period.starts_on, period.ends_on) : null,
-      // 추천 글에서 만든 일정(post_id)은 그 글이 이미 목록에 있으면 빼고 한 줄(추천 글)로 보여 준다
-      schedules: schedules
-        .filter((sc) => sc.post_id == null || !seen.has(sc.post_id))
-        .map((sc) => ({ id: sc.id, href: `/schedule/${sc.id}`, title: sc.title })),
+      schedules: schedules.map((sc) => ({ id: sc.id, href: `/schedule/${sc.id}`, title: sc.title, startsOn: sc.starts_on, endsOn: sc.ends_on })),
       naverUrl: p.naver_url,
       googleUrl: p.google_url,
       listId: p.map_list_id,

@@ -51,6 +51,23 @@
   scroll-margin: var(--ob-space-3xl);
 }
 
+.card {
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+@media (hover: hover) {
+  .card:hover {
+    background: color-mix(in srgb, var(--ob-color-bg-accent-subtle) 55%, transparent);
+    border-radius: var(--ob-radius-12);
+    border-top-color: transparent;
+  }
+
+  .card:hover + .card {
+    border-top-color: transparent;
+  }
+}
+
 .card + .card {
   border-top: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
   border-radius: 0;
@@ -73,35 +90,33 @@
   color: var(--ob-color-fg-tertiary);
 }
 
-/* 이름 16 굵게 + 종류 13 회색(카카오맵: 이름 옆에 업종) */
+/* 이름(누르면 지도에서 보기) + 상설 표시 */
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
 .name {
   margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ob-color-fg-default);
   font-size: var(--ob-type-label-xl-font-size);
   font-weight: var(--ob-font-weight-bold);
   line-height: 22px;
+  text-align: left;
   overflow-wrap: anywhere;
+  cursor: pointer;
 }
 
-.kind {
-  margin-left: 6px;
-  color: var(--ob-color-fg-tertiary);
-  font-size: 13px;
-  font-weight: 400;
-}
-
-/* 상태 표시 + 기간: 한 줄(좁으면 넘어간다) */
-.status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  min-height: 22px;
-}
-
-.period {
-  color: var(--ob-color-fg-secondary);
-  font-size: 13px;
-  line-height: 18px;
+.name:focus-visible {
+  outline: var(--ob-focus-ring-width) solid var(--ob-color-border-focus);
+  outline-offset: var(--ob-focus-ring-offset);
+  border-radius: 4px;
 }
 
 /* 주소: 한 줄로 줄인다(자세한 건 지도 앱에서) */
@@ -121,7 +136,8 @@
   margin: 6px 0 0;
   padding: 0 var(--ob-space-sm);
   border-radius: var(--ob-radius-12);
-  background: var(--ob-color-bg-subtle);
+  background: var(--ob-color-bg-surface);
+  border: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
   display: flex;
   flex-direction: column;
 }
@@ -137,8 +153,9 @@
 .postLink {
   display: flex;
   align-items: center;
-  gap: var(--ob-space-xs);
+  gap: var(--ob-space-sm);
   min-height: var(--ob-size-touch-min);
+  padding: var(--ob-space-sm) 0;
   color: var(--ob-color-fg-default);
   font-size: var(--ob-type-body-sm-font-size);
   text-decoration: none;
@@ -146,6 +163,8 @@
 
 .postKind {
   flex: none;
+  width: 48px;
+  text-align: center;
   color: var(--ob-color-fg-accent);
   font-size: 12px;
   font-weight: 700;
@@ -178,65 +197,119 @@
   outline-offset: var(--ob-focus-ring-offset);
 }
 
-.actions {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: var(--ob-space-xs);
-  margin-top: 6px;
-}
-
-/* 목록째 저장: 연한 회색 상자. 제목·설명 → 목록 이름 + 지도 앱 버튼(목록 카드의 버튼과 같은 모양) */
+/* 내 지도 앱에 목록째 저장: 한 줄. 목록 이름이 곧 링크 */
 .save {
   display: flex;
-  flex-direction: column;
-  gap: var(--ob-space-sm);
-  padding: var(--ob-space-md);
-  border-radius: var(--ob-radius-12);
-  background: var(--ob-color-bg-subtle);
-}
-
-.saveTitle {
-  margin: 0;
-  font-size: var(--ob-type-label-lg-font-size);
-  font-weight: var(--ob-font-weight-bold);
-  line-height: 22px;
-}
-
-.saveDesc {
-  margin: 2px 0 0;
-  color: var(--ob-color-fg-tertiary);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ob-space-xs) var(--ob-space-sm);
   font-size: 13px;
-  line-height: 18px;
 }
 
-.saveList {
-  list-style: none;
+.saveLabel {
+  color: var(--ob-color-fg-secondary);
+}
+
+.saveLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ob-space-xs);
   margin: 0;
   padding: 0;
+  list-style: none;
+}
+
+.saveLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border: var(--ob-border-width-1) solid color-mix(in srgb, var(--ob-color-border-accent) 35%, transparent);
+  border-radius: 999px;
+  color: var(--ob-color-fg-accent);
+  font-weight: var(--ob-type-label-md-font-weight);
+  text-decoration: none;
+}
+
+.saveLink svg,
+.appLink svg {
+  width: 14px;
+  height: 14px;
+}
+
+.saveLink:hover {
+  background: var(--ob-color-bg-accent-subtle);
+}
+
+.saveLink:focus-visible,
+.appLink:focus-visible {
+  outline: var(--ob-focus-ring-width) solid var(--ob-color-border-focus);
+  outline-offset: var(--ob-focus-ring-offset);
+}
+
+/* 지도 앱에서 열기: 작은 글자 링크 */
+.appLink {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  color: var(--ob-color-fg-secondary);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.appLink:hover {
+  color: var(--ob-color-fg-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* 일정 왼쪽 네모: 진행 중은 채운 초록(마감 D-n), 곧 오픈은 연한 초록(오픈 D-n) */
+.dday {
+  flex: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--ob-color-bg-accent);
+  color: var(--ob-color-fg-on-accent);
+  line-height: 1.1;
+}
+
+.ddaySoon {
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ob-color-border-accent) 30%, transparent);
+}
+
+.ddayTop {
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.ddayMain {
+  font-size: 13px;
+  font-weight: var(--ob-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.postText {
+  min-width: 0;
   display: flex;
   flex-direction: column;
+  gap: 1px;
 }
 
-.saveList > li + li {
-  border-top: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
+.postPeriod {
+  color: var(--ob-color-fg-secondary);
+  font-size: 12px;
+  line-height: 16px;
 }
-
-.saveRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ob-space-sm);
-  min-height: 48px;
-}
-
-.saveName {
-  min-width: 0;
-  font-size: var(--ob-type-body-sm-font-size);
-  font-weight: 600;
-  line-height: 20px;
-}
-
 
 .empty {
   margin: 0;
@@ -308,7 +381,6 @@
 }
 
 /* 상태 표시: 행사는 채운 초록, 상설은 홈 최애 칩과 같은 반투명 초록 유리(회색은 "못 가는 곳"처럼 보여서 쓰지 않는다) */
-.event,
 .permanent {
   display: inline-flex;
   align-items: center;
@@ -321,10 +393,6 @@
   white-space: nowrap;
 }
 
-.event {
-  background: var(--ob-color-bg-accent);
-  color: var(--ob-color-fg-on-accent);
-}
 
 .permanent {
   background-image: linear-gradient(
