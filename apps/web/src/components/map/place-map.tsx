@@ -10,7 +10,7 @@ import { Button, Menu, Tabs, Tag, TagGroup } from "@otbon/react";
 import { compareSchedules, formatPeriod, periodStatus, scheduleStatus } from "@duckeep/shared";
 import type { MapList, MapPlace } from "@/lib/content";
 import { BookmarkIcon, ChevronRightIcon, ExternalIcon } from "@/components/icons";
-import { hasNaverMap, NaverPinMap } from "./naver-pin-map";
+import { hasNaverMap, NaverPinMap, type MapPin } from "./naver-pin-map";
 import { track } from "@/components/post/track";
 import styles from "./place-map.module.css";
 
@@ -43,7 +43,8 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
   const today = useSeoulToday();
   const [region, setRegion] = useState<Region>("kr");
   const [listId, setListId] = useState<number | "all">("all");
-  const [selected, setSelected] = useState<number | null>(null);
+  // 고른 장소들(같은 건물 핀을 누르면 여러 곳)
+  const [selected, setSelected] = useState<number[]>([]);
   const [hovered, setHovered] = useState<number | null>(null);
   // 목록에서 누를 때마다 올려서, 같은 장소를 다시 눌러도 지도가 그 자리로 간다
   const [focusKey, setFocusKey] = useState(0);
@@ -61,7 +62,19 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
       }),
     [places, region, listId, today],
   );
-  const pinned = visible.filter((p) => p.lat != null && p.lng != null);
+  // 좌표가 같은 장소(같은 건물 다른 층 등)는 핀 하나로 묶는다
+  const pins = useMemo(() => {
+    const byKey = new globalThis.Map<string, MapPin>();
+    for (const p of visible) {
+      if (p.lat == null || p.lng == null) continue;
+      const key = `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
+      const pin = byKey.get(key);
+      if (pin) pin.ids.push(p.id);
+      else byKey.set(key, { key, ids: [p.id], lat: p.lat, lng: p.lng, title: p.name });
+    }
+    // 핀 이름(마우스를 올리면 보이는 말): "첫 장소 외 n곳"
+    return [...byKey.values()].map((pin) => (pin.ids.length > 1 ? { ...pin, title: `${pin.title} 외 ${pin.ids.length - 1}곳` } : pin));
+  }, [visible]);
   // 지금 고른 지역에 장소가 있는 저장 목록만 칩으로 보여 준다
   const regionLists = lists.filter((l) => places.some((p) => p.listId === l.id && inRegion(p, region)));
   const regionCount = (r: Region) => places.filter((p) => inRegion(p, r)).length;
@@ -79,7 +92,7 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
 
   // 목록의 장소를 누르면: 고르고, 지도를 그 자리로. 좁은 화면은 지도가 위에 있어서 지도가 보이게 올린다
   const focusPlace = (p: MapPlace) => {
-    setSelected(p.id);
+    setSelected([p.id]);
     if (!showMap || p.lat == null) return;
     setFocusKey((k) => k + 1);
     if (!window.matchMedia("(min-width: 960px)").matches) {
@@ -88,11 +101,11 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
     }
   };
 
-  // 지도의 핀을 누르면: 목록에서 그 장소를 고르고 보이게 옮긴다
-  const selectFromMap = (id: number) => {
-    setSelected(id);
+  // 지도의 핀을 누르면: 목록에서 그 핀의 장소(같은 건물이면 모두)를 고르고 첫 장소가 보이게 옮긴다
+  const selectFromMap = (ids: number[]) => {
+    setSelected(ids);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    cardRefs.current.get(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+    cardRefs.current.get(ids[0])?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
   };
 
   return (
@@ -108,7 +121,7 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
         onChange={(id) => {
           setRegion(id as Region);
           setListId("all");
-          setSelected(null);
+          setSelected([]);
         }}
         className={styles.tabs}
       />
@@ -123,7 +136,7 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
             onSelectionChange={(keys) => {
               const key = [...keys][0];
               setListId(key === "all" || key == null ? "all" : Number(key));
-              setSelected(null);
+              setSelected([]);
             }}
           >
             <Tag id="all">{`전체 ${listCount("all")}`}</Tag>
@@ -165,10 +178,10 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
             </div>
           ) : null}
           {region === "kr" ? (
-            <NaverPinMap places={pinned} selected={selected} hovered={hovered} focusKey={focusKey} onSelect={selectFromMap} />
+            <NaverPinMap pins={pins} selected={selected} hovered={hovered} focusKey={focusKey} onSelect={selectFromMap} />
           ) : (
             <APIProvider apiKey={API_KEY} language="ko">
-              <PinMap places={pinned} selected={selected} hovered={hovered} focusKey={focusKey} onSelect={selectFromMap} />
+              <PinMap pins={pins} selected={selected} hovered={hovered} focusKey={focusKey} onSelect={selectFromMap} />
             </APIProvider>
           )}
         </div>
@@ -188,7 +201,7 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
                   if (el) cardRefs.current.set(p.id, el);
                   else cardRefs.current.delete(p.id);
                 }}
-                className={`${styles.card} ${selected === p.id ? styles.selected : ""}`}
+                className={`${styles.card} ${selected.includes(p.id) ? styles.selected : ""}`}
                 // 줄 어디를 눌러도 지도에서 그 장소를 보여 준다(안의 링크는 링크대로)
                 onClick={(e) => {
                   if ((e.target as HTMLElement).closest("a")) return;
@@ -199,7 +212,7 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
               >
                 <div className={styles.cardHead}>
                   {/* 키보드로도 고를 수 있게 이름이 버튼이다 */}
-                  <button type="button" className={styles.name} aria-pressed={selected === p.id} onClick={() => focusPlace(p)}>
+                  <button type="button" className={styles.name} aria-pressed={selected.includes(p.id)} onClick={() => focusPlace(p)}>
                     {p.name}
                   </button>
                   {p.isPermanent ? <span className={styles.permanent}>상설</span> : null}
@@ -272,47 +285,44 @@ function Dday({ startsOn, endsOn, today }: { startsOn: string; endsOn: string | 
 }
 
 function PinMap({
-  places,
+  pins,
   selected,
   hovered = null,
   focusKey = 0,
   onSelect,
 }: {
-  places: MapPlace[];
-  selected: number | null;
+  pins: MapPin[];
+  selected: number[];
   hovered?: number | null;
   focusKey?: number;
-  onSelect: (id: number) => void;
+  onSelect: (ids: number[]) => void;
 }) {
   const colors = useTokenColors();
   const map = useMap();
 
-  // 목록에서 누른 장소로 지도를 옮긴다(누를 때마다)
+  // 목록에서 누른 장소의 핀으로 지도를 옮긴다(누를 때마다)
   useEffect(() => {
     if (!map || !focusKey) return;
-    const p = places.find((x) => x.id === selected);
-    if (p?.lat == null || p.lng == null) return;
+    const pin = pins.find((x) => x.ids.includes(selected[0]));
+    if (!pin) return;
     if ((map.getZoom() ?? 0) < 15) map.setZoom(15);
-    map.setCenter({ lat: p.lat, lng: p.lng });
+    map.setCenter({ lat: pin.lat, lng: pin.lng });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 누를 때(focusKey)만 옮긴다
   }, [map, focusKey]);
 
   // 보이는 장소가 바뀌면 모두 들어오게 맞춘다
   useEffect(() => {
-    if (!map || !places.length) return;
-    const lats = places.map((p) => p.lat!);
-    const lngs = places.map((p) => p.lng!);
+    if (!map || !pins.length) return;
+    const lats = pins.map((p) => p.lat);
+    const lngs = pins.map((p) => p.lng);
     // 한 곳이거나 아주 가까이 모여 있으면(약 200m 안) 가운데에 두고 동네가 보이게(끝까지 확대되지 않게)
     if (Math.max(...lats) - Math.min(...lats) < 0.002 && Math.max(...lngs) - Math.min(...lngs) < 0.002) {
       map.setCenter({ lat: (Math.max(...lats) + Math.min(...lats)) / 2, lng: (Math.max(...lngs) + Math.min(...lngs)) / 2 });
       map.setZoom(15);
       return;
     }
-    map.fitBounds(
-      { north: Math.max(...lats), south: Math.min(...lats), east: Math.max(...lngs), west: Math.min(...lngs) },
-      40,
-    );
-  }, [map, places]);
+    map.fitBounds({ north: Math.max(...lats), south: Math.min(...lats), east: Math.max(...lngs), west: Math.min(...lngs) }, 40);
+  }, [map, pins]);
 
   return (
     <Map
@@ -326,18 +336,22 @@ function PinMap({
       clickableIcons={false}
       className={styles.mapCanvas}
     >
-      {places.map((p) => (
-        <AdvancedMarker key={p.id} position={{ lat: p.lat!, lng: p.lng! }} title={p.name} onClick={() => onSelect(p.id)} zIndex={selected === p.id || hovered === p.id ? 10 : 1}>
-          {colors ? (
-            <Pin
-              background={colors.bg}
-              borderColor={colors.border}
-              glyphColor={colors.glyph}
-              scale={selected === p.id || hovered === p.id ? 1.3 : 1}
-            />
-          ) : null}
-        </AdvancedMarker>
-      ))}
+      {pins.map((pin) => {
+        const on = pin.ids.some((id) => selected.includes(id) || id === hovered);
+        return (
+          <AdvancedMarker key={pin.key} position={{ lat: pin.lat, lng: pin.lng }} title={pin.title} onClick={() => onSelect(pin.ids)} zIndex={on ? 10 : 1}>
+            {colors ? (
+              <Pin
+                background={colors.bg}
+                borderColor={colors.border}
+                glyphColor={colors.glyph}
+                glyph={pin.ids.length > 1 ? String(pin.ids.length) : undefined}
+                scale={on ? 1.3 : 1}
+              />
+            ) : null}
+          </AdvancedMarker>
+        );
+      })}
     </Map>
   );
 }

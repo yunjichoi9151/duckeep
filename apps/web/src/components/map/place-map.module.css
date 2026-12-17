@@ -168,6 +168,12 @@
   top: var(--ob-space-sm);
   left: var(--ob-space-sm);
   z-index: 2;
+  /* 버튼 밖은 지도(핀)를 눌러지게 */
+  pointer-events: none;
+}
+
+.saveOnMap > * {
+  pointer-events: auto;
 }
 
 /* 지도 위라 바탕이 비치지 않게 흰 바탕 + 살짝 띄운다(지도 확대 버튼과 같은 느낌) */
@@ -250,6 +256,22 @@
   cursor: pointer;
 }
 
+/* 같은 건물 여러 곳: 핀 가운데 곳 수(핀이 -45도라 되돌린다) */
+.naverPin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.naverPinCount {
+  pointer-events: none;
+  transform: rotate(45deg);
+  color: var(--ob-color-fg-on-accent);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .naverPinSelected {
   background: var(--ob-color-bg-accent-pressed);
   transform: rotate(-45deg) scale(1.25);
@@ -290,7 +312,7 @@
   }
 
   .map .mapCanvas,
-  .map > div {
+  .map > div:not(.saveOnMap) {
     height: 100%;
     aspect-ratio: auto;
   }

@@ -3,8 +3,10 @@
 // 국내 장소용 네이버 지도(Web Dynamic Map, NAVER Maps JavaScript API v3).
 // 키(NEXT_PUBLIC_NAVER_MAP_KEY_ID)는 네이버 클라우드 콘솔에서 이 사이트 주소에만 쓰도록 등록한 공개용 값이다.
 import { useEffect, useRef, useState } from "react";
-import type { MapPlace } from "@/lib/content";
 import styles from "./place-map.module.css";
+
+/** 지도 핀 하나. 같은 건물(좌표가 같은 곳)의 장소들은 핀 하나로 묶는다 */
+export type MapPin = { key: string; ids: number[]; lat: number; lng: number; title: string };
 
 const KEY_ID = process.env.NEXT_PUBLIC_NAVER_MAP_KEY_ID ?? "";
 export const hasNaverMap = KEY_ID !== "";
@@ -49,29 +51,32 @@ function loadNaver(): Promise<NaverNS> {
   return loader;
 }
 
-function pinIcon(naver: NaverNS, selected: boolean) {
+function pinIcon(naver: NaverNS, selected: boolean, count: number) {
+  // 여러 곳을 묶은 핀은 가운데에 곳 수를 적는다(핀은 45도 돌아가 있어서 글자는 되돌린다)
+  const badge = count > 1 ? `<span class="${styles.naverPinCount}">${count}</span>` : "";
   return {
-    content: `<span class="${styles.naverPin} ${selected ? styles.naverPinSelected : ""}" aria-hidden="true"></span>`,
+    content: `<span class="${styles.naverPin} ${selected ? styles.naverPinSelected : ""}" aria-hidden="true">${badge}</span>`,
     anchor: new naver.maps.Point(14, 28),
   };
 }
 
 type Props = {
-  places: MapPlace[];
-  /** 고른 장소(핀 강조) */
-  selected: number | null;
+  pins: MapPin[];
+  /** 고른 장소들(그 장소가 든 핀을 강조) */
+  selected: number[];
   /** 목록에 마우스를 올린 장소(핀만 강조, 지도는 안 움직인다) */
   hovered?: number | null;
-  /** 목록에서 장소를 누를 때마다 바뀌는 값. 바뀌면 고른 장소로 지도를 옮긴다(같은 곳을 다시 눌러도) */
+  /** 목록에서 장소를 누를 때마다 바뀌는 값. 바뀌면 고른 장소의 핀으로 지도를 옮긴다(같은 곳을 다시 눌러도) */
   focusKey?: number;
-  onSelect: (id: number) => void;
+  /** 핀을 누르면 그 핀에 묶인 장소들 */
+  onSelect: (ids: number[]) => void;
 };
 
-export function NaverPinMap({ places, selected, hovered = null, focusKey = 0, onSelect }: Props) {
+export function NaverPinMap({ pins, selected, hovered = null, focusKey = 0, onSelect }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [api, setApi] = useState<{ naver: NaverNS; map: NaverMap } | null>(null);
   const [failed, setFailed] = useState(false);
-  const markers = useRef(new Map<number, Marker>());
+  const markers = useRef(new Map<string, Marker>());
   const onSelectRef = useRef(onSelect);
   useEffect(() => {
     onSelectRef.current = onSelect;
@@ -107,26 +112,24 @@ export function NaverPinMap({ places, selected, hovered = null, focusKey = 0, on
     const { naver, map } = api;
     markers.current.forEach((m) => m.setMap(null));
     markers.current.clear();
-    const pinned = places.filter((p) => p.lat != null && p.lng != null);
-    for (const p of pinned) {
+    for (const pin of pins) {
       const marker = new naver.maps.Marker({
-        position: new naver.maps.LatLng(p.lat!, p.lng!),
+        position: new naver.maps.LatLng(pin.lat, pin.lng),
         map,
-        title: p.name,
-        icon: pinIcon(naver, false),
+        title: pin.title,
+        icon: pinIcon(naver, false, pin.ids.length),
       });
-      naver.maps.Event.addListener(marker, "click", () => onSelectRef.current(p.id));
-      markers.current.set(p.id, marker);
+      naver.maps.Event.addListener(marker, "click", () => onSelectRef.current(pin.ids));
+      markers.current.set(pin.key, marker);
     }
-    const lats = pinned.map((p) => p.lat!);
-    const lngs = pinned.map((p) => p.lng!);
-    // 한 곳이거나 같은 건물처럼 아주 가까이 모여 있으면(약 200m 안) 한 곳처럼 가운데에 두고 동네가 보이게.
-    // 이때 모두 들어오게 맞추면 지도가 끝까지 확대된다
-    const close = pinned.length > 0 && Math.max(...lats) - Math.min(...lats) < 0.002 && Math.max(...lngs) - Math.min(...lngs) < 0.002;
+    const lats = pins.map((p) => p.lat);
+    const lngs = pins.map((p) => p.lng);
+    // 한 곳이거나 아주 가까이 모여 있으면(약 200m 안) 가운데에 두고 동네가 보이게(모두 들어오게 맞추면 끝까지 확대된다)
+    const close = pins.length > 0 && Math.max(...lats) - Math.min(...lats) < 0.002 && Math.max(...lngs) - Math.min(...lngs) < 0.002;
     if (close) {
       map.setCenter(new naver.maps.LatLng((Math.max(...lats) + Math.min(...lats)) / 2, (Math.max(...lngs) + Math.min(...lngs)) / 2));
       map.setZoom(16);
-    } else if (pinned.length > 1) {
+    } else if (pins.length > 1) {
       map.fitBounds(
         new naver.maps.LatLngBounds(
           new naver.maps.LatLng(Math.min(...lats), Math.min(...lngs)),
@@ -135,26 +138,28 @@ export function NaverPinMap({ places, selected, hovered = null, focusKey = 0, on
         { top: 40, right: 40, bottom: 40, left: 40 },
       );
     }
-  }, [api, places]);
+  }, [api, pins]);
 
-  // 고른 장소·마우스 올린 장소 강조
+  // 고른 장소·마우스 올린 장소가 든 핀 강조
   useEffect(() => {
     if (!api) return;
     const { naver } = api;
-    markers.current.forEach((m, id) => {
-      const on = id === selected || id === hovered;
-      m.setIcon(pinIcon(naver, on));
+    for (const pin of pins) {
+      const m = markers.current.get(pin.key);
+      if (!m) continue;
+      const on = pin.ids.some((id) => selected.includes(id) || id === hovered);
+      m.setIcon(pinIcon(naver, on, pin.ids.length));
       m.setZIndex(on ? 10 : 1);
-    });
-  }, [api, places, selected, hovered]);
+    }
+  }, [api, pins, selected, hovered]);
 
-  // 목록에서 누른 장소로 옮기기. 옮기기·확대를 한 번에 해야 정확히 그 자리에 선다
+  // 목록에서 누른 장소의 핀으로 옮기기. 옮기기·확대를 한 번에 해야 정확히 그 자리에 선다
   useEffect(() => {
     if (!api || !focusKey) return;
     const { naver, map } = api;
-    const p = places.find((x) => x.id === selected);
-    if (p?.lat == null || p.lng == null) return;
-    const at = new naver.maps.LatLng(p.lat, p.lng);
+    const pin = pins.find((x) => x.ids.includes(selected[0]));
+    if (!pin) return;
+    const at = new naver.maps.LatLng(pin.lat, pin.lng);
     const zoom = Math.max(map.getZoom(), 16);
     if (typeof map.morph === "function") map.morph(at, zoom, { duration: 400 });
     else {
