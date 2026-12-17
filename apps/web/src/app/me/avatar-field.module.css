@@ -1,14 +1,9 @@
 .row {
-  display: grid;
-  grid-template-columns: auto 1fr;
+  display: flex;
   align-items: center;
-  gap: var(--ob-space-xs) var(--ob-space-lg);
+  gap: var(--ob-space-lg);
   --ob-avatar-color-bg: var(--ob-color-bg-accent);
   --ob-avatar-color-fg: var(--ob-color-fg-on-accent);
-}
-
-.row > :first-child {
-  grid-row: span 2;
 }
 
 .actions {
@@ -17,9 +12,3 @@
   gap: var(--ob-space-xs);
 }
 
-.help {
-  margin: 0;
-  color: var(--ob-color-fg-tertiary);
-  font-size: var(--ob-type-caption-font-size);
-  line-height: 18px;
-}

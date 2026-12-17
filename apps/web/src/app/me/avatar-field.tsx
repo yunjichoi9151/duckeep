@@ -1,16 +1,15 @@
 "use client";
 
-// 프로필 사진: 사진을 고르면 가운데를 정사각형으로 잘라 줄이고(위치 정보 제거) 내 폴더에 올린 뒤 바로 바꾼다.
+// 프로필 사진: 사진을 고르면 가운데를 정사각형으로 잘라 줄이고(위치 정보 제거) 서버로 보내 바로 바꾼다.
 // 사진이 없으면 활동명 첫 글자가 보인다.
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Avatar, Button, toast } from "@otbon/react";
-import { browserClient } from "@/components/member/use-member";
 import { squarePhoto } from "@/lib/brag-image";
 import { setAvatar } from "./actions";
 import styles from "./avatar-field.module.css";
 
-export function AvatarField({ userId, nickname, src }: { userId: string; nickname: string; src: string | null }) {
+export function AvatarField({ nickname, src }: { nickname: string; src: string | null }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState(src);
@@ -20,10 +19,9 @@ export function AvatarField({ userId, nickname, src }: { userId: string; nicknam
     setBusy(true);
     try {
       const blob = await squarePhoto(file);
-      const path = `${userId}/${crypto.randomUUID()}.jpg`;
-      const { error } = await browserClient().storage.from("avatars").upload(path, blob, { contentType: "image/jpeg" });
-      if (error) throw error;
-      await setAvatar(path);
+      const fd = new FormData();
+      fd.append("photo", new File([blob], "avatar.jpg", { type: "image/jpeg" }));
+      await setAvatar(fd);
       setPreview(URL.createObjectURL(blob));
       toast.show({ message: "프로필 사진을 바꿨어요", icon: "success" });
       router.refresh();
@@ -71,7 +69,6 @@ export function AvatarField({ userId, nickname, src }: { userId: string; nicknam
           </Button>
         ) : null}
       </div>
-      <p className={styles.help}>가운데를 정사각형으로 잘라 올려요. 얼굴·개인정보가 보이는 사진, 남의 그림은 피해 주세요.</p>
     </div>
   );
 }

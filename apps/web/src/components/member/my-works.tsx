@@ -30,7 +30,6 @@ export function MyWorks({ tags, compact = false }: { tags: FandomTag[]; compact?
         ) : (
           <p className={styles.empty}>고르면 홈에서 먼저 보여 주고 새 일정을 알려 드려요.</p>
         )}
-        {picked.length ? <p className={styles.compactNote}>새 일정이 올라오면 알려 드려요</p> : null}
       </section>
     );
   }

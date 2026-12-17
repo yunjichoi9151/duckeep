@@ -87,16 +87,31 @@ export async function deleteAccount() {
 }
 
 // ───────── 프로필 사진 ─────────
-// 브라우저가 정사각형으로 줄여 avatars 버킷 내 폴더에 올린 뒤 경로만 보낸다. 전 사진은 지운다.
+// 브라우저가 정사각형으로 줄인 사진(JPEG)을 서버가 받아 지금 로그인한 회원 폴더(avatars/회원 id/)에 올린다.
+// 브라우저 쪽 로그인 정보가 다른 탭의 계정 전환 등으로 어긋나도 서버 쿠키 기준이라 늘 맞는 폴더에 올라간다. 전 사진은 지운다.
 
-export async function setAvatar(path: string | null) {
+const AVATAR_MAX_BYTES = 1024 * 1024;
+
+export async function setAvatar(fd: FormData | null) {
   const viewer = await getViewer();
   if (!viewer?.profile) redirect("/login?next=/me/settings");
-  if (path !== null && (!path.startsWith(`${viewer.id}/`) || path.length > 200)) throw new Error("사진 경로가 올바르지 않아요");
   const supabase = await createClient();
+  let path: string | null = null;
+  const file = fd?.get("photo");
+  if (file instanceof File) {
+    if (file.type !== "image/jpeg" || file.size === 0 || file.size > AVATAR_MAX_BYTES) throw new Error("사진을 올리지 못했어요");
+    path = `${viewer.id}/${crypto.randomUUID()}.jpg`;
+    const { error: upError } = await supabase.storage.from("avatars").upload(path, file, { contentType: "image/jpeg" });
+    if (upError) throw new Error("사진을 올리지 못했어요");
+  } else if (fd) {
+    throw new Error("사진을 골라 주세요");
+  }
   const { data: before } = await supabase.from("profiles").select("avatar_path").eq("id", viewer.id).maybeSingle();
   const { error } = await supabase.from("profiles").update({ avatar_path: path }).eq("id", viewer.id);
-  if (error) throw new Error("저장하지 못했어요");
+  if (error) {
+    if (path) await supabase.storage.from("avatars").remove([path]);
+    throw new Error("저장하지 못했어요");
+  }
   if (before?.avatar_path && before.avatar_path !== path) await supabase.storage.from("avatars").remove([before.avatar_path]);
   updateTag(CONTENT_TAG);
   refresh();

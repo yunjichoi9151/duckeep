@@ -31,7 +31,7 @@ export default async function SettingsPage() {
           <h2 id="set-photo" className={styles.sectionTitle}>
             프로필 사진
           </h2>
-          <AvatarField userId={viewer.id} nickname={viewer.profile.nickname} src={viewer.profile.avatarUrl} />
+          <AvatarField nickname={viewer.profile.nickname} src={viewer.profile.avatarUrl} />
         </section>
 
         <section className={styles.section} aria-labelledby="set-name">
