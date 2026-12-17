@@ -12,7 +12,24 @@ import formStyles from "@/components/form/form.module.css";
 
 type Photo = FileUploadItem & { path?: string };
 
-export function BragForm({ fandomTags }: { fandomTags: { name: string; kind: string; work: string | null; aliases?: string[] }[] }) {
+const CATEGORIES = [
+  { id: "display", label: "진열" },
+  { id: "storage", label: "수납" },
+  { id: "deco", label: "꾸미기" },
+  { id: "outing", label: "외출" },
+];
+
+// kind="pick"이면 추천템 올리기: 사진 · 분류·이름·가격·구매처 · 추천 이유 · 작품
+export function BragForm({
+  fandomTags,
+  kind = "brag",
+}: {
+  fandomTags: { name: string; kind: string; work: string | null; aliases?: string[] }[];
+  kind?: "brag" | "pick";
+}) {
+  const isPick = kind === "pick";
+  const [category, setCategory] = useState("");
+  const [price, setPrice] = useState("");
   const { userId } = useMember();
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [body, setBody] = useState("");
@@ -57,13 +74,21 @@ export function BragForm({ fandomTags }: { fandomTags: { name: string; kind: str
       toast.show({ message: "사진을 한 장 이상 올려 주세요", icon: "error" });
       return;
     }
+    if (isPick && !category) {
+      toast.show({ message: "분류를 골라 주세요", icon: "error" });
+      return;
+    }
+    if (isPick && !nameKo.trim()) {
+      toast.show({ message: "추천템 이름을 적어 주세요", icon: "error" });
+      return;
+    }
     if (photos.some((p) => p.status === "uploading")) {
       toast.show({ message: "사진이 다 올라갈 때까지 기다려 주세요", icon: "error" });
       return;
     }
     setPending(true);
     try {
-      const res = await createBrag({ photoPaths: ready, body, tags: [...tags], linkUrl, nameKo, nameJa });
+      const res = await createBrag({ photoPaths: ready, body, tags: [...tags], linkUrl, nameKo, nameJa, kind, category, price });
       if (res && !res.ok) toast.show({ message: res.message, icon: "error" });
     } catch (e) {
       if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) toast.show({ message: "올리지 못했어요", icon: "error" });
@@ -73,20 +98,77 @@ export function BragForm({ fandomTags }: { fandomTags: { name: string; kind: str
     }
   }
 
+  const photoField = (
+    <FileUpload
+      label="사진"
+      variant="image"
+      items={photos}
+      onSelect={upload}
+      onRemove={remove}
+      accept={["image/*"]}
+      maxCount={4}
+      isDisabled={!userId || pending}
+      description="4장까지. 올릴 때 사진을 줄이고 위치 정보는 지워요. 내가 찍은 사진만 올려 주세요"
+    />
+  );
+
+  if (isPick) {
+    return (
+      <div className={formStyles.form}>
+        <h2 className={formStyles.groupTitle}>사진</h2>
+        {photoField}
+        <h2 className={formStyles.groupTitle}>어떤 물건인가요</h2>
+        <div className={formStyles.box} role="radiogroup" aria-label="분류">
+          <span className={formStyles.fieldLabel}>분류</span>
+          <div className={formStyles.choiceRow}>
+            {CATEGORIES.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                role="radio"
+                aria-checked={category === c.id}
+                className={`${formStyles.choice} ${category === c.id ? formStyles.choiceOn : ""}`}
+                onClick={() => setCategory(c.id)}
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <TextField label="이름" value={nameKo} onChange={setNameKo} maxLength={60} placeholder="아크릴 스탠드 3단 진열대" />
+        <TextField label="가격 (선택)" value={price} onChange={setPrice} inputMode="numeric" maxLength={10} placeholder="12900" description="원 단위 숫자만" />
+        <TextField
+          label="구매처 링크 (선택)"
+          type="url"
+          inputMode="url"
+          value={linkUrl}
+          onChange={setLinkUrl}
+          placeholder="https://… (판매 페이지)"
+          description="제휴(수수료) 링크·줄인 주소는 넣을 수 없어요"
+        />
+        <h2 className={formStyles.groupTitle}>추천 이유</h2>
+        <TextArea
+          label="이런 점이 좋아요"
+          value={body}
+          onChange={setBody}
+          maxLength={500}
+          placeholder="아크릴 스탠드 12개가 딱 들어가요. 먼지 덮개가 있어서 청소가 편해요"
+        />
+        {fandomTags.length ? <WorkTagSelect label="어울리는 작품 (선택)" tags={fandomTags} selected={tags} onChange={setTags} /> : null}
+        <p className={formStyles.help}>
+          직접 써 본 물건만 올려 주세요. 광고·홍보 글, 제휴(수수료) 링크는 올릴 수 없어요. <Link href="/terms">이용약관</Link>
+        </p>
+        <Button size="lg" isFullWidth isPending={pending} onPress={submit}>
+          추천템 올리기
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div className={formStyles.form}>
       <h2 className={formStyles.groupTitle}>사진과 한마디</h2>
-      <FileUpload
-        label="사진"
-        variant="image"
-        items={photos}
-        onSelect={upload}
-        onRemove={remove}
-        accept={["image/*"]}
-        maxCount={4}
-        isDisabled={!userId || pending}
-        description="4장까지. 올릴 때 사진을 줄이고 위치 정보는 지워요. 내가 찍은 사진만 올려 주세요"
-      />
+      {photoField}
       <TextArea label="자랑 한마디 (선택)" value={body} onChange={setBody} maxLength={500} placeholder="드디어 구한 우사기 마스코트! 장식장 한 칸 다 차지했어요" />
       <h2 className={formStyles.groupTitle}>어떤 굿즈인가요 (선택)</h2>
       <div className={formStyles.box}>

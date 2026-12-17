@@ -1,0 +1,125 @@
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-sm);
+  margin: var(--ob-space-lg) 0 var(--ob-space-md);
+}
+
+.count {
+  margin: 0;
+  color: var(--ob-color-fg-secondary);
+  font-size: var(--ob-type-body-sm-font-size);
+}
+
+.count b {
+  color: var(--ob-color-fg-accent);
+}
+
+/* 일정: 홈 포스터처럼 3:4 */
+.posterGrid,
+.photoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ob-space-lg) var(--ob-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .posterGrid,
+  .photoGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ob-space-xl) var(--ob-space-md);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--ob-color-border-focus);
+  outline-offset: 2px;
+  border-radius: var(--ob-radius-thumbnail);
+}
+
+.poster,
+.square {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  margin-bottom: 4px;
+  border-radius: var(--ob-radius-thumbnail);
+  background: var(--ob-color-bg-subtle);
+}
+
+.poster {
+  aspect-ratio: 3 / 4;
+}
+
+.square {
+  aspect-ratio: 1;
+}
+
+.poster img,
+.square img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.2s ease;
+}
+
+.card:hover img {
+  transform: scale(1.03);
+}
+
+.noPhoto {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--ob-color-fg-tertiary);
+  font-size: 28px;
+}
+
+/* 사진 위 왼쪽 위 작은 표시(비공개·가려짐) */
+.state {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 62%);
+  color: #fff;
+  font-size: var(--ob-type-caption-font-size);
+  font-weight: var(--ob-type-label-sm-font-weight);
+}
+
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 15px;
+  font-weight: var(--ob-type-label-md-font-weight);
+  line-height: 21px;
+}
+
+.meta {
+  color: var(--ob-color-fg-tertiary);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.price {
+  font-size: 15px;
+  font-weight: var(--ob-font-weight-bold);
+  line-height: 21px;
+}

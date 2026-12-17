@@ -9,7 +9,20 @@ import { getViewer } from "@/lib/member";
 import { CONTENT_TAG } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 
-export async function createBrag(input: { photoPaths: string[]; body: string; tags: string[]; linkUrl?: string; nameKo?: string; nameJa?: string }) {
+const PICK_CATEGORY_IDS = ["display", "storage", "deco", "outing"];
+
+export async function createBrag(input: {
+  photoPaths: string[];
+  body: string;
+  tags: string[];
+  linkUrl?: string;
+  nameKo?: string;
+  nameJa?: string;
+  /** 추천템이면 "pick": 분류와 이름이 꼭 있어야 하고 가격은 선택 */
+  kind?: "brag" | "pick";
+  category?: string;
+  price?: string;
+}) {
   const viewer = await getViewer();
   if (!viewer?.profile) return { ok: false, message: "회원만 올릴 수 있어요" };
   if (viewer.profile.banned) return { ok: false, message: "이용이 정지된 계정이에요" };
@@ -39,10 +52,34 @@ export async function createBrag(input: { photoPaths: string[]; body: string; ta
   if (nameKo && nameKo.length > 60) return { ok: false, message: "굿즈 이름은 60자까지 쓸 수 있어요" };
   if (nameJa && nameJa.length > 80) return { ok: false, message: "일본어 이름은 80자까지 쓸 수 있어요" };
 
+  const isPick = input.kind === "pick";
+  let category: string | null = null;
+  let price: number | null = null;
+  if (isPick) {
+    if (!nameKo) return { ok: false, message: "추천템 이름을 적어 주세요" };
+    if (!PICK_CATEGORY_IDS.includes(input.category ?? "")) return { ok: false, message: "분류를 골라 주세요" };
+    category = input.category!;
+    const raw = (input.price ?? "").replace(/[,\s원]/g, "");
+    if (raw) {
+      price = Number(raw);
+      if (!Number.isInteger(price) || price < 0 || price > 10_000_000) return { ok: false, message: "가격은 숫자로 적어 주세요" };
+    }
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("brags")
-    .insert({ author_id: viewer.id, photo_paths: photos, body, link_url: linkUrl, name_ko: nameKo, name_ja: nameJa })
+    .insert({
+      author_id: viewer.id,
+      photo_paths: photos,
+      body,
+      link_url: linkUrl,
+      name_ko: nameKo,
+      name_ja: isPick ? null : nameJa,
+      kind: isPick ? "pick" : "brag",
+      category,
+      price,
+    })
     .select("id")
     .single();
   if (error?.message.includes("하루에")) return { ok: false, message: error.message };
@@ -54,7 +91,7 @@ export async function createBrag(input: { photoPaths: string[]; body: string; ta
     if (tags?.length) await supabase.from("brag_tags").insert(tags.map((t) => ({ brag_id: data.id, tag_id: t.id })));
   }
   updateTag(CONTENT_TAG);
-  redirect(`/brag/${data.id}`);
+  redirect(isPick ? `/recommend/${data.id}` : `/brag/${data.id}`);
 }
 
 export async function deleteBrag(id: number) {

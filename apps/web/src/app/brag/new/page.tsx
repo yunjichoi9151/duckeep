@@ -13,7 +13,7 @@ export default async function NewBragPage() {
   const fandomTags = await getFandomTags();
   return (
     <PageShell>
-      <div className={styles.page}>
+      <div className={styles.formPage}>
         <h1 className={styles.title}>굿즈 자랑하기</h1>
         {viewer.profile.banned ? (
           <p className={styles.warn} role="alert">

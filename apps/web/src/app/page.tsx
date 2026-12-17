@@ -3,7 +3,7 @@ import { PageShell } from "@/components/page-shell";
 import { HomeSchedules } from "@/components/home/home-schedules";
 import { PopularBrags } from "@/components/home/popular-brags";
 import { LatestPicks } from "@/components/home/latest-picks";
-import { getPopularBrags } from "@/lib/brag";
+import { getPickCards, getPopularBrags } from "@/lib/brag";
 import { getFandomTags, getLatestPosts, getSchedules } from "@/lib/content";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
 import { PUSH_ENABLED } from "@/lib/push-config";
@@ -14,7 +14,9 @@ import styles from "@/components/home/home.module.css";
 // 작품 칩(아래 일정을 거른다) → 이번 주 덕질 일정 → (회색 띠) → 지금 뜨는 굿즈 자랑 | 덕후들의 추천템
 // 좁은 화면은 한 줄로 쌓고, 넓은 화면은 자랑·추천을 두 칸으로 나란히 둔다.
 export default async function HomePage() {
-  const [posts, schedules, brags, fandom] = await Promise.all([getLatestPosts(3), getSchedules(), getPopularBrags(3), getFandomTags()]);
+  const [latest, picks, schedules, brags, fandom] = await Promise.all([getLatestPosts(3), getPickCards(3), getSchedules(), getPopularBrags(3), getFandomTags()]);
+  // 운영자 글과 회원 추천템을 최신순으로 섞어 3개
+  const posts = [...latest, ...picks].sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "")).slice(0, 3);
 
   return (
     <PageShell width="wide">

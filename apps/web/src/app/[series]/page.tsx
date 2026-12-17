@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Skeleton } from "@otbon/react";
 import { PageShell } from "@/components/page-shell";
 import { getAllSeriesPosts, getSeriesList, getSeriesPosts } from "@/lib/content";
+import { getPickCards } from "@/lib/brag";
 import { RecommendView } from "./recommend-view";
 
 type Params = { series: string };
@@ -32,7 +33,7 @@ export default function SeriesPage({ params }: { params: Promise<Params> }) {
 async function SeriesContent({ params }: { params: Promise<Params> }) {
   const slug = (await params).series;
   // 칩으로 다른 종류도 바로 거를 수 있게 전체 글을 넘기고, 처음엔 이 종류로 걸러 보여 준다
-  const [data, all, series] = await Promise.all([getSeriesPosts(slug), getAllSeriesPosts(), getSeriesList()]);
+  const [data, all, picks, series] = await Promise.all([getSeriesPosts(slug), getAllSeriesPosts(), getPickCards(), getSeriesList()]);
   if (!data) notFound();
-  return <RecommendView current={slug} posts={all} series={series} />;
+  return <RecommendView current={slug} posts={all} picks={picks} series={series} />;
 }

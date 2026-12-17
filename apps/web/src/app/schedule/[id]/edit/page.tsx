@@ -31,7 +31,7 @@ export default async function EditMemberSchedulePage({ params }: { params: Promi
 
   return (
     <PageShell>
-      <div className={styles.page}>
+      <div className={styles.formPage}>
         <h1 className={styles.title}>일정 고치기</h1>
         {s.moderated_at ? (
           <p className={styles.warn} role="alert">

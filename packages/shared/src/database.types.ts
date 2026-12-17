@@ -74,13 +74,16 @@ export type Database = {
         Row: {
           author_id: string
           body: string
+          category: string | null
           created_at: string
           id: number
+          kind: string
           link_url: string | null
           moderated_at: string | null
           name_ja: string | null
           name_ko: string | null
           photo_paths: string[]
+          price: number | null
           status: Database["public"]["Enums"]["post_status"]
           updated_at: string
         }
@@ -88,26 +91,32 @@ export type Database = {
         Insert: {
           author_id?: string
           body?: string
+          category?: string | null
           created_at?: string
           id?: never
+          kind?: string
           link_url?: string | null
           moderated_at?: string | null
           name_ja?: string | null
           name_ko?: string | null
           photo_paths: string[]
+          price?: number | null
           status?: Database["public"]["Enums"]["post_status"]
           updated_at?: string
         }
         Update: {
           author_id?: string
           body?: string
+          category?: string | null
           created_at?: string
           id?: never
+          kind?: string
           link_url?: string | null
           moderated_at?: string | null
           name_ja?: string | null
           name_ko?: string | null
           photo_paths?: string[]
+          price?: number | null
           status?: Database["public"]["Enums"]["post_status"]
           updated_at?: string
         }

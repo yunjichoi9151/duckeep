@@ -228,9 +228,26 @@
 
 .rowPlace,
 .rowPeriod {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rowPlace > span,
+.rowPeriod > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* 앞 아이콘: 선만 있는 14px, 글자보다 한 단계 연하게 */
+.rowPlace svg,
+.rowPeriod svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--ob-color-fg-tertiary);
 }
 
 .rowPlace {
@@ -329,39 +346,7 @@
   gap: var(--ob-space-xs) var(--ob-space-md);
 }
 
-.favTools {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ob-space-sm);
-}
 
-.favToggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 32px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--ob-color-bg-accent-subtle);
-  color: var(--ob-color-fg-accent);
-  font: inherit;
-  font-size: var(--ob-type-body-sm-font-size);
-  font-weight: var(--ob-type-label-md-font-weight);
-  cursor: pointer;
-}
 
-.favToggle svg {
-  width: 14px;
-  height: 14px;
-}
 
-.favToggleOn {
-  background: var(--ob-color-bg-accent);
-  color: var(--ob-color-fg-on-accent);
-}
 
-.favToggle:focus-visible {
-  outline: 2px solid var(--ob-color-border-focus);
-  outline-offset: 2px;
-}

@@ -47,3 +47,19 @@
   font-size: var(--ob-type-body-sm-font-size);
   color: var(--ob-color-fg-tertiary);
 }
+
+.headRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ob-space-md);
+  flex-wrap: wrap;
+}
+
+.countRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-sm);
+  flex-wrap: wrap;
+}

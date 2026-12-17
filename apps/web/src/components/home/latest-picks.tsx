@@ -4,7 +4,7 @@ import { keepNumbers } from "@/lib/text";
 import { SectionHead } from "./section-head";
 import styles from "./home.module.css";
 
-// "덕후들의 추천템": 최근 게시물(덕질템·굿즈·정보·장소) 몇 개를 사진 + 글로
+// "덕후들의 추천템": 최근 운영자 글과 회원 추천템을 섞어 몇 개를 사진 + 글로
 export function LatestPicks({ posts, moreHref }: { posts: PostCard[]; moreHref: string }) {
   if (!posts.length) return null;
   return (
@@ -12,7 +12,7 @@ export function LatestPicks({ posts, moreHref }: { posts: PostCard[]; moreHref: 
       <SectionHead id="pick-title" title="덕후들의 추천템" moreHref={moreHref} />
       <ul className={styles.pickList}>
         {posts.map((p) => (
-          <li key={p.id}>
+          <li key={p.href}>
             <Link href={p.href} className={styles.pickRow}>
               {p.thumbUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element

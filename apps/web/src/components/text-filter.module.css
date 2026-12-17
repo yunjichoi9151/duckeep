@@ -1,0 +1,48 @@
+.filter {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.option {
+  position: relative;
+  padding: 4px 10px;
+  border: 0;
+  background: none;
+  color: var(--ob-color-fg-tertiary);
+  font: inherit;
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.option:last-child {
+  padding-right: 0;
+}
+
+/* 사이 세로줄 */
+.option + .option::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 12px;
+  background: var(--ob-color-border-default);
+  transform: translateY(-50%);
+}
+
+.option:hover {
+  color: var(--ob-color-fg-secondary);
+}
+
+.option[aria-checked="true"] {
+  color: var(--ob-color-fg-default);
+  font-weight: var(--ob-font-weight-bold);
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--ob-color-border-focus);
+  outline-offset: 1px;
+  border-radius: 4px;
+}

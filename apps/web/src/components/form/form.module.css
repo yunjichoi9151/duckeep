@@ -138,3 +138,44 @@
   padding-top: var(--ob-space-lg);
   border-top: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
 }
+
+/* 하나만 고르는 칩(추천템 분류). 고르면 진한 초록 */
+.fieldLabel {
+  font-size: var(--ob-type-label-md-font-size);
+  font-weight: var(--ob-type-label-md-font-weight);
+}
+
+.choiceRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ob-space-xs);
+}
+
+.choice {
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-default);
+  font: inherit;
+  font-size: var(--ob-type-body-sm-font-size);
+  cursor: pointer;
+}
+
+.choiceOn {
+  background: var(--ob-color-bg-accent);
+  color: var(--ob-color-fg-on-accent);
+  font-weight: var(--ob-type-label-md-font-weight);
+}
+
+.choice:focus-visible {
+  outline: 2px solid var(--ob-color-border-focus);
+  outline-offset: 2px;
+}
+
+.rowTop {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ob-space-sm);
+}

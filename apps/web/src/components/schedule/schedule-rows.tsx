@@ -1,11 +1,11 @@
 "use client";
 
-// 일정 목록 줄: 포스터(72×96) · 상태 배지 · 제목(16/22) · 장소 / 기간(각 한 줄)
+// 일정 목록 줄: 포스터(72×96) · 상태 배지 · 제목(16/22) · 핀+장소 / 달력+기간(각 한 줄)
 import Link from "next/link";
 import { formatPeriod } from "@duckeep/shared";
 import type { ScheduleCard } from "@/lib/content";
 import { keepNumbers } from "@/lib/text";
-import { CalendarIcon } from "@/components/icons";
+import { CalendarIcon, MapPinIcon } from "@/components/icons";
 import { ScheduleBadges } from "./schedule-badges";
 import styles from "./schedule-browser.module.css";
 
@@ -32,10 +32,18 @@ export function ScheduleRows({ items }: { items: ScheduleCard[] }) {
                 <span className={styles.rowTitle}>{keepNumbers(s.title)}</span>
                 {/* 홈 포스터와 같은 규칙: 장소(진한 회색) / 기간(연한 회색) 두 줄 */}
                 <span className={styles.rowMetaBlock}>
-                  {where ? <span className={styles.rowPlace}>{where}</span> : null}
+                  {where ? (
+                    <span className={styles.rowPlace}>
+                      <MapPinIcon />
+                      <span>{where}</span>
+                    </span>
+                  ) : null}
                   <span className={styles.rowPeriod}>
-                    {formatPeriod(s.startsOn, s.endsOn)}
-                    {s.startsAt ? ` ${s.startsAt.slice(0, 5)}` : ""}
+                    <CalendarIcon />
+                    <span>
+                      {formatPeriod(s.startsOn, s.endsOn)}
+                      {s.startsAt ? ` ${s.startsAt.slice(0, 5)}` : ""}
+                    </span>
                   </span>
                 </span>
               </span>

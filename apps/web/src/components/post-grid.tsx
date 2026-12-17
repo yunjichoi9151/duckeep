@@ -9,7 +9,7 @@ export function PostGrid({ posts, label }: { posts: PostCard[]; label: string })
   return (
     <ul className={styles.grid} aria-label={label}>
       {posts.map((p) => (
-        <li key={p.id}>
+        <li key={p.href}>
           <Link href={p.href} className={styles.card}>
             <span className={styles.photoWrap}>
               {p.thumbUrl ? (

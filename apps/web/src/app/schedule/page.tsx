@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Button, EmptyState, Skeleton } from "@otbon/react";
 import { PageShell } from "@/components/page-shell";
 import { ScheduleBrowser } from "@/components/schedule/schedule-browser";
-import { getFandomTags, getSchedules } from "@/lib/content";
+import { getSchedules } from "@/lib/content";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
 import { PUSH_ENABLED } from "@/lib/push-config";
 import { NotifyButton } from "@/components/schedule/notify-button";
@@ -35,7 +35,7 @@ export default function SchedulePage() {
 }
 
 async function ScheduleContent() {
-  const [schedules, fandomTags] = await Promise.all([getSchedules(), getFandomTags()]);
+  const schedules = await getSchedules();
   if (!schedules.length) {
     return (
       <div className={styles.empty}>
@@ -45,7 +45,7 @@ async function ScheduleContent() {
   }
   return (
     <>
-      <ScheduleBrowser schedules={schedules} fandomTags={fandomTags} />
+      <ScheduleBrowser schedules={schedules} />
       {MEMBERS_ENABLED ? (
         <div className={styles.suggest}>
           <div>

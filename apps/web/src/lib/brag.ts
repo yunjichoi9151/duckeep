@@ -23,7 +23,20 @@ export type BragCard = {
   createdAt: string;
   tags: { name: string; kind: TagKind }[];
 };
+export type BragKind = "brag" | "pick";
+/** 추천템 분류 */
+export const PICK_CATEGORIES = [
+  { id: "display", label: "진열" },
+  { id: "storage", label: "수납" },
+  { id: "deco", label: "꾸미기" },
+  { id: "outing", label: "외출" },
+] as const;
+export type PickCategory = (typeof PICK_CATEGORIES)[number]["id"];
+
 export type BragDetail = BragCard & {
+  kind: BragKind;
+  category: PickCategory | null;
+  price: number | null;
   authorId: string;
   linkUrl: string | null;
   /** 굿즈 이름(번개장터·메루카링 찾아보기용) */
@@ -39,6 +52,9 @@ type Row = {
   link_url: string | null;
   name_ko: string | null;
   name_ja: string | null;
+  kind: string;
+  category: string | null;
+  price: number | null;
   created_at: string;
   brag_tags: { tags: { name: string; kind: TagKind } | null }[];
 };
@@ -51,7 +67,7 @@ async function toCards(rows: Row[]): Promise<BragDetail[]> {
   const byId = new Map((authors ?? []).map((a) => [a.id, a]));
   return rows.map((r) => ({
     id: r.id,
-    href: `/brag/${r.id}`,
+    href: r.kind === "pick" ? `/recommend/${r.id}` : `/brag/${r.id}`,
     body: r.body,
     photoUrls: r.photo_paths.map(bragPhotoUrl),
     author: byId.get(r.author_id)?.nickname ?? null,
@@ -60,15 +76,18 @@ async function toCards(rows: Row[]): Promise<BragDetail[]> {
     linkUrl: r.link_url,
     nameKo: r.name_ko,
     nameJa: r.name_ja,
+    kind: r.kind === "pick" ? "pick" : "brag",
+    category: (r.category as PickCategory | null) ?? null,
+    price: r.price,
     createdAt: r.created_at,
     tags: r.brag_tags.flatMap((bt) => (bt.tags ? [bt.tags] : [])),
   }));
 }
 
-const COLUMNS = "id, author_id, body, photo_paths, link_url, name_ko, name_ja, created_at, brag_tags(tags(name, kind))";
+const COLUMNS = "id, author_id, body, photo_paths, link_url, name_ko, name_ja, kind, category, price, created_at, brag_tags(tags(name, kind))";
 
-/** 최근 자랑글. tag를 주면 그 태그가 달린 것만 */
-export async function getBrags(limit = 60, tag?: string): Promise<BragDetail[]> {
+/** 최근 자랑글(kind="pick"이면 추천템). tag를 주면 그 태그가 달린 것만 */
+export async function getBrags(limit = 60, tag?: string, kind: BragKind = "brag"): Promise<BragDetail[]> {
   "use cache";
   cacheTag(CONTENT_TAG);
   cacheLife(HOURS);
@@ -76,7 +95,8 @@ export async function getBrags(limit = 60, tag?: string): Promise<BragDetail[]> 
   let query = createPublicClient()
     .from("brags")
     // 태그로 거를 때는 그 태그가 달린 글만 남긴다(이때 글의 태그 목록에는 그 태그만 담긴다)
-    .select(tag ? "id, author_id, body, photo_paths, link_url, name_ko, name_ja, created_at, brag_tags!inner(tags!inner(name, kind))" : COLUMNS)
+    .select(tag ? "id, author_id, body, photo_paths, link_url, name_ko, name_ja, kind, category, price, created_at, brag_tags!inner(tags!inner(name, kind))" : COLUMNS)
+    .eq("kind", kind)
     .order("created_at", { ascending: false })
     .limit(limit);
   if (tag) query = query.eq("brag_tags.tags.name", tag);
@@ -100,12 +120,12 @@ export async function getBrag(id: number): Promise<BragDetail | null> {
 export type { RankedBrag } from "./brag-rank";
 
 /** 자랑 목록에 좋아요 수를 붙인다(최신순 그대로) */
-export async function getBragsWithLikes(limit = 90): Promise<RankedBrag[]> {
+export async function getBragsWithLikes(limit = 90, kind: BragKind = "brag"): Promise<RankedBrag[]> {
   "use cache";
   cacheTag(CONTENT_TAG);
   cacheLife(HOURS);
 
-  const recent = await getBrags(limit);
+  const recent = await getBrags(limit, undefined, kind);
   if (!recent.length) return [];
   const { data } = await createPublicClient().rpc("like_counts", { p_kind: "brag", p_ids: recent.map((b) => b.id) });
   const likes = new Map((data ?? []).map((r) => [r.target_id, Number(r.likes)]));
@@ -119,4 +139,43 @@ export async function getPopularBrags(limit = 3): Promise<RankedBrag[]> {
   cacheTag(CONTENT_TAG);
   cacheLife(HOURS);
   return [...(await getBragsWithLikes(30))].sort(byHot(Date.now())).slice(0, limit);
+}
+
+/** 회원 추천템을 추천 격자 카드 모양으로(추천 화면·홈에서 운영자 글과 섞어 보여 준다) */
+export type PickCard = {
+  id: number;
+  href: string;
+  title: string;
+  summary: string;
+  label: string | null;
+  seriesName: string;
+  coverUrl: string | null;
+  thumbUrl: string | null;
+  publishedAt: string | null;
+  priceText: string | null;
+  category: PickCategory | null;
+  author: string | null;
+};
+
+export const MEMBER_PICKS_NAME = "덕후 추천템";
+
+export async function getPickCards(limit = 120): Promise<PickCard[]> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife(HOURS);
+  const picks = await getBrags(limit, undefined, "pick");
+  return picks.map((p) => ({
+    id: p.id,
+    href: p.href,
+    title: p.nameKo ?? "추천템",
+    summary: p.body,
+    label: null,
+    seriesName: MEMBER_PICKS_NAME,
+    coverUrl: p.photoUrls[0] ?? null,
+    thumbUrl: p.photoUrls[0] ?? null,
+    publishedAt: p.createdAt,
+    priceText: p.price != null ? `${p.price.toLocaleString("ko-KR")}원` : null,
+    category: p.category,
+    author: p.author,
+  }));
 }

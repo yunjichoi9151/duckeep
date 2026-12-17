@@ -6,7 +6,7 @@ import { Button, Dialog, toast } from "@otbon/react";
 import { deleteBrag } from "@/app/brag/actions";
 import { useMember } from "@/components/member/use-member";
 
-export function BragOwnerActions({ id, authorId }: { id: number; authorId: string }) {
+export function BragOwnerActions({ id, authorId, kind = "brag" }: { id: number; authorId: string; kind?: "brag" | "pick" }) {
   const { userId } = useMember();
   const [open, setOpen] = useState(false);
   if (userId !== authorId) return null;
@@ -19,7 +19,7 @@ export function BragOwnerActions({ id, authorId }: { id: number; authorId: strin
         isOpen={open}
         onOpenChange={setOpen}
         variant="danger"
-        title="자랑글을 지울까요?"
+        title={kind === "pick" ? "추천템을 지울까요?" : "자랑글을 지울까요?"}
         description="사진과 글이 함께 지워지고 되돌릴 수 없어요."
         confirmLabel="지우기"
         cancelLabel="취소"

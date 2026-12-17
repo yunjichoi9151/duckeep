@@ -1,4 +1,137 @@
-.page {
+/* ---------- 내 정보: 왼쪽 프로필 카드 | 오른쪽 내가 올린 것 ---------- */
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-xl);
+}
+
+@media (min-width: 960px) {
+  .layout {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    align-items: start;
+    gap: 48px;
+  }
+}
+
+.profile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-lg);
+  padding: var(--ob-space-xl) var(--ob-space-lg) var(--ob-space-lg);
+  border: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
+  border-radius: 20px;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ob-space-2xs);
+  text-align: center;
+}
+
+.who > :first-child {
+  margin-bottom: var(--ob-space-xs);
+}
+
+.name {
+  margin: 0;
+  font-size: var(--ob-type-title-md-font-size);
+  font-weight: var(--ob-type-title-md-font-weight);
+  line-height: var(--ob-type-title-md-line-height);
+  word-break: break-all;
+}
+
+.threadsLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--ob-color-fg-accent);
+  font-size: var(--ob-type-body-sm-font-size);
+  font-weight: var(--ob-type-label-sm-font-weight);
+  text-decoration: none;
+}
+
+.threadsLink svg {
+  width: 13px;
+  height: 13px;
+}
+
+.threadsLink:hover,
+.threadsAsk:hover {
+  text-decoration: underline;
+}
+
+.threadsAsk {
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-body-sm-font-size);
+  text-decoration: none;
+}
+
+/* 숫자 세 칸: 이름(위, 작게) · 숫자(아래, 크게) */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  padding: var(--ob-space-md) 0;
+  border-block: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
+  text-align: center;
+}
+
+.stats div + div {
+  border-left: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
+}
+
+.stats dt {
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-caption-font-size);
+  line-height: 18px;
+}
+
+.stats dd {
+  margin: 2px 0 0;
+  font-size: var(--ob-type-title-sm-font-size);
+  font-weight: var(--ob-font-weight-bold);
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.quick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: var(--ob-space-xs);
+}
+
+.settingsLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--ob-color-fg-secondary);
+  font-size: var(--ob-type-body-sm-font-size);
+  text-decoration: none;
+}
+
+.settingsLink svg {
+  width: 14px;
+  height: 14px;
+}
+
+.settingsLink:hover {
+  color: var(--ob-color-fg-default);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-md);
+  min-width: 0;
+}
+
+/* ---------- 작성 화면(일정·굿즈 자랑·추천템)과 계정 설정 공용 ---------- */
+.formPage {
   display: flex;
   flex-direction: column;
   gap: var(--ob-space-xl);
@@ -18,6 +151,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--ob-space-sm);
+  padding-top: var(--ob-space-xl);
+  border-top: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
+  scroll-margin-top: 80px;
 }
 
 .sectionHead {
@@ -39,6 +175,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ob-space-sm);
+  margin: 0;
 }
 
 .help {
@@ -57,61 +194,8 @@
   line-height: var(--ob-type-body-sm-line-height);
 }
 
-.thumbs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--ob-space-2xs);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.thumb {
-  position: relative;
-  display: block;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: var(--ob-radius-thumbnail);
-  background: var(--ob-color-bg-subtle);
-}
-
-.thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.hidden {
-  position: absolute;
-  inset: auto 0 0;
-  padding: var(--ob-space-2xs);
-  background: rgb(0 0 0 / 55%);
-  color: #fff;
-  font-size: var(--ob-type-caption-font-size);
-  text-align: center;
-}
-
 .threads {
   display: flex;
   flex-direction: column;
   gap: var(--ob-space-sm);
-}
-
-.headBlock {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ob-space-2xs);
-}
-
-.divider {
-  width: 100%;
-  margin: 0;
-  border: 0;
-  border-top: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
-}
-
-/* 제목 안 스레드 아이디는 본문 크기로(활동명보다 작게) */
-.title a {
-  font-size: var(--ob-type-body-md-font-size);
-  vertical-align: middle;
 }

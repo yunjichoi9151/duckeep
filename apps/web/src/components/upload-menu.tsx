@@ -4,7 +4,7 @@
 // 로그인 전이면 각 작성 화면이 로그인으로 보낸다.
 import { useRouter } from "next/navigation";
 import { Button, Menu } from "@otbon/react";
-import { CalendarIcon, PhotoIcon, PlusIcon } from "@/components/icons";
+import { CalendarIcon, PhotoIcon, PlusIcon, StarIcon } from "@/components/icons";
 
 export function UploadMenu() {
   const router = useRouter();
@@ -22,6 +22,7 @@ export function UploadMenu() {
         // 오른쪽 설명은 두지 않는다(이름만으로 충분하고 메뉴가 넓어진다). 일정에 발매·예약 판매가 들어가는 건 작성 화면에서 고른다
         { id: "/schedule/new", label: "일정", icon: <CalendarIcon /> },
         { id: "/brag/new", label: "굿즈 자랑", icon: <PhotoIcon /> },
+        { id: "/recommend/new", label: "추천템", icon: <StarIcon /> },
       ]}
       onAction={(id) => router.push(id)}
     />

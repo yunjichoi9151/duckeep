@@ -141,3 +141,33 @@
     display: block;
   }
 }
+
+/* 추천템: 분류 · 이름(제목) · 가격 */
+.pickHead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ob-space-2xs);
+}
+
+.pickCategory {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-accent);
+  font-size: var(--ob-type-label-sm-font-size);
+  font-weight: var(--ob-type-label-sm-font-weight);
+}
+
+.pickName {
+  margin: 0;
+  font-size: var(--ob-type-title-md-font-size);
+  font-weight: var(--ob-type-title-md-font-weight);
+  line-height: var(--ob-type-title-md-line-height);
+}
+
+.pickPrice {
+  margin: 0;
+  font-size: var(--ob-type-title-sm-font-size);
+  font-weight: var(--ob-font-weight-bold);
+}

@@ -8,10 +8,10 @@ import { addDays, compareSchedules, scheduleKindGroup, scheduleLastDay, schedule
 import type { ScheduleCard } from "@/lib/content";
 import { favoriteTags } from "@/lib/saved";
 import { useSeoulToday } from "@/lib/use-seoul-today";
-import { ChevronLeftIcon, ChevronRightIcon, StarIcon } from "@/components/icons";
+import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
+import { TextFilter } from "@/components/text-filter";
 import { matchesFavorites } from "./match";
 import { ScheduleRows } from "./schedule-rows";
-import { FavoritePicker, type FandomTag } from "./favorite-picker";
 import styles from "./schedule-browser.module.css";
 
 const WEEKDAY = ["일", "월", "화", "수", "목", "금", "토"];
@@ -20,7 +20,12 @@ const dow = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay();
 const md = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8, 10))}일`;
 const openOn = (s: ScheduleCard, day: string) => s.startsOn <= day && scheduleLastDay(s.startsOn, s.endsOn) >= day;
 
-export function ScheduleBrowser({ schedules, fandomTags }: { schedules: ScheduleCard[]; fandomTags: FandomTag[] }) {
+const SCOPES = [
+  { id: "all", label: "전체" },
+  { id: "fav", label: "관심 작품" },
+] as const;
+
+export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
   const today = useSeoulToday();
   const favorites = new Set(favoriteTags.useList().map((f) => f.id));
   const [picked, setPicked] = useState<string | null>(null);
@@ -147,26 +152,20 @@ export function ScheduleBrowser({ schedules, fandomTags }: { schedules: Schedule
         {kinds.length > 1 ? <div className={styles.mobileFilters}>{filters}</div> : null}
 
         <section aria-labelledby="day-title" className={styles.dayList}>
-          {/* 날짜 제목 줄 오른쪽: 관심 작품만 보기(켜면 초록) + 바꾸기. 거르는 건 목록 바로 위에서 한다 */}
+          {/* 날짜 제목 줄 오른쪽: 전체 | 관심 작품(관심 작품이 있을 때만). 관심 작품 바꾸기는 내 정보에서 */}
           <div className={styles.dayHead}>
             <h3 id="day-title" className={styles.dayTitle}>
               {day === today ? "오늘 · " : ""}
               {md(day)} ({WEEKDAY[dow(day)]})<span className={styles.count}>{list.length ? ` 일정 ${list.length}개` : ""}</span>
             </h3>
-            <span className={styles.favTools}>
-              {favorites.size ? (
-                <button
-                  type="button"
-                  className={`${styles.favToggle} ${onlyFavorites ? styles.favToggleOn : ""}`}
-                  aria-pressed={onlyFavorites}
-                  onClick={() => setOnlyFavorites((v) => !v)}
-                >
-                  <StarIcon filled={onlyFavorites} />
-                  관심 작품만
-                </button>
-              ) : null}
-              <FavoritePicker tags={fandomTags} label={favorites.size ? "바꾸기" : "관심 작품 고르기"} trigger="text" />
-            </span>
+            {favorites.size ? (
+              <TextFilter
+                label="보여 줄 일정"
+                options={SCOPES}
+                value={onlyFavorites ? "fav" : "all"}
+                onChange={(v) => setOnlyFavorites(v === "fav")}
+              />
+            ) : null}
           </div>
           {list.length ? (
             <ScheduleRows items={list} />

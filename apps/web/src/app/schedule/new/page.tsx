@@ -16,7 +16,7 @@ export default async function NewSchedulePage({ searchParams }: { searchParams: 
   const initialTags = tag && fandomTags.some((t) => t.name === tag) ? [tag] : [];
   return (
     <PageShell>
-      <div className={styles.page}>
+      <div className={styles.formPage}>
         <h1 className={styles.title}>일정 올리기</h1>
         {viewer.profile.banned ? (
           <p className={styles.warn} role="alert">

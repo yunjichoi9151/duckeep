@@ -234,3 +234,11 @@ export const BellIcon = () => (
     <path d="M10 19.5a2.2 2.2 0 0 0 4 0" />
   </Svg>
 );
+
+/** 인증 표시(초록 동그라미 안 체크). 스레드 아이디 인증에 쓴다 */
+export const VerifiedIcon = () => (
+  <svg viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true" focusable="false">
+    <circle cx="8" cy="8" r="8" fill="currentColor" />
+    <path d="M4.5 8.2 7 10.6l4.5-5" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
