@@ -75,9 +75,9 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   if (startsOn && endsOn && endsOn < startsOn) errors.ends_on = "시작일보다 뒤여야 해요";
   const startsAt = text(fd, "starts_at", 5);
   if (startsAt && !/^\d{2}:\d{2}$/.test(startsAt)) errors.starts_at = "시각을 다시 골라 주세요";
-  // 출처는 꼭 받는다: 공식 공지·주최 계정 글 주소. 확인할 수 있어야 다른 덕후가 믿고 간다
+  // 출처 링크는 선택: 공식 공지가 아니어도(SNS·커뮤니티 글) 된다. 확인은 신고로 한다
   const sourceUrl = optionalUrl(fd, "source_url");
-  if (!sourceUrl) errors.source_url = "공식 공지나 주최 계정 글 주소를 넣어 주세요";
+  if (sourceUrl === false) errors.source_url = "https://로 시작하는 주소를 넣어 주세요";
   // 구매처(신상품 판매 페이지 등)는 넣을 수 있다. 제휴(수수료) 링크·단축 주소는 받지 않는다(lib: linkProblem)
   const buyUrl = optionalUrl(fd, "buy_url");
   if (buyUrl === false) errors.buy_url = "https://로 시작하는 주소를 넣어 주세요";
@@ -150,7 +150,7 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
     place_id: placeId,
     place_text: placeId ? null : placeText || null,
     place_url: placeId ? null : (placeUrl as string | null) || null,
-    source_url: sourceUrl as string,
+    source_url: (sourceUrl as string | null) || null,
     buy_url: (buyUrl as string | null) || null,
     note,
     perks,

@@ -72,7 +72,6 @@ export function BragForm({ fandomTags, ownerId, kind = "brag" }: { fandomTags: F
       value={linkUrl}
       onChange={setLinkUrl}
       placeholder="https://… 판매 페이지"
-      description="제휴(수수료) 링크·줄인 주소는 넣을 수 없어요"
     />
   );
   const works = <WorkTagSelect label="작품" tags={fandomTags} selected={tags} onChange={setTags} />;
@@ -145,7 +144,6 @@ export function BragForm({ fandomTags, ownerId, kind = "brag" }: { fandomTags: F
               onChange={setNameKo}
               maxLength={60}
               placeholder="예: ○○ 캔뱃지 컬렉션"
-              description="적으면 번개장터·메루카리에서 찾아보는 버튼이 생겨요"
             />
             {buyLink}
           </FormSection>

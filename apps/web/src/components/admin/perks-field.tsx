@@ -9,7 +9,7 @@ import { PERK_MAX, PERK_TEXT_MAX, type Perk } from "@/lib/perks";
 import formStyles from "@/components/form/form.module.css";
 import styles from "./perks-field.module.css";
 
-export function PerksField({ name, defaultPerks }: { name: string; defaultPerks: Perk[] }) {
+export function PerksField({ name, defaultPerks, hideHelp = false }: { name: string; defaultPerks: Perk[]; hideHelp?: boolean }) {
   const [rows, setRows] = useState<Perk[]>(defaultPerks.length ? defaultPerks : []);
   const id = useId();
   const set = (i: number, key: keyof Perk, v: string) => setRows((prev) => prev.map((r, j) => (j === i ? { ...r, [key]: v } : r)));
@@ -60,7 +60,7 @@ export function PerksField({ name, defaultPerks }: { name: string; defaultPerks:
           </Button>
         </div>
       ) : null}
-      <p className={formStyles.help}>조건 없이 모두 받는 특전이면 조건 칸을 비워 두세요. 금액별로 다르면 줄을 나눠 적어요.</p>
+      {hideHelp ? null : <p className={formStyles.help}>조건 없이 모두 받는 특전이면 조건 칸을 비워 두세요. 금액별로 다르면 줄을 나눠 적어요.</p>}
     </div>
   );
 }

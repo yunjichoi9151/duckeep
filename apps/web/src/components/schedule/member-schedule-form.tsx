@@ -1,7 +1,8 @@
 "use client";
 
-// 회원이 일정을 올리거나 고치는 폼. 운영자 폼보다 단순하다: 이미 있는 작품 태그만 고르고, 출처 주소는 꼭 넣는다.
-// 묶음 카드: ① 무슨 일정 ② 언제 ③ 사진(선택) ④ 어디서 ⑤ 확인할 수 있는 곳 ⑥ 특전·메모(선택)
+// 회원이 일정을 올리거나 고치는 폼. 운영자 폼보다 단순하다: 이미 있는 작품 태그만 고르고, 출처 링크는 넣으면 좋고(공식이 아닌 글도 된다), 꼭 넣지 않아도 된다.
+// 묶음 카드: ① 무슨 일정(필수) ② 언제·어디서(필수) ③ 사진과 출처(선택) + 접어 둔 "더 알려 주기"(시작 시각·구매처·특전·메모)
+// 칸 밑 설명은 두지 않는다. 규칙(제휴 링크 금지 등)은 어겼을 때 오류 문구로만 알린다.
 // 하루짜리 일정은 종료일이 시작일과 같다(시작일을 고르면 종료일이 따라 채워진다).
 // 구매처 링크는 넣을 수 있지만 내 수익이 되는 제휴 링크는 받지 않는다.
 import Link from "next/link";
@@ -129,7 +130,6 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
             inputMode="url"
             defaultValue={schedule?.buy_url ?? ""}
             placeholder="https://… 판매·예약 페이지"
-            description="제휴(수수료) 링크·줄인 주소는 넣을 수 없어요"
             isInvalid={!!err("buy_url")}
             errorMessage={err("buy_url")}
           />
@@ -138,9 +138,9 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
         )}
       </FormSection>
 
-      <FormSection step={3} title="사진과 출처" required>
+      <FormSection step={3} title="사진과 출처">
         <FileUpload
-          label="포스터·공식 이미지 (선택)"
+          label="사진"
           variant="image"
           items={photos.photos}
           onSelect={(files) => photos.upload(files).catch((e: Error) => toast.show({ message: e.message, icon: "error" }))}
@@ -151,13 +151,12 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
           className={formStyles.photosBadge}
         />
         <TextField
-          label="출처 주소"
+          label="출처 링크"
           name="source_url"
           type="url"
           inputMode="url"
           defaultValue={schedule?.source_url ?? ""}
-          placeholder="https://… 공식 공지나 주최 계정 글"
-          description="다른 덕후가 확인할 수 있게 꼭 넣어 주세요"
+          placeholder="https://… 공지나 글 주소"
           isInvalid={!!err("source_url")}
           errorMessage={err("source_url")}
         />
@@ -177,7 +176,6 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
               value={startsAt}
               onChange={setStartsAt}
               minuteStep={10}
-              description="티켓 오픈·선착순처럼 시각이 중요할 때. 해외 일정은 현지 시각으로"
               isInvalid={!!err("starts_at")}
               errorMessage={err("starts_at")}
               className={formStyles.grow}
@@ -196,12 +194,11 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
               inputMode="url"
               defaultValue={schedule?.buy_url ?? ""}
               placeholder="https://… 판매·예약 페이지"
-              description="제휴(수수료) 링크·줄인 주소는 넣을 수 없어요"
               isInvalid={!!err("buy_url")}
               errorMessage={err("buy_url")}
             />
           )}
-          <PerksField name="perks" defaultPerks={parsePerks(schedule?.perks)} />
+          <PerksField name="perks" defaultPerks={parsePerks(schedule?.perks)} hideHelp />
           <TextField
             label="특전 참고"
             name="perk_note"
