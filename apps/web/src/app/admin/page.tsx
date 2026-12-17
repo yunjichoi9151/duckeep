@@ -5,10 +5,8 @@ import { formatDay } from "@duckeep/shared";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { ChevronRightIcon, PlusIcon } from "@/components/icons";
 import { requireAdmin } from "@/lib/admin";
-import { isCoupangApiReady } from "@/lib/coupang";
 import { countNewInquiries, countPostsByStatus, getStats, getTodo } from "@/lib/admin-data";
 import { createClient } from "@/lib/supabase/server";
-import { ConvertCoupangButton } from "./convert-coupang";
 import { STATUS_LABEL } from "./posts/status";
 import styles from "./dashboard.module.css";
 
@@ -65,7 +63,6 @@ export default async function AdminHome() {
     { label: "장소 등록이 필요한 일정", count: todo.needsPlace.length, href: todo.needsPlace[0] ? `/admin/schedules/${todo.needsPlace[0].id}` : "/admin/schedules" },
     { label: "끊긴 링크", count: todo.brokenCount, href: "/admin/links" },
     { label: "가격 확인 30일 지남", count: todo.staleCount, href: todo.stalePrices[0] ? `/admin/posts/${todo.stalePrices[0].postId}` : "/admin/posts" },
-    { label: "일반 쿠팡 주소", count: todo.plainCoupang.length, href: todo.plainCoupang[0] ? `/admin/posts/${todo.plainCoupang[0].postId}` : "/admin/posts" },
   ];
   const taskTotal = tasks.reduce((sum, t) => sum + t.count, 0);
 
@@ -162,7 +159,6 @@ export default async function AdminHome() {
               </li>
             ))}
           </ul>
-          {todo.plainCoupang.length && isCoupangApiReady() ? <ConvertCoupangButton /> : null}
           {todo.staleCount ? (
             <p className={styles.cardSub}>
               가장 오래된 가격: {todo.stalePrices[0]?.title} · {formatDay(todo.stalePrices[0]?.checkedOn, true)} 기준

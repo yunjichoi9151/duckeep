@@ -207,19 +207,43 @@ export function isCoupangUrl(url: string | null | undefined): boolean {
   }
 }
 
-/** 쿠팡 파트너스 링크인가(파트너스에서 만든 짧은 링크). 이런 링크는 제휴 표시가 꼭 필요하다 */
-export function isCoupangPartnersUrl(url: string | null | undefined): boolean {
-  if (!url) return false;
+/**
+ * 회원이 넣는 링크 검사: 제휴(수수료) 링크와 목적지를 숨기는 단축 주소를 골라낸다.
+ * 정상 링크를 막지 않도록 "확실한 표시"만 본다 — 제휴 전용 주소(도메인)이거나, 쇼핑몰 주소에 제휴 표시 값이 붙은 경우.
+ * 네이버 공유(naver.me)·쇼핑몰 기획전·일반 상품 주소는 그대로 통과한다.
+ * 걸리면 사람에게 보여 줄 까닭을, 아니면 null.
+ */
+export function linkProblem(url: string | null | undefined): string | null {
+  if (!url) return null;
+  let u: URL;
   try {
-    const u = new URL(url);
-    return u.hostname === "link.coupang.com" || u.hostname === "coupa.ng" || /[?&](lptag|subId|traceid)=/i.test(u.search) && /(^|\.)coupang\.com$/.test(u.hostname);
+    u = new URL(url);
   } catch {
-    return false;
+    return null;
   }
-}
+  const host = u.hostname.toLowerCase().replace(/^www\./, "");
+  const on = (domain: string) => host === domain || host.endsWith(`.${domain}`);
+  const has = (...names: string[]) => names.some((n) => u.searchParams.has(n));
+  const AFFILIATE = "제휴(수수료) 링크는 넣을 수 없어요. 쇼핑몰에서 상품 주소를 그대로 복사해 넣어 주세요";
 
-/** 쿠팡 파트너스가 안내하는 대가성 문구 */
-export const COUPANG_NOTICE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+  // 쿠팡 파트너스: 전용 주소(link.coupang.com/a/…, coupa.ng) 또는 파트너스 표시 값(lptag·subId·traceid)
+  if (host === "link.coupang.com" || on("coupa.ng")) return AFFILIATE;
+  if (on("coupang.com") && has("lptag", "subId", "subid", "traceid")) return AFFILIATE;
+  // 알리익스프레스 어필리에이트: s.click 주소 또는 aff_ 값
+  if (host === "s.click.aliexpress.com") return AFFILIATE;
+  if (on("aliexpress.com") && [...u.searchParams.keys()].some((k) => k.startsWith("aff_"))) return AFFILIATE;
+  // 아마존 어소시에이트: amzn.to 단축 주소 또는 tag 값
+  if (on("amzn.to")) return AFFILIATE;
+  if (/(^|\.)amazon\.[a-z.]+$/.test(host) && has("tag")) return AFFILIATE;
+  // 국내 제휴 마케팅 네트워크(링크프라이스·텐핑·애드픽 등)의 클릭 주소
+  if (["linkprice.com", "tenping.kr", "adpick.co.kr", "dable.io"].some(on)) return AFFILIATE;
+
+  // 목적지를 숨기는 단축 주소: 원래 주소를 넣어 달라고 한다(네이버 공유 naver.me는 정상 공유라 통과)
+  if (["bit.ly", "tinyurl.com", "han.gl", "vo.la", "url.kr", "t.ly", "rb.gy", "cutt.ly", "is.gd", "shorturl.at", "buly.kr", "c11.kr"].some(on)) {
+    return "줄인 주소(단축 URL)는 어디로 가는지 알 수 없어서 넣을 수 없어요. 원래 주소를 넣어 주세요";
+  }
+  return null;
+}
 
 /** 목록용 작은 사진 경로. "posts/abc.webp" → "thumbs/abc.webp" */
 export function thumbPathOf(path: string): string {

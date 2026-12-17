@@ -4,7 +4,7 @@
 // DB가 한 번 더 막는다: 자기 폴더 사진만, 하루 5개, 가려진 글은 다시 공개 불가.
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { isCoupangPartnersUrl } from "@duckeep/shared";
+import { linkProblem } from "@duckeep/shared";
 import { getViewer } from "@/lib/member";
 import { CONTENT_TAG } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
@@ -29,7 +29,8 @@ export async function createBrag(input: { photoPaths: string[]; body: string; ta
     } catch {
       return { ok: false, message: "링크는 https://로 시작하는 주소를 넣어 주세요" };
     }
-    if (isCoupangPartnersUrl(linkUrl)) return { ok: false, message: "제휴(파트너스) 링크는 넣을 수 없어요. 일반 상품 주소를 넣어 주세요" };
+    const problem = linkProblem(linkUrl);
+    if (problem) return { ok: false, message: problem };
   }
 
   // 굿즈 이름(찾아보기 버튼용). 한국어는 번개장터, 일본어는 메루카리 검색에 쓴다

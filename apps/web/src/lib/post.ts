@@ -1,6 +1,6 @@
 // 게시물 한 개를 화면에 그릴 모양으로 바꾼다. 방문자 화면(공개 연결)과 미리보기(운영자 연결)가 함께 쓴다.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { isCoupangUrl, postPath, scheduleLastDay, type Database, type Enums } from "@duckeep/shared";
+import { postPath, scheduleLastDay, type Database, type Enums } from "@duckeep/shared";
 import { mediaUrl } from "@/lib/supabase/public";
 
 export const POST_SELECT = `
@@ -54,10 +54,8 @@ export type PostDetail = {
   publishedAt: string | null;
   tags: { id: number; name: string }[];
   items: ItemView[];
-  /** 쿠팡 파트너스 링크가 있다 → 쿠팡 문구 */
-  hasCoupang: boolean;
-  /** 쿠팡 말고 다른 제휴 링크가 있다 → 사이트 정보의 제휴 안내 문구 */
-  hasOtherAffiliate: boolean;
+  /** 제휴 링크가 있다 → 사이트 정보의 제휴 안내 문구 */
+  hasAffiliate: boolean;
   hasSponsored: boolean;
 };
 
@@ -110,8 +108,7 @@ export function toPostDetail(row: NonNullable<Awaited<ReturnType<typeof selectPo
     publishedAt: row.published_at,
     tags: (row.post_tags ?? []).flatMap((pt) => (pt.tags ? [pt.tags] : [])).sort((a, b) => a.name.localeCompare(b.name, "ko")),
     items,
-    hasCoupang: items.some((i) => i.disclosure === "affiliate" && isCoupangUrl(i.url)),
-    hasOtherAffiliate: items.some((i) => i.disclosure === "affiliate" && !isCoupangUrl(i.url)),
+    hasAffiliate: items.some((i) => i.disclosure === "affiliate"),
     hasSponsored: items.some((i) => i.disclosure === "sponsored"),
   };
 }

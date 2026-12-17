@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Badge, Skeleton, Tag, TagGroup } from "@otbon/react";
-import { COUPANG_NOTICE, formatPeriod, isCoupangUrl, SCHEDULE_KIND_LABEL } from "@duckeep/shared";
+import { formatPeriod, SCHEDULE_KIND_LABEL } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
 import {
   ScheduleSaveButton,
@@ -100,14 +100,6 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
               </span>
             </div>
           </header>
-
-          {/* 파트너스 문구는 운영자가 넣은 쿠팡 링크에만(회원은 제휴 링크를 넣을 수 없다) */}
-          {!s.author && s.buyUrl && isCoupangUrl(s.buyUrl) ? (
-            <p className={styles.notice}>
-              <Badge tone="warning">광고</Badge>
-              <span>{COUPANG_NOTICE}</span>
-            </p>
-          ) : null}
 
           {/* 핵심 정보: 아이콘 칸 + 굵은 첫 줄 + 회색 둘째 줄. 지도·공지는 줄 전체가 링크 */}
           <FactList>

@@ -4,7 +4,7 @@
 // 로그인한 회원의 권한으로 저장하고, DB가 한 번 더 막는다(자기 일정만, 하루 10개, 신고로 가려진 일정은 다시 공개 불가).
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { isCoupangPartnersUrl, SCHEDULE_KINDS } from "@duckeep/shared";
+import { linkProblem, SCHEDULE_KINDS } from "@duckeep/shared";
 import { oneOf, optionalDate, optionalUrl, text, type ActionState } from "@/lib/admin-form";
 import { getViewer } from "@/lib/member";
 import { REPORT_REASONS, type ReportReason } from "@/lib/report-reasons";
@@ -47,10 +47,10 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   // 출처는 꼭 받는다: 공식 공지·주최 계정 글 주소. 확인할 수 있어야 다른 덕후가 믿고 간다
   const sourceUrl = optionalUrl(fd, "source_url");
   if (!sourceUrl) errors.source_url = "공식 공지나 주최 계정 글 주소를 넣어 주세요";
-  // 구매처(신상품 판매 페이지 등)는 넣을 수 있다. 내 수익이 되는 제휴 링크(쿠팡 파트너스 등)는 받지 않는다
+  // 구매처(신상품 판매 페이지 등)는 넣을 수 있다. 제휴(수수료) 링크·단축 주소는 받지 않는다(lib: linkProblem)
   const buyUrl = optionalUrl(fd, "buy_url");
   if (buyUrl === false) errors.buy_url = "https://로 시작하는 주소를 넣어 주세요";
-  else if (buyUrl && isCoupangPartnersUrl(buyUrl)) errors.buy_url = "제휴(파트너스) 링크는 넣을 수 없어요. 일반 상품 주소를 넣어 주세요";
+  else if (buyUrl && linkProblem(buyUrl)) errors.buy_url = linkProblem(buyUrl)!;
   const placeId = Number(text(fd, "place_id", 20)) || null;
   const placeText = text(fd, "place_text", 200);
   if (placeText.length > 100) errors.place_text = "100자까지 쓸 수 있어요";

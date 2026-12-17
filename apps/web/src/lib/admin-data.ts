@@ -1,7 +1,7 @@
 // 관리자 화면이 읽는 데이터. 운영자 로그인 연결로 읽어서 초안·숨김까지 보인다(RLS의 is_admin).
 // 캐시하지 않는다. 고친 내용이 바로 보여야 한다.
 import "server-only";
-import { isCoupangPartnersUrl, isCoupangUrl, type Tables } from "@duckeep/shared";
+import { type Tables } from "@duckeep/shared";
 import { isRecording } from "@/lib/events";
 import { createClient } from "@/lib/supabase/server";
 import { mediaUrl } from "@/lib/supabase/public";
@@ -336,8 +336,6 @@ export type AdminTodo = {
   brokenCount: number;
   /** 지난 30일 동안 찾았는데 결과가 없던 검색어(많이 찾은 순) */
   zeroSearches: { query: string; count: number }[];
-  /** 파트너스 링크가 아닌 일반 쿠팡 주소(눌러도 수수료가 생기지 않는다) */
-  plainCoupang: { itemId: number; postId: number; title: string }[];
   /** 장소가 목록에 없어서 글·지도 링크로만 받은 일정(장소로 등록하면 지도에 뜬다) */
   needsPlace: { id: number; title: string }[];
   /** 회원이 요청한 작품 이름(아직 처리 안 한 것), 이름별 요청 수 */
@@ -351,7 +349,7 @@ export async function getTodo(): Promise<AdminTodo> {
   const cutoff = new Date(Date.parse(`${seoulToday}T00:00:00Z`) - 30 * 86400_000).toISOString().slice(0, 10);
   const since = new Date(Date.now() - 30 * 86400_000).toISOString();
 
-  const [stale, broken, searches, coupang, unplaced, requests] = await Promise.all([
+  const [stale, broken, searches, unplaced, requests] = await Promise.all([
     supabase
       .from("items")
       .select("id, post_id, title, price_checked_on, posts!inner(status)", { count: "exact" })
@@ -364,7 +362,6 @@ export async function getTodo(): Promise<AdminTodo> {
       .limit(5),
     supabase.from("items").select("id", { count: "exact", head: true }).eq("link_status", "broken"),
     supabase.from("events").select("query").eq("kind", "search").eq("result_count", 0).gte("created_at", since).limit(2000),
-    supabase.from("items").select("id, post_id, title, url").or("url.ilike.%coupang.com%,url.ilike.%coupa.ng%").limit(500),
     supabase
       .from("schedules")
       .select("id, title")
@@ -390,9 +387,6 @@ export async function getTodo(): Promise<AdminTodo> {
       .sort((a, b) => b[1] - a[1])
       .slice(0, 5)
       .map(([query, count]) => ({ query, count })),
-    plainCoupang: (coupang.data ?? [])
-      .filter((i) => isCoupangUrl(i.url) && !isCoupangPartnersUrl(i.url))
-      .map((i) => ({ itemId: i.id, postId: i.post_id, title: i.title })),
     needsPlace: (unplaced.data ?? []).map((sc) => ({ id: sc.id, title: sc.title })),
     workRequests: groupRequests(requests.data ?? []),
   };

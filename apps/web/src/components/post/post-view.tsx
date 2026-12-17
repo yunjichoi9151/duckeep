@@ -1,7 +1,7 @@
 // 게시물 화면 본문. 방문자 게시물 페이지와 관리자 미리보기가 같은 것을 쓴다.
 import Link from "next/link";
 import { Badge, Tag, TagGroup, TextButton } from "@otbon/react";
-import { COUPANG_NOTICE, formatDay, formatPrice, toSeoulDate } from "@duckeep/shared";
+import { formatDay, formatPrice, toSeoulDate } from "@duckeep/shared";
 import type { ItemView, PostDetail } from "@/lib/post";
 import { ChevronRightIcon, ExternalIcon, MapPinIcon } from "@/components/icons";
 import { CardGallery } from "./card-gallery";
@@ -49,12 +49,11 @@ export function PostView({ post, affiliateNotice, isPreview = false }: Props) {
       </header>
 
       {/* 광고 안내. 제목 바로 아래, 접거나 흐리게 하지 않는다(공정위 지침). 해당하는 문구만 붙인다 */}
-      {post.hasCoupang || post.hasOtherAffiliate || post.hasSponsored ? (
+      {post.hasAffiliate || post.hasSponsored ? (
         <aside className={styles.notice} aria-label="광고 안내">
           <Badge tone="warning">{post.hasSponsored ? "광고·협찬" : "광고"}</Badge>
           <div className={styles.noticeText}>
-            {post.hasCoupang ? <p>{COUPANG_NOTICE}</p> : null}
-            {post.hasOtherAffiliate && affiliateNotice ? <p>{affiliateNotice}</p> : null}
+            {post.hasAffiliate && affiliateNotice ? <p>{affiliateNotice}</p> : null}
             {post.hasSponsored ? <p>이 게시물에는 협찬받은 상품이 있어요.</p> : null}
           </div>
         </aside>

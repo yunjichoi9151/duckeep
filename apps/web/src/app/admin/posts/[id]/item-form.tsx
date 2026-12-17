@@ -3,9 +3,8 @@
 // 아이템 한 개 추가·고치기. 링크를 붙여 넣고 "불러오기"를 누르면 이름·사진·사이트 이름을 채운다.
 import { useEffect, useState, useTransition } from "react";
 import { Button, Select, TextArea, TextButton, TextField } from "@otbon/react";
-import { CURRENCIES, CURRENCY_LABEL, isCoupangPartnersUrl, isCoupangUrl, type Tables } from "@duckeep/shared";
-import { convertCoupangLink, loadLinkPreview, saveItem } from "@/app/admin/actions";
-import { CoupangSearch, type PickedCoupangProduct } from "./coupang-search";
+import { CURRENCIES, CURRENCY_LABEL, isCoupangUrl, type Tables } from "@duckeep/shared";
+import { loadLinkPreview, saveItem } from "@/app/admin/actions";
 import { FormStatus } from "@/components/form/form-status";
 import { ImageField } from "@/components/admin/image-field";
 import { useFormAction } from "@/components/form/use-form-action";
@@ -19,7 +18,7 @@ const KIND_TITLE: Record<Kind, string> = { product: "상품", link: "링크", in
 
 const DISCLOSURE_OPTIONS = [
   { value: "none", label: "없음" },
-  { value: "affiliate", label: "제휴 링크 (쿠팡 파트너스 등)" },
+  { value: "affiliate", label: "제휴 링크 (수수료를 받는 링크)" },
   { value: "sponsored", label: "협찬 (제품·대가를 받음)" },
 ];
 
@@ -35,7 +34,6 @@ export function ItemForm({
   places,
   initialKind = "product",
   initialPlaceId,
-  coupangReady = false,
   onDone,
   onSaved,
 }: {
@@ -45,8 +43,6 @@ export function ItemForm({
   initialKind?: ItemKind;
   /** 새 장소 아이템에 미리 골라 둘 장소 */
   initialPlaceId?: number;
-  /** 쿠팡 파트너스 API 키가 있는지(있으면 링크 변환·상품 찾기를 쓴다) */
-  coupangReady?: boolean;
   /** 닫기(취소) */
   onDone: () => void;
   /** 저장에 성공했을 때. 없으면 닫는다 */
@@ -59,15 +55,9 @@ export function ItemForm({
   const [seller, setSeller] = useState(item?.seller ?? "");
   const [imagePath, setImagePath] = useState<string | null>(item?.image_path ?? null);
   const [price, setPrice] = useState(item?.price != null ? String(item.price) : "");
-  const [searching, setSearching] = useState(false);
   const [loadMessage, setLoadMessage] = useState<string | null>(null);
   const [disclosure, setDisclosure] = useState<string>(item?.disclosure ?? "none");
-  // 쿠팡 파트너스 링크를 넣으면 광고 표시를 "제휴"로 자동으로 바꾼다
-  const partners = isCoupangPartnersUrl(url.trim());
-  const changeUrl = (next: string) => {
-    setUrl(next);
-    if (isCoupangPartnersUrl(next.trim()) && disclosure === "none") setDisclosure("affiliate");
-  };
+  const changeUrl = (next: string) => setUrl(next);
   const [loading, startLoading] = useTransition();
 
   useEffect(() => {
@@ -87,31 +77,11 @@ export function ItemForm({
   const load = () =>
     startLoading(async () => {
       setLoadMessage(null);
-      // 쿠팡은 자동 접속을 막아 두어(봇 차단) 페이지를 열 수 없다. 공식 파트너스 API가 있으면 링크만 바꾼다
+      // 쿠팡은 자동 접속을 막아 두어(봇 차단) 페이지를 열 수 없다. 이름·가격·사진은 직접 넣는다
       const u = url.trim();
       if (isCoupangUrl(u)) {
         if (!seller) setSeller("쿠팡");
-        const fill = " 이름·가격은 직접 쓰거나 'Coupang에서 찾기'로 고르고, 사진은 쿠팡에서 복사해 사진 칸에 붙여넣어(⌘V) 주세요";
-        if (isCoupangPartnersUrl(u)) {
-          setDisclosure("affiliate");
-          setLoadMessage(`파트너스 링크예요. 광고 표시를 "제휴"로 했어요.${coupangReady ? fill.replace("'Coupang에서 찾기'", "'쿠팡에서 찾기'") : fill.replace(" 'Coupang에서 찾기'로 고르고,", "")}`);
-          return;
-        }
-        if (!coupangReady) {
-          setLoadMessage(
-            "일반 쿠팡 주소라 이대로는 수수료가 생기지 않아요. 쿠팡 파트너스 사이트의 '상품 링크 생성'에서 만든 링크(link.coupang.com/a/…)를 붙여 주세요. 최종 승인 뒤 API 키를 넣으면 자동으로 바꿔 드려요",
-          );
-          return;
-        }
-        const converted = await convertCoupangLink(u);
-        if (!converted.ok) {
-          setLoadMessage(converted.message);
-          return;
-        }
-        setUrl(converted.data);
-        setLoadedUrl(converted.data);
-        setDisclosure("affiliate");
-        setLoadMessage(`내 파트너스 링크로 바꿨어요.${fill.replace("'Coupang에서 찾기'", "'쿠팡에서 찾기'")}`);
+        setLoadMessage("쿠팡은 자동으로 불러올 수 없어요. 이름·가격은 직접 쓰고, 사진은 쿠팡에서 복사해 사진 칸에 붙여넣어(⌘V) 주세요");
         return;
       }
       const result = await loadLinkPreview(url.trim());
@@ -183,32 +153,6 @@ export function ItemForm({
             <p className={formStyles.help} role="status">
               {loadMessage}
             </p>
-          ) : null}
-          {kind === "product" && coupangReady && !searching ? (
-            <div className={formStyles.row}>
-              <Button variant="secondary" size="sm" onPress={() => setSearching(true)}>
-                쿠팡에서 찾기
-              </Button>
-            </div>
-          ) : null}
-          {kind === "product" && coupangReady && searching ? (
-            <CoupangSearch
-              initialKeyword={title}
-              onClose={() => setSearching(false)}
-              onPick={(p: PickedCoupangProduct) => {
-                setUrl(p.url);
-                setLoadedUrl(p.url);
-                setTitle(p.name.slice(0, 80));
-                setPrice(String(p.price));
-                setSeller("쿠팡");
-                setDisclosure("affiliate");
-                if (p.imagePath) setImagePath(p.imagePath);
-                setSearching(false);
-                setLoadMessage(
-                  p.imagePath ? "골랐어요. 이름이 길면 줄여 주세요" : "골랐어요. 사진을 가져오지 못해서, 쿠팡에서 복사해 붙여넣어(⌘V) 주세요",
-                );
-              }}
-            />
           ) : null}
         </div>
       ) : (
@@ -301,11 +245,7 @@ export function ItemForm({
           options={DISCLOSURE_OPTIONS}
           value={disclosure}
           onChange={(v) => setDisclosure(v ?? "none")}
-          description={
-            partners
-              ? "쿠팡 파트너스 링크라서 제휴로 표시해요(대가를 받는 링크는 꼭 표시해야 해요)"
-              : "제휴·협찬이면 게시물 맨 위에 안내가 자동으로 붙어요. 쿠팡 링크는 쿠팡 문구로, 다른 사이트는 프로필·시리즈의 제휴 안내 문구로"
-          }
+          description="제휴·협찬이면 게시물 맨 위에 안내가 자동으로 붙어요(프로필·시리즈의 제휴 안내 문구)"
         />
       ) : null}
 

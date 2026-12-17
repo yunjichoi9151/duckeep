@@ -3,10 +3,9 @@
 // 관리자 화면의 저장·삭제. 모든 동작은 먼저 운영자인지 확인하고(DB의 RLS도 한 번 더 막는다),
 // 저장한 뒤에는 방문자 화면 캐시(CONTENT_TAG)를 새로 고친다.
 import { randomUUID } from "node:crypto";
-import { isCoupangApiReady, searchCoupangProducts, toPartnersLink, type CoupangProduct } from "@/lib/coupang";
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { coordsFromMapUrl, CURRENCIES, isCoupangPartnersUrl, isCoupangUrl, SCHEDULE_KINDS, thumbPathOf, type TablesInsert, type TablesUpdate, type TagKind } from "@duckeep/shared";
+import { coordsFromMapUrl, CURRENCIES, isCoupangUrl, SCHEDULE_KINDS, thumbPathOf, type TablesInsert, type TablesUpdate, type TagKind } from "@duckeep/shared";
 import { requireAdmin } from "@/lib/admin";
 import {
   mediaPath,
@@ -281,15 +280,7 @@ export async function saveItem(_prev: ActionState, fd: FormData): Promise<Action
 
   if (Object.keys(errors).length) return { ok: false, errors, message: "입력한 내용을 확인해 주세요" };
 
-  // 쿠팡 일반 주소는 수수료가 안 생긴다. API 키가 있으면 저장할 때 내 파트너스 링크로 바꿔 둔다
-  let finalUrl = url || null;
-  if (finalUrl && isCoupangUrl(finalUrl) && !isCoupangPartnersUrl(finalUrl) && isCoupangApiReady()) {
-    try {
-      finalUrl = await toPartnersLink(finalUrl);
-    } catch {
-      // 바꾸지 못하면 넣은 주소 그대로 저장한다(관리 홈에서 다시 바꿀 수 있다)
-    }
-  }
+  const finalUrl = url || null;
   const values: TablesInsert<"items"> = {
     post_id: postId,
     kind,
@@ -301,11 +292,7 @@ export async function saveItem(_prev: ActionState, fd: FormData): Promise<Action
     disclosure:
       kind === "info" || kind === "place"
         ? "none"
-        : // 쿠팡 파트너스 링크는 대가를 받는 링크라 "없음"으로 둘 수 없다(공정위 추천·보증 지침, 쿠팡 파트너스 정책)
-          (() => {
-            const d = oneOf(fd, "disclosure", ["none", "affiliate", "sponsored"] as const, "none");
-            return d === "none" && isCoupangPartnersUrl(finalUrl) ? "affiliate" : d;
-          })(),
+        : oneOf(fd, "disclosure", ["none", "affiliate", "sponsored"] as const, "none"),
     status: kind === "product" ? oneOf(fd, "status", ["active", "sold_out", "ended"] as const, "active") : "active",
     price: kind === "product" ? (price as number | null) : null,
     currency: kind === "product" ? oneOf(fd, "currency", CURRENCIES, "KRW") : "KRW",
@@ -1044,71 +1031,4 @@ export async function cleanUnusedMedia(): Promise<{ ok: boolean; message: string
     if (error) return { ok: false, message: "일부 사진을 지우지 못했어요. 다시 시도해 주세요" };
   }
   return { ok: true, message: `쓰지 않는 사진 ${unused.length}개를 지웠어요.${waitNote}` };
-}
-
-// ───────── 쿠팡 파트너스 ─────────
-
-type CoupangResult<T> = { ok: true; data: T } | { ok: false; message: string };
-const coupangError = (e: unknown) => ({ ok: false as const, message: e instanceof Error ? e.message : "쿠팡 API에 연결하지 못했어요" });
-
-/** 일반 쿠팡 주소 → 내 파트너스 링크(API 키가 있을 때) */
-export async function convertCoupangLink(url: string): Promise<CoupangResult<string>> {
-  await requireAdmin();
-  if (!isCoupangUrl(url)) return { ok: false, message: "쿠팡 상품 주소가 아니에요" };
-  if (isCoupangPartnersUrl(url)) return { ok: true, data: url };
-  try {
-    return { ok: true, data: await toPartnersLink(url) };
-  } catch (e) {
-    return coupangError(e);
-  }
-}
-
-/** 이미 넣어 둔 일반 쿠팡 주소를 한꺼번에 파트너스 링크로 바꾼다(API 키가 있을 때).
- *  쿠팡 호출 한도 때문에 한 번에 10개까지만 바꾸고, 남은 건 다시 누르면 이어서 바꾼다 */
-export async function convertPlainCoupangLinks(): Promise<CoupangResult<{ converted: number; left: number }>> {
-  await requireAdmin();
-  if (!isCoupangApiReady()) return { ok: false, message: "쿠팡 파트너스 API 키가 아직 없어요" };
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("items").select("id, url").or("url.ilike.%coupang.com%,url.ilike.%coupa.ng%").limit(500);
-  if (error) return { ok: false, message: "아이템을 불러오지 못했어요" };
-  const plain = (data ?? []).filter((i) => isCoupangUrl(i.url) && !isCoupangPartnersUrl(i.url));
-  let converted = 0;
-  for (const item of plain.slice(0, 10)) {
-    try {
-      const link = await toPartnersLink(item.url!);
-      const { error: upErr } = await supabase.from("items").update({ url: link, disclosure: "affiliate" }).eq("id", item.id);
-      if (!upErr) converted++;
-    } catch (e) {
-      if (!converted) return coupangError(e);
-      break;
-    }
-  }
-  if (converted) updateTag(CONTENT_TAG);
-  refresh();
-  return { ok: true, data: { converted, left: plain.length - converted } };
-}
-
-/** 쿠팡에서 상품 찾기(API 키가 있을 때). 키워드는 2~50자 */
-export async function searchCoupang(keyword: string): Promise<CoupangResult<CoupangProduct[]>> {
-  await requireAdmin();
-  const q = keyword.trim().slice(0, 50);
-  if (q.length < 2) return { ok: false, message: "두 글자 이상 넣어 주세요" };
-  try {
-    return { ok: true, data: await searchCoupangProducts(q) };
-  } catch (e) {
-    return coupangError(e);
-  }
-}
-
-/** 고른 쿠팡 상품의 사진을 우리 저장소로 가져온다(쿠팡 사진 주소는 바뀔 수 있어서) */
-export async function importCoupangImage(imageUrl: string): Promise<{ imagePath: string | null }> {
-  await requireAdmin();
-  let host = "";
-  try {
-    host = new URL(imageUrl).hostname;
-  } catch {
-    return { imagePath: null };
-  }
-  if (!/(^|\.)coupangcdn\.com$/.test(host)) return { imagePath: null };
-  return { imagePath: await saveRemoteImage(imageUrl) };
 }

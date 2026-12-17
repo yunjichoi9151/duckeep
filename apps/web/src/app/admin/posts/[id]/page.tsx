@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { postPath } from "@duckeep/shared";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { requireAdmin } from "@/lib/admin";
-import { isCoupangApiReady } from "@/lib/coupang";
 import { getPostForEdit, listPlaces, listSeries, listTagNames, nextNumbers } from "@/lib/admin-data";
 import { PostForm } from "../post-form";
 import { DeletePostButton } from "./delete-post";
@@ -56,7 +55,6 @@ export default async function EditPostPage({
         items={post.items}
         places={places.map((p) => ({ id: p.id, name: p.name }))}
         newPlaceId={newPlaceId}
-        coupangReady={isCoupangApiReady()}
       />
 
       <section className={styles.section} aria-labelledby="post-info-title">
