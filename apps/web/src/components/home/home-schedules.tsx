@@ -4,7 +4,7 @@
 // 기본은 [전체](여러 작품이 섞여 보인다). 작품을 고르면 제목 옆에 "그 작품 모아보기 ›"가 나와 작품 화면으로 간다.
 // 칩 순서: [전체] → 내 관심 작품(★) → 지금 열린 일정이 많은 순. 일정이 0개인 작품도 모두 보여
 // 어떤 작품들을 다루는지 한눈에 보이게 한다(숫자는 1개 이상일 때만). 끝의 "+ 고르기"로 관심 작품을 정한다.
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { scheduleStatus } from "@duckeep/shared";
 import type { ScheduleCard } from "@/lib/content";
 import { favoriteTags } from "@/lib/saved";
@@ -12,6 +12,7 @@ import { useSeoulToday } from "@/lib/use-seoul-today";
 import { StarIcon } from "@/components/icons";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
 import { FavoritePicker, type FandomTag } from "@/components/schedule/favorite-picker";
+import { useDragScroll } from "@/lib/use-drag-scroll";
 import { PosterRail } from "./poster-rail";
 import styles from "./home.module.css";
 
@@ -21,6 +22,8 @@ export function HomeSchedules({ schedules, fandomTags }: { schedules: ScheduleCa
   const today = useSeoulToday();
   const favorites = new Set(favoriteTags.useList().map((f) => f.id));
   const [work, setWork] = useState<string>(ALL);
+  const rowRef = useRef<HTMLUListElement>(null);
+  useDragScroll(rowRef);
 
   const inWork = (s: ScheduleCard, w: string) => s.tags.some((t) => t.name === w || t.work === w);
   const live = today ? schedules.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today).state !== "ended") : schedules;
@@ -54,7 +57,7 @@ export function HomeSchedules({ schedules, fandomTags }: { schedules: ScheduleCa
     <>
       {/* 작품 칩은 옆으로 밀고, 관심 작품 고르기는 칩이 많아도 보이게 오른쪽에 붙여 둔다 */}
       <div className={`${styles.top} ${styles.chipBar}`}>
-        <ul className={styles.chipRow} aria-label="작품으로 거르기">
+        <ul ref={rowRef} className={styles.chipRow} aria-label="작품으로 거르기">
           {chip(ALL, "전체", live.length)}
           {chips.map((w) => chip(w, w, count(w), favorites.has(w)))}
         </ul>

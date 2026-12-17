@@ -45,6 +45,12 @@
   mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
 }
 
+/* 끄는 중에는 글자가 선택되지 않게 */
+.chipRow[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+
 .chipRow::-webkit-scrollbar {
   display: none;
 }
