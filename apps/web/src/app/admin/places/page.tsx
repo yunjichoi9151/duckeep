@@ -25,7 +25,7 @@ export default async function AdminPlacesPage() {
       }
     >
       <p className={styles.note}>
-        장소는 등록만 해서는 방문자에게 보이지 않아요. 게시물의 아이템에서 “장소”로 넣고 게시물을 공개하면 게시물과 지도에 나와요.
+        장소는 저장하면 바로 지도에 나와요. 상설이 아닌 장소는 연결된 일정이 모두 끝나면 지도에서 숨겨져요.
       </p>
       {places.length ? (
         <List aria-label="장소 목록">

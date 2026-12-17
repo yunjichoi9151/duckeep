@@ -59,9 +59,9 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
       places.filter((p) => {
         if (!inRegion(p, region)) return false;
         if (listId !== "all" && p.listId !== listId) return false;
-        // 상설 매장은 늘 보인다. 아닌 곳은 연결된 일정이 진행 중이거나 곧 시작할 때만
+        // 상설 매장은 늘 보인다. 아닌 곳은 연결된 일정이 끝나지 않았을 때(일정이 아직 없어도 보인다)
         if (!p.isPermanent) {
-          if (!p.startsOn) return false;
+          // 일정이 아직 없는 장소는 보인다(저장하면 바로 지도에 나온다). 연결된 일정이 모두 끝났으면 숨긴다
           if (today && periodStatus(p.startsOn, p.endsOn, today)?.state === "ended") return false;
         }
         return true;
