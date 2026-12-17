@@ -3,13 +3,14 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { isAdminClaims } from "@duckeep/shared";
 import { isSocialLogin } from "@/lib/login-config";
+import { avatarUrl } from "@/lib/avatar";
 import { createClient } from "@/lib/supabase/server";
 
 export type Viewer = {
   id: string;
   isAdmin: boolean;
   /** 활동명을 정하기 전(가입 마무리 전)이면 null */
-  profile: { nickname: string; banned: boolean; createdAt: string; threadsHandle: string | null } | null;
+  profile: { nickname: string; banned: boolean; createdAt: string; threadsHandle: string | null; avatarUrl: string | null } | null;
   /** 카카오·네이버(·스레드)로 로그인했는지(이메일 계정은 회원이 될 수 없다) */
   social: boolean;
 };
@@ -22,7 +23,7 @@ export async function getViewer(): Promise<Viewer | null> {
   if (!claims?.sub) return null;
   const { data: profile } = await supabase
     .from("profiles")
-    .select("nickname, banned_at, created_at, threads_handle")
+    .select("nickname, banned_at, created_at, threads_handle, avatar_path")
     .eq("id", claims.sub)
     .maybeSingle();
   return {
@@ -30,7 +31,13 @@ export async function getViewer(): Promise<Viewer | null> {
     isAdmin: isAdminClaims(claims),
     social: isSocialLogin(claims.app_metadata),
     profile: profile
-      ? { nickname: profile.nickname, banned: !!profile.banned_at, createdAt: profile.created_at, threadsHandle: profile.threads_handle }
+      ? {
+          nickname: profile.nickname,
+          banned: !!profile.banned_at,
+          createdAt: profile.created_at,
+          threadsHandle: profile.threads_handle,
+          avatarUrl: avatarUrl(profile.avatar_path),
+        }
       : null,
   };
 }

@@ -4,6 +4,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { TagKind } from "@duckeep/shared";
 import { CONTENT_TAG, createPublicClient } from "@/lib/supabase/public";
+import { avatarUrl } from "./avatar";
 import { byHot, type RankedBrag } from "./brag-rank";
 
 const HOURS = { stale: 300, revalidate: 3600, expire: 86400 };
@@ -20,6 +21,8 @@ export type BragCard = {
   author: string | null;
   /** 운영자가 확인한 스레드 아이디 */
   authorThreads: string | null;
+  /** 글쓴이 프로필 사진(없으면 null) */
+  authorAvatar: string | null;
   createdAt: string;
   tags: { name: string; kind: TagKind }[];
 };
@@ -62,7 +65,7 @@ type Row = {
 async function toCards(rows: Row[]): Promise<BragDetail[]> {
   const ids = [...new Set(rows.map((r) => r.author_id))];
   const { data: authors } = ids.length
-    ? await createPublicClient().from("profiles").select("id, nickname, threads_handle").in("id", ids)
+    ? await createPublicClient().from("profiles").select("id, nickname, threads_handle, avatar_path").in("id", ids)
     : { data: [] };
   const byId = new Map((authors ?? []).map((a) => [a.id, a]));
   return rows.map((r) => ({
@@ -72,6 +75,7 @@ async function toCards(rows: Row[]): Promise<BragDetail[]> {
     photoUrls: r.photo_paths.map(bragPhotoUrl),
     author: byId.get(r.author_id)?.nickname ?? null,
     authorThreads: byId.get(r.author_id)?.threads_handle ?? null,
+    authorAvatar: avatarUrl(byId.get(r.author_id)?.avatar_path),
     authorId: r.author_id,
     linkUrl: r.link_url,
     nameKo: r.name_ko,

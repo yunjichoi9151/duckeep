@@ -1,8 +1,10 @@
 "use client";
 
-// 머리글의 사람 아이콘. 로그인했으면 메뉴(내 정보 · 계정 설정 · 문의하기 · 로그아웃), 아니면 로그인 화면으로 간다.
+// 머리글의 사람 아이콘(프로필 사진이 있으면 사진). 로그인했으면 메뉴(내 정보 · 계정 설정 · 문의하기 · 로그아웃), 아니면 로그인 화면으로 간다.
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { IconButton, Menu } from "@otbon/react";
+import { Avatar, IconButton, Menu } from "@otbon/react";
+import { avatarUrl } from "@/lib/avatar";
 import { PersonIcon } from "@/components/icons";
 import { browserClient, useMember } from "@/components/member/use-member";
 import { signOut } from "@/app/me/actions";
@@ -10,12 +12,36 @@ import { signOut } from "@/app/me/actions";
 export function AccountMenu() {
   const router = useRouter();
   const { userId } = useMember();
+  // 프로필 사진이 있으면 사람 아이콘 대신 작은 사진
+  const [photo, setPhoto] = useState<{ url: string; name: string } | null>(null);
+  useEffect(() => {
+    if (!userId) return;
+    let alive = true;
+    browserClient()
+      .from("profiles")
+      .select("nickname, avatar_path")
+      .eq("id", userId)
+      .maybeSingle()
+      .then(({ data }) => {
+        const url = avatarUrl(data?.avatar_path);
+        if (alive) setPhoto(url && data ? { url, name: data.nickname } : null);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [userId]);
   if (!userId) return <IconButton href="/me" icon={<PersonIcon />} accessibilityLabel="내 정보" variant="ghost" />;
   return (
     <Menu
       label="내 계정"
       placement="bottom end"
-      trigger={<IconButton icon={<PersonIcon />} accessibilityLabel="내 계정 메뉴" variant="ghost" />}
+      trigger={
+        <IconButton
+          icon={photo ? <Avatar src={photo.url} name={photo.name} size="xs" isDecorative /> : <PersonIcon />}
+          accessibilityLabel="내 계정 메뉴"
+          variant="ghost"
+        />
+      }
       items={[
         { id: "/me", label: "내 정보" },
         { id: "/me/settings", label: "계정 설정" },

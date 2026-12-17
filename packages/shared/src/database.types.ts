@@ -613,6 +613,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_path: string | null
           age_confirmed_at: string
           banned_at: string | null
           created_at: string
@@ -625,6 +626,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar_path?: string | null
           age_confirmed_at?: string
           banned_at?: string | null
           created_at?: string
@@ -636,6 +638,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          avatar_path?: string | null
           age_confirmed_at?: string
           banned_at?: string | null
           created_at?: string

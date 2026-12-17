@@ -70,7 +70,7 @@ export default async function MePage() {
           </span>
           <div className={styles.cover} aria-hidden="true" />
           <div className={styles.who}>
-            <Avatar name={nickname} size="xl" isDecorative />
+            <Avatar name={nickname} src={viewer.profile.avatarUrl ?? undefined} size="xl" isDecorative />
             <h1 className={styles.name}>{nickname}</h1>
             {/* 스레드 아이디는 인증했을 때만(인증 요청은 계정 설정에서) */}
             {threadsHandle ? (

@@ -23,3 +23,23 @@ export async function shrinkPhoto(file: File): Promise<Blob> {
   if (!blob) throw new Error("사진을 줄이지 못했어요");
   return blob;
 }
+
+/** 프로필 사진: 가운데를 정사각형으로 잘라 400px JPEG로(위치 정보는 따라가지 않는다) */
+export async function squarePhoto(file: File, side = 400): Promise<Blob> {
+  if (file.size > MAX_INPUT_BYTES) throw new Error("사진이 너무 커요(20MB까지)");
+  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const crop = Math.min(bitmap.width, bitmap.height);
+  const size = Math.min(side, crop);
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("사진을 줄이지 못했어요");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, size, size);
+  ctx.drawImage(bitmap, (bitmap.width - crop) / 2, (bitmap.height - crop) / 2, crop, crop, 0, 0, size, size);
+  bitmap.close();
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", QUALITY));
+  if (!blob) throw new Error("사진을 줄이지 못했어요");
+  return blob;
+}

@@ -24,7 +24,7 @@ export async function BragDetailView({ id, kind }: { id: number; kind: BragKind 
   const others = all.filter((x) => x.id !== b.id).sort(byPopular).slice(0, 4);
   const byline = (
     <div className={styles.author}>
-      <Avatar name={b.author ?? "회원"} size="md" isDecorative />
+      <Avatar name={b.author ?? "회원"} src={b.authorAvatar ?? undefined} size="md" isDecorative />
       <span className={styles.authorText}>
         <AuthorName nickname={b.author ?? "회원"} threads={b.authorThreads} />
         <span className={styles.date}>{date}</span>

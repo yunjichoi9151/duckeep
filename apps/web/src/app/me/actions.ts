@@ -10,6 +10,7 @@ import { getViewer } from "@/lib/member";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CONTENT_TAG } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
+import { normalizeThreadsHandle } from "@/lib/threads";
 
 /** 활동명 규칙은 앱과 같이 쓴다(@duckeep/shared) */
 const checkNickname = nicknameProblem;
@@ -75,6 +76,8 @@ export async function deleteAccount() {
   // 자랑 사진(내 폴더)도 지운다. 자랑글 자체는 계정을 지우면 함께 지워진다
   const { data: files } = await admin.storage.from("brags").list(viewer.id, { limit: 1000 });
   if (files?.length) await admin.storage.from("brags").remove(files.map((f) => `${viewer.id}/${f.name}`));
+  const { data: avatars } = await admin.storage.from("avatars").list(viewer.id, { limit: 100 });
+  if (avatars?.length) await admin.storage.from("avatars").remove(avatars.map((f) => `${viewer.id}/${f.name}`));
   const { error } = await admin.auth.admin.deleteUser(viewer.id);
   if (error) throw new Error("탈퇴하지 못했어요");
   const supabase = await createClient();
@@ -83,8 +86,53 @@ export async function deleteAccount() {
   redirect("/");
 }
 
+// ───────── 프로필 사진 ─────────
+// 브라우저가 정사각형으로 줄여 avatars 버킷 내 폴더에 올린 뒤 경로만 보낸다. 전 사진은 지운다.
+
+export async function setAvatar(path: string | null) {
+  const viewer = await getViewer();
+  if (!viewer?.profile) redirect("/login?next=/me/settings");
+  if (path !== null && (!path.startsWith(`${viewer.id}/`) || path.length > 200)) throw new Error("사진 경로가 올바르지 않아요");
+  const supabase = await createClient();
+  const { data: before } = await supabase.from("profiles").select("avatar_path").eq("id", viewer.id).maybeSingle();
+  const { error } = await supabase.from("profiles").update({ avatar_path: path }).eq("id", viewer.id);
+  if (error) throw new Error("저장하지 못했어요");
+  if (before?.avatar_path && before.avatar_path !== path) await supabase.storage.from("avatars").remove([before.avatar_path]);
+  updateTag(CONTENT_TAG);
+  refresh();
+}
+
 // ───────── 스레드 아이디 인증(선택) ─────────
-// 원하는 회원은 문의하기로 요청하고, 운영자가 관리 > 스레드 인증에서 붙인다. 회원은 떼기만 할 수 있다(DB 트리거).
+// 회원이 아이디를 넣으면 일회용 코드(DK-XXXXXX)를 만든다 → 회원이 그 스레드 계정으로 덕킵 스레드 계정에 코드를 DM 보낸다
+// → 운영자가 DM을 보고 관리 > 스레드 인증에서 붙인다. 회원은 떼기만 할 수 있다(DB 트리거).
+
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 헷갈리는 0·O·1·I 뺌
+
+export async function requestThreadsCode(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const viewer = await getViewer();
+  if (!viewer?.profile) redirect("/login?next=/me/settings");
+  if (viewer.profile.banned) return { ok: false, message: "이용이 정지된 계정이에요" };
+  const handle = normalizeThreadsHandle(text(fd, "handle", 100));
+  if (!handle) return { ok: false, errors: { handle: "스레드 아이디를 확인해 주세요(영문 소문자·숫자·. _)" } };
+  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  const code = `DK-${[...bytes].map((b) => CODE_CHARS[b % CODE_CHARS.length]).join("")}`;
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("threads_claims")
+    .upsert({ user_id: viewer.id, handle, code, requested_at: new Date().toISOString(), rejected_at: null, created_at: new Date().toISOString() });
+  if (error) return { ok: false, message: "코드를 만들지 못했어요. 잠시 후 다시 시도해 주세요" };
+  refresh();
+  return { ok: true };
+}
+
+/** 인증 요청을 거둔다(코드도 함께 없어진다) */
+export async function cancelThreadsClaim() {
+  const viewer = await getViewer();
+  if (!viewer) redirect("/login?next=/me/settings");
+  const supabase = await createClient();
+  await supabase.from("threads_claims").delete().eq("user_id", viewer.id);
+  refresh();
+}
 
 /** 인증한 스레드 아이디를 내 정보에서 뗀다 */
 export async function removeThreadsHandle() {

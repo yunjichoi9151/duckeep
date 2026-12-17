@@ -13,14 +13,15 @@ import { countNewInquiries } from "@/lib/admin-data";
 import { createClient } from "@/lib/supabase/server";
 import styles from "./admin-shell.module.css";
 
-/** 메뉴 옆 개수: 처리 안 한 신고, 새 문의 */
+/** 메뉴 옆 개수: 처리 안 한 신고, 새 문의, 확인 기다리는 스레드 인증 */
 async function navCounts(): Promise<AdminNavCounts> {
   const supabase = await createClient();
-  const [reports, inquiries] = await Promise.all([
+  const [reports, inquiries, threads] = await Promise.all([
     supabase.from("reports").select("id", { count: "exact", head: true }).is("resolved_at", null),
     countNewInquiries(),
+    supabase.from("threads_claims").select("user_id", { count: "exact", head: true }).not("requested_at", "is", null).is("rejected_at", null),
   ]);
-  return { reports: reports.count ?? 0, inquiries };
+  return { reports: reports.count ?? 0, inquiries, threads: threads.count ?? 0 };
 }
 
 type Props = {

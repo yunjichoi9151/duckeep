@@ -1,7 +1,8 @@
 "use server";
 
-// 스레드 아이디 인증. 회원이 문의하기로 요청하면 운영자가 확인하고 여기서 붙인다.
-// 확인 방법(예): 그 스레드 계정으로 받은 DM이나 소개글로 본인인지 확인한다. 같은 아이디는 회원 한 명에게만.
+// 스레드 아이디 인증. 회원이 계정 설정에서 코드를 받아 그 스레드 계정으로 덕킵 스레드에 DM을 보내면,
+// 운영자가 DM의 보낸 계정과 코드를 확인하고 여기서 붙이거나(approveClaim) 돌려보낸다(rejectClaim).
+// 같은 아이디는 회원 한 명에게만. 요청 없이 직접 붙이는 양식(setThreadsHandle)도 남겨 둔다.
 import { refresh, updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { text, type ActionState } from "@/lib/admin-form";
@@ -39,5 +40,31 @@ export async function clearThreadsHandle(userId: string) {
   const { error } = await supabase.from("profiles").update({ threads_handle: null, threads_verified_at: null }).eq("id", userId);
   if (error) throw new Error("떼지 못했어요");
   updateTag(CONTENT_TAG);
+  refresh();
+}
+
+/** 요청을 확인했다: 그 회원에게 아이디를 붙이고 요청을 지운다 */
+export async function approveClaim(userId: string) {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { data: claim } = await supabase.from("threads_claims").select("handle").eq("user_id", userId).maybeSingle();
+  if (!claim) throw new Error("요청이 없어요");
+  await supabase.from("profiles").update({ threads_handle: null, threads_verified_at: null }).eq("threads_handle", claim.handle).neq("id", userId);
+  const { error } = await supabase
+    .from("profiles")
+    .update({ threads_handle: claim.handle, threads_verified_at: new Date().toISOString() })
+    .eq("id", userId);
+  if (error) throw new Error("붙이지 못했어요");
+  await supabase.from("threads_claims").delete().eq("user_id", userId);
+  updateTag(CONTENT_TAG);
+  refresh();
+}
+
+/** DM을 못 찾았거나 코드·보낸 계정이 맞지 않는다: 회원 화면에 "확인되지 않았어요"가 뜨고 다시 요청할 수 있다 */
+export async function rejectClaim(userId: string) {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { error } = await supabase.from("threads_claims").update({ rejected_at: new Date().toISOString() }).eq("user_id", userId);
+  if (error) throw new Error("처리하지 못했어요");
   refresh();
 }

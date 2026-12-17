@@ -1,0 +1,94 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-md);
+}
+
+.help {
+  margin: 0;
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: var(--ob-type-body-sm-line-height);
+}
+
+.rejected {
+  margin: 0;
+  padding: var(--ob-space-sm) var(--ob-space-md);
+  border-radius: var(--ob-radius-card);
+  background: var(--ob-color-bg-warning-subtle);
+  font-size: var(--ob-type-body-sm-font-size);
+}
+
+/* 번호 동그라미 3단계, 연한 초록 칸 */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-md);
+  margin: 0;
+  padding: var(--ob-space-lg);
+  border-radius: 16px;
+  background: var(--ob-color-bg-accent-subtle);
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps > li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-xs);
+  padding-left: 34px;
+  counter-increment: step;
+}
+
+.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ob-color-bg-accent);
+  color: var(--ob-color-fg-on-accent);
+  font-size: var(--ob-type-caption-font-size);
+  font-weight: 700;
+}
+
+.stepTitle {
+  font-size: var(--ob-type-body-md-font-size);
+  line-height: 24px;
+}
+
+.codeRow {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-sm);
+}
+
+.code {
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--ob-color-bg-canvas);
+  font-family: var(--ob-font-family-mono, ui-monospace, monospace);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.footer,
+.verified {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-sm);
+}
+
+.footer {
+  justify-content: space-between;
+}
+
+.spacer {
+  flex: 1;
+}
