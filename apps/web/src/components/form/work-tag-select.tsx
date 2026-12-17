@@ -70,7 +70,7 @@ export function WorkTagSelect({
           ))}
         </ul>
       ) : null}
-      <SearchField label={`${label} 찾기`} placeholder="예: 하이큐, 먼작귀, 전독시" value={query} onChange={setQuery} />
+      <SearchField label={`${label} 찾기`} placeholder="작품 이름이나 줄임말로 찾기" value={query} onChange={setQuery} />
       {found.length ? (
         <ul ref={rowRef} className={`${styles.chips} ${styles.row}`} aria-label="작품 목록">
           {found.map((w) => (

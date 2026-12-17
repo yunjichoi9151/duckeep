@@ -72,6 +72,8 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
     if (v && (!endsOn || endsOn < v)) setEndsOn(v);
   };
 
+  // 고칠 때 선택 칸에 이미 값이 있으면 "더 알려 주기"를 펼쳐 둔다
+  const hasExtra = !!(schedule && (schedule.starts_at || schedule.buy_url || schedule.place_url || schedule.note || schedule.perk_note || parsePerks(schedule.perks).length || schedule.status !== "published"));
   return (
     <form
       className={formStyles.sections}
@@ -91,23 +93,23 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
       <input type="hidden" name="image_paths" value={JSON.stringify(photos.paths)} />
 
       <FormSection step={1} title="무슨 일정인가요">
-        <Select label="종류" name="kind" options={KIND_OPTIONS} value={kind} onChange={(v) => v && setKind(v)} />
         <TextField
           label="일정 이름"
           name="title"
           defaultValue={schedule?.title ?? ""}
-          placeholder="하이큐!! 간식시간 콜라보 카페"
+          placeholder="예: ○○ 생일카페, △△ 팝업스토어"
           maxLength={100}
           isInvalid={!!err("title")}
           errorMessage={err("title")}
         />
-        <div className={formStyles.box}>
+        <div className={formStyles.field}>
           <span className={formStyles.fieldLabel}>작품</span>
           <WorkTagSelect label="작품" tags={fandomTags} selected={tags} onChange={setTags} error={err("tags")} />
         </div>
+        <Select label="종류" name="kind" options={KIND_OPTIONS} value={kind} onChange={(v) => v && setKind(v)} />
       </FormSection>
 
-      <FormSection step={2} title="언제인가요">
+      <FormSection step={2} title={online ? "언제, 어디서 사나요" : "언제, 어디서 하나요"}>
         <div className={formStyles.split}>
           <DatePicker label="시작일" name="starts_on" value={startsOn} onChange={pickStart} isInvalid={!!err("starts_on")} errorMessage={err("starts_on")} />
           <DatePicker
@@ -120,29 +122,39 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
             errorMessage={err("ends_on")}
           />
         </div>
-        <div className={formStyles.rowEnd}>
-          <TimePicker
-            label="시작 시각 (선택)"
-            name="starts_at"
-            value={startsAt}
-            onChange={setStartsAt}
-            minuteStep={10}
-            description="티켓 오픈·선착순처럼 시각이 중요할 때. 해외 일정은 현지 시각으로"
-            isInvalid={!!err("starts_at")}
-            errorMessage={err("starts_at")}
-            className={formStyles.grow}
+        {online ? (
+          <TextField
+            label="구매처 주소"
+            name="buy_url"
+            type="url"
+            inputMode="url"
+            defaultValue={schedule?.buy_url ?? ""}
+            placeholder="https://… 판매·예약 페이지"
+            description="제휴(수수료) 링크·줄인 주소는 넣을 수 없어요"
+            isInvalid={!!err("buy_url")}
+            errorMessage={err("buy_url")}
           />
-          {startsAt ? (
-            <Button variant="ghost" size="sm" onPress={() => setStartsAt(null)}>
-              시각 지우기
-            </Button>
-          ) : null}
-        </div>
+        ) : (
+          <>
+            <Select label="장소" name="place_id" options={placeOptions} value={placeId} onChange={setPlaceId} allowEmpty placeholder="목록에서 고르기" />
+            {placeId ? null : (
+              <TextField
+                label="장소 (목록에 없을 때)"
+                name="place_text"
+                defaultValue={schedule?.place_text ?? ""}
+                placeholder="예: ○○카페 홍대점"
+                maxLength={100}
+                isInvalid={!!err("place_text")}
+                errorMessage={err("place_text")}
+              />
+            )}
+          </>
+        )}
       </FormSection>
 
-      <FormSection step={3} title="사진" optional>
+      <FormSection step={3} title="사진과 출처">
         <FileUpload
-          label="포스터·공식 이미지"
+          label="포스터·공식 이미지 (선택)"
           variant="image"
           items={photos.photos}
           onSelect={(files) => photos.upload(files).catch((e: Error) => toast.show({ message: e.message, icon: "error" }))}
@@ -150,102 +162,102 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
           accept={["image/*"]}
           maxCount={10}
           isDisabled={pending}
-          description="10장까지, 첫 장이 목록에 보이는 대표 사진이에요"
+          description="10장까지, 첫 장이 대표 사진이에요"
         />
-      </FormSection>
-
-      <FormSection step={4} title="어디서 하나요">
-        <Select
-          label="장소"
-          name="place_id"
-          options={placeOptions}
-          value={placeId}
-          onChange={setPlaceId}
-          allowEmpty
-          placeholder={online ? "장소 없음 (온라인)" : "목록에서 고르기"}
-        />
-        {placeId ? null : (
-          <TextField
-            label="장소 (목록에 없을 때)"
-            name="place_text"
-            defaultValue={schedule?.place_text ?? ""}
-            placeholder="AK PLAZA 홍대 3층 SMG CAFE"
-            maxLength={100}
-            isInvalid={!!err("place_text")}
-            errorMessage={err("place_text")}
-          />
-        )}
-        {placeId || online ? null : (
-          <TextField
-            label="지도 링크 (선택)"
-            name="place_url"
-            type="url"
-            inputMode="url"
-            defaultValue={schedule?.place_url ?? ""}
-            placeholder="https://naver.me/5Gx2kQ3a"
-            description="네이버지도·구글 지도의 ‘공유 → 링크 복사’ 주소. 확인하고 지도에도 올려요"
-            isInvalid={!!err("place_url")}
-            errorMessage={err("place_url")}
-          />
-        )}
-      </FormSection>
-
-      <FormSection step={5} title="확인할 수 있는 곳">
         <TextField
           label="출처 주소"
           name="source_url"
           type="url"
           inputMode="url"
           defaultValue={schedule?.source_url ?? ""}
-          placeholder="https://www.instagram.com/p/C9a1b2c3D4e/"
-          description="공식 공지나 주최 계정 글. 다른 덕후가 확인할 수 있게 꼭 넣어 주세요"
+          placeholder="https://… 공식 공지나 주최 계정 글"
+          description="다른 덕후가 확인할 수 있게 꼭 넣어 주세요"
           isInvalid={!!err("source_url")}
           errorMessage={err("source_url")}
         />
-        <TextField
-          label={online ? "구매처 주소" : "구매처 주소 (선택)"}
-          name="buy_url"
-          type="url"
-          inputMode="url"
-          defaultValue={schedule?.buy_url ?? ""}
-          placeholder="https://smartstore.naver.com/animategames/products/8812345678"
-          description="제휴(수수료) 링크·줄인 주소는 넣을 수 없어요"
-          isInvalid={!!err("buy_url")}
-          errorMessage={err("buy_url")}
-        />
       </FormSection>
 
-      <FormSection step={6} title="특전·메모" optional>
-        <PerksField name="perks" defaultPerks={parsePerks(schedule?.perks)} />
-        <TextField
-          label="특전 참고"
-          name="perk_note"
-          defaultValue={schedule?.perk_note ?? ""}
-          placeholder="1인 1회, 소진 시 종료"
-          maxLength={200}
-          isInvalid={!!err("perk_note")}
-          errorMessage={err("perk_note")}
-        />
-        <TextArea
-          label="메모"
-          name="note"
-          defaultValue={schedule?.note ?? ""}
-          placeholder="네이버 예약 필수, 입장 마감 30분 전"
-          maxLength={300}
-          isInvalid={!!err("note")}
-          errorMessage={err("note")}
-        />
-      </FormSection>
-
-      <Select
-        label="공개"
-        name="status"
-        options={[
-          { value: "published", label: "바로 공개" },
-          { value: "hidden", label: "나만 보기 (임시 저장)" },
-        ]}
-        defaultValue={schedule && schedule.status !== "published" ? "hidden" : "published"}
-      />
+      {/* 선택 칸은 접어 둔다(닫혀 있어도 칸은 그대로 함께 저장된다) */}
+      <details className={formStyles.more} open={hasExtra}>
+        <summary>
+          <span className={formStyles.moreTitle}>더 알려 주기</span>
+          <span className={formStyles.moreHint}>시작 시각 · {online ? "" : "지도 링크 · 구매처 · "}특전 · 메모</span>
+        </summary>
+        <div className={formStyles.moreBody}>
+          <div className={formStyles.rowEnd}>
+            <TimePicker
+              label="시작 시각"
+              name="starts_at"
+              value={startsAt}
+              onChange={setStartsAt}
+              minuteStep={10}
+              description="티켓 오픈·선착순처럼 시각이 중요할 때. 해외 일정은 현지 시각으로"
+              isInvalid={!!err("starts_at")}
+              errorMessage={err("starts_at")}
+              className={formStyles.grow}
+            />
+            {startsAt ? (
+              <Button variant="ghost" size="sm" onPress={() => setStartsAt(null)}>
+                시각 지우기
+              </Button>
+            ) : null}
+          </div>
+          {placeId || online ? null : (
+            <TextField
+              label="지도 링크"
+              name="place_url"
+              type="url"
+              inputMode="url"
+              defaultValue={schedule?.place_url ?? ""}
+              placeholder="https://naver.me/…"
+              description="네이버지도·구글 지도의 ‘공유 → 링크 복사’ 주소. 확인하고 지도에도 올려요"
+              isInvalid={!!err("place_url")}
+              errorMessage={err("place_url")}
+            />
+          )}
+          {online ? null : (
+            <TextField
+              label="구매처 주소"
+              name="buy_url"
+              type="url"
+              inputMode="url"
+              defaultValue={schedule?.buy_url ?? ""}
+              placeholder="https://… 판매·예약 페이지"
+              description="제휴(수수료) 링크·줄인 주소는 넣을 수 없어요"
+              isInvalid={!!err("buy_url")}
+              errorMessage={err("buy_url")}
+            />
+          )}
+          <PerksField name="perks" defaultPerks={parsePerks(schedule?.perks)} />
+          <TextField
+            label="특전 참고"
+            name="perk_note"
+            defaultValue={schedule?.perk_note ?? ""}
+            placeholder="예: 1인 1회, 소진 시 종료"
+            maxLength={200}
+            isInvalid={!!err("perk_note")}
+            errorMessage={err("perk_note")}
+          />
+          <TextArea
+            label="메모"
+            name="note"
+            defaultValue={schedule?.note ?? ""}
+            placeholder="예: 예약 필수, 입장 마감 30분 전"
+            maxLength={300}
+            isInvalid={!!err("note")}
+            errorMessage={err("note")}
+          />
+          <Select
+            label="공개"
+            name="status"
+            options={[
+              { value: "published", label: "바로 공개" },
+              { value: "hidden", label: "나만 보기 (임시 저장)" },
+            ]}
+            defaultValue={schedule && schedule.status !== "published" ? "hidden" : "published"}
+          />
+        </div>
+      </details>
 
       {dup?.length ? (
         <div className={formStyles.dupBox} role="alert">

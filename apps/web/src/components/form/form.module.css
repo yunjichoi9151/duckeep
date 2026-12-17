@@ -195,3 +195,71 @@
   border-radius: 16px;
   background: var(--ob-color-bg-warning-subtle);
 }
+
+/* 접어 둔 선택 칸("더 알려 주기"): 카드와 같은 테두리, 머리를 누르면 펼친다 */
+.more {
+  border: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
+  border-radius: 20px;
+}
+
+.more > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-sm);
+  padding: var(--ob-space-lg);
+  cursor: pointer;
+  list-style: none;
+}
+
+.more > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* 오른쪽 + / − */
+.more > summary::after {
+  content: "+";
+  margin-left: auto;
+  color: var(--ob-color-fg-accent);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.more[open] > summary::after {
+  content: "−";
+}
+
+.more > summary:focus-visible {
+  outline: 2px solid var(--ob-color-border-focus);
+  outline-offset: 2px;
+  border-radius: 20px;
+}
+
+.moreTitle {
+  font-size: var(--ob-type-title-sm-font-size);
+  font-weight: var(--ob-font-weight-bold);
+}
+
+.moreHint {
+  overflow: hidden;
+  color: var(--ob-color-fg-secondary);
+  font-size: var(--ob-type-body-sm-font-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.moreBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-lg);
+  padding: 0 var(--ob-space-lg) var(--ob-space-lg);
+}
+
+@media (min-width: 640px) {
+  .more > summary {
+    padding: var(--ob-space-lg) var(--ob-space-xl);
+  }
+
+  .moreBody {
+    padding: 0 var(--ob-space-xl) var(--ob-space-xl);
+  }
+}

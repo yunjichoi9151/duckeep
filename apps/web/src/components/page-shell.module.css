@@ -182,6 +182,11 @@
   .mainWide {
     padding: var(--ob-space-xl) var(--ob-layout-margin-desktop) var(--ob-space-3xl);
   }
+
+  /* 좁은 본문(읽기·입력)도 넓은 화면에서는 머리글과 제목 사이를 넓은 본문과 같이 띄운다 */
+  .main {
+    padding-top: var(--ob-space-xl);
+  }
 }
 
 .footer {

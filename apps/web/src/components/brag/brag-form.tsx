@@ -70,7 +70,7 @@ export function BragForm({ fandomTags, ownerId, kind = "brag" }: { fandomTags: F
       inputMode="url"
       value={linkUrl}
       onChange={setLinkUrl}
-      placeholder="https://smartstore.naver.com/…"
+      placeholder="https://… 판매 페이지"
       description="제휴(수수료) 링크·줄인 주소는 넣을 수 없어요"
     />
   );
@@ -101,8 +101,8 @@ export function BragForm({ fandomTags, ownerId, kind = "brag" }: { fandomTags: F
                 ))}
               </div>
             </div>
-            <TextField label="이름" value={nameKo} onChange={setNameKo} maxLength={60} placeholder="다이소 3단 아크릴 진열대" />
-            <TextField label="가격 (선택)" value={price} onChange={setPrice} inputMode="numeric" maxLength={10} placeholder="5000" description="원 단위 숫자만" />
+            <TextField label="이름" value={nameKo} onChange={setNameKo} maxLength={60} placeholder="예: 3단 아크릴 진열대" />
+            <TextField label="가격 (선택)" value={price} onChange={setPrice} inputMode="numeric" maxLength={10} placeholder="예: 15000" description="원 단위 숫자만" />
             {buyLink}
           </FormSection>
           <FormSection step={3} title="추천 이유">
@@ -111,7 +111,7 @@ export function BragForm({ fandomTags, ownerId, kind = "brag" }: { fandomTags: F
               value={body}
               onChange={setBody}
               maxLength={500}
-              placeholder="아크릴 스탠드 12개가 딱 들어가요. 뒤 칸이 높아서 앞 칸에 가려지지 않아요"
+              placeholder="예: 아크릴 스탠드 12개가 딱 들어가요. 뒤 칸이 높아서 앞 칸에 가려지지 않아요"
             />
           </FormSection>
           {works ? (
@@ -129,7 +129,7 @@ export function BragForm({ fandomTags, ownerId, kind = "brag" }: { fandomTags: F
               value={body}
               onChange={setBody}
               maxLength={500}
-              placeholder="드디어 구한 하이큐 랜덤 캔뱃지 히나타! 장식장 맨 앞줄에 뒀어요"
+              placeholder="예: 드디어 구한 최애 캔뱃지! 장식장 맨 앞줄에 뒀어요"
             />
           </FormSection>
           {works ? (
@@ -143,7 +143,7 @@ export function BragForm({ fandomTags, ownerId, kind = "brag" }: { fandomTags: F
               value={nameKo}
               onChange={setNameKo}
               maxLength={60}
-              placeholder="하이큐 캔뱃지 컬렉션 히나타 쇼요"
+              placeholder="예: ○○ 캔뱃지 컬렉션"
               description="적으면 ‘번개장터에서 찾기’ 버튼이 생겨요"
             />
             <TextField
@@ -151,7 +151,7 @@ export function BragForm({ fandomTags, ownerId, kind = "brag" }: { fandomTags: F
               value={nameJa}
               onChange={setNameJa}
               maxLength={80}
-              placeholder="ハイキュー!! 缶バッジコレクション 日向翔陽"
+              placeholder="예: ○○ 缶バッジコレクション"
               description="적으면 ‘메루카링에서 찾기’ 버튼이 생겨요"
             />
             {buyLink}

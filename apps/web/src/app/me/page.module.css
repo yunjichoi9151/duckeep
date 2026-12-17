@@ -134,6 +134,8 @@
 
 /* ---------- 작성 화면(일정·굿즈 자랑·추천템)과 계정 설정 공용 ---------- */
 .formPage {
+  /* 작성·설정 화면: 머리글 아래 한 단계 더 띄운다 */
+  padding-top: var(--ob-space-md);
   display: flex;
   flex-direction: column;
   gap: var(--ob-space-xl);
