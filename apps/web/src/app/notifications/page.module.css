@@ -146,3 +146,11 @@ ul.text {
   justify-content: space-between;
   gap: var(--ob-space-sm);
 }
+
+/* 불러오는 동안: 안내 상자와 같은 폭·높이의 연한 자리(가운데 몰린 뼈대 대신) */
+.placeholder {
+  width: 100%;
+  min-height: 220px;
+  border-radius: var(--ob-radius-card);
+  background: var(--ob-color-bg-subtle);
+}

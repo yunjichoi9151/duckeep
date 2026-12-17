@@ -110,6 +110,8 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
 
   return (
     <div className={styles.wrap}>
+      {/* 좁은 화면: 머리·탭·칩 → 지도 → 목록. 넓은 화면: 왼쪽(머리·탭·칩 위, 목록 아래) + 오른쪽 지도(맨 위에 붙어 따라 내려옴) */}
+      <div className={styles.sideTop}>
       {intro ? <div className={styles.intro}>{intro}</div> : null}
       <Tabs
         accessibilityLabel="지역"
@@ -149,23 +151,25 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
         </div>
       ) : null}
 
+      </div>
+
       {showMap ? (
         <div className={styles.map} ref={mapRef}>
           {/* 내 지도 앱에 목록째 저장: 지도 위 왼쪽 위. 목록마다 따로 저장돼 있어서 누르면 목록을 고른다 */}
           {saveable.length ? (
             <div className={styles.saveOnMap}>
               {saveable.length === 1 ? (
-                <Button href={saveable[0].url} isExternal size="sm" variant="secondary" iconStart={<BookmarkIcon />}>
-                  {appName}에 저장
+                <Button href={saveable[0].url} isExternal size="sm" variant="primary" iconStart={<BookmarkIcon />}>
+                  {appName}에 목록 저장
                 </Button>
               ) : (
                 <Menu
                   label={`${appName}에 저장할 목록`}
-                  title={`${appName}에 저장`}
+                  title={`${appName}에 목록 저장`}
                   placement="bottom start"
                   trigger={
-                    <Button size="sm" variant="secondary" iconStart={<BookmarkIcon />}>
-                      {appName}에 저장
+                    <Button size="sm" variant="primary" iconStart={<BookmarkIcon />}>
+                      {appName}에 목록 저장
                     </Button>
                   }
                   items={saveable.map((l) => ({ id: String(l.id), label: l.name, icon: <ExternalIcon /> }))}
@@ -187,6 +191,7 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
         </div>
       ) : null}
 
+      <div className={styles.sideList}>
       {visible.length ? (
         <ul className={styles.list}>
           {visible.map((p) => {
@@ -266,6 +271,7 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
           {regionCount(region) ? "조건에 맞는 장소가 없어요." : region === "kr" ? "아직 소개한 국내 장소가 없어요." : "아직 소개한 해외 장소가 없어요."}
         </p>
       )}
+      </div>
     </div>
   );
 }

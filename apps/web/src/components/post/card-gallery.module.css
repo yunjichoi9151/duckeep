@@ -1,11 +1,11 @@
+/* 둥근 모서리는 사진 칸(track)에만: 아래 점(몇 번째 장)까지 감싸면 사진 위만 둥글고 아래는 각져 보인다 */
 .gallery {
   position: relative;
-  border-radius: var(--ob-radius-card);
-  overflow: hidden;
-  background: var(--ob-color-bg-surface);
 }
 
 .track {
+  border-radius: var(--ob-radius-card);
+  background: var(--ob-color-bg-surface);
   display: flex;
   overflow-x: auto;
   scroll-snap-type: x mandatory;

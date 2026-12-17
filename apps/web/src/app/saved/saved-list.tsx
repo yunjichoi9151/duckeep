@@ -2,18 +2,40 @@
 
 // 저장 목록(이 기기): 저장한 일정·추천 글. 로그인한 회원은 계정과도 맞춘다.
 // 관심 작품은 저장한 글이 아니라 홈·알림 설정이라 여기 두지 않는다(고르기 창에서 관리).
-import { Button, EmptyState, List, ListItem, TabPanel, Tabs, TextButton } from "@otbon/react";
-import { formatPeriod } from "@duckeep/shared";
+import { Button, EmptyState, TabPanel, Tabs, TextButton } from "@otbon/react";
+import type { ScheduleCard } from "@/lib/content";
+import { PosterCard } from "@/components/home/poster-card";
+import homeStyles from "@/components/home/home.module.css";
 import { PostList } from "@/components/post-list";
-import { removeSaved, savedSchedules, useSavedPosts } from "@/lib/saved";
+import { favoriteTags, removeSaved, savedSchedules, useSavedPosts } from "@/lib/saved";
 import { useMember } from "@/components/member/use-member";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
 import styles from "./page.module.css";
 
-export function SavedList() {
+export function SavedList({ cards }: { cards: ScheduleCard[] }) {
   const { ready, userId } = useMember();
   const posts = useSavedPosts();
   const schedules = savedSchedules.useList();
+  const favorites = new Set(favoriteTags.useList().map((f) => f.id));
+  // 저장한 일정을 홈과 같은 포스터 카드로. 목록(최근 90일)에 없는 오래된 일정은 저장해 둔 이름·기간만으로 그린다
+  const byId = new Map(cards.map((c) => [c.id, c]));
+  const savedCards: ScheduleCard[] = [...schedules]
+    .sort((a, b) => a.startsOn.localeCompare(b.startsOn))
+    .map(
+      (s) =>
+        byId.get(s.id) ?? {
+          id: s.id,
+          href: s.href,
+          kind: "event",
+          title: s.title,
+          startsOn: s.startsOn,
+          endsOn: s.endsOn,
+          startsAt: null,
+          place: null,
+          tags: [],
+          thumbUrl: null,
+        },
+    );
 
   return (
     <>
@@ -49,46 +71,28 @@ export function SavedList() {
         </TabPanel>
         <TabPanel id="schedules">
           {schedules.length ? (
-            <List aria-label="저장한 일정">
-              {[...schedules]
-                .sort((a, b) => a.startsOn.localeCompare(b.startsOn))
-                .map((s) => (
-                  <ListItem key={s.id} href={s.href} title={s.title} description={formatPeriod(s.startsOn, s.endsOn)} />
-                ))}
-            </List>
+            <ul className={homeStyles.posterGrid} aria-label="저장한 일정">
+              {savedCards.map((c) => (
+                <PosterCard key={c.id} s={c} favorites={favorites} inGrid />
+              ))}
+            </ul>
           ) : (
             <Empty title="아직 저장한 일정이 없어요" description="일정 화면의 ‘저장’을 누르면 여기에 모여요." href="/schedule" action="일정 보러 가기" />
           )}
         </TabPanel>
       </Tabs>
-      <p className={styles.note}>
-        {MEMBERS_ENABLED && ready && userId ? (
-          "계정에 함께 저장돼서 로그인한 다른 기기에서도 보여요. "
-        ) : MEMBERS_ENABLED && ready ? (
-          <>
-            지금은 이 기기에만 저장돼요.{" "}
-            <TextButton href="/login?next=%2Fsaved" isInline>
-              로그인
-            </TextButton>
-            하면 다른 기기에서도 이어 보고, 저장한 일정을 알림으로 받아요.{" "}
-          </>
-        ) : (
-          "이 기기에만 저장돼요. 브라우저 기록을 지우면 함께 지워져요. "
-        )}
-        {posts.length || schedules.length ? (
-          <TextButton
-            variant="neutral"
-            isInline
-            onPress={() => {
-              if (!window.confirm("저장한 일정·추천 글을 모두 지울까요?")) return;
-              posts.forEach((p) => removeSaved(p.id));
-              savedSchedules.replaceAll([]);
-            }}
-          >
-            모두 지우기
+      {/* 로그인 전에만: 이 기기에만 저장된다는 안내(로그인하면 계정에 저장되니 따로 말하지 않는다) */}
+      {MEMBERS_ENABLED && ready && !userId ? (
+        <p className={styles.note}>
+          지금은 이 기기에만 저장돼요.{" "}
+          <TextButton href="/login?next=%2Fsaved" isInline>
+            로그인
           </TextButton>
-        ) : null}
-      </p>
+          하면 다른 기기에서도 이어 보고, 저장한 일정을 알림으로 받아요.
+        </p>
+      ) : !MEMBERS_ENABLED ? (
+        <p className={styles.note}>이 기기에만 저장돼요. 브라우저 기록을 지우면 함께 지워져요.</p>
+      ) : null}
     </>
   );
 }
@@ -106,5 +110,25 @@ function Empty({ title, description, href, action }: { title: string; descriptio
         }
       />
     </div>
+  );
+}
+
+/** 제목 줄 오른쪽 "모두 지우기"(저장한 것이 있을 때만) */
+export function ClearSaved() {
+  const posts = useSavedPosts();
+  const schedules = savedSchedules.useList();
+  if (!posts.length && !schedules.length) return null;
+  return (
+    <TextButton
+      variant="neutral"
+      size="sm"
+      onPress={() => {
+        if (!window.confirm("저장한 일정·추천 글을 모두 지울까요?")) return;
+        posts.forEach((p) => removeSaved(p.id));
+        savedSchedules.replaceAll([]);
+      }}
+    >
+      모두 지우기
+    </TextButton>
   );
 }

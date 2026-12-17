@@ -17,3 +17,10 @@
   font-size: var(--ob-type-caption-font-size);
   line-height: var(--ob-type-caption-line-height);
 }
+
+.headRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-md);
+}

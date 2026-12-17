@@ -112,7 +112,11 @@ export async function getBragsWithLikes(limit = 90): Promise<RankedBrag[]> {
   return recent.map((b) => ({ ...b, likes: likes.get(b.id) ?? 0 }));
 }
 
-/** 지금 뜨는 자랑: 최근 30개 중 "좋아요 ÷ 지난 시간" 점수 순(lib/brag-rank.ts byHot). 한 시간마다 다시 계산된다 */
+/** 지금 뜨는 자랑: 최근 30개 중 "좋아요 ÷ 지난 시간" 점수 순(lib/brag-rank.ts byHot).
+ *  지금 시각이 들어가는 계산이라 캐시 안에서 한다(한 시간마다 다시 계산) */
 export async function getPopularBrags(limit = 3): Promise<RankedBrag[]> {
-  return [...(await getBragsWithLikes(30))].sort(byHot()).slice(0, limit);
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife(HOURS);
+  return [...(await getBragsWithLikes(30))].sort(byHot(Date.now())).slice(0, limit);
 }

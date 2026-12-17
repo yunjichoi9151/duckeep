@@ -5,7 +5,7 @@
 // 작품 제목만 고른다(캐릭터는 고르지 않음). 등록은 이 기기에 저장되고, 로그인하면 계정과 맞춘다.
 import { useState } from "react";
 import Link from "next/link";
-import { BottomSheet, Button, SearchField, toast } from "@otbon/react";
+import { BottomSheet, Button, SearchField, TextButton, toast } from "@otbon/react";
 import { PlusIcon, StarIcon } from "@/components/icons";
 import { browserClient, useMember } from "@/components/member/use-member";
 import { track } from "@/components/post/track";
@@ -80,8 +80,8 @@ function RequestWork({ name }: { name: string }) {
   );
 }
 
-/** trigger: 시트를 여는 버튼 모양. chip이면 칩 줄 끝에 붙는 작은 칩 */
-export function FavoritePicker({ tags, label = "관심 작품 고르기", trigger = "button" }: { tags: FandomTag[]; label?: string; trigger?: "button" | "chip" }) {
+/** trigger: 시트를 여는 버튼 모양. chip이면 칩 줄 끝에 붙는 작은 칩, text면 글자 버튼 */
+export function FavoritePicker({ tags, label = "관심 작품 고르기", trigger = "button" }: { tags: FandomTag[]; label?: string; trigger?: "button" | "chip" | "text" }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const favorites = favoriteTags.useList();
@@ -95,7 +95,11 @@ export function FavoritePicker({ tags, label = "관심 작품 고르기", trigge
 
   return (
     <>
-      {trigger === "chip" ? (
+      {trigger === "text" ? (
+        <TextButton size="sm" onPress={() => setOpen(true)}>
+          {label}
+        </TextButton>
+      ) : trigger === "chip" ? (
         <button type="button" className={styles.addChip} onClick={() => setOpen(true)}>
           <PlusIcon />
           {label}

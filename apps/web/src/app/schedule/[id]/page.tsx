@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { Badge, Skeleton, Tag, TagGroup } from "@otbon/react";
+import { Skeleton, Tag, TagGroup } from "@otbon/react";
 import { formatPeriod, SCHEDULE_KIND_LABEL } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
 import {
   ScheduleSaveButton,
   ScheduleOutLink,
-  ScheduleStatusBadge,
   ScheduleViewTracker,
 } from "@/components/schedule/schedule-actions";
 import { AuthorName } from "@/components/member/author-name";
@@ -20,6 +19,7 @@ import { CardGallery } from "@/components/post/card-gallery";
 import { FactList, FactRow, PerkBox } from "@/components/schedule/schedule-facts";
 import { CalendarIcon, InfoIcon, LinkIcon, MapPinIcon } from "@/components/icons";
 import { describeLink } from "@/lib/link-label";
+import { ScheduleBadges } from "@/components/schedule/schedule-badges";
 import { RelatedSchedules } from "@/components/schedule/related-schedules";
 import styles from "../page.module.css";
 
@@ -88,8 +88,8 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
         <div className={styles.detail}>
           <header className={styles.head}>
             <p className={styles.meta}>
-              <Badge tone="accent">{SCHEDULE_KIND_LABEL[s.kind]}</Badge>
-              <ScheduleStatusBadge startsOn={s.startsOn} endsOn={s.endsOn} />
+              {/* 목록·홈과 같은 배지 하나(마감 D-n / 오픈 D-n). 종류 글자(행사 등)는 두지 않는다 */}
+              <ScheduleBadges startsOn={s.startsOn} endsOn={s.endsOn} />
             </p>
             <div className={styles.titleRow}>
               <h1 className={styles.title}>{keepNumbers(s.title)}</h1>

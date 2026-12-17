@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { EmptyState, Skeleton } from "@otbon/react";
+import { EmptyState } from "@otbon/react";
 import { PageShell } from "@/components/page-shell";
 import { getFandomTags } from "@/lib/content";
 import { getViewer } from "@/lib/member";
@@ -17,7 +17,7 @@ export default function NotificationsPage() {
       <div className={styles.page}>
         <h1 className={styles.title}>일정 알림</h1>
         {PUSH_ENABLED ? (
-          <Suspense fallback={<Skeleton lines={3} />}>
+          <Suspense fallback={<div className={styles.placeholder} aria-hidden="true" />}>
             <Body />
           </Suspense>
         ) : (

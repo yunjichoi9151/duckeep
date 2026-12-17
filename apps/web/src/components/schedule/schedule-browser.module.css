@@ -219,6 +219,33 @@
   color: var(--ob-color-fg-tertiary);
 }
 
+.rowMetaBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.rowPlace,
+.rowPeriod {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowPlace {
+  color: var(--ob-color-fg-secondary);
+  font-size: var(--ob-type-body-sm-font-size);
+  line-height: 19px;
+}
+
+.rowPeriod {
+  color: var(--ob-color-fg-tertiary);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
 .pastToggle {
   display: flex;
   justify-content: center;
@@ -291,4 +318,50 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ob-space-xs);
+}
+
+/* 날짜 제목 줄: 왼쪽 날짜, 오른쪽 관심 작품 도구 */
+.dayHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-xs) var(--ob-space-md);
+}
+
+.favTools {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ob-space-sm);
+}
+
+.favToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-accent);
+  font: inherit;
+  font-size: var(--ob-type-body-sm-font-size);
+  font-weight: var(--ob-type-label-md-font-weight);
+  cursor: pointer;
+}
+
+.favToggle svg {
+  width: 14px;
+  height: 14px;
+}
+
+.favToggleOn {
+  background: var(--ob-color-bg-accent);
+  color: var(--ob-color-fg-on-accent);
+}
+
+.favToggle:focus-visible {
+  outline: 2px solid var(--ob-color-border-focus);
+  outline-offset: 2px;
 }

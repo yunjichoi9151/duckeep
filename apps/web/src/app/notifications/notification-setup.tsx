@@ -69,7 +69,8 @@ async function copyAddress() {
 
 export function NotificationSetup({ loggedIn, fandomTags }: { loggedIn: boolean; fandomTags: FandomTag[] }) {
   const env = useSyncExternalStore(noSubscribe, getEnv, () => null);
-  if (!env) return null;
+  // 접속 환경을 알기 전(서버에서 그릴 때)에는 안내 상자와 같은 크기의 빈 자리를 둔다(화면이 튀지 않게)
+  if (!env) return <div className={styles.placeholder} aria-hidden="true" />;
 
   if (env.inApp) return <InAppGuide env={env} />;
   if (env.platform === "ios" && !env.standalone) return <IosHomeScreenGuide env={env} loggedIn={loggedIn} />;
