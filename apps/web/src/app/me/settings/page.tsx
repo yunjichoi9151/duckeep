@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { Button, TextButton } from "@otbon/react";
 import { PageShell } from "@/components/page-shell";
 import { ChevronLeftIcon } from "@/components/icons";
+import { getFandomTags } from "@/lib/content";
 import { requireMember } from "@/lib/member";
+import { PUSH_ENABLED } from "@/lib/push-config";
+import { NotificationSetup } from "@/app/notifications/notification-setup";
 import { signOut } from "../actions";
 import { DeleteAccount } from "../delete-account";
 import { NicknameForm } from "../nickname-form";
@@ -12,9 +15,9 @@ import styles from "../page.module.css";
 export const metadata: Metadata = { title: "계정 설정", robots: { index: false, follow: false } };
 export const instant = false;
 
-// 계정 설정: 활동명 · 스레드 아이디 인증 · 로그아웃 · 탈퇴. 내 정보 카드의 "계정 설정"으로 들어온다.
+// 계정 설정: 활동명 · 스레드 아이디 인증 · 알림 · 로그아웃 · 탈퇴. 내 정보 카드의 "계정 설정"으로 들어온다.
 export default async function SettingsPage() {
-  const viewer = await requireMember("/me/settings");
+  const [viewer, fandomTags] = await Promise.all([requireMember("/me/settings"), getFandomTags()]);
   return (
     <PageShell>
       <div className={styles.formPage}>
@@ -39,6 +42,15 @@ export default async function SettingsPage() {
           </h2>
           <ThreadsVerify verified={viewer.profile.threadsHandle} />
         </section>
+
+        {PUSH_ENABLED ? (
+          <section id="notify" className={styles.section} aria-labelledby="set-notify">
+            <h2 id="set-notify" className={styles.sectionTitle}>
+              알림
+            </h2>
+            <NotificationSetup loggedIn fandomTags={fandomTags} />
+          </section>
+        ) : null}
 
         <section className={styles.section} aria-labelledby="set-account">
           <h2 id="set-account" className={styles.sectionTitle}>

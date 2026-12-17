@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Avatar, Button } from "@otbon/react";
+import { Avatar, IconButton } from "@otbon/react";
 import { formatPeriod, thumbPathOf } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
-import { ChevronRightIcon, VerifiedIcon } from "@/components/icons";
+import { SettingsIcon, VerifiedIcon } from "@/components/icons";
 import { bragPhotoUrl } from "@/lib/brag";
 import { getFandomTags } from "@/lib/content";
 import { requireMember } from "@/lib/member";
 import { MyWorks } from "@/components/member/my-works";
-import { PUSH_ENABLED } from "@/lib/push-config";
 import { mediaUrl } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { threadsProfileUrl } from "@/lib/threads";
@@ -19,7 +18,7 @@ export const metadata: Metadata = { title: "내 정보", robots: { index: false,
 export const instant = false;
 
 // 내 정보. 넓은 화면: 왼쪽 프로필 카드(이름·숫자·관심 작품·바로 가기) | 오른쪽 내가 올린 것(일정·굿즈 자랑·추천템 탭).
-// 좁은 화면은 카드 → 탭 순서로 쌓는다. 활동명·스레드 인증·로그아웃·탈퇴는 계정 설정(/me/settings)에 둔다.
+// 좁은 화면은 카드 → 탭 순서로 쌓는다. 활동명·스레드 인증·알림·로그아웃·탈퇴는 카드 오른쪽 위 톱니(계정 설정)로 간다.
 export default async function MePage() {
   const [viewer, fandomTags] = await Promise.all([requireMember("/me"), getFandomTags()]);
   const supabase = await createClient();
@@ -66,6 +65,10 @@ export default async function MePage() {
     <PageShell width="wide">
       <div className={styles.layout}>
         <aside className={styles.profile} aria-label="내 프로필">
+          {/* 오른쪽 위 톱니: 계정 설정(활동명·스레드 인증·알림·로그아웃) */}
+          <span className={styles.settings}>
+            <IconButton href="/me/settings" icon={<SettingsIcon />} accessibilityLabel="계정 설정" variant="ghost" />
+          </span>
           <div className={styles.who}>
             <Avatar name={nickname} size="xl" isDecorative />
             <h1 className={styles.name}>{nickname}</h1>
@@ -98,20 +101,6 @@ export default async function MePage() {
 
           <MyWorks tags={fandomTags} compact />
 
-          <div className={styles.quick}>
-            {PUSH_ENABLED ? (
-              <Button href="/notifications" variant="secondary" size="sm" isFullWidth>
-                알림 설정
-              </Button>
-            ) : null}
-            <Button href="/saved" variant="secondary" size="sm" isFullWidth>
-              저장한 것
-            </Button>
-          </div>
-          <Link href="/me/settings" className={styles.settingsLink}>
-            계정 설정
-            <ChevronRightIcon />
-          </Link>
         </aside>
 
         <div className={styles.main}>

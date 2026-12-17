@@ -38,10 +38,18 @@
   font-size: var(--ob-type-body-sm-font-size);
 }
 
+/* 프로필 카드 안: 연한 칸에 넉넉히. 제목(+개수) · 바꾸기 / 칩 / 한 줄 안내 */
 .compact {
   display: flex;
   flex-direction: column;
-  gap: var(--ob-space-sm);
+  gap: var(--ob-space-md);
+  padding: var(--ob-space-md) var(--ob-space-md) var(--ob-space-lg);
+  border-radius: 16px;
+  background: var(--ob-color-bg-subtle);
+}
+
+.compact .item {
+  background: var(--ob-color-bg-canvas);
 }
 
 .compactHead {
@@ -51,13 +59,20 @@
 }
 
 .compactTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin: 0;
-  font-size: var(--ob-type-label-md-font-size);
+  font-size: var(--ob-type-label-lg-font-size);
   font-weight: var(--ob-font-weight-bold);
 }
 
-.small .item {
-  height: 28px;
-  padding: 0 10px;
-  font-size: 13px;
+.compactCount {
+  color: var(--ob-color-fg-accent);
+}
+
+.compactNote {
+  margin: 0;
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-caption-font-size);
 }

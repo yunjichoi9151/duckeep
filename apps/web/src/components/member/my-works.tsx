@@ -14,12 +14,12 @@ export function MyWorks({ tags, compact = false }: { tags: FandomTag[]; compact?
       <section className={styles.compact} aria-labelledby="my-works-title">
         <div className={styles.compactHead}>
           <h2 id="my-works-title" className={styles.compactTitle}>
-            관심 작품
+            관심 작품{picked.length ? <span className={styles.compactCount}>{picked.length}</span> : null}
           </h2>
           <FavoritePicker tags={tags} label={picked.length ? "바꾸기" : "고르기"} trigger="text" />
         </div>
         {picked.length ? (
-          <ul className={`${styles.list} ${styles.small}`} aria-label="고른 관심 작품">
+          <ul className={styles.list} aria-label="고른 관심 작품">
             {picked.map((f) => (
               <li key={f.id} className={styles.item}>
                 {f.id}
@@ -30,6 +30,7 @@ export function MyWorks({ tags, compact = false }: { tags: FandomTag[]; compact?
         ) : (
           <p className={styles.empty}>고르면 홈에서 먼저 보여 주고 새 일정을 알려 드려요.</p>
         )}
+        {picked.length ? <p className={styles.compactNote}>새 일정이 올라오면 알려 드려요</p> : null}
       </section>
     );
   }

@@ -3,6 +3,8 @@
   flex-direction: column;
   gap: var(--ob-space-lg);
   max-width: 400px;
+  /* 부모가 세로 flex라 auto 여백만 두면 내용 폭으로 줄어든다(불러오는 동안 가운데로 몰림). 폭을 채운 뒤 max-width로 자른다 */
+  width: 100%;
   margin-inline: auto;
   padding-block: var(--ob-space-xl);
 }

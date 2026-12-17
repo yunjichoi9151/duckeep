@@ -15,12 +15,20 @@
 }
 
 .profile {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--ob-space-lg);
   padding: var(--ob-space-xl) var(--ob-space-lg) var(--ob-space-lg);
   border: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
   border-radius: 20px;
+}
+
+.settings {
+  position: absolute;
+  top: var(--ob-space-sm);
+  right: var(--ob-space-sm);
+  color: var(--ob-color-fg-secondary);
 }
 
 .who {
@@ -97,31 +105,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-.quick {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-  grid-auto-flow: column;
-  gap: var(--ob-space-xs);
-}
 
-.settingsLink {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  color: var(--ob-color-fg-secondary);
-  font-size: var(--ob-type-body-sm-font-size);
-  text-decoration: none;
-}
 
-.settingsLink svg {
-  width: 14px;
-  height: 14px;
-}
 
-.settingsLink:hover {
-  color: var(--ob-color-fg-default);
-}
 
 .main {
   display: flex;
@@ -136,6 +122,8 @@
   flex-direction: column;
   gap: var(--ob-space-xl);
   max-width: 640px;
+  /* 부모가 세로 flex라 auto 여백만 두면 내용 폭으로 줄어든다(불러오는 동안 가운데로 몰림). 폭을 채운 뒤 max-width로 자른다 */
+  width: 100%;
   margin-inline: auto;
 }
 

@@ -222,7 +222,7 @@
 .rowMetaBlock {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -241,19 +241,19 @@
   white-space: nowrap;
 }
 
-/* 앞 아이콘: 선만 있는 14px, 글자보다 한 단계 연하게 */
+/* 앞 아이콘: 선만 있는 14px, 초록 */
 .rowPlace svg,
 .rowPeriod svg {
   flex-shrink: 0;
   width: 14px;
   height: 14px;
-  color: var(--ob-color-fg-tertiary);
+  color: var(--ob-color-fg-accent);
 }
 
 .rowPlace {
   color: var(--ob-color-fg-secondary);
-  font-size: var(--ob-type-body-sm-font-size);
-  line-height: 19px;
+  font-size: 13px;
+  line-height: 18px;
 }
 
 .rowPeriod {
