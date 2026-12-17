@@ -48,7 +48,10 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
-      <SearchForm defaultValue={q} autoFocus={!q} />
+      {/* 좁은 화면만: 넓은 화면은 머리글 검색칸에서 입력하고 여기엔 결과만 보여 준다 */}
+      <div className={styles.narrowSearch}>
+        <SearchForm defaultValue={q} autoFocus={!q} />
+      </div>
       {!q ? (
         <p className={styles.hint}>작품·캐릭터·굿즈 이름이나 장소를 넣어 보세요. 예: 우사기, 하이큐, 홍대</p>
       ) : (
@@ -108,7 +111,9 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
 function SearchFallback() {
   return (
     <>
-      <SearchForm />
+      <div className={styles.narrowSearch}>
+        <SearchForm />
+      </div>
       <Skeleton lines={3} />
     </>
   );

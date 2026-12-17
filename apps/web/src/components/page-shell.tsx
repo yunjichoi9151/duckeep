@@ -1,7 +1,8 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { IconButton, TextButton } from "@otbon/react";
 import { BookmarkIcon, PersonIcon, SearchIcon } from "@/components/icons";
+import { HeaderSearch } from "@/components/header-search";
 import { SiteNav } from "@/components/site-nav";
 import { UploadMenu } from "@/components/upload-menu";
 import { SocialLinks } from "@/components/social-links";
@@ -30,10 +31,17 @@ export async function PageShell({ children, width = "narrow" }: { children: Reac
             <SiteNav seriesSlugs={seriesSlugs} firstSeries={seriesSlugs[0] ?? "pick"} />
           </div>
           <div className={styles.actions}>
-            <Link href="/search" className={styles.searchPill}>
-              <SearchIcon />
-              캐릭터·작품 이름으로 찾기
-            </Link>
+            {/* 검색어를 읽느라 요청 때 그려지는 부분이라 따로 감싼다. 그리기 전에는 같은 모양의 링크 */}
+            <Suspense
+              fallback={
+                <Link href="/search" className={styles.searchPill}>
+                  <SearchIcon />
+                  캐릭터·작품 이름으로 찾기
+                </Link>
+              }
+            >
+              <HeaderSearch />
+            </Suspense>
             <span className={styles.searchIcon}>
               <IconButton href="/search" icon={<SearchIcon />} accessibilityLabel="검색" variant="ghost" />
             </span>

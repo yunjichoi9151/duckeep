@@ -36,3 +36,9 @@
   font-weight: var(--ob-type-title-xs-font-weight);
   line-height: var(--ob-type-title-xs-line-height);
 }
+
+@media (min-width: 960px) {
+  .narrowSearch {
+    display: none;
+  }
+}
