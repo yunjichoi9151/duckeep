@@ -255,11 +255,10 @@
   scroll-snap-align: start;
 }
 
-/* 사진 없는 후기: 연한 초록 카드에 글만 */
-.cardText {
-  background: var(--ob-color-bg-accent-subtle);
-  box-shadow: none;
-  padding: 14px 12px 10px;
+/* 사진 없는 후기: 다른 카드와 같은 흰 카드. 글을 조금 더(6줄) 보여 준다 */
+.cardText .cardBody {
+  margin-top: 6px;
+  -webkit-line-clamp: 6;
 }
 
 .cardPhoto {
