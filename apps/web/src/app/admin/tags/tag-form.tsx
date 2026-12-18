@@ -31,6 +31,7 @@ export function TagForm({ tag, works, allTags, onCreated }: Props) {
   return (
     <form className={formStyles.box} onSubmit={onSubmit} onInput={onInput} noValidate aria-label={tag ? `#${tag.name} 태그` : "새 태그"}>
       {tag ? <input type="hidden" name="id" value={tag.id} /> : null}
+      {tag?.byMember ? <p className={formStyles.help}>회원이 추가한 작품</p> : null}
       <div className={formStyles.split}>
         <TextField label="이름" name="name" defaultValue={tag?.name ?? ""} placeholder="치이카와" maxLength={30} isInvalid={!!err("name")} errorMessage={err("name")} />
         <Select

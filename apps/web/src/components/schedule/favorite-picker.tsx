@@ -1,13 +1,14 @@
 "use client";
 
 // 관심 작품 고르기: 아래에서 올라오는 시트. 작품 목록이 쭉 보이고 위에서 검색할 수 있다(같은 말·줄임말도 찾는다).
-// 목록에 없는 작품은 "추가 요청": 내 관심 작품에는 바로 들어가고(이름으로 저장), 모두에게 보이는 작품은 운영자가 확인하고 만든다.
+// 목록에 없는 작품은 로그인한 회원이 "작품 추가"로 바로 더하고 관심 작품에 넣는다(운영자는 관리 > 태그에서 나중에 다듬는다).
 // 작품 제목만 고른다(캐릭터는 고르지 않음). 등록은 이 기기에 저장되고, 로그인하면 계정과 맞춘다.
 import { useState } from "react";
 import Link from "next/link";
 import { BottomSheet, Button, SearchField, TextButton, toast } from "@otbon/react";
 import { PlusIcon, StarIcon } from "@/components/icons";
-import { browserClient, useMember } from "@/components/member/use-member";
+import { addWorkTag } from "@/app/works/actions";
+import { useMember } from "@/components/member/use-member";
 import { track } from "@/components/post/track";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
 import { favoriteTags } from "@/lib/saved";
@@ -49,13 +50,13 @@ function RequestWork({ name }: { name: string }) {
         <Link href={`/login?next=${encodeURIComponent(typeof location === "undefined" ? "/" : location.pathname)}`} className={styles.requestLink}>
           로그인
         </Link>
-        하면 ‘{label}’ 추가를 요청할 수 있어요.
+        하면 ‘{label}’ 작품을 바로 더할 수 있어요.
       </p>
     );
   }
   return (
     <div className={styles.request}>
-      <span>찾는 작품이 없나요? 확인하고 목록에 넣어 드릴게요.</span>
+      <span>찾는 작품이 없나요? 바로 더하고 관심 작품에 넣어 드릴게요.</span>
       <Button
         variant="secondary"
         size="sm"
@@ -63,18 +64,17 @@ function RequestWork({ name }: { name: string }) {
         isPending={busy}
         onPress={async () => {
           setBusy(true);
-          const { error } = await browserClient().from("work_requests").insert({ name: label });
+          const res = await addWorkTag(label);
           setBusy(false);
-          // 이미 요청한 이름(중복)이면 그냥 관심 작품에만 넣는다
-          if (error && error.code !== "23505") {
-            toast.show({ message: error.message.includes("10번") ? "요청은 하루에 10번까지 할 수 있어요" : "요청하지 못했어요. 잠시 뒤 다시 해 주세요" });
+          if (!res.ok) {
+            toast.show({ message: res.message, icon: "error" });
             return;
           }
-          if (!favoriteTags.getAll().some((f) => f.id === label)) favoriteTags.toggle({ id: label, kind: "work" });
-          toast.show({ message: `‘${label}’ 추가를 요청했어요. 관심 작품에도 넣어 뒀어요`, icon: "success" });
+          if (!favoriteTags.getAll().some((f) => f.id === res.name)) favoriteTags.toggle({ id: res.name, kind: "work" });
+          toast.show({ message: `‘${res.name}’ 작품을 관심 작품에 넣었어요`, icon: "success" });
         }}
       >
-        ‘{label}’ 추가 요청
+        ‘{label}’ 작품 추가
       </Button>
     </div>
   );

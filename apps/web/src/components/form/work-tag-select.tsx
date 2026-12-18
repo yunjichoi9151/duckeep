@@ -2,14 +2,13 @@
 
 // 작품 태그 고르기(일정·굿즈 자랑·추천템 공용).
 // 고른 작품(진한 초록, ×로 빼기) → 검색칸 → 작품 목록 한 줄(옆으로 넘기기, 마우스로 끌기). 이름·줄임말로 찾는다.
-// 찾는 작품이 없으면 그 이름으로 바로 추가 요청(관리 > 태그에서 확인).
+// 찾는 작품이 없으면 그 이름으로 바로 더하고 고른다(승인 없이. 운영자는 관리 > 태그에서 나중에 다듬는다).
 // 고르면 검색칸을 비운다. "아직 없어요"는 입력을 멈추고 잠깐 뒤에만 보여 준다(한글 조합 중 ㅊ·치 같은 글자마다 깜빡이지 않게).
 import { useEffect, useRef, useState } from "react";
 import { Button, SearchField, toast } from "@otbon/react";
+import { addWorkTag } from "@/app/works/actions";
 import { CloseIcon, PlusIcon } from "@/components/icons";
-import { browserClient } from "@/components/member/use-member";
 import { useDragScroll } from "@/lib/use-drag-scroll";
-import { FormNotice } from "./form-section";
 import styles from "./work-tag-select.module.css";
 
 export type WorkTagOption = { name: string; kind: string; aliases?: string[] };
@@ -32,7 +31,9 @@ export function WorkTagSelect({
   error?: string;
 }) {
   const [query, setQuery] = useState("");
-  const [requested, setRequested] = useState<string | null>(null);
+  // 이 화면에서 새로 더한 작품(목록은 서버에서 미리 받아 온 것이라 여기 덧붙인다)
+  const [added, setAdded] = useState<WorkTagOption[]>([]);
+  const [adding, setAdding] = useState(false);
   // 입력이 멈춘 뒤의 검색어(없음 안내용)
   const [settled, setSettled] = useState("");
   useEffect(() => {
@@ -41,7 +42,7 @@ export function WorkTagSelect({
   }, [query]);
   const rowRef = useRef<HTMLUListElement>(null);
   useDragScroll(rowRef);
-  const works = tags.filter((t) => t.kind === "work");
+  const works = [...tags.filter((t) => t.kind === "work"), ...added.filter((a) => !tags.some((t) => t.name === a.name))];
   const k = keyOf(query);
   const matches = k ? works.filter((w) => [w.name, ...(w.aliases ?? [])].some((n) => keyOf(n).includes(k))) : works;
   const found = matches.filter((w) => !selected.has(w.name));
@@ -58,13 +59,18 @@ export function WorkTagSelect({
   };
   const missing = query.trim().slice(0, 30);
 
-  async function request() {
-    const { error: e } = await browserClient().from("work_requests").insert({ name: missing });
-    if (e && e.code !== "23505") {
-      toast.show({ message: e.message.includes("10번") ? "요청은 하루에 10번까지 할 수 있어요" : "요청하지 못했어요. 잠시 뒤 다시 해 주세요" });
+  async function add() {
+    setAdding(true);
+    const res = await addWorkTag(missing);
+    setAdding(false);
+    if (!res.ok) {
+      toast.show({ message: res.message, icon: "error" });
       return;
     }
-    setRequested(missing);
+    if (!works.some((w) => w.name === res.name)) setAdded((a) => [...a, { name: res.name, kind: "work" }]);
+    if (!selected.has(res.name) && selected.size < max) onChange(new Set(selected).add(res.name));
+    setQuery("");
+    toast.show({ message: res.created ? `‘${res.name}’ 작품을 더했어요` : `‘${res.name}’ 작품을 골랐어요`, icon: "success" });
   }
 
   return (
@@ -93,16 +99,12 @@ export function WorkTagSelect({
           ))}
         </ul>
       ) : showMissing ? (
-        requested === missing ? (
-          <FormNotice>‘{missing}’ 추가를 요청했어요. 확인하고 목록에 넣으면 고를 수 있어요.</FormNotice>
-        ) : (
-          <div className={styles.missing}>
-            <span>‘{missing}’ 작품이 아직 없어요</span>
-            <Button variant="secondary" size="sm" iconStart={<PlusIcon />} onPress={request}>
-              추가 요청
-            </Button>
-          </div>
-        )
+        <div className={styles.missing}>
+          <span>‘{missing}’ 작품이 아직 없어요</span>
+          <Button variant="secondary" size="sm" iconStart={<PlusIcon />} onPress={add} isPending={adding} isDisabled={selected.size >= max}>
+            작품 추가
+          </Button>
+        </div>
       ) : null}
       {error ? (
         <p className={styles.error} role="alert">

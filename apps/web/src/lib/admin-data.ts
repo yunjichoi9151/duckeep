@@ -177,13 +177,14 @@ export async function getScheduleFormOptions() {
   };
 }
 
-export type AdminTag = Tables<"tags"> & { postCount: number };
+/** byMember: 회원(운영자 계정 빼고)이 일정·자랑을 올리며 바로 더한 작품 */
+export type AdminTag = Tables<"tags"> & { postCount: number; byMember: boolean };
 
 /** 관리 화면의 태그 목록(이름순)과 각 태그가 붙은 게시물 수 */
 export async function listTags(): Promise<AdminTag[]> {
   const supabase = await createOperatorClient();
-  const { data } = await supabase.from("tags").select("*, post_tags(count)").order("name");
-  return (data ?? []).map(({ post_tags, ...t }) => ({ ...t, postCount: post_tags[0]?.count ?? 0 }));
+  const [{ data }, operators] = await Promise.all([supabase.from("tags").select("*, post_tags(count)").order("name"), operatorIds()]);
+  return (data ?? []).map(({ post_tags, ...t }) => ({ ...t, postCount: post_tags[0]?.count ?? 0, byMember: !!t.created_by && !operators.has(t.created_by) }));
 }
 
 export type Stats = {

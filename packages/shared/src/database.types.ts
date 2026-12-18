@@ -1061,6 +1061,7 @@ export type Database = {
         Row: {
           aliases: string[]
           created_at: string
+          created_by: string | null
           id: number
           kind: Database["public"]["Enums"]["tag_kind"]
           name: string
@@ -1070,6 +1071,7 @@ export type Database = {
         Insert: {
           aliases?: string[]
           created_at?: string
+          created_by?: string | null
           id?: never
           kind?: Database["public"]["Enums"]["tag_kind"]
           name: string
@@ -1078,6 +1080,7 @@ export type Database = {
         Update: {
           aliases?: string[]
           created_at?: string
+          created_by?: string | null
           id?: never
           kind?: Database["public"]["Enums"]["tag_kind"]
           name?: string
