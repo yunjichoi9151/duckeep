@@ -73,3 +73,8 @@ a {
   --ob-segmented-control-color-track: var(--ob-color-bg-accent-subtle);
   --ob-segmented-control-color-fg-selected: var(--ob-color-fg-accent);
 }
+
+/* 앱 추가 카드(화면 아래에 떠 있음)가 떠 있을 때는 그만큼 페이지 아래에 여백을 둬서, 마지막 줄·바닥글을 가리지 않게 한다 */
+body:has([data-install-banner]) {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}

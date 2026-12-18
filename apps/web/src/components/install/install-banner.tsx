@@ -43,7 +43,7 @@ export function InstallBanner() {
 
   return (
     <>
-      <aside className={styles.banner} aria-label="앱으로 추가하기">
+      <aside className={styles.banner} aria-label="앱으로 추가하기" data-install-banner>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icon-192.png" alt="" className={styles.appIcon} />
         <div className={styles.bannerText}>
