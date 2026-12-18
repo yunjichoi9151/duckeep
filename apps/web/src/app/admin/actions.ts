@@ -233,10 +233,17 @@ export async function schedulePost(id: number, when: string): Promise<{ ok: bool
 export async function deletePost(id: number) {
   await requireAdmin();
   const supabase = await createOperatorClient();
-  const { data } = await supabase.from("posts").select("cover_path, cover_thumb_path, card_paths, items(image_path)").eq("id", id).maybeSingle();
-  if (!data) return;
-  const { error } = await supabase.from("posts").delete().eq("id", id);
-  if (error) throw new Error("삭제하지 못했어요");
+  const { data, error: readError } = await supabase.from("posts").select("cover_path, cover_thumb_path, card_paths, items(image_path)").eq("id", id).maybeSingle();
+  // 못 찾으면 조용히 끝내지 않고 알린다(예전에는 아무 일도 없이 그대로 남았다)
+  if (readError || !data) {
+    console.error("[deletePost] 게시물을 읽지 못함", id, readError?.message ?? "없음");
+    throw new Error("삭제하지 못했어요");
+  }
+  const { data: gone, error } = await supabase.from("posts").delete().eq("id", id).select("id");
+  if (error || !gone?.length) {
+    console.error("[deletePost] 삭제 실패", id, error?.message ?? "0건");
+    throw new Error("삭제하지 못했어요");
+  }
   await removeMedia(supabase, [...postMedia(data), ...data.items.map((i) => i.image_path)]);
   await removeUnusedTags(supabase);
   updateTag(CONTENT_TAG);
