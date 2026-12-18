@@ -6,7 +6,7 @@
 import { useState } from "react";
 import type { FileUploadItem } from "@otbon/react";
 import { browserClient } from "@/components/member/use-member";
-import { shrinkPhoto } from "@/lib/brag-image";
+import { isHeicFile, shrinkPhoto } from "@/lib/brag-image";
 
 export type Photo = FileUploadItem & { path?: string };
 
@@ -39,19 +39,28 @@ export function usePhotoUploads({
     const room = max - photos.length;
     const picked = files.slice(0, Math.max(0, room)).map((file) => ({
       file,
-      item: { id: crypto.randomUUID(), name: file.name, previewUrl: URL.createObjectURL(file), status: "uploading" as const, progress: 30 },
+      // HEIC는 PC 브라우저가 미리보기를 못 그려 깨진 그림이 뜨므로, 바꿀 때까지 빈 칸(사진 아이콘)으로 둔다
+      item: {
+        id: crypto.randomUUID(),
+        name: file.name,
+        previewUrl: isHeicFile(file) ? undefined : URL.createObjectURL(file),
+        status: "uploading" as const,
+        progress: 30,
+      } as Photo,
     }));
     setPhotos((list) => [...list, ...picked.map((p) => p.item)]);
     const done: string[] = [];
     for (const { file, item } of picked) {
       try {
         const blob = await shrinkPhoto(file);
+        // 줄인 JPEG가 나오면 올리기 전에 미리보기부터 바꾼다
+        if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+        const preview = URL.createObjectURL(blob);
+        update(item.id, { previewUrl: preview });
         const path = `${folder(ownerId)}/${item.id}.jpg`;
         const { error } = await browserClient().storage.from(bucket).upload(path, blob, { contentType: "image/jpeg" });
         if (error) throw error;
-        // 미리보기는 줄인 JPEG로 바꾼다(HEIC 원본은 PC 브라우저가 못 보여 준다)
-        URL.revokeObjectURL(item.previewUrl);
-        update(item.id, { status: "done", path, size: blob.size, previewUrl: URL.createObjectURL(blob) });
+        update(item.id, { status: "done", path, size: blob.size });
         done.push(path);
       } catch (e) {
         update(item.id, { status: "error", errorMessage: e instanceof Error && e.message.length < 40 ? e.message : "올리지 못했어요" });
