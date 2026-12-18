@@ -11,6 +11,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { FileUploadItem } from "@otbon/react";
 import { CloseIcon, PhotoIcon } from "@/components/icons";
+import { isPhotoFile, PHOTO_ACCEPT } from "@/lib/brag-image";
 import styles from "./photo-field.module.css";
 
 type Props = {
@@ -214,7 +215,7 @@ export function PhotoField({ label, items, onSelect, onRemove, onMove, maxCount,
   }
 
   const pick = (files: FileList | null) => {
-    const images = [...(files ?? [])].filter((f) => f.type.startsWith("image/"));
+    const images = [...(files ?? [])].filter(isPhotoFile);
     if (images.length) onSelect(images.slice(0, Math.max(0, maxCount - items.length)));
   };
 
@@ -253,7 +254,7 @@ export function PhotoField({ label, items, onSelect, onRemove, onMove, maxCount,
           <input
             ref={input}
             type="file"
-            accept="image/*"
+            accept={PHOTO_ACCEPT}
             multiple
             hidden
             onChange={(e) => {

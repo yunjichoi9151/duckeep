@@ -49,7 +49,9 @@ export function usePhotoUploads({
         const path = `${folder(ownerId)}/${item.id}.jpg`;
         const { error } = await browserClient().storage.from(bucket).upload(path, blob, { contentType: "image/jpeg" });
         if (error) throw error;
-        update(item.id, { status: "done", path, size: blob.size });
+        // 미리보기는 줄인 JPEG로 바꾼다(HEIC 원본은 PC 브라우저가 못 보여 준다)
+        URL.revokeObjectURL(item.previewUrl);
+        update(item.id, { status: "done", path, size: blob.size, previewUrl: URL.createObjectURL(blob) });
         done.push(path);
       } catch (e) {
         update(item.id, { status: "error", errorMessage: e instanceof Error && e.message.length < 40 ? e.message : "올리지 못했어요" });

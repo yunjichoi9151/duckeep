@@ -5,7 +5,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Avatar, Button, toast } from "@otbon/react";
-import { squarePhoto } from "@/lib/brag-image";
+import { squarePhoto, PHOTO_ACCEPT } from "@/lib/brag-image";
 import { setAvatar } from "./actions";
 import styles from "./avatar-field.module.css";
 
@@ -52,7 +52,7 @@ export function AvatarField({ nickname, src }: { nickname: string; src: string |
         <input
           ref={input}
           type="file"
-          accept="image/*"
+          accept={PHOTO_ACCEPT}
           hidden
           onChange={(e) => {
             const f = e.target.files?.[0];
