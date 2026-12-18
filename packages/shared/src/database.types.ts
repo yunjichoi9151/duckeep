@@ -96,6 +96,7 @@ export type Database = {
           category: string | null
           created_at: string
           id: number
+          items: Json
           kind: string
           link_url: string | null
           moderated_at: string | null
@@ -113,6 +114,7 @@ export type Database = {
           category?: string | null
           created_at?: string
           id?: never
+          items?: Json
           kind?: string
           link_url?: string | null
           moderated_at?: string | null
@@ -129,6 +131,7 @@ export type Database = {
           category?: string | null
           created_at?: string
           id?: never
+          items?: Json
           kind?: string
           link_url?: string | null
           moderated_at?: string | null

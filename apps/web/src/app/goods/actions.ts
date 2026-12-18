@@ -9,7 +9,7 @@ import { getViewer } from "@/lib/member";
 import { CONTENT_TAG } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { japaneseName, mercariQuery } from "@/lib/goods-ja";
-import { translateGoodsQuery } from "@/lib/poster-read";
+import { translateGoodsItems } from "@/lib/poster-read";
 
 const PICK_CATEGORY_IDS = ["display", "storage", "deco", "outing"];
 
@@ -19,6 +19,8 @@ type BragInput = {
   tags: string[];
   linkUrl?: string;
   nameKo?: string;
+  /** 굿즈 자랑: 사진 속 굿즈 이름들(최대 5개) */
+  items?: string[];
   /** 추천템이면 "pick": 분류와 이름이 꼭 있어야 하고 가격은 선택 */
   kind?: "brag" | "pick";
   category?: string;
@@ -27,7 +29,7 @@ type BragInput = {
 type Fail = { ok: false; message: string };
 
 /** 입력을 확인해 저장할 값과 작품 태그 id를 만든다(올리기·고치기 공용) */
-async function prepare(input: BragInput, viewerId: string, keepNameJa?: { nameKo: string | null; nameJa: string | null }) {
+async function prepare(input: BragInput, viewerId: string, before?: { ko: string; ja: string[] }[]) {
   const photos = input.photoPaths.filter((p) => typeof p === "string" && p.startsWith(`${viewerId}/`)).slice(0, 4);
   if (!photos.length) return { ok: false, message: "사진을 한 장 이상 올려 주세요" } as Fail;
   const body = input.body.trim();
@@ -48,9 +50,14 @@ async function prepare(input: BragInput, viewerId: string, keepNameJa?: { nameKo
     if (problem) return { ok: false, message: problem } as Fail;
   }
 
-  const nameKo = (input.nameKo ?? "").trim().replace(/\s+/g, " ") || null;
-  if (nameKo && nameKo.length > 60) return { ok: false, message: "굿즈 이름은 60자까지 쓸 수 있어요" } as Fail;
   const isPick = input.kind === "pick";
+  // 추천템은 이름 하나, 굿즈 자랑은 사진 속 굿즈 여러 개(최대 5개, 빈 칸·같은 이름은 뺀다)
+  const itemNames = isPick
+    ? []
+    : [...new Set((input.items ?? []).map((n) => (typeof n === "string" ? n.trim().replace(/\s+/g, " ") : "")).filter(Boolean))].slice(0, 5);
+  if (itemNames.some((n) => n.length > 60)) return { ok: false, message: "굿즈 이름은 60자까지 쓸 수 있어요" } as Fail;
+  const nameKo = isPick ? (input.nameKo ?? "").trim().replace(/\s+/g, " ") || null : (itemNames[0] ?? null);
+  if (nameKo && nameKo.length > 60) return { ok: false, message: "이름은 60자까지 쓸 수 있어요" } as Fail;
 
   // 작품은 꼭 하나 이상(작품 화면·관심 작품 알림에 쓰인다)
   const supabase = await createClient();
@@ -60,16 +67,16 @@ async function prepare(input: BragInput, viewerId: string, keepNameJa?: { nameKo
     : { data: [] };
   if (!tagRows?.length) return { ok: false, message: "작품을 골라 주세요" } as Fail;
 
-  // 메루카리 검색어(일본어). AI로 옮긴다(캐릭터·특징까지, 0.1원 남짓).
-  // AI를 못 쓰면 작품 일본어 이름 + 굿즈 종류 사전으로 만든다(lib/goods-ja.ts)
-  let nameJa: string | null = null;
-  if (!isPick && nameKo) {
-    const works = tagRows.map((t) => ({ ko: t.name, ja: japaneseName(t.aliases) }));
-    nameJa =
-      (await translateGoodsQuery(nameKo, works)) ??
-      // AI를 못 쓰면: 이름이 그대로면 예전 검색어, 아니면 사전으로
-      (keepNameJa?.nameKo === nameKo && keepNameJa.nameJa ? keepNameJa.nameJa : mercariQuery(nameKo, works.map((w) => w.ja).find(Boolean) ?? null));
-  }
+  // 굿즈마다 메루카리 검색 단어(일본어). AI로 한 번에 옮긴다(캐릭터·특징까지, 0.1원 남짓).
+  // AI를 못 쓰면: 예전에 있던 같은 이름이면 그 단어, 아니면 작품 일본어 이름 + 굿즈 종류 사전(lib/goods-ja.ts)
+  const works = tagRows.map((t) => ({ ko: t.name, ja: japaneseName(t.aliases) }));
+  const ai = itemNames.length ? await translateGoodsItems(itemNames, works) : null;
+  const items = itemNames.map((ko, i) => {
+    const ja =
+      ai?.[i]?.length ? ai[i] : (before?.find((b) => b.ko === ko)?.ja ?? (mercariQuery(ko, works.map((w) => w.ja).find(Boolean) ?? null)?.split(" ") ?? []));
+    return { ko, ja };
+  });
+  const nameJa = items[0]?.ja.length ? items[0].ja.join(" ") : null;
 
   let category: string | null = null;
   let price: number | null = null;
@@ -87,7 +94,7 @@ async function prepare(input: BragInput, viewerId: string, keepNameJa?: { nameKo
     ok: true as const,
     isPick,
     tagIds: tagRows.map((t) => t.id),
-    row: { photo_paths: photos, body, link_url: linkUrl, name_ko: nameKo, name_ja: nameJa, category, price },
+    row: { photo_paths: photos, body, link_url: linkUrl, name_ko: nameKo, name_ja: nameJa, items, category, price },
   };
 }
 
@@ -118,9 +125,9 @@ export async function updateBrag(id: number, input: BragInput) {
   if (!viewer?.profile) return { ok: false, message: "회원만 고칠 수 있어요" };
   if (viewer.profile.banned) return { ok: false, message: "이용이 정지된 계정이에요" };
   const supabase = await createClient();
-  const { data: before } = await supabase.from("brags").select("author_id, kind, photo_paths, name_ko, name_ja").eq("id", id).maybeSingle();
+  const { data: before } = await supabase.from("brags").select("author_id, kind, photo_paths, items").eq("id", id).maybeSingle();
   if (!before || before.author_id !== viewer.id) return { ok: false, message: "고칠 수 있는 글이 아니에요" };
-  const p = await prepare({ ...input, kind: before.kind === "pick" ? "pick" : "brag" }, viewer.id, { nameKo: before.name_ko, nameJa: before.name_ja });
+  const p = await prepare({ ...input, kind: before.kind === "pick" ? "pick" : "brag" }, viewer.id, before.items as { ko: string; ja: string[] }[]);
   if (!p.ok) return p;
 
   const { error } = await supabase.from("brags").update(p.row).eq("id", id).eq("author_id", viewer.id);

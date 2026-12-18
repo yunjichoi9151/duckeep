@@ -309,3 +309,16 @@
     animation: none;
   }
 }
+
+/* 사진 속 굿즈: 이름 칸 여러 개(빼기 버튼) */
+.itemList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-xs);
+}
+
+.itemRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}

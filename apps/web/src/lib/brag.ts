@@ -45,7 +45,20 @@ export type BragDetail = BragCard & {
   /** 굿즈 이름(번개장터·메루카링 찾아보기용) */
   nameKo: string | null;
   nameJa: string | null;
+  /** 사진 속 굿즈(굿즈 자랑, 최대 5개). ja는 메루카리 검색 단어들 */
+  items: GoodsItem[];
 };
+
+export type GoodsItem = { ko: string; ja: string[] };
+
+function toItems(raw: unknown): GoodsItem[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((x) => {
+    const ko = typeof x?.ko === "string" ? x.ko.trim() : "";
+    const ja = Array.isArray(x?.ja) ? x.ja.filter((w: unknown): w is string => typeof w === "string" && !!w.trim()) : [];
+    return ko ? [{ ko, ja }] : [];
+  });
+}
 
 type Row = {
   id: number;
@@ -55,6 +68,7 @@ type Row = {
   link_url: string | null;
   name_ko: string | null;
   name_ja: string | null;
+  items: unknown;
   kind: string;
   category: string | null;
   price: number | null;
@@ -80,6 +94,7 @@ async function toCards(rows: Row[]): Promise<BragDetail[]> {
     linkUrl: r.link_url,
     nameKo: r.name_ko,
     nameJa: r.name_ja,
+    items: toItems(r.items),
     kind: r.kind === "pick" ? "pick" : "brag",
     category: (r.category as PickCategory | null) ?? null,
     price: r.price,
@@ -88,7 +103,7 @@ async function toCards(rows: Row[]): Promise<BragDetail[]> {
   }));
 }
 
-const COLUMNS = "id, author_id, body, photo_paths, link_url, name_ko, name_ja, kind, category, price, created_at, brag_tags(tags(name, kind))";
+const COLUMNS = "id, author_id, body, photo_paths, link_url, name_ko, name_ja, items, kind, category, price, created_at, brag_tags(tags(name, kind))";
 
 /** 최근 자랑글(kind="pick"이면 추천템). tag를 주면 그 태그가 달린 것만 */
 export async function getBrags(limit = 60, tag?: string, kind: BragKind = "brag"): Promise<BragDetail[]> {

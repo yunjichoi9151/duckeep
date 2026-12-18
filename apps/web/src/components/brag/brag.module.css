@@ -259,78 +259,110 @@
   line-height: 22px;
 }
 
-.findGrid {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 8px;
-}
-
-.findTile {
-  position: relative;
+/* 사진 속 굿즈 목록(누르면 찾아보기 창) */
+.findList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 12px 32px 12px 14px;
+  gap: 6px;
+}
+
+.findItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
   border-radius: 12px;
   background: var(--ob-color-bg-canvas);
   color: inherit;
-  text-decoration: none;
-  transition: box-shadow 0.15s ease;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
 }
 
-.findTile:hover {
+.findItem span {
+  flex: 1;
+  min-width: 0;
+}
+
+.findItem svg {
+  color: var(--ob-color-fg-accent);
+}
+
+.findItem:hover {
   box-shadow: inset 0 0 0 1px var(--ob-color-fg-accent);
 }
 
-.findTile:focus-visible {
+.findItem:focus-visible {
   outline: 2px solid var(--ob-color-border-focus);
   outline-offset: 2px;
 }
 
-.findTile b {
-  font-size: 15px;
-}
-
-.findTile span {
-  color: var(--ob-color-fg-tertiary);
-  font-size: 12px;
-}
-
-.findTile svg {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--ob-color-fg-accent);
-}
-
-.findQuery {
+/* 찾아보기 창 */
+.finder {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--ob-space-lg);
+  padding-bottom: var(--ob-space-lg);
+}
+
+.finderHint {
   margin: 0;
+  color: var(--ob-color-fg-secondary);
   font-size: 13px;
+  line-height: 1.5;
 }
 
-.findQuery div {
+.finderBlock {
   display: flex;
-  gap: 8px;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
 }
 
-.findQuery dt {
-  flex: none;
-  width: 40px;
+.finderLabel {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.word {
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ob-color-bg-canvas);
+  box-shadow: inset 0 0 0 1px var(--ob-color-border-default);
   color: var(--ob-color-fg-tertiary);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: line-through;
+  cursor: pointer;
 }
 
-.findQuery dd {
-  margin: 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
+.wordOn {
+  background: var(--ob-color-bg-accent-subtle);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ob-color-fg-accent) 35%, transparent);
+  color: var(--ob-color-fg-accent);
+  font-weight: 600;
+  text-decoration: none;
 }
 
-.find .findNote {
-  margin: 0;
-  font-size: 12px;
+.word:disabled {
+  cursor: default;
+}
+
+.word:focus-visible {
+  outline: 2px solid var(--ob-color-border-focus);
+  outline-offset: 2px;
 }

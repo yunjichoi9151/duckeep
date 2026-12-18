@@ -2,11 +2,12 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { Avatar, Carousel, TextButton } from "@otbon/react";
-import { bunjangSearchUrl, formatPrice, mercaringSearchUrl } from "@duckeep/shared";
-import { ChevronRightIcon, ExternalIcon } from "@/components/icons";
+import { formatPrice } from "@duckeep/shared";
+import { ExternalIcon } from "@/components/icons";
 import { ShareButton } from "@/components/post/share-button";
 import { BragCardGrid } from "@/components/brag/brag-card";
 import { BragOwnerActions } from "@/components/brag/brag-owner-actions";
+import { GoodsFinder } from "@/components/brag/goods-finder";
 import { AuthorName } from "@/components/member/author-name";
 import { LikeButton } from "@/components/member/like-button";
 import { getBrag, getBragsWithLikes, PICK_CATEGORIES, type BragKind } from "@/lib/brag";
@@ -84,45 +85,7 @@ export async function BragDetailView({ id, kind }: { id: number; kind: BragKind 
               <ExternalIcon />
             </a>
           ) : null}
-          {!isPick && (b.nameKo || b.nameJa) ? (
-            <section className={styles.find} aria-labelledby="brag-find">
-              <h2 id="brag-find" className={styles.findTitle}>
-                이 굿즈 찾아보기
-              </h2>
-              <div className={styles.findGrid}>
-                {b.nameKo ? (
-                  <a href={bunjangSearchUrl(b.nameKo)} target="_blank" rel="noopener noreferrer nofollow" className={styles.findTile}>
-                    <b>번개장터</b>
-                    <span>국내 중고</span>
-                    <ChevronRightIcon />
-                  </a>
-                ) : null}
-                {b.nameJa ? (
-                  <a href={mercaringSearchUrl(b.nameJa)} target="_blank" rel="noopener noreferrer nofollow" className={styles.findTile}>
-                    <b>메루카링</b>
-                    <span>일본 메루카리 직구</span>
-                    <ChevronRightIcon />
-                  </a>
-                ) : null}
-              </div>
-              {/* 어떤 말로 찾는지 보여 줘서, 결과가 엉뚱하면 왜 그런지 알 수 있게 */}
-              <dl className={styles.findQuery}>
-                {b.nameKo ? (
-                  <div>
-                    <dt>검색어</dt>
-                    <dd>{b.nameKo}</dd>
-                  </div>
-                ) : null}
-                {b.nameJa ? (
-                  <div>
-                    <dt>일본어</dt>
-                    <dd lang="ja">{b.nameJa}</dd>
-                  </div>
-                ) : null}
-              </dl>
-              <p className={styles.findNote}>같은 굿즈인지 사진으로 꼭 확인해 주세요.</p>
-            </section>
-          ) : null}
+          {!isPick && b.items?.length ? <GoodsFinder items={b.items} /> : null}
         </div>
       </article>
 

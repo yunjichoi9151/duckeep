@@ -1,12 +1,13 @@
 "use client";
 
 // 굿즈 자랑·추천템 올리기. 사진을 고르면 바로 줄여서(위치 정보 제거) 내 폴더에 올리고, 다 올라가면 글을 저장한다.
-//   굿즈 자랑: ① 사진·한마디 ② 작품 ③ 어떤 굿즈인지(선택: 이름·구매처. 메루카리 검색어는 서버가 일본어로 만든다)
+//   굿즈 자랑: ① 사진·한마디 ② 작품 ③ 사진 속 굿즈(선택, 최대 5개 이름 + 구매처. 메루카리 검색 단어는 서버가 일본어로 만든다)
 //   추천템(kind="pick"): ① 사진 ② 어떤 물건인지(분류·이름·가격·구매처) ③ 추천 이유 ④ 어울리는 작품
 //   사진 첫 장에는 "대표" 표시가 붙는다(form.module.css .photos)
 import { useState } from "react";
 import Link from "next/link";
-import { Button, TextArea, TextField, toast } from "@otbon/react";
+import { Button, IconButton, TextArea, TextButton, TextField, toast } from "@otbon/react";
+import { CloseIcon, PlusIcon } from "@/components/icons";
 import { createBrag, updateBrag } from "@/app/goods/actions";
 import { FormNotice, FormSection } from "@/components/form/form-section";
 import { usePhotoUploads } from "@/components/form/use-photo-uploads";
@@ -30,6 +31,8 @@ export type BragFormValues = {
   body: string;
   linkUrl: string | null;
   nameKo: string | null;
+  /** 굿즈 자랑: 사진 속 굿즈 이름들 */
+  items: string[];
   category: string | null;
   price: number | null;
   tags: string[];
@@ -51,6 +54,9 @@ export function BragForm({
   const [body, setBody] = useState(brag?.body ?? "");
   const [linkUrl, setLinkUrl] = useState(brag?.linkUrl ?? "");
   const [nameKo, setNameKo] = useState(brag?.nameKo ?? "");
+  // 사진 속 굿즈 이름(빈 칸 하나는 늘 둔다)
+  const [items, setItems] = useState<string[]>(brag?.items.length ? brag.items : [""]);
+  const setItem = (i: number, v: string) => setItems((list) => list.map((x, j) => (j === i ? v : x)));
   const [category, setCategory] = useState(brag?.category ?? "");
   const [price, setPrice] = useState(brag?.price != null ? brag.price.toLocaleString("ko-KR") : "");
   const [tags, setTags] = useState<Set<string>>(new Set(brag?.tags ?? []));
@@ -64,7 +70,7 @@ export function BragForm({
     if (photos.uploading) return toast.show({ message: "사진이 다 올라갈 때까지 기다려 주세요", icon: "error" });
     setPending(true);
     try {
-      const input = { photoPaths: photos.paths, body, tags: [...tags], linkUrl, nameKo, kind, category, price };
+      const input = { photoPaths: photos.paths, body, tags: [...tags], linkUrl, nameKo, items, kind, category, price };
       const res = brag ? await updateBrag(brag.id, input) : await createBrag(input);
       if (res && !res.ok) toast.show({ message: res.message, icon: "error" });
     } catch (e) {
@@ -159,14 +165,38 @@ export function BragForm({
           <FormSection step={2} title="작품" required>
             {works}
           </FormSection>
-          <FormSection step={3} title="어떤 굿즈인가요">
-            <TextField
-              label="굿즈 이름"
-              value={nameKo}
-              onChange={setNameKo}
-              maxLength={60}
-              placeholder="예: ○○ 캔뱃지 컬렉션"
-            />
+          <FormSection step={3} title="사진 속 굿즈">
+            <div className={formStyles.itemList}>
+              {items.map((v, i) => (
+                <div key={i} className={formStyles.itemRow}>
+                  <TextField
+                    label={`굿즈 ${i + 1}`}
+                    isLabelHidden
+                    value={v}
+                    onChange={(x) => setItem(i, x)}
+                    maxLength={60}
+                    placeholder={i === 0 ? "예: ○○ 캐릭터 마스코트" : "예: ○○ 캔뱃지"}
+                    className={formStyles.grow}
+                  />
+                  {items.length > 1 ? (
+                    <IconButton
+                      icon={<CloseIcon />}
+                      accessibilityLabel={`굿즈 ${i + 1} 빼기`}
+                      variant="ghost"
+                      size="sm"
+                      onPress={() => setItems((list) => list.filter((_, j) => j !== i))}
+                    />
+                  ) : null}
+                </div>
+              ))}
+              {items.length < 5 ? (
+                <span>
+                  <TextButton size="sm" iconStart={<PlusIcon />} onPress={() => setItems((list) => [...list, ""])}>
+                    굿즈 더 적기
+                  </TextButton>
+                </span>
+              ) : null}
+            </div>
             {buyLink}
           </FormSection>
         </>

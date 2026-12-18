@@ -15,7 +15,7 @@ export async function BragEditPage({ id, kind }: { id: number; kind: "brag" | "p
   const supabase = await createClient();
   const { data: b } = await supabase
     .from("brags")
-    .select("id, author_id, kind, photo_paths, body, link_url, name_ko, category, price, brag_tags(tags(name))")
+    .select("id, author_id, kind, photo_paths, body, link_url, name_ko, items, category, price, brag_tags(tags(name))")
     .eq("id", id)
     .maybeSingle();
   if (!b || b.author_id !== viewer.id) notFound();
@@ -36,6 +36,7 @@ export async function BragEditPage({ id, kind }: { id: number; kind: "brag" | "p
             body: b.body,
             linkUrl: b.link_url,
             nameKo: b.name_ko,
+            items: Array.isArray(b.items) ? (b.items as { ko?: unknown }[]).flatMap((x) => (typeof x?.ko === "string" ? [x.ko] : [])) : [],
             category: b.category,
             price: b.price,
             tags,
