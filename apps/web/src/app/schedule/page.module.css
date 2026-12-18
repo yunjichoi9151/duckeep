@@ -128,15 +128,35 @@
   line-height: var(--ob-type-body-sm-line-height);
 }
 
+/* 올린 사람: 제목 바로 아래 프로필 사진 + 이름 */
 .byline {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--ob-space-sm);
+  gap: 4px;
+  margin: var(--ob-space-xs) 0 0;
   color: var(--ob-color-fg-tertiary);
-  font-size: var(--ob-type-caption-font-size);
-  line-height: var(--ob-type-caption-line-height);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+/* 작품 태그: 회색 칩 대신 초록 글자 링크 */
+.tagLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tagLinks a {
+  color: var(--ob-color-fg-accent);
+  text-decoration: none;
+}
+
+.tagLinks a:hover {
+  text-decoration: underline;
 }
 
 /* "빠진 일정이 있나요?" 안내 */

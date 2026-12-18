@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { Skeleton, Tag, TagGroup } from "@otbon/react";
+import Link from "next/link";
+import { Skeleton } from "@otbon/react";
 import { formatPeriod, SCHEDULE_KIND_LABEL } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
-import {
-  ScheduleSaveButton,
-  ScheduleOutLink,
-  ScheduleViewTracker,
-} from "@/components/schedule/schedule-actions";
+import { ScheduleSaveButton, ScheduleViewTracker } from "@/components/schedule/schedule-actions";
 import { AuthorName } from "@/components/member/author-name";
 import { ReportButton } from "@/components/member/report-button";
 import { ShareButton } from "@/components/post/share-button";
@@ -17,7 +14,7 @@ import { getSchedule, getSchedules } from "@/lib/content";
 import { keepNumbers } from "@/lib/text";
 import { CardGallery } from "@/components/post/card-gallery";
 import { FactList, FactRow, PerkBox } from "@/components/schedule/schedule-facts";
-import { CalendarIcon, InfoIcon, LinkIcon, MapPinIcon } from "@/components/icons";
+import { BagIcon, CalendarIcon, InfoIcon, LinkIcon, MapPinIcon, TicketIcon } from "@/components/icons";
 import { describeLink } from "@/lib/link-label";
 import { ScheduleBadges } from "@/components/schedule/schedule-badges";
 import { RelatedSchedules } from "@/components/schedule/related-schedules";
@@ -100,6 +97,13 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
                 <ReportButton kind="schedule" id={s.id} path={s.href} asMenu />
               </span>
             </div>
+            {/* 회원이 올린 일정만 올린 사람을 밝힌다(운영자가 정리한 일정은 따로 적지 않는다). 믿을지 판단하도록 제목 바로 아래 */}
+            {s.author ? (
+              <p className={styles.byline}>
+                <AuthorName nickname={s.author.nickname} threads={s.author.threads} avatar={s.author.avatar} />
+                <span>님이 올린 일정</span>
+              </p>
+            ) : null}
           </header>
 
           {/* 핵심 정보: 아이콘 칸 + 굵은 첫 줄 + 회색 둘째 줄. 지도·공지는 줄 전체가 링크 */}
@@ -124,8 +128,19 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
             ) : null}
 
 
+            {/* 예매·구매 링크: 현장 행사는 예매하거나 굿즈를 사는 곳, 발매·예약 판매는 사는 곳 */}
+            {s.buyUrl ? (
+              <FactRow
+                icon={online || s.kind === "release" || s.kind === "preorder" ? <BagIcon /> : <TicketIcon />}
+                main={s.kind === "release" || s.kind === "preorder" ? "구매처" : "예매·구매처"}
+                sub={describeLink(s.buyUrl).main}
+                href={s.buyUrl}
+                trackAs={{ scheduleId: s.id }}
+              />
+            ) : null}
+
             {s.sourceUrl ? (
-              <FactRow icon={<LinkIcon />} main={describeLink(s.sourceUrl).main} href={s.sourceUrl} trackAs={{ scheduleId: s.id }} />
+              <FactRow icon={<LinkIcon />} main={describeLink(s.sourceUrl).main} sub="출처" href={s.sourceUrl} trackAs={{ scheduleId: s.id }} />
             ) : null}
           </FactList>
 
@@ -140,28 +155,11 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
             </p>
           ) : null}
 
-          {s.buyUrl ? (
-            <ScheduleOutLink href={s.buyUrl} scheduleId={s.id} variant="primary">
-              구매처 열기
-            </ScheduleOutLink>
-          ) : null}
-
           {s.tags.length ? (
-            <TagGroup label="태그">
+            <p className={styles.tagLinks}>
               {s.tags.map((t) => (
-                <Tag key={t.name} id={t.name} href={`/tag/${encodeURIComponent(t.name)}`}>
-                  {`#${t.name}`}
-                </Tag>
+                <Link key={t.name} href={`/tag/${encodeURIComponent(t.name)}`}>{`#${t.name}`}</Link>
               ))}
-            </TagGroup>
-          ) : null}
-
-          {/* 회원이 올린 일정만 올린 사람을 밝힌다(운영자가 정리한 일정은 따로 적지 않는다) */}
-          {s.author ? (
-            <p className={styles.byline}>
-              <span>
-                <AuthorName nickname={s.author.nickname} threads={s.author.threads} /> 님이 올린 일정
-              </span>
             </p>
           ) : null}
 

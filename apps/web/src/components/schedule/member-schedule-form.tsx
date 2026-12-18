@@ -253,7 +253,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
       <details className={formStyles.more} open={hasExtra}>
         <summary>
           <span className={formStyles.moreTitle}>더 알려 주기</span>
-          <span className={formStyles.moreHint}>시작 시각 · {online ? "" : "구매처 · "}특전 · 메모</span>
+          <span className={formStyles.moreHint}>시작 시각 · {online ? "" : "예매·구매처 · "}특전 · 메모</span>
         </summary>
         <div className={formStyles.moreBody}>
           <div className={formStyles.rowEnd}>
@@ -275,12 +275,12 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
           </div>
           {online ? null : (
             <TextField
-              label="구매처 주소"
+              label="예매·구매처 주소"
               name="buy_url"
               type="url"
               inputMode="url"
               defaultValue={schedule?.buy_url ?? ""}
-              placeholder="https://… 판매·예약 페이지"
+              placeholder="https://… 예매·판매 페이지"
               isInvalid={!!err("buy_url")}
               errorMessage={err("buy_url")}
             />

@@ -257,3 +257,17 @@ export const SparkleIcon = () => (
     <path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z" />
   </Svg>
 );
+
+export const TicketIcon = () => (
+  <Svg>
+    <path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z" />
+    <path d="M14 5v14" strokeDasharray="2 2" />
+  </Svg>
+);
+
+export const BagIcon = () => (
+  <Svg>
+    <path d="M5 8h14l-1 12H6z" />
+    <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+  </Svg>
+);

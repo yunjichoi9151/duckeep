@@ -12,6 +12,8 @@ type Props = {
   /** 왼쪽 칸 아이콘 */
   icon: ReactNode;
   main: ReactNode;
+  /** 회색 둘째 줄(예: 링크 주소의 사이트 이름) */
+  sub?: ReactNode;
   /** 이 줄만 굵게(기간) */
   emphasis?: boolean;
   /** 줄 전체를 바깥 링크로 */
@@ -28,7 +30,7 @@ function Tile({ icon }: { icon: ReactNode }) {
   );
 }
 
-export function FactRow({ icon, main, emphasis = false, href, trackAs }: Props) {
+export function FactRow({ icon, main, sub, emphasis = false, href, trackAs }: Props) {
   const body = (
     <>
       <Tile icon={icon} />
@@ -43,6 +45,7 @@ export function FactRow({ icon, main, emphasis = false, href, trackAs }: Props) 
         ) : (
           main
         )}
+        {sub ? <span className={styles.sub}>{sub}</span> : null}
       </span>
     </>
   );

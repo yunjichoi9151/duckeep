@@ -1,6 +1,7 @@
 // 방문자 화면이 읽는 공개 데이터. 결과를 캐시해 두고, 운영자가 저장하면 CONTENT_TAG로 새로 고친다.
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { avatarUrl } from "./avatar";
 import { addDays, formatPrice, parsePostKey, postPath, regionOf, scheduleLastDay, thumbPathOf, toSeoulDate, type ScheduleKind, type TagKind } from "@duckeep/shared";
 import { parsePerks, type Perk } from "@/lib/perks";
 import { selectPost, toPostDetail, type PostDetail } from "@/lib/post";
@@ -484,7 +485,7 @@ export type ScheduleDetail = ScheduleCard & {
   /** 등록된 장소가 없을 때 회원이 글로 적은 장소 */
   placeText: string | null;
   /** 회원이 올린 일정이면 그 회원(운영자가 올린 일정은 null). threads는 운영자가 확인한 스레드 아이디 */
-  author: { nickname: string; threads: string | null } | null;
+  author: { nickname: string; threads: string | null; avatar: string | null } | null;
 };
 
 const SCHEDULE_COLUMNS =
@@ -574,7 +575,7 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
   const imageUrls = (own.length ? own : (row.posts?.card_paths ?? [])).flatMap((p) => mediaUrl(p) ?? []);
   // 활동명은 profiles에 있다(운영자는 profiles가 없어서 null)
   const { data: author } = row.author_id
-    ? await createPublicClient().from("profiles").select("nickname, threads_handle").eq("id", row.author_id).maybeSingle()
+    ? await createPublicClient().from("profiles").select("nickname, threads_handle, avatar_path").eq("id", row.author_id).maybeSingle()
     : { data: null };
   return {
     ...card,
@@ -588,7 +589,7 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
     coverUrl: imageUrls[0] ?? mediaUrl(row.posts?.cover_path),
     imageUrls,
     placeText: row.place_text,
-    author: author ? { nickname: author.nickname, threads: author.threads_handle } : null,
+    author: author ? { nickname: author.nickname, threads: author.threads_handle, avatar: avatarUrl(author.avatar_path) } : null,
   };
 }
 
