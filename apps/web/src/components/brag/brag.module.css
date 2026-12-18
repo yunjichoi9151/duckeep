@@ -366,3 +366,27 @@
   outline: 2px solid var(--ob-color-border-focus);
   outline-offset: 2px;
 }
+
+/* 일본어 단어 + 아래 한국어 뜻 */
+.wordGloss {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  min-height: 44px;
+  padding: 5px 12px;
+  border-radius: 14px;
+  line-height: 1.2;
+}
+
+.gloss {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ob-color-fg-tertiary);
+  text-decoration: none;
+}
+
+.wordOn .gloss {
+  color: color-mix(in srgb, var(--ob-color-fg-accent) 75%, var(--ob-color-fg-tertiary));
+}

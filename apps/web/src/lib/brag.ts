@@ -49,14 +49,17 @@ export type BragDetail = BragCard & {
   items: GoodsItem[];
 };
 
-export type GoodsItem = { ko: string; ja: string[] };
+/** ja: 메루카리 검색 단어, jaKo: 단어마다 한국어 뜻(없으면 빈 문자열) */
+export type GoodsItem = { ko: string; ja: string[]; jaKo: string[] };
 
 function toItems(raw: unknown): GoodsItem[] {
   if (!Array.isArray(raw)) return [];
   return raw.flatMap((x) => {
     const ko = typeof x?.ko === "string" ? x.ko.trim() : "";
-    const ja = Array.isArray(x?.ja) ? x.ja.filter((w: unknown): w is string => typeof w === "string" && !!w.trim()) : [];
-    return ko ? [{ ko, ja }] : [];
+    const rawJa: unknown[] = Array.isArray(x?.ja) ? x.ja : [];
+    const rawKo: unknown[] = Array.isArray(x?.jaKo) ? x.jaKo : [];
+    const pairs = rawJa.flatMap((w, i) => (typeof w === "string" && w.trim() ? [{ ja: w.trim(), ko: typeof rawKo[i] === "string" ? (rawKo[i] as string) : "" }] : []));
+    return ko ? [{ ko, ja: pairs.map((p) => p.ja), jaKo: pairs.map((p) => p.ko) }] : [];
   });
 }
 

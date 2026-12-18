@@ -10,7 +10,7 @@ import { bunjangSearchUrl, mercaringSearchUrl } from "@duckeep/shared";
 import { ChevronRightIcon, ExternalIcon } from "@/components/icons";
 import styles from "./brag.module.css";
 
-export type FinderItem = { ko: string; ja: string[] };
+export type FinderItem = { ko: string; ja: string[]; jaKo: string[] };
 
 export function GoodsFinder({ items }: { items: FinderItem[] }) {
   const [open, setOpen] = useState<number | null>(null);
@@ -49,7 +49,7 @@ function FinderSheet({ item }: { item: FinderItem }) {
       {item.ja.length ? (
         <div className={styles.finderBlock}>
           <span className={styles.finderLabel}>메루카링 · 일본 메루카리 직구</span>
-          <Words words={item.ja} on={ja} onChange={setJa} lang="ja" />
+          <Words words={item.ja} glosses={item.jaKo} on={ja} onChange={setJa} lang="ja" />
           <Button href={mercaringSearchUrl(jaQuery)} isExternal variant="primary" isFullWidth iconEnd={<ExternalIcon />}>
             메루카링에서 찾기
           </Button>
@@ -67,7 +67,7 @@ function FinderSheet({ item }: { item: FinderItem }) {
 }
 
 /** 검색 단어 칩. 켜진 단어로 찾는다. 마지막 하나는 끌 수 없다 */
-function Words({ words, on, onChange, lang }: { words: string[]; on: boolean[]; onChange: (v: boolean[]) => void; lang?: string }) {
+function Words({ words, glosses, on, onChange, lang }: { words: string[]; glosses?: string[]; on: boolean[]; onChange: (v: boolean[]) => void; lang?: string }) {
   const count = on.filter(Boolean).length;
   return (
     <div className={styles.words} role="group" aria-label="검색 단어">
@@ -75,13 +75,15 @@ function Words({ words, on, onChange, lang }: { words: string[]; on: boolean[]; 
         <button
           key={`${w}-${i}`}
           type="button"
-          lang={lang}
           aria-pressed={on[i]}
-          className={`${styles.word} ${on[i] ? styles.wordOn : ""}`}
+          aria-label={glosses?.[i] ? `${w} (${glosses[i]})` : undefined}
+          className={`${styles.word} ${on[i] ? styles.wordOn : ""} ${glosses?.[i] ? styles.wordGloss : ""}`}
           disabled={on[i] && count === 1}
           onClick={() => onChange(on.map((x, j) => (j === i ? !x : x)))}
         >
-          {w}
+          <span lang={lang}>{w}</span>
+          {/* 일본어 단어 아래 한국어 뜻(어떤 단어인지 보고 빼도록) */}
+          {glosses?.[i] ? <small className={styles.gloss}>{glosses[i]}</small> : null}
         </button>
       ))}
     </div>

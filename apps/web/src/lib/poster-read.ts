@@ -97,12 +97,12 @@ export async function readPoster(image: ArrayBuffer, today: string, mediaType = 
 }
 
 /**
- * 굿즈 이름들(한국어, 최대 5개) → 굿즈마다 메루카리 검색 단어 목록(일본어). 한 번에 옮긴다.
- * 예: "우사기 한복 마스코트"(치이카와) → ["ちいかわ", "うさぎ", "マスコット", "韓服"].
+ * 굿즈 이름들(한국어, 최대 5개) → 굿즈마다 메루카리 검색 단어 목록(일본어 + 한국어 뜻). 한 번에 옮긴다.
+ * 예: "우사기 한복 마스코트"(치이카와) → [{ja:"ちいかわ",ko:"치이카와"}, {ja:"うさぎ",ko:"우사기"}, {ja:"マスコット",ko:"마스코트"}, …].
  * 단어는 중요한 순서(작품 → 캐릭터 → 굿즈 종류 → 특징)라, 찾아보기 창에서 뒤쪽 단어를 빼며 넓혀 찾는다.
  * 글만 보내므로 한 번에 0.1원 남짓. 키가 없거나 실패하면 null(쓰는 쪽이 사전으로 대신한다).
  */
-export async function translateGoodsItems(names: string[], works: { ko: string; ja: string | null }[]): Promise<string[][] | null> {
+export async function translateGoodsItems(names: string[], works: { ko: string; ja: string | null }[]): Promise<{ ja: string; ko: string }[][] | null> {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key || !names.length) return null;
   try {
@@ -122,7 +122,8 @@ ${names.map((n, i) => `${i + 1}. ${n}`).join("\n")}
 규칙:
 - 일본 팬이 실제로 쓰는 표기. 캐릭터 이름은 공식 표기 그대로(예: ちいかわ의 うさぎ는 히라가나), 확실히 알 때만 넣고 모르면 빼.
 - 단어 순서: 작품 이름 → 캐릭터 이름 → 굿즈 종류(누이→ぬいぐるみ, 마스코트→マスコット, 아크스탠드→アクリルスタンド처럼 꼭 넣기) → 눈에 띄는 특징. 2~5개.
-- 한국어는 남기지 마. 굿즈 수와 같은 개수로, 같은 순서로.`,
+- 단어마다 ja(일본어 검색 단어, 한국어 섞지 말 것)와 ko(그 단어의 한국어 뜻, 짧게. 이름이면 한국 팬이 쓰는 한국어 이름)를 줘.
+- 굿즈 수와 같은 개수로, 같은 순서로.`,
           },
         ],
         output_config: {
@@ -130,7 +131,22 @@ ${names.map((n, i) => `${i + 1}. ${n}`).join("\n")}
             type: "json_schema",
             schema: {
               type: "object",
-              properties: { items: { type: "array", items: { type: "object", properties: { words: { type: "array", items: { type: "string" } } }, required: ["words"], additionalProperties: false } } },
+              properties: {
+                items: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    properties: {
+                      words: {
+                        type: "array",
+                        items: { type: "object", properties: { ja: { type: "string" }, ko: { type: "string" } }, required: ["ja", "ko"], additionalProperties: false },
+                      },
+                    },
+                    required: ["words"],
+                    additionalProperties: false,
+                  },
+                },
+              },
               required: ["items"],
               additionalProperties: false,
             },
@@ -145,12 +161,11 @@ ${names.map((n, i) => `${i + 1}. ${n}`).join("\n")}
     if (!text) return null;
     const items = (JSON.parse(text) as { items?: { words?: unknown }[] }).items ?? [];
     if (items.length !== names.length) return null;
-    // 한글이 섞인 단어·너무 긴 단어는 버린다
+    // 한글이 섞인 일본어 단어·너무 긴 단어는 버린다
     return items.map((it) =>
-      (Array.isArray(it.words) ? it.words : [])
-        .filter((w): w is string => typeof w === "string")
-        .map((w) => w.trim())
-        .filter((w) => w && w.length <= 30 && !/[가-힣]/.test(w))
+      (Array.isArray(it.words) ? (it.words as { ja?: unknown; ko?: unknown }[]) : [])
+        .map((w) => ({ ja: typeof w?.ja === "string" ? w.ja.trim() : "", ko: typeof w?.ko === "string" ? w.ko.trim().slice(0, 20) : "" }))
+        .filter((w) => w.ja && w.ja.length <= 30 && !/[가-힣]/.test(w.ja))
         .slice(0, 6),
     );
   } catch {

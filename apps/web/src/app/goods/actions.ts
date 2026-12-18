@@ -29,7 +29,9 @@ type BragInput = {
 type Fail = { ok: false; message: string };
 
 /** 입력을 확인해 저장할 값과 작품 태그 id를 만든다(올리기·고치기 공용) */
-async function prepare(input: BragInput, viewerId: string, before?: { ko: string; ja: string[] }[]) {
+type Item = { ko: string; ja: string[]; jaKo?: string[] };
+
+async function prepare(input: BragInput, viewerId: string, before?: Item[]) {
   const photos = input.photoPaths.filter((p) => typeof p === "string" && p.startsWith(`${viewerId}/`)).slice(0, 4);
   if (!photos.length) return { ok: false, message: "사진을 한 장 이상 올려 주세요" } as Fail;
   const body = input.body.trim();
@@ -71,10 +73,13 @@ async function prepare(input: BragInput, viewerId: string, before?: { ko: string
   // AI를 못 쓰면: 예전에 있던 같은 이름이면 그 단어, 아니면 작품 일본어 이름 + 굿즈 종류 사전(lib/goods-ja.ts)
   const works = tagRows.map((t) => ({ ko: t.name, ja: japaneseName(t.aliases) }));
   const ai = itemNames.length ? await translateGoodsItems(itemNames, works) : null;
-  const items = itemNames.map((ko, i) => {
-    const ja =
-      ai?.[i]?.length ? ai[i] : (before?.find((b) => b.ko === ko)?.ja ?? (mercariQuery(ko, works.map((w) => w.ja).find(Boolean) ?? null)?.split(" ") ?? []));
-    return { ko, ja };
+  // 굿즈마다 { ko: 한국어 이름, ja: 일본어 단어들, jaKo: 단어마다 한국어 뜻(찾아보기 창에서 단어 아래에 보여 준다) }
+  const items: Item[] = itemNames.map((ko, i) => {
+    const words = ai?.[i];
+    if (words?.length) return { ko, ja: words.map((w) => w.ja), jaKo: words.map((w) => w.ko) };
+    const old = before?.find((b) => b.ko === ko);
+    if (old) return old;
+    return { ko, ja: mercariQuery(ko, works.map((w) => w.ja).find(Boolean) ?? null)?.split(" ") ?? [] };
   });
   const nameJa = items[0]?.ja.length ? items[0].ja.join(" ") : null;
 
@@ -127,7 +132,7 @@ export async function updateBrag(id: number, input: BragInput) {
   const supabase = await createClient();
   const { data: before } = await supabase.from("brags").select("author_id, kind, photo_paths, items").eq("id", id).maybeSingle();
   if (!before || before.author_id !== viewer.id) return { ok: false, message: "고칠 수 있는 글이 아니에요" };
-  const p = await prepare({ ...input, kind: before.kind === "pick" ? "pick" : "brag" }, viewer.id, before.items as { ko: string; ja: string[] }[]);
+  const p = await prepare({ ...input, kind: before.kind === "pick" ? "pick" : "brag" }, viewer.id, before.items as Item[]);
   if (!p.ok) return p;
 
   const { error } = await supabase.from("brags").update(p.row).eq("id", id).eq("author_id", viewer.id);
