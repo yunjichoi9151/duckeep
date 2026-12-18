@@ -1,7 +1,7 @@
 // 방문자 화면이 읽는 공개 데이터. 결과를 캐시해 두고, 운영자가 저장하면 CONTENT_TAG로 새로 고친다.
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { addDays, formatPrice, parsePostKey, postPath, scheduleLastDay, thumbPathOf, toSeoulDate, type ScheduleKind, type TagKind } from "@duckeep/shared";
+import { addDays, formatPrice, parsePostKey, postPath, regionOf, scheduleLastDay, thumbPathOf, toSeoulDate, type ScheduleKind, type TagKind } from "@duckeep/shared";
 import { parsePerks, type Perk } from "@/lib/perks";
 import { selectPost, toPostDetail, type PostDetail } from "@/lib/post";
 import { CONTENT_TAG, createPublicClient, mediaUrl } from "@/lib/supabase/public";
@@ -463,6 +463,8 @@ export type ScheduleCard = {
   endsOn: string | null;
   startsAt: string | null;
   place: { id: number; name: string; country: string; naverUrl: string | null; googleUrl: string | null } | null;
+  /** 거르기용 지역("서울 마포구", "부산", "수원시", "온라인"). 장소를 글로만 적었으면 null */
+  region: string | null;
   tags: ScheduleTag[];
   thumbUrl: string | null;
 };
@@ -486,7 +488,7 @@ export type ScheduleDetail = ScheduleCard & {
 };
 
 const SCHEDULE_COLUMNS =
-  "id, kind, title, starts_on, ends_on, starts_at, places(id, name, country, naver_url, google_url), schedule_tags(tags(name, kind, work:work_id(name))), image_paths, posts(cover_path, cover_thumb_path)";
+  "id, kind, title, starts_on, ends_on, starts_at, places(id, name, country, address, naver_url, google_url), schedule_tags(tags(name, kind, work:work_id(name))), image_paths, posts(cover_path, cover_thumb_path)";
 
 type ScheduleRow = {
   id: number;
@@ -495,7 +497,7 @@ type ScheduleRow = {
   starts_on: string;
   ends_on: string | null;
   starts_at: string | null;
-  places: { id: number; name: string; country: string; naver_url: string | null; google_url: string | null } | null;
+  places: { id: number; name: string; country: string; address: string; naver_url: string | null; google_url: string | null } | null;
   schedule_tags: { tags: { name: string; kind: TagKind; work: { name: string } | null } | null }[];
   image_paths: string[];
   posts: { cover_path: string | null; cover_thumb_path: string | null } | null;
@@ -513,6 +515,7 @@ function toScheduleCard(r: ScheduleRow): ScheduleCard {
     place: r.places
       ? { id: r.places.id, name: r.places.name, country: r.places.country, naverUrl: r.places.naver_url, googleUrl: r.places.google_url }
       : null,
+    region: r.places ? regionOf(r.places.address, r.places.country) : r.kind === "release" || r.kind === "preorder" ? "온라인" : null,
     tags: r.schedule_tags.flatMap((st) => (st.tags ? [{ name: st.tags.name, kind: st.tags.kind, work: st.tags.work?.name ?? null }] : [])),
     // 일정에 넣은 첫 이미지가 대표. 없으면 연결된 게시물의 대표 사진
     thumbUrl: r.image_paths?.[0]

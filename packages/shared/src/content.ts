@@ -334,3 +334,31 @@ export function compareSchedules(
   if (ra === 1) return a.startsOn.localeCompare(b.startsOn);
   return scheduleLastDay(b.startsOn, b.endsOn).localeCompare(scheduleLastDay(a.startsOn, a.endsOn));
 }
+
+// ───────── 지역 ─────────
+// 장소 주소에서 거르기용 지역 이름을 만든다. 서울은 구까지("서울 마포구"), 광역시·특별자치시는 시("부산", "세종"),
+// 도는 시·군("수원시", "가평군", 제주는 "제주"). 해외는 나라 이름("일본"). 알 수 없으면 null.
+const METRO: Record<string, string> = {
+  부산: "부산", 부산광역시: "부산", 대구: "대구", 대구광역시: "대구", 인천: "인천", 인천광역시: "인천",
+  광주: "광주", 광주광역시: "광주", 대전: "대전", 대전광역시: "대전", 울산: "울산", 울산광역시: "울산",
+  세종: "세종", 세종시: "세종", 세종특별자치시: "세종",
+};
+const PROVINCE = /^(경기|경기도|강원|강원도|강원특별자치도|충북|충청북도|충남|충청남도|전북|전라북도|전북특별자치도|전남|전라남도|경북|경상북도|경남|경상남도)$/;
+const JEJU = /^(제주|제주도|제주특별자치도)$/;
+
+export function regionOf(address: string | null | undefined, country: string | null | undefined): string | null {
+  if (country && country !== "KR") {
+    try {
+      return new Intl.DisplayNames(["ko"], { type: "region" }).of(country) ?? country;
+    } catch {
+      return country;
+    }
+  }
+  const [first, second] = (address ?? "").trim().split(/\s+/);
+  if (!first) return null;
+  if (/^서울/.test(first)) return second && /구$/.test(second) ? `서울 ${second}` : "서울";
+  if (METRO[first]) return METRO[first];
+  if (JEJU.test(first)) return "제주";
+  if (PROVINCE.test(first)) return second && /[시군]$/.test(second) ? second : null;
+  return null;
+}

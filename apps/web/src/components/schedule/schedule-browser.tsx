@@ -32,6 +32,7 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
   const [month, setMonth] = useState<string | null>(null);
   const [kind, setKind] = useState<ScheduleKind | "all">("all");
   const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const [region, setRegion] = useState<string>("all");
   const [showPast, setShowPast] = useState(false);
 
   if (!today) return null;
@@ -39,9 +40,14 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
   const week = weekOf(day);
   const days = Array.from({ length: 7 }, (_, i) => addDays(week.start, i));
   const kinds = [...new Set(schedules.map((s) => scheduleKindGroup(s.kind)))];
+  // 지역 칩: 일정이 많은 지역부터(서울은 구까지, 그 밖은 시). 지역이 둘 이상일 때만 보인다
+  const regionCount = new Map<string, number>();
+  for (const s of schedules) if (s.region) regionCount.set(s.region, (regionCount.get(s.region) ?? 0) + 1);
+  const regions = [...regionCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ko")).map(([r]) => r);
 
   const filtered = schedules
     .filter((s) => kind === "all" || scheduleKindGroup(s.kind) === kind)
+    .filter((s) => region === "all" || s.region === region)
     .filter((s) => !onlyFavorites || !favorites.size || matchesFavorites(s.tags, favorites));
   const hasOn = (d: string) => filtered.some((s) => openOn(s, d));
   const list = filtered.filter((s) => openOn(s, day)).sort((a, b) => compareSchedules(a, b, today));
@@ -105,6 +111,20 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
           ]}
         </TagGroup>
       ) : null}
+      {regions.length > 1 ? (
+        <TagGroup label="지역" selectionMode="single" disallowEmptySelection selectedKeys={[region]} onSelectionChange={(keys) => setRegion(String([...keys][0] ?? "all"))}>
+          {[
+            <Tag key="all" id="all">
+              모든 지역
+            </Tag>,
+            ...regions.map((r) => (
+              <Tag key={r} id={r}>
+                {r}
+              </Tag>
+            )),
+          ]}
+        </TagGroup>
+      ) : null}
     </>
   );
 
@@ -133,7 +153,7 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
             {monthDays.map((d) => dayButton(d, true))}
           </div>
         </div>
-        {kinds.length > 1 ? <div className={styles.asideFilters}>{filters}</div> : null}
+        {kinds.length > 1 || regions.length > 1 ? <div className={styles.asideFilters}>{filters}</div> : null}
       </aside>
 
       <div className={styles.content}>
@@ -149,7 +169,7 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
         <div className={styles.week} role="group" aria-label="날짜 고르기">
           {days.map((d) => dayButton(d, false))}
         </div>
-        {kinds.length > 1 ? <div className={styles.mobileFilters}>{filters}</div> : null}
+        {kinds.length > 1 || regions.length > 1 ? <div className={styles.mobileFilters}>{filters}</div> : null}
 
         <section aria-labelledby="day-title" className={styles.dayList}>
           {/* 날짜 제목 줄 오른쪽: 전체 | 관심 작품(관심 작품이 있을 때만). 관심 작품 바꾸기는 내 정보에서 */}
