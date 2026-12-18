@@ -315,14 +315,16 @@ export function overlaps(startsOn: string, endsOn: string | null, from: string, 
 
 /**
  * 일정 상태 표시. 하루짜리 일정은 그날만 "오늘".
- * 종료일 없는 발매는 발매일 "오늘 발매", 그 뒤 7일은 "발매 D+n"으로 진행 중, 그다음 종료.
+ * 발매 일정은 판매 기간이 있든 없든 발매일 기준으로 센다: "발매 D-n" → "오늘 발매" → "발매 D+n".
+ * 끝나는 날은 종료일(판매 기간), 종료일이 없으면 발매일 + 7일.
  */
 export function scheduleStatus(startsOn: string, endsOn: string | null, today: string, kind?: string | null): PeriodStatus {
-  if (isOpenRelease(kind, endsOn)) {
+  if (kind === "release") {
     const status = periodStatus(startsOn, scheduleLastDay(startsOn, endsOn, kind), today)!;
-    if (status.state !== "ongoing") return status;
-    const passed = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${startsOn}T00:00:00Z`)) / 86400000);
-    return { label: passed <= 0 ? "오늘 발매" : `발매 D+${passed}`, state: "ongoing" };
+    if (status.state === "ended") return status;
+    const diff = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${startsOn}T00:00:00Z`)) / 86400000);
+    if (diff < 0) return { label: `발매 D-${-diff}`, state: "upcoming" };
+    return { label: diff === 0 ? "오늘 발매" : `발매 D+${diff}`, state: "ongoing" };
   }
   const status = periodStatus(startsOn, scheduleLastDay(startsOn, endsOn), today)!;
   if (status.state === "ongoing" && !endsOn) return { label: "오늘", state: "ongoing" };
