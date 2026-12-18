@@ -3,9 +3,10 @@
 // 게시물 이미지 여러 장 올리기. 여러 장을 한 번에 고르거나 끌어다 놓고, 사진을 끌어서 순서를 바꾸고 X로 뺀다.
 // 게시물 화면에서 옆으로 넘겨 본다. 첫 장이 대표 사진(목록·공유 미리보기)이 된다. 복사한 사진은 ⌘V로 붙여넣는다.
 // 키보드로는 사진에 초점을 두고 ←·→로 옮기고 Delete로 뺀다.
-import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Badge, Button } from "@otbon/react";
 import { IMAGE_TYPES, publicMediaUrl, uploadImage } from "@/components/admin/upload";
+import { usePasteFiles } from "@/lib/use-paste-files";
 import { CloseIcon } from "@/components/icons";
 import formStyles from "@/components/form/form.module.css";
 import styles from "./cards-field.module.css";
@@ -45,24 +46,9 @@ export function CardsField({ name, defaultPaths = [] }: { name: string; defaultP
     }
   }
 
-  // 붙여넣기: 다른 사이트에서 "이미지 복사"한 사진을 ⌘V로 바로 넣는다. 맨 뒤에 붙는다.
-  // 아이템 창처럼 열린 대화상자 안에서 붙여넣으면 그쪽 사진 칸 몫이라 건드리지 않는다.
-  const addRef = useRef(add);
-  useEffect(() => {
-    addRef.current = add;
-  });
-  useEffect(() => {
-    const onPaste = (e: ClipboardEvent) => {
-      const files = Array.from(e.clipboardData?.files ?? []).filter((f) => f.type.startsWith("image/"));
-      if (!files.length) return; // 글자 붙여넣기는 그대로 둔다
-      const target = e.target instanceof Element ? e.target : null;
-      if (target?.closest('[role="dialog"]') || document.querySelector('[role="dialog"]')) return;
-      e.preventDefault();
-      void addRef.current(files);
-    };
-    window.addEventListener("paste", onPaste);
-    return () => window.removeEventListener("paste", onPaste);
-  }, []);
+  // 붙여넣기: 다른 사이트에서 "이미지 복사"한 사진·캡처를 ⌘V로 바로 넣는다. 맨 뒤에 붙는다.
+  // 사진 칸이 여러 개면 초점이 있거나 마지막으로 누른 칸으로 간다(아이템 창 안의 사진 칸 등, lib/use-paste-files.ts)
+  const pasteRef = usePasteFiles<HTMLDivElement>((files) => void add(files));
 
   // 끌어서 순서 바꾸기. 마우스와 터치 모두 pointer 이벤트로 처리한다.
   // 끄는 동안 손가락이 지나가는 칸으로 바로 옮겨서, 놓기 전에 결과를 볼 수 있다.
@@ -108,6 +94,7 @@ export function CardsField({ name, defaultPaths = [] }: { name: string; defaultP
 
   return (
     <div
+      ref={pasteRef}
       className={`${formStyles.field} ${formStyles.dropZone} ${dragging ? formStyles.dragging : ""}`}
       onDragOver={(e) => {
         if (e.dataTransfer.types.includes("Files")) {

@@ -5,6 +5,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Avatar, Button, toast } from "@otbon/react";
+import { usePasteFiles } from "@/lib/use-paste-files";
 import { squarePhoto, PHOTO_ACCEPT } from "@/lib/brag-image";
 import { setAvatar } from "./actions";
 import styles from "./avatar-field.module.css";
@@ -32,6 +33,11 @@ export function AvatarField({ nickname, src }: { nickname: string; src: string |
     }
   }
 
+  // 복사한 이미지 붙여넣기(⌘V/Ctrl+V)로도 바꾼다
+  const pasteRef = usePasteFiles<HTMLDivElement>((files) => {
+    if (files[0]) void upload(files[0]);
+  }, !busy);
+
   async function clear() {
     setBusy(true);
     try {
@@ -46,7 +52,7 @@ export function AvatarField({ nickname, src }: { nickname: string; src: string |
   }
 
   return (
-    <div className={styles.row}>
+    <div ref={pasteRef} className={styles.row}>
       <Avatar name={nickname} src={preview ?? undefined} size="xl" isDecorative />
       <div className={styles.actions}>
         <input

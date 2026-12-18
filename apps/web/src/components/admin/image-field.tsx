@@ -2,9 +2,10 @@
 
 // 사진 고르기 → 줄여서 Storage(media)에 올리기 → 경로를 숨은 입력칸에 넣기.
 // 큰 사진은 긴 변 1600px의 WebP로 줄여 올린다(움직이는 GIF는 그대로).
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Button } from "@otbon/react";
 import { IMAGE_TYPES, publicMediaUrl, uploadImage } from "@/components/admin/upload";
+import { usePasteFiles } from "@/lib/use-paste-files";
 import styles from "@/components/form/form.module.css";
 
 type Props = {
@@ -33,7 +34,7 @@ export function ImageField({
   path: controlled,
   onPathChange,
   description,
-  acceptPaste = false,
+  acceptPaste = true,
 }: Props) {
   const [thumbPath, setThumbPath] = useState<string | null>(defaultThumbPath);
   const [own, setOwn] = useState<string | null>(defaultPath);
@@ -63,26 +64,16 @@ export function ImageField({
     }
   }
 
-  // 붙여넣기: 다른 사이트에서 "이미지 복사"한 사진을 ⌘V로 바로 올린다(쿠팡처럼 자동 불러오기가 막힌 곳)
-  const uploadRef = useRef(upload);
-  useEffect(() => {
-    uploadRef.current = upload;
-  });
-  useEffect(() => {
-    if (!acceptPaste) return;
-    const onPaste = (e: ClipboardEvent) => {
-      const file = Array.from(e.clipboardData?.files ?? []).find((f) => f.type.startsWith("image/"));
-      if (!file) return; // 글자 붙여넣기는 그대로 둔다
-      e.preventDefault();
-      void uploadRef.current(file);
-    };
-    window.addEventListener("paste", onPaste);
-    return () => window.removeEventListener("paste", onPaste);
-  }, [acceptPaste]);
+  // 붙여넣기: 다른 사이트에서 "이미지 복사"한 사진·캡처를 ⌘V로 바로 올린다(쿠팡처럼 자동 불러오기가 막힌 곳).
+  // 사진 칸이 여러 개인 화면에서는 마지막으로 누른 칸으로 간다(lib/use-paste-files.ts)
+  const pasteRef = usePasteFiles<HTMLDivElement>((files) => {
+    if (files[0]) void upload(files[0]);
+  }, acceptPaste && !pending);
 
   return (
     // 사진 파일을 이 칸 위로 끌어다 놓아도 올라간다(컴퓨터에서 사진을 바로 넣기)
     <div
+      ref={pasteRef}
       className={`${styles.field} ${styles.dropZone} ${dragging ? styles.dragging : ""}`}
       onDragOver={(e) => {
         if (e.dataTransfer.types.includes("Files")) {

@@ -5,13 +5,14 @@
 //   - 마우스: 사진을 잡고 끌면 바로 자리가 바뀐다
 //   - 터치: 사진을 잠깐 길게 누른 뒤 끈다(그냥 밀면 화면이 스크롤된다)
 //   - 키보드: 사진에 초점을 두고 ←/→ 로 옮긴다
-//   - 첫 사진이 대표. 파일을 칸 위로 끌어 놓아도 올라간다
+//   - 첫 사진이 대표. 파일을 칸 위로 끌어 놓아도, 복사한 이미지를 붙여넣어도(⌘V/Ctrl+V) 올라간다
 // 부드럽게: 잡은 사진은 손가락·마우스를 그대로 따라오고(transform), 자리를 비켜 주는 사진들은
 // 원래 자리에서 새 자리로 미끄러진다(FLIP). 손을 떼면 잡은 사진이 제자리로 내려앉는다.
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { FileUploadItem } from "@otbon/react";
 import { CloseIcon, PhotoIcon } from "@/components/icons";
 import { isPhotoFile, PHOTO_ACCEPT } from "@/lib/brag-image";
+import { usePasteFiles } from "@/lib/use-paste-files";
 import styles from "./photo-field.module.css";
 
 type Props = {
@@ -61,6 +62,11 @@ export function PhotoField({ label, items, onSelect, onRemove, onMove, maxCount,
   const [announce, setAnnounce] = useState("");
   const [fileOver, setFileOver] = useState(false);
   const full = items.length >= maxCount;
+  // 복사한 이미지 붙여넣기(PC에서 캡처·다른 사이트 이미지를 바로 넣기)
+  const pasteRef = usePasteFiles<HTMLDivElement>((files) => {
+    const images = files.filter(isPhotoFile);
+    if (images.length) onSelect(images.slice(0, Math.max(0, maxCount - items.length)));
+  }, !isDisabled && !full);
 
   // 터치로 끄는 동안에는 화면이 스크롤되지 않게(passive가 아닌 리스너여야 막을 수 있다)
   useEffect(() => {
@@ -220,7 +226,7 @@ export function PhotoField({ label, items, onSelect, onRemove, onMove, maxCount,
   };
 
   return (
-    <div className="ob-FileUpload-root" role="group" aria-label={label}>
+    <div ref={pasteRef} className="ob-FileUpload-root" role="group" aria-label={label}>
       <ul
         ref={list}
         className={`ob-FileUpload-tiles ${fileOver ? styles.fileOver : ""}`}
