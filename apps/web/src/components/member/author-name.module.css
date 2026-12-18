@@ -14,11 +14,15 @@
   text-decoration: none;
 }
 
-.threads:hover {
+.link {
+  text-decoration: none;
+}
+
+.link:hover {
   text-decoration: underline;
 }
 
-.threads:focus-visible {
+.link:focus-visible {
   outline: var(--ob-focus-ring-width) solid var(--ob-color-border-focus);
   outline-offset: var(--ob-focus-ring-offset);
   border-radius: var(--ob-radius-control);
@@ -31,6 +35,8 @@
 }
 
 .name {
+  display: inline-flex;
+  align-items: center;
   color: var(--ob-color-fg-default);
   font-weight: var(--ob-type-label-sm-font-weight);
 }

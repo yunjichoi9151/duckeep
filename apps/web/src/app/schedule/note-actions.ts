@@ -28,7 +28,7 @@ async function toNotes(rows: Row[]): Promise<ScheduleNote[]> {
       body: r.body,
       photoUrls: r.photo_paths.map(bragPhotoUrl),
       createdAt: r.created_at,
-      author: { nickname: a?.nickname ?? "탈퇴한 회원", threads: a?.threads_handle ?? null, avatarUrl: avatarUrl(a?.avatar_path) },
+      author: { id: a ? r.author_id : null, nickname: a?.nickname ?? "탈퇴한 회원", threads: a?.threads_handle ?? null, avatarUrl: avatarUrl(a?.avatar_path) },
       mine: viewer?.id === r.author_id,
     };
   });

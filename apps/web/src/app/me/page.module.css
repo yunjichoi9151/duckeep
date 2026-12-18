@@ -68,25 +68,6 @@
   word-break: break-all;
 }
 
-.threadsLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  color: var(--ob-color-fg-accent);
-  font-size: var(--ob-type-body-sm-font-size);
-  font-weight: var(--ob-type-label-sm-font-weight);
-  text-decoration: none;
-}
-
-.threadsLink svg {
-  width: 13px;
-  height: 13px;
-}
-
-.threadsLink:hover {
-  text-decoration: underline;
-}
-
 /* 숫자 세 칸: 이름(위, 작게) · 숫자(아래, 크게) */
 .stats {
   display: grid;
@@ -107,11 +88,6 @@
   line-height: 18px;
 }
 
-.stats dd small {
-  margin-left: 1px;
-  color: var(--ob-color-fg-accent);
-  font-size: var(--ob-type-body-sm-font-size);
-}
 
 .stats dd {
   margin: 2px 0 0;
@@ -225,14 +201,18 @@
   gap: var(--ob-space-sm);
 }
 
-/* 인증한 회원은 이름 자리에 "@아이디 ✓" */
-.name .threadsLink {
-  color: inherit;
-  font-size: inherit;
-  font-weight: inherit;
+/* 인증한 회원은 이름 자리에 "@아이디 ✓"(스레드 프로필은 아래 버튼) */
+.verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
 }
 
-.name .threadsLink svg {
+.who > a {
+  margin-top: var(--ob-space-2xs);
+}
+
+.name .verified svg {
   width: 18px;
   height: 18px;
   color: var(--ob-color-fg-accent);

@@ -53,7 +53,7 @@ export function LiveItem({ note, now, scheduleId, onRemoved, old = false }: { no
           {note.body}
         </p>
         <span className={styles.meta}>
-          <AuthorName nickname={note.author.nickname} threads={note.author.threads} />
+          <AuthorName nickname={note.author.nickname} threads={note.author.threads} userId={note.author.id} />
           <time dateTime={note.createdAt}>{noteTime(note.createdAt, now)}</time>
         </span>
       </div>
@@ -106,7 +106,7 @@ export function ReviewCard({
       <div className={styles.cardFoot}>
         <NoteAvatar note={note} size={20} />
         <span className={styles.meta}>
-          <AuthorName nickname={note.author.nickname} threads={note.author.threads} />
+          <AuthorName nickname={note.author.nickname} threads={note.author.threads} userId={note.author.id} />
           <time dateTime={note.createdAt}>{noteTime(note.createdAt, now)}</time>
         </span>
         <span className={styles.tools}>
@@ -133,7 +133,7 @@ export function ReviewDetail({ note, now }: { note: ScheduleNote; now: number })
       <span className={styles.cardFoot}>
         <NoteAvatar note={note} size={24} />
         <span className={styles.meta}>
-          <AuthorName nickname={note.author.nickname} threads={note.author.threads} />
+          <AuthorName nickname={note.author.nickname} threads={note.author.threads} userId={note.author.id} />
           <time dateTime={note.createdAt}>{noteTime(note.createdAt, now)}</time>
         </span>
       </span>

@@ -1,18 +1,22 @@
 // 글쓴이 표시. 이름은 하나만 보인다:
-//   스레드 아이디를 인증했으면 "@아이디 ✓"(누르면 스레드 프로필), 아니면 활동명.
+//   스레드 아이디를 인증했으면 "@아이디 ✓", 아니면 활동명.
 //   활동명에는 @를 쓸 수 없고 인증된 아이디는 남이 활동명으로 쓸 수 없어, 둘이 겹쳐 보이지 않는다.
+// userId를 넘기면 이름을 누를 때 그 회원의 덕킵 프로필(/members/아이디)로 간다. 스레드 프로필은 그 화면에서 따로 연다.
 // avatar를 넘기면 이름 앞에 프로필 사진(없으면 첫 글자)을 둔다.
-import { threadsProfileUrl } from "@/lib/threads";
+import Link from "next/link";
 import styles from "./author-name.module.css";
 
 export function AuthorName({
   nickname,
   threads,
+  userId,
   avatar,
   avatarSize = 24,
 }: {
   nickname: string;
   threads: string | null;
+  /** 회원 id. 있으면 이름이 덕킵 프로필 링크가 된다 */
+  userId?: string | null;
   /** 프로필 사진 주소. undefined면 사진 칸을 두지 않는다 */
   avatar?: string | null;
   avatarSize?: number;
@@ -30,23 +34,27 @@ export function AuthorName({
           </span>
         )
       ) : null}
-      {threads ? (
-        <a
-          href={threadsProfileUrl(threads)}
-          target="_blank"
-          rel="noopener noreferrer nofollow"
-          className={styles.threads}
-          aria-label={`${shown} (스레드 인증됨, 새 창)`}
-        >
-          {shown}
-          <svg viewBox="0 0 16 16" aria-hidden="true" className={styles.check}>
-            <circle cx="8" cy="8" r="8" fill="currentColor" />
-            <path d="M4.5 8.2 7 10.6l4.5-5" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </a>
-      ) : (
-        <span className={styles.name}>{shown}</span>
-      )}
+      {(() => {
+        const label = (
+          <>
+            {shown}
+            {threads ? (
+              <svg viewBox="0 0 16 16" aria-hidden="true" className={styles.check}>
+                <circle cx="8" cy="8" r="8" fill="currentColor" />
+                <path d="M4.5 8.2 7 10.6l4.5-5" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            ) : null}
+          </>
+        );
+        const cls = threads ? styles.threads : styles.name;
+        return userId ? (
+          <Link href={`/members/${userId}`} className={`${cls} ${styles.link}`} aria-label={threads ? `${shown} (스레드 인증됨) 프로필` : `${shown} 프로필`}>
+            {label}
+          </Link>
+        ) : (
+          <span className={cls}>{label}</span>
+        );
+      })()}
     </span>
   );
 }

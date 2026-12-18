@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { Avatar, IconButton } from "@otbon/react";
+import { IconButton } from "@otbon/react";
 import { formatPeriod, thumbPathOf } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
-import { SettingsIcon, VerifiedIcon } from "@/components/icons";
+import { SettingsIcon } from "@/components/icons";
 import { bragPhotoUrl } from "@/lib/brag";
 import { getFandomTags } from "@/lib/content";
 import { requireMember } from "@/lib/member";
 import { MyWorks } from "@/components/member/my-works";
 import { mediaUrl } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
-import { threadsProfileUrl } from "@/lib/threads";
 import { MyActivity, type MyBrag, type MySchedule } from "./my-activity";
+import { daysSince, ProfileCard } from "./profile-card";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "내 정보", robots: { index: false, follow: false } };
@@ -63,48 +63,18 @@ export default async function MePage() {
   return (
     <PageShell width="wide">
       <div className={styles.layout}>
-        <aside className={styles.profile} aria-label="내 프로필">
-          {/* 오른쪽 위 톱니: 계정 설정(활동명·스레드 인증·알림·로그아웃) */}
-          <span className={styles.settings}>
-            <IconButton href="/me/settings" icon={<SettingsIcon />} accessibilityLabel="계정 설정" variant="ghost" />
-          </span>
-          <div className={styles.cover} aria-hidden="true" />
-          <div className={styles.who}>
-            <Avatar name={nickname} src={viewer.profile.avatarUrl ?? undefined} size="xl" isDecorative />
-            {/* 이름은 하나만: 스레드를 인증했으면 "@아이디 ✓", 아니면 활동명 */}
-            {threadsHandle ? (
-              <h1 className={styles.name}>
-                <a href={threadsProfileUrl(threadsHandle)} target="_blank" rel="noopener noreferrer" className={styles.threadsLink} aria-label={`@${threadsHandle} (스레드 인증됨, 새 창)`}>
-                  @{threadsHandle}
-                  <VerifiedIcon />
-                </a>
-              </h1>
-            ) : (
-              <h1 className={styles.name}>{nickname}</h1>
-            )}
-          </div>
-
-          <dl className={styles.stats}>
-            <div>
-              <dt>올린 글</dt>
-              <dd>{schedules.length + brags.length + picks.length}</dd>
-            </div>
-            <div>
-              <dt>받은 좋아요</dt>
-              <dd>{likes}</dd>
-            </div>
-            <div>
-              <dt>덕킵</dt>
-              <dd>
-                {days}
-                <small>일째</small>
-              </dd>
-            </div>
-          </dl>
-
+        <ProfileCard
+          label="내 프로필"
+          nickname={nickname}
+          threadsHandle={threadsHandle}
+          avatarUrl={viewer.profile.avatarUrl}
+          posts={schedules.length + brags.length + picks.length}
+          likes={likes}
+          days={days}
+          corner={<IconButton href="/me/settings" icon={<SettingsIcon />} accessibilityLabel="계정 설정" variant="ghost" />}
+        >
           <MyWorks tags={fandomTags} compact />
-
-        </aside>
+        </ProfileCard>
 
         <div className={styles.main}>
           {banned ? (
@@ -117,9 +87,4 @@ export default async function MePage() {
       </div>
     </PageShell>
   );
-}
-
-/** 가입한 날을 1일째로 센 날수(로그인한 사람만 보는 화면이라 요청마다 계산한다) */
-function daysSince(iso: string): number {
-  return Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000) + 1);
 }

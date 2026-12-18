@@ -29,7 +29,7 @@ export async function BragDetailView({ id, kind }: { id: number; kind: BragKind 
     <div className={styles.author}>
       <Avatar name={b.author ?? "회원"} src={b.authorAvatar ?? undefined} size="md" isDecorative />
       <span className={styles.authorText}>
-        <AuthorName nickname={b.author ?? "회원"} threads={b.authorThreads} />
+        <AuthorName nickname={b.author ?? "회원"} threads={b.authorThreads} userId={b.authorId} />
         <span className={styles.date}>{date}</span>
       </span>
       <span className={styles.authorTools}>
