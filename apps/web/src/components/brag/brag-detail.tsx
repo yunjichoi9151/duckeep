@@ -1,13 +1,14 @@
 // 굿즈 자랑·추천템 글 하나 화면(같은 표·같은 모양). 추천템이면 분류·이름·가격을 위에 둔다.
 import { notFound, redirect } from "next/navigation";
-import { Avatar, Carousel, Tag, TagGroup, TextButton } from "@otbon/react";
+import Link from "next/link";
+import { Avatar, Carousel, TextButton } from "@otbon/react";
 import { bunjangSearchUrl, formatPrice, mercaringSearchUrl } from "@duckeep/shared";
-import { ChevronRightIcon, ExternalIcon, SearchIcon } from "@/components/icons";
+import { ChevronRightIcon, ExternalIcon } from "@/components/icons";
+import { ShareButton } from "@/components/post/share-button";
 import { BragCardGrid } from "@/components/brag/brag-card";
 import { BragOwnerActions } from "@/components/brag/brag-owner-actions";
 import { AuthorName } from "@/components/member/author-name";
 import { LikeButton } from "@/components/member/like-button";
-import { ReportButton } from "@/components/member/report-button";
 import { getBrag, getBragsWithLikes, PICK_CATEGORIES, type BragKind } from "@/lib/brag";
 import { byPopular } from "@/lib/brag-rank";
 import styles from "@/components/brag/brag.module.css";
@@ -22,12 +23,17 @@ export async function BragDetailView({ id, kind }: { id: number; kind: BragKind 
   const category = PICK_CATEGORIES.find((c) => c.id === b.category)?.label;
   const date = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date(b.createdAt));
   const others = all.filter((x) => x.id !== b.id).sort(byPopular).slice(0, 4);
+  // 글쓴이 줄: 프로필 사진·이름·날짜, 오른쪽에 공유와 ⋯(내 글이면 고치기·지우기, 남의 글이면 신고)
   const byline = (
     <div className={styles.author}>
       <Avatar name={b.author ?? "회원"} src={b.authorAvatar ?? undefined} size="md" isDecorative />
       <span className={styles.authorText}>
         <AuthorName nickname={b.author ?? "회원"} threads={b.authorThreads} />
         <span className={styles.date}>{date}</span>
+      </span>
+      <span className={styles.authorTools}>
+        <ShareButton title={b.nameKo ?? (isPick ? "추천템" : "굿즈 자랑")} path={b.href} iconOnly />
+        <BragOwnerActions id={b.id} authorId={b.authorId} kind={kind} path={b.href} />
       </span>
     </div>
   );
@@ -58,59 +64,65 @@ export async function BragDetailView({ id, kind }: { id: number; kind: BragKind 
               {b.price != null ? <p className={styles.pickPrice}>{formatPrice(b.price, "KRW")}</p> : null}
             </div>
           ) : null}
-          <div className={styles.actions}>
-            <LikeButton kind="brag" id={b.id} path={b.href} />
-            <BragOwnerActions id={b.id} authorId={b.authorId} kind={kind} />
-          </div>
           {b.body ? <p className={styles.body}>{b.body}</p> : null}
           {b.tags.length ? (
-            <TagGroup label="태그">
+            <p className={styles.tagLinks}>
               {b.tags.map((t) => (
-                <Tag key={t.name} id={t.name} href={`/tag/${encodeURIComponent(t.name)}`}>
-                  {`#${t.name}`}
-                </Tag>
+                <Link key={t.name} href={`/tag/${encodeURIComponent(t.name)}`}>{`#${t.name}`}</Link>
               ))}
-            </TagGroup>
+            </p>
           ) : null}
+          <div className={styles.actions}>
+            <LikeButton kind="brag" id={b.id} path={b.href} />
+          </div>
           {b.linkUrl ? (
-            <a href={b.linkUrl} target="_blank" rel="noopener noreferrer nofollow" className={styles.linkRow}>
-              <ExternalIcon />
-              <span className={styles.linkText}>
-                구매처 <span className={styles.linkHost}>· {hostOf(b.linkUrl)}</span>
+            <a href={b.linkUrl} target="_blank" rel="noopener noreferrer nofollow" className={styles.buyRow}>
+              <span className={styles.buyText}>
+                <b>구매처</b>
+                <span>{hostOf(b.linkUrl)}</span>
               </span>
-              <ChevronRightIcon />
+              <ExternalIcon />
             </a>
           ) : null}
           {!isPick && (b.nameKo || b.nameJa) ? (
             <section className={styles.find} aria-labelledby="brag-find">
               <h2 id="brag-find" className={styles.findTitle}>
                 이 굿즈 찾아보기
-                <span className={styles.findName}>{b.nameKo ?? b.nameJa}</span>
               </h2>
-              {b.nameKo ? (
-                <a href={bunjangSearchUrl(b.nameKo)} target="_blank" rel="noopener noreferrer nofollow" className={styles.linkRow}>
-                  <SearchIcon />
-                  <span className={styles.linkText}>
-                    번개장터에서 찾기 <span className={styles.linkHost}>· 국내 중고, 낮은 가격순</span>
-                  </span>
-                  <ChevronRightIcon />
-                </a>
-              ) : null}
-              {b.nameJa ? (
-                <a href={mercaringSearchUrl(b.nameJa)} target="_blank" rel="noopener noreferrer nofollow" className={styles.linkRow}>
-                  <SearchIcon />
-                  <span className={styles.linkText}>
-                    메루카링에서 찾기 <span className={styles.linkHost}>· 메루카리 직구, 낮은 가격순·새 상품</span>
-                  </span>
-                  <ChevronRightIcon />
-                </a>
-              ) : null}
-              <p className={styles.findNote}>글쓴이가 적은 이름(메루카링은 작품·굿즈 종류의 일본어 이름)으로 찾은 결과예요. 같은 굿즈인지 사진을 꼭 확인해 주세요.</p>
+              <div className={styles.findGrid}>
+                {b.nameKo ? (
+                  <a href={bunjangSearchUrl(b.nameKo)} target="_blank" rel="noopener noreferrer nofollow" className={styles.findTile}>
+                    <b>번개장터</b>
+                    <span>국내 중고</span>
+                    <ChevronRightIcon />
+                  </a>
+                ) : null}
+                {b.nameJa ? (
+                  <a href={mercaringSearchUrl(b.nameJa)} target="_blank" rel="noopener noreferrer nofollow" className={styles.findTile}>
+                    <b>메루카링</b>
+                    <span>일본 메루카리 직구</span>
+                    <ChevronRightIcon />
+                  </a>
+                ) : null}
+              </div>
+              {/* 어떤 말로 찾는지 보여 줘서, 결과가 엉뚱하면 왜 그런지 알 수 있게 */}
+              <dl className={styles.findQuery}>
+                {b.nameKo ? (
+                  <div>
+                    <dt>검색어</dt>
+                    <dd>{b.nameKo}</dd>
+                  </div>
+                ) : null}
+                {b.nameJa ? (
+                  <div>
+                    <dt>일본어</dt>
+                    <dd lang="ja">{b.nameJa}</dd>
+                  </div>
+                ) : null}
+              </dl>
+              <p className={styles.findNote}>같은 굿즈인지 사진으로 꼭 확인해 주세요.</p>
             </section>
           ) : null}
-          <div className={styles.report}>
-            <ReportButton kind="brag" id={b.id} path={b.href} />
-          </div>
         </div>
       </article>
 

@@ -1,20 +1,31 @@
 "use client";
 
-// 자기 자랑글이면 지우기 버튼을 보여 준다(서버와 DB가 한 번 더 확인한다).
+// 글쓴이 줄 오른쪽 "⋯": 내 글이면 고치기·지우기, 남의 글이면 신고(서버와 DB가 한 번 더 확인한다).
 import { useState } from "react";
-import { Button, Dialog, toast } from "@otbon/react";
+import { useRouter } from "next/navigation";
+import { Dialog, IconButton, Menu, toast } from "@otbon/react";
 import { deleteBrag } from "@/app/brag/actions";
+import { MoreIcon } from "@/components/icons";
+import { ReportButton } from "@/components/member/report-button";
 import { useMember } from "@/components/member/use-member";
 
-export function BragOwnerActions({ id, authorId, kind = "brag" }: { id: number; authorId: string; kind?: "brag" | "pick" }) {
+export function BragOwnerActions({ id, authorId, kind = "brag", path }: { id: number; authorId: string; kind?: "brag" | "pick"; path: string }) {
   const { userId } = useMember();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
-  if (userId !== authorId) return null;
+  if (userId !== authorId) return <ReportButton kind="brag" id={id} path={path} asMenu />;
   return (
     <>
-      <Button variant="ghost" size="sm" onPress={() => setOpen(true)}>
-        지우기
-      </Button>
+      <Menu
+        label="더 보기"
+        placement="bottom end"
+        trigger={<IconButton icon={<MoreIcon />} accessibilityLabel="더 보기" variant="ghost" />}
+        items={[
+          { id: "edit", label: "고치기" },
+          { id: "delete", label: "지우기" },
+        ]}
+        onAction={(key) => (key === "edit" ? router.push(`${kind === "pick" ? "/recommend" : "/brag"}/${id}/edit`) : setOpen(true))}
+      />
       <Dialog
         isOpen={open}
         onOpenChange={setOpen}

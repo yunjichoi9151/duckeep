@@ -171,3 +171,166 @@
   font-size: var(--ob-type-title-sm-font-size);
   font-weight: var(--ob-font-weight-bold);
 }
+
+/* ───── 글 화면 다듬기(2026-12-18) ───── */
+.author {
+  min-width: 0;
+}
+
+.authorTools {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  margin-right: -8px;
+}
+
+.text .body {
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+/* 작품 태그: 초록 글자 링크 */
+.tagLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tagLinks a {
+  color: var(--ob-color-fg-accent);
+  text-decoration: none;
+}
+
+.tagLinks a:hover {
+  text-decoration: underline;
+}
+
+/* 구매처: 한 줄 카드 */
+.buyRow {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-sm);
+  padding: 12px 16px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--ob-color-border-default);
+  color: inherit;
+  text-decoration: none;
+}
+
+.buyRow:hover {
+  background: var(--ob-color-bg-accent-subtle);
+}
+
+.buyRow svg {
+  color: var(--ob-color-fg-accent);
+}
+
+.buyText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+
+.buyText span {
+  color: var(--ob-color-fg-tertiary);
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 이 굿즈 찾아보기: 연한 초록 상자에 두 곳을 나란히 */
+.find {
+  gap: var(--ob-space-sm);
+  padding: var(--ob-space-md);
+  border-radius: 16px;
+  background: var(--ob-color-bg-accent-subtle);
+}
+
+.find .findTitle {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.findGrid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.findTile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 32px 12px 14px;
+  border-radius: 12px;
+  background: var(--ob-color-bg-canvas);
+  color: inherit;
+  text-decoration: none;
+  transition: box-shadow 0.15s ease;
+}
+
+.findTile:hover {
+  box-shadow: inset 0 0 0 1px var(--ob-color-fg-accent);
+}
+
+.findTile:focus-visible {
+  outline: 2px solid var(--ob-color-border-focus);
+  outline-offset: 2px;
+}
+
+.findTile b {
+  font-size: 15px;
+}
+
+.findTile span {
+  color: var(--ob-color-fg-tertiary);
+  font-size: 12px;
+}
+
+.findTile svg {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ob-color-fg-accent);
+}
+
+.findQuery {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.findQuery div {
+  display: flex;
+  gap: 8px;
+}
+
+.findQuery dt {
+  flex: none;
+  width: 40px;
+  color: var(--ob-color-fg-tertiary);
+}
+
+.findQuery dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.find .findNote {
+  margin: 0;
+  font-size: 12px;
+}

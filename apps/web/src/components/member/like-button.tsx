@@ -4,7 +4,8 @@
 // 로그인 전에 누르면 로그인 화면으로 보낸다. 회원 기능이 꺼져 있으면 그리지 않는다.
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, toast } from "@otbon/react";
+import { toast } from "@otbon/react";
+import styles from "./like-button.module.css";
 import { HeartIcon } from "@/components/icons";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
 import { browserClient, useMember } from "./use-member";
@@ -65,15 +66,9 @@ export function LikeButton({ kind, id, path }: { kind: "schedule" | "brag"; id: 
   }
 
   return (
-    <Button
-      variant="neutral"
-      size="sm"
-      iconStart={<HeartIcon filled={liked} />}
-      aria-pressed={liked}
-      isPending={pending}
-      onPress={toggle}
-    >
-      {count ? `좋아요 ${count.toLocaleString("ko-KR")}` : "좋아요"}
-    </Button>
+    <button type="button" className={`${styles.like} ${liked ? styles.on : ""}`} aria-pressed={liked} aria-busy={pending} disabled={pending} onClick={toggle}>
+      <HeartIcon filled={liked} />
+      <span>{count ? `좋아요 ${count.toLocaleString("ko-KR")}` : "좋아요"}</span>
+    </button>
   );
 }

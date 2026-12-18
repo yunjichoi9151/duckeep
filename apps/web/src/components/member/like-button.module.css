@@ -1,0 +1,43 @@
+/* 좋아요: 흰 바탕 + 연한 초록 테두리, 누르면 연한 초록 바탕에 꽉 찬 하트 */
+.like {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ob-color-bg-canvas);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ob-color-fg-accent) 30%, transparent);
+  color: var(--ob-color-fg-default);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.like svg {
+  width: 18px;
+  height: 18px;
+  color: var(--ob-color-fg-accent);
+}
+
+.like:hover {
+  background: var(--ob-color-bg-accent-subtle);
+}
+
+.on {
+  background: var(--ob-color-bg-accent-subtle);
+  box-shadow: none;
+  color: var(--ob-color-fg-accent);
+}
+
+.like:disabled {
+  cursor: progress;
+}
+
+.like:focus-visible {
+  outline: 2px solid var(--ob-color-border-focus);
+  outline-offset: 2px;
+}
