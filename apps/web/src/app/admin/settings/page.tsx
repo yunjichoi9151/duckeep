@@ -9,7 +9,7 @@ import { ProfileForm } from "./profile-form";
 import { SeriesForm } from "./series-form";
 import styles from "../posts/[id]/page.module.css";
 
-export const metadata: Metadata = { title: "프로필·시리즈", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "설정", robots: { index: false, follow: false } };
 export const instant = false;
 
 export default async function SettingsPage() {
@@ -18,7 +18,7 @@ export default async function SettingsPage() {
   const usd = (n: number) => `$${n.toFixed(2)}`;
 
   return (
-    <AdminShell title="프로필·시리즈" back={{ href: "/admin", label: "대시보드" }}>
+    <AdminShell title="설정" back={{ href: "/admin", label: "대시보드" }}>
       <section className={styles.section} aria-labelledby="profile-title">
         <h2 id="profile-title" className={styles.sectionTitle}>
           홈 프로필

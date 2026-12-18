@@ -48,7 +48,7 @@ const GROUPS: { id: string; title: string; icon: ReactNode; items: Item[] }[] = 
     items: [
       { id: "stats", label: "통계", href: "/admin/stats" },
       { id: "links", label: "링크 점검", href: "/admin/links" },
-      { id: "settings", label: "프로필·시리즈", href: "/admin/settings" },
+      { id: "settings", label: "설정", href: "/admin/settings" },
     ],
   },
 ];

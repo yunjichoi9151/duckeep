@@ -245,7 +245,7 @@ export function ItemForm({
           options={DISCLOSURE_OPTIONS}
           value={disclosure}
           onChange={(v) => setDisclosure(v ?? "none")}
-          description="제휴·협찬이면 게시물 맨 위에 안내가 자동으로 붙어요(프로필·시리즈의 제휴 안내 문구)"
+          description="제휴·협찬이면 게시물 맨 위에 안내가 자동으로 붙어요(설정의 제휴 안내 문구)"
         />
       ) : null}
 
