@@ -3,7 +3,7 @@
 //     - 하루짜리 일정: 오늘 열리면
 //     - 기간이 긴 일정: 저장한 일정은 오픈 날·마감 3일 전·마감 날, 관심 작품이기만 하면 오픈 날만
 //     - 밤사이(22시~) 새로 공개된 관심 작품 일정도 "새 일정"으로 같이 넣는다
-//   soon(5분마다): 시작 시각이 있는 하루짜리 일정이 10~15분 뒤에 시작하면 일정마다 한 통(티켓팅·선착순)
+//   soon(5분마다): 시작 시각이 있는 하루짜리·발매·예약 판매 일정이 10~15분 뒤에 시작하면 일정마다 한 통(티켓팅·선착순). 밤에도 보낸다(자정 발매 포함)
 //   fresh(5분마다): 관심 작품에 새 일정이 공개되면 회원별로 묶어 한 통. 보낸 뒤 30분은 쉬고 쌓인 것을 다음에 묶는다.
 //     밤 10시~아침 9시 5분에는 보내지 않는다(아침 브리핑이 대신 알린다)
 // 받는 사람: 회원 중 그 일정을 저장했거나, 일정의 태그(작품이면 작품, 캐릭터면 캐릭터·속한 작품)를 관심 작품으로 고른 사람.
@@ -21,6 +21,7 @@ type Row = {
   starts_on: string;
   ends_on: string | null;
   starts_at: string | null;
+  kind: string;
   places: { country: string | null } | null;
   schedule_tags: { tags: { name: string; work: { name: string } | null } | null }[];
 };
@@ -37,7 +38,7 @@ type Item = {
 
 type Prefs = { briefing: boolean; soon: boolean; fresh: boolean };
 
-const COLUMNS = "id, published_at, title, starts_on, ends_on, starts_at, places(country), schedule_tags(tags(name, work:work_id(name)))";
+const COLUMNS = "id, published_at, title, starts_on, ends_on, starts_at, kind, places(country), schedule_tags(tags(name, work:work_id(name)))";
 
 /** 공개된 일정(비밀 키로 읽으므로 공개 조건을 직접 건다) */
 function baseQuery() {
@@ -69,6 +70,8 @@ const tagNames = (r: Row) =>
   r.schedule_tags.flatMap((st) => (st.tags ? [st.tags.name, ...(st.tags.work ? [st.tags.work.name] : [])] : []));
 /** 하루짜리인지(끝나는 날이 없거나 시작일과 같다) */
 const isOneDay = (r: Row) => !r.ends_on || r.ends_on === r.starts_on;
+/** 시작 시각에 맞춰야 하는 일정: 하루짜리, 또는 발매·예약 판매(판매 기간이 있어도 여는 시각이 중요하다) */
+const isTimed = (r: Row) => isOneDay(r) || r.kind === "release" || r.kind === "preorder";
 /** 해외 일정의 시각은 현지 시각이라 10분 전 알림에서 뺀다(국내·온라인만) */
 const isDomestic = (r: Row) => !r.places?.country || r.places.country === "KR";
 
@@ -264,16 +267,21 @@ export async function runSoon(now = new Date()): Promise<{ users: number; device
   const { today, minutes } = seoulNow(now);
   const from = minutes + 10;
   const to = minutes + 15;
-  if (to > 24 * 60) return { users: 0, devices: 0 }; // 자정을 넘는 시각은 다루지 않는다(23:50 이후 시작)
-  const { data } = await baseQuery()
-    .eq("starts_on", today)
-    .not("starts_at", "is", null)
-    .gte("starts_at", `${hhmm(from)}:00`)
-    .lt("starts_at", `${hhmm(to)}:00`);
-  const rows = (data ?? []) as unknown as Row[];
+  // 자정을 넘는 창(23:45 이후)은 내일 00:00~ 시작하는 일정까지 본다. 자정 발매도 23:50쯤 알린다
+  const DAY = 24 * 60;
+  const windows: { day: string; from: number; to: number }[] = [];
+  if (from < DAY) windows.push({ day: today, from, to: Math.min(to, DAY) });
+  if (to > DAY) windows.push({ day: addDays(today, 1), from: Math.max(from - DAY, 0), to: to - DAY });
+  const rows: Row[] = [];
+  for (const w of windows) {
+    let q = baseQuery().eq("starts_on", w.day).not("starts_at", "is", null).gte("starts_at", `${hhmm(w.from)}:00`);
+    if (w.to < DAY) q = q.lt("starts_at", `${hhmm(w.to)}:00`);
+    const { data } = await q;
+    rows.push(...((data ?? []) as unknown as Row[]));
+  }
   const items = rows
-    .filter((r) => isOneDay(r) && isDomestic(r) && r.starts_at)
-    .map((r) => ({ id: r.id, title: r.title, label: shortTime(r.starts_at!), sortKey: r.starts_at!, names: tagNames(r) }));
+    .filter((r) => isTimed(r) && isDomestic(r) && r.starts_at)
+    .map((r) => ({ id: r.id, day: r.starts_on, title: r.title, label: shortTime(r.starts_at!), sortKey: r.starts_at!, names: tagNames(r) }));
   if (items.length === 0) return { users: 0, devices: 0 };
 
   const a = await loadAudience();
@@ -281,7 +289,7 @@ export async function runSoon(now = new Date()): Promise<{ users: number; device
   let devices = 0;
   for (const item of items) {
     const targets = [...a.devices.keys()].filter((u) => pref(a, u, "soon") && wants(a, u, item));
-    const fresh = await claim(targets, () => `soon:${item.id}:${today}`);
+    const fresh = await claim(targets, () => `soon:${item.id}:${item.day}`);
     for (const userId of fresh) {
       users++;
       devices += await deliver(userId, a.devices.get(userId) ?? [], {
