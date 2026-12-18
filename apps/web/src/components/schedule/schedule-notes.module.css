@@ -314,3 +314,262 @@
   cursor: grabbing;
   user-select: none;
 }
+
+/* 지금 상황(최근 2시간 요약) */
+.now {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nowLabel {
+  color: var(--ob-color-fg-tertiary);
+  font-size: 12px;
+}
+
+/* "모두 보기" 줄 버튼 */
+.moreButton {
+  height: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ob-color-bg-subtle);
+  color: var(--ob-color-fg-default);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.moreButton:hover {
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-accent);
+}
+
+.moreButton:focus-visible {
+  outline: 2px solid var(--ob-color-border-focus);
+  outline-offset: 2px;
+}
+
+/* 지난 날 소식: 흐리게 */
+.old {
+  opacity: 0.6;
+}
+
+/* 현장 소식 전체 창 */
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-md);
+  padding-bottom: var(--ob-space-lg);
+}
+
+.sheet .stateRow {
+  margin: 0;
+  padding: 0;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.groupTitle {
+  margin: 0;
+  color: var(--ob-color-fg-tertiary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.oldGroup summary {
+  cursor: pointer;
+  padding: 8px 0;
+  color: var(--ob-color-fg-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.oldGroup .feed {
+  margin-top: 4px;
+}
+
+/* 후기 카드: 누르는 영역 */
+.cardOpen {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cardOpen:focus-visible {
+  outline: 2px solid var(--ob-color-border-focus);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+/* 캐러셀 끝 "모두 보기" 카드 */
+.allCard {
+  flex: none;
+  width: 120px;
+  scroll-snap-align: start;
+}
+
+.allCard a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 100%;
+  min-height: 120px;
+  border-radius: 16px;
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-accent);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+/* 후기 크게 보기 */
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-md);
+  padding-bottom: var(--ob-space-lg);
+}
+
+.detailPhotos {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+
+.detailPhotos img {
+  flex: none;
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  border-radius: 12px;
+  background: var(--ob-color-bg-subtle);
+  scroll-snap-align: start;
+}
+
+.detailBody {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 후기 전체 페이지 */
+.boardHead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: var(--ob-space-lg);
+}
+
+.boardTitle {
+  margin: 0;
+  font-size: var(--ob-type-title-lg-font-size);
+  line-height: var(--ob-type-title-lg-line-height);
+  font-weight: var(--ob-type-title-lg-font-weight);
+}
+
+.boardSchedule {
+  color: var(--ob-color-fg-accent);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.boardSchedule:hover {
+  text-decoration: underline;
+}
+
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-md);
+}
+
+.boardBar {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-sm);
+  min-width: 0;
+}
+
+.boardBar .stateRow {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+}
+
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+@media (min-width: 720px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.cardWide {
+  width: auto;
+}
+
+/* 카드 아래 줄: 이름이 길면 말줄임, 시각은 한 줄 */
+.cardFoot .meta {
+  flex: 1;
+  overflow: hidden;
+}
+
+.cardFoot .meta > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta time {
+  flex: none;
+  white-space: nowrap;
+}
+
+.cardFoot .tools {
+  margin-right: -6px;
+}
+
+/* 격자 칸은 좁으니 이름 아래에 시각 */
+.cardWide .meta {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.cardWide .meta > span {
+  max-width: 100%;
+}
+
+.detailPhotos {
+  scrollbar-width: none;
+}
+
+.detailPhotos::-webkit-scrollbar {
+  display: none;
+}

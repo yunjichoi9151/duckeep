@@ -8,8 +8,10 @@ export const NOTE_STATES = {
 } as const;
 export type NoteState = keyof typeof NOTE_STATES;
 
-/** 현장 소식은 이 시간 안의 것만 보여 준다(지난 소식은 오해를 부른다) */
-export const LIVE_HOURS = 6;
+/** "지금 상황" 요약은 이 시간 안의 소식만 센다(지난 상황으로 헛걸음하지 않게) */
+export const SUMMARY_HOURS = 2;
+/** 목록을 한 번에 불러오는 개수 */
+export const PAGE_SIZE = 20;
 export const REVIEW_PHOTOS = 4;
 
 export type ScheduleNote = {
@@ -33,4 +35,26 @@ export function timeAgo(iso: string, now: number): string {
   if (h < 48) return "어제";
   const d = new Date(iso);
   return `${d.getMonth() + 1}월 ${d.getDate()}일`;
+}
+
+/** 한국 시간 기준 그 날(YYYY-MM-DD) */
+export function seoulDay(iso: string | number): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date(iso));
+}
+
+/** 소식 묶음 이름: 최근 1시간 / 오늘 / 어제 / 12월 16일. old면 지난 날(접어서 흐리게 보여 줄 것) */
+export function noteGroup(iso: string, now: number): { key: string; label: string; old: boolean } {
+  const day = seoulDay(iso);
+  const today = seoulDay(now);
+  if (day === today) {
+    return now - new Date(iso).getTime() < 3600_000 ? { key: "hour", label: "최근 1시간", old: false } : { key: "today", label: "오늘", old: false };
+  }
+  if (day === seoulDay(now - 86400_000)) return { key: day, label: "어제", old: true };
+  return { key: day, label: `${Number(day.slice(5, 7))}월 ${Number(day.slice(8, 10))}일`, old: true };
+}
+
+/** 오늘이면 "12분 전", 지난 날이면 "오후 3:20" */
+export function noteTime(iso: string, now: number): string {
+  if (seoulDay(iso) === seoulDay(now)) return timeAgo(iso, now);
+  return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 }
