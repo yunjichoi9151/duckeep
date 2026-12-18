@@ -2,6 +2,7 @@
 // 키(ANTHROPIC_API_KEY)는 서버에만 둔다. 결과는 후보일 뿐이고, 회원이 확인·고친 뒤 저장한다.
 // 비용: Haiku 기준 포스터 한 장에 약 1원.
 import "server-only";
+import { aiAvailable, AiUnavailable, classifyAiFailure, pauseAi } from "@/lib/ai-status";
 
 const MODEL = "claude-haiku-5-5";
 const API_VERSION = "2026-10-21";
@@ -41,11 +42,13 @@ const SCHEMA = {
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^\d{2}:\d{2}$/;
 
-export function posterReadEnabled(): boolean {
-  return !!process.env.ANTHROPIC_API_KEY;
-}
+/** 포스터로 채우기를 보여 줄지(키가 있고, 키 오류·크레딧 부족으로 잠시 멈춘 상태가 아니면) */
+export const posterReadEnabled = aiAvailable;
 
-/** 포스터 이미지를 읽어 후보를 돌려준다. 일정 포스터가 아니면 null */
+/**
+ * 포스터 이미지를 읽어 후보를 돌려준다. 일정 포스터가 아니면 null.
+ * 키 오류·크레딧 부족·한도 초과면 AiUnavailable을 던진다(부르는 쪽이 잠시 멈춘다).
+ */
 export async function readPoster(image: ArrayBuffer, today: string, mediaType = "image/jpeg"): Promise<PosterGuess | null> {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw new Error("no key");
@@ -71,7 +74,11 @@ export async function readPoster(image: ArrayBuffer, today: string, mediaType = 
     }),
     signal: AbortSignal.timeout(25_000),
   });
-  if (!res.ok) throw new Error(`anthropic ${res.status}`);
+  if (!res.ok) {
+    const reason = await classifyAiFailure(res);
+    if (reason) throw new AiUnavailable(reason);
+    throw new Error(`anthropic ${res.status}`);
+  }
   const data = (await res.json()) as { content?: { type: string; text?: string }[] };
   const text = data.content?.find((c) => c.type === "text")?.text;
   if (!text) throw new Error("empty");
@@ -100,11 +107,11 @@ export async function readPoster(image: ArrayBuffer, today: string, mediaType = 
  * 굿즈 이름들(한국어, 최대 5개) → 굿즈마다 메루카리 검색 단어 목록(일본어 + 한국어 뜻). 한 번에 옮긴다.
  * 예: "우사기 한복 마스코트"(치이카와) → [{ja:"ちいかわ",ko:"치이카와"}, {ja:"うさぎ",ko:"우사기"}, {ja:"マスコット",ko:"마스코트"}, …].
  * 단어는 중요한 순서(작품 → 캐릭터 → 굿즈 종류 → 특징)라, 찾아보기 창에서 뒤쪽 단어를 빼며 넓혀 찾는다.
- * 글만 보내므로 한 번에 0.1원 남짓. 키가 없거나 실패하면 null(쓰는 쪽이 사전으로 대신한다).
+ * 글만 보내므로 한 번에 0.1원 남짓. 키가 없거나 AI를 멈춰 둔 상태거나 실패하면 null(쓰는 쪽이 사전으로 대신한다).
  */
 export async function translateGoodsItems(names: string[], works: { ko: string; ja: string | null }[]): Promise<{ ja: string; ko: string }[][] | null> {
   const key = process.env.ANTHROPIC_API_KEY;
-  if (!key || !names.length) return null;
+  if (!key || !names.length || !(await aiAvailable())) return null;
   try {
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
@@ -155,7 +162,11 @@ ${names.map((n, i) => `${i + 1}. ${n}`).join("\n")}
       }),
       signal: AbortSignal.timeout(12_000),
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      const reason = await classifyAiFailure(res);
+      if (reason) await pauseAi(reason);
+      return null;
+    }
     const data = (await res.json()) as { content?: { type: string; text?: string }[] };
     const text = data.content?.find((c) => c.type === "text")?.text;
     if (!text) return null;

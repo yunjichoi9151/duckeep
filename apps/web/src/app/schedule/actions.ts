@@ -13,6 +13,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { lookupNaverPlace } from "@/lib/naver-place";
 import { parsePerks } from "@/lib/perks";
+import { AiUnavailable, pauseAi } from "@/lib/ai-status";
 import { posterReadEnabled, readPoster, type PosterGuess } from "@/lib/poster-read";
 
 export type MemberScheduleState = (NonNullable<ActionState> & { duplicates?: { id: number; title: string; period: string }[] }) | null;
@@ -228,20 +229,22 @@ export async function reportTarget(kind: "schedule" | "brag" | "note", targetId:
 }
 
 const POSTER_READS_PER_DAY = 20;
+const AI_OFF_MESSAGE = "지금은 포스터로 채우기를 쓸 수 없어요. 칸을 직접 채워 주세요";
 const squash = (v: string) => v.toLowerCase().replace(/[\s·.,()\-_/]/g, "");
 
 export type PosterFill =
   | { ok: true; guess: PosterGuess; placeId: number | null }
-  | { ok: false; message: string };
+  | { ok: false; message: string; off?: boolean };
 
 /**
  * 포스터로 채우기. 회원이 방금 올린 포스터(자기 폴더의 사진)를 AI가 읽어 일정 칸 후보를 돌려준다.
- * 장소는 이미 있는 장소와 이름이 맞으면 그 id를 함께 돌려준다. 회원당 하루 20번까지.
+ * 장소는 이미 있는 장소와 이름이 맞으면 그 id를 함께 돌려준다. 회원당 하루 20번까지(AI가 답한 번만 센다).
+ * 키 오류·크레딧 부족이면 AI를 잠시 멈추고 off로 알린다(화면에서 버튼을 숨긴다).
  */
 export async function fillFromPoster(path: string): Promise<PosterFill> {
   const viewer = await activeMember();
   if (viewer.profile?.banned) return { ok: false, message: "이용이 정지된 계정이에요" };
-  if (!posterReadEnabled()) return { ok: false, message: "포스터로 채우기를 아직 쓸 수 없어요" };
+  if (!(await posterReadEnabled())) return { ok: false, message: AI_OFF_MESSAGE, off: true };
   if (!path.startsWith(`members/${viewer.id}/`)) return { ok: false, message: "내가 올린 사진만 읽을 수 있어요" };
 
   const admin = createAdminClient();
@@ -251,14 +254,19 @@ export async function fillFromPoster(path: string): Promise<PosterFill> {
 
   const { data: file, error } = await admin.storage.from("media").download(path);
   if (error || !file) return { ok: false, message: "사진을 읽지 못했어요" };
-  await admin.from("ai_poster_reads").insert({ user_id: viewer.id });
 
   let guess: PosterGuess | null;
   try {
     guess = await readPoster(await file.arrayBuffer(), toSeoulDate(new Date().toISOString()), file.type || "image/jpeg");
-  } catch {
+  } catch (e) {
+    if (e instanceof AiUnavailable) {
+      await pauseAi(e.reason);
+      return { ok: false, message: AI_OFF_MESSAGE, off: true };
+    }
     return { ok: false, message: "포스터를 읽지 못했어요. 잠시 후 다시 해 주세요" };
   }
+  // 횟수는 AI가 답한 번만 센다(일정 포스터가 아니라는 답도 한 번)
+  await admin.from("ai_poster_reads").insert({ user_id: viewer.id });
   if (!guess) return { ok: false, message: "일정 포스터가 아닌 것 같아요" };
 
   let placeId: number | null = null;

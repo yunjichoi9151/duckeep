@@ -33,6 +33,28 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_status: {
+        Row: {
+          failed_at: string | null
+          id: boolean
+          paused_until: string | null
+          reason: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          failed_at?: string | null
+          id?: boolean
+          paused_until?: string | null
+          reason?: string | null
+        }
+        Update: {
+          failed_at?: string | null
+          id?: boolean
+          paused_until?: string | null
+          reason?: string | null
+        }
+        Relationships: []
+      }
       app_login_codes: {
         Row: {
           challenge: string

@@ -7,6 +7,7 @@ import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { coordsFromMapUrl, CURRENCIES, isCoupangUrl, SCHEDULE_KINDS, thumbPathOf, type TablesInsert, type TablesUpdate, type TagKind } from "@duckeep/shared";
 import { requireAdmin } from "@/lib/admin";
+import { resumeAi } from "@/lib/ai-status";
 import {
   mediaPath,
   oneOf,
@@ -1031,4 +1032,11 @@ export async function cleanUnusedMedia(): Promise<{ ok: boolean; message: string
     if (error) return { ok: false, message: "일부 사진을 지우지 못했어요. 다시 시도해 주세요" };
   }
   return { ok: true, message: `쓰지 않는 사진 ${unused.length}개를 지웠어요.${waitNote}` };
+}
+
+/** AI 기능 다시 켜기(충전·키 교체 뒤). 멈춘 기록도 지운다 */
+export async function resumeAiAction() {
+  await requireAdmin();
+  await resumeAi();
+  refresh();
 }

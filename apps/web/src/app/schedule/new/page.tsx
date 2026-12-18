@@ -25,7 +25,7 @@ export default async function NewSchedulePage({ searchParams }: { searchParams: 
             이용이 정지된 계정이라 일정을 올릴 수 없어요.
           </p>
         ) : (
-          <MemberScheduleForm places={places} fandomTags={fandomTags} initialTags={initialTags} ownerId={viewer.id} posterFill={posterReadEnabled()} />
+          <MemberScheduleForm places={places} fandomTags={fandomTags} initialTags={initialTags} ownerId={viewer.id} posterFill={await posterReadEnabled()} />
         )}
       </div>
     </PageShell>

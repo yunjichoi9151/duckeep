@@ -5,6 +5,8 @@ import { formatDay } from "@duckeep/shared";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { ChevronRightIcon, PlusIcon } from "@/components/icons";
 import { requireAdmin } from "@/lib/admin";
+import { AI_FAIL_LABEL, getAiAlert } from "@/lib/ai-status";
+import { resumeAiAction } from "./actions";
 import { countNewInquiries, countPostsByStatus, getStats, getTodo } from "@/lib/admin-data";
 import { createClient } from "@/lib/supabase/server";
 import { STATUS_LABEL } from "./posts/status";
@@ -37,7 +39,7 @@ export default async function AdminHome() {
     const { count } = await supabase.from(table).select("id", { count: "exact", head: true });
     return count ?? 0;
   };
-  const [week, fortnight, byStatus, places, lists, schedules, newInquiries, reports, todo] = await Promise.all([
+  const [week, fortnight, byStatus, places, lists, schedules, newInquiries, reports, todo, aiAlert] = await Promise.all([
     getStats(7),
     getStats(14),
     countPostsByStatus(),
@@ -47,6 +49,7 @@ export default async function AdminHome() {
     countNewInquiries(),
     supabase.from("reports").select("id", { count: "exact", head: true }).is("resolved_at", null),
     getTodo(),
+    getAiAlert(),
   ]);
   const openReports = reports.count ?? 0;
   const prev = (key: "visit" | "view" | "click") => fortnight.totals[key] - week.totals[key];
@@ -85,6 +88,24 @@ export default async function AdminHome() {
         </>
       }
     >
+      {aiAlert ? (
+        <div className={styles.alert} role="alert">
+          <div className={styles.alertText}>
+            <strong>{aiAlert.paused ? "AI 기능을 잠시 멈췄어요" : "AI 기능이 멈췄다가 다시 켜졌어요"}</strong>
+            <span>
+              {AI_FAIL_LABEL[aiAlert.reason]} ·{" "}
+              {new Date(aiAlert.failedAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}
+              . Anthropic Console에서 {aiAlert.reason === "key" ? "API 키" : "잔액과 한도"}를 확인해 주세요.
+            </span>
+          </div>
+          <form action={resumeAiAction}>
+            <Button type="submit" size="sm" variant="outline">
+              {aiAlert.paused ? "지금 다시 켜기" : "알림 지우기"}
+            </Button>
+          </form>
+        </div>
+      ) : null}
+
       {!week.recording ? (
         <p className={styles.note} role="note">
           이 서버에서는 방문 기록을 남기지 않아요(운영 배포에서만 기록). 아래 숫자는 지금까지 쌓인 기록이에요.

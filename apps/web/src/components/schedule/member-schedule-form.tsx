@@ -78,6 +78,8 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
   // 장소 칸은 스스로 상태를 가지므로, 포스터에서 장소를 찾으면 새 기본값으로 다시 그린다
   const [placeSeed, setPlaceSeed] = useState({ n: 0, id: schedule?.place_id ?? null, text: schedule?.place_text ?? null });
   const [reading, setReading] = useState(false);
+  // 서버가 AI를 멈춰 두었다고 알리면(키 오류·크레딧 부족) 이 화면에서는 버튼을 숨긴다
+  const [aiOff, setAiOff] = useState(false);
   const [extraOpen, setExtraOpen] = useState<boolean | null>(null);
 
   /** 포스터를 읽어 빈 칸만 채운다(회원이 이미 적은 값은 그대로) */
@@ -86,6 +88,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
     try {
       const res = await fillFromPoster(path);
       if (!res.ok) {
+        if (res.off) setAiOff(true);
         toast.show({ message: res.message, icon: "error" });
         return;
       }
@@ -141,7 +144,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
     const firstUpload = photos.paths.length === 0;
     try {
       const done = await photos.upload(files);
-      if (posterFill && !schedule && firstUpload && done[0]) await readPoster(done[0]);
+      if (posterFill && !aiOff && !schedule && firstUpload && done[0]) await readPoster(done[0]);
     } catch (e) {
       toast.show({ message: (e as Error).message, icon: "error" });
     }
@@ -180,7 +183,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
             <span className={formStyles.readingDot} aria-hidden="true" />
             포스터를 읽고 있어요
           </p>
-        ) : posterFill && photos.paths.length ? (
+        ) : posterFill && !aiOff && photos.paths.length ? (
           <span>
             <TextButton size="sm" iconStart={<SparkleIcon />} onPress={() => readPoster(photos.paths[0])}>
               대표 사진으로 빈 칸 채우기
