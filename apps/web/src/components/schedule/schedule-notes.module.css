@@ -31,7 +31,7 @@
   font-weight: 700;
 }
 
-/* 현장 소식 앞의 깜빡이는 초록 점(지금 일어나는 일) */
+/* 실시간 소식 앞의 깜빡이는 초록 점(지금 일어나는 일) */
 .liveDot {
   width: 8px;
   height: 8px;
@@ -369,7 +369,7 @@
   opacity: 0.6;
 }
 
-/* 현장 소식 전체 창 */
+/* 실시간 소식 전체 창 */
 .sheet {
   display: flex;
   flex-direction: column;

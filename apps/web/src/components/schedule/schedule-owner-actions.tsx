@@ -32,7 +32,7 @@ export function ScheduleOwnerActions({ id, authorId, title, path }: { id: number
         onOpenChange={setOpen}
         variant="danger"
         title="일정을 삭제할까요?"
-        description={`‘${title}’과 달린 현장 소식·후기가 함께 삭제되고 되돌릴 수 없어요.`}
+        description={`‘${title}’과 달린 실시간 소식·후기가 함께 삭제되고 되돌릴 수 없어요.`}
         confirmLabel="삭제하기"
         cancelLabel="취소"
         onConfirm={async () => {

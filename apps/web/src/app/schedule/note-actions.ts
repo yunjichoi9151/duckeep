@@ -1,7 +1,7 @@
 "use server";
 
-// 일정의 현장 소식·다녀온 후기. 읽기는 누구나(가려지지 않은 것), 남기기·지우기는 로그인한 회원.
-// 횟수·사진 경로·공개된 일정인지는 DB가 한 번 더 막는다(현장 소식은 같은 일정에 10분에 한 번, 하루 30개).
+// 일정의 실시간 소식·다녀온 후기. 읽기는 누구나(가려지지 않은 것), 남기기·지우기는 로그인한 회원.
+// 횟수·사진 경로·공개된 일정인지는 DB가 한 번 더 막는다(실시간 소식은 같은 일정에 10분에 한 번, 하루 30개).
 import { avatarUrl } from "@/lib/avatar";
 import { bragPhotoUrl } from "@/lib/brag";
 import { getViewer } from "@/lib/member";
@@ -36,7 +36,7 @@ async function toNotes(rows: Row[]): Promise<ScheduleNote[]> {
 
 const todayStart = () => new Date(`${seoulDay(Date.now())}T00:00:00+09:00`).toISOString();
 
-/** 일정 화면용: 오늘 현장 소식(최대 100개, 요약과 미리보기용), 지난 소식 수, 최근 후기 10개와 전체 후기 수 */
+/** 일정 화면용: 오늘 실시간 소식(최대 100개, 요약과 미리보기용), 지난 소식 수, 최근 후기 10개와 전체 후기 수 */
 export async function loadScheduleNotes(scheduleId: number): Promise<{
   live: ScheduleNote[];
   liveEarlier: number;

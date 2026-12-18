@@ -1,6 +1,6 @@
 "use client";
 
-// 현장 소식·후기 화면 조각(일정 화면, 현장 소식 전체 창, 후기 전체 페이지가 함께 쓴다).
+// 실시간 소식·후기 화면 조각(일정 화면, 실시간 소식 전체 창, 후기 전체 페이지가 함께 쓴다).
 import { useRef, useState } from "react";
 import { Button, TextArea, TextButton, TextField, toast } from "@otbon/react";
 import { addScheduleNote, deleteScheduleNote } from "@/app/schedule/note-actions";
@@ -42,7 +42,7 @@ export function NoteTools({ note, scheduleId, onRemoved }: { note: ScheduleNote;
   );
 }
 
-/** 현장 소식 한 줄: 프로필 사진 + 말풍선 */
+/** 실시간 소식 한 줄: 프로필 사진 + 말풍선 */
 export function LiveItem({ note, now, scheduleId, onRemoved, old = false }: { note: ScheduleNote; now: number; scheduleId: number; onRemoved: () => void; old?: boolean }) {
   return (
     <li className={`${styles.feedItem} ${old ? styles.old : ""}`}>

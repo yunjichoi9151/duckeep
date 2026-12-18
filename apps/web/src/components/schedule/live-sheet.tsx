@@ -1,6 +1,6 @@
 "use client";
 
-// 현장 소식 전체(아래에서 올라오는 창). 상태로 거르고, 시간으로 묶는다(최근 1시간 / 오늘 / 어제 / 날짜).
+// 실시간 소식 전체(아래에서 올라오는 창). 상태로 거르고, 시간으로 묶는다(최근 1시간 / 오늘 / 어제 / 날짜).
 // 지난 날 소식은 접어 두고 흐리게 보여 지금 정보로 착각하지 않게 한다. 내리면 20개씩 이어서 불러온다.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useInfinite } from "@/lib/use-infinite";
@@ -58,7 +58,7 @@ export function LiveSheet({ scheduleId, isOpen, onOpenChange, onChanged }: { sch
   };
 
   return (
-    <BottomSheet isOpen={isOpen} onOpenChange={onOpenChange} title={`현장 소식 ${total}`} height="full" showClose>
+    <BottomSheet isOpen={isOpen} onOpenChange={onOpenChange} title={`실시간 소식 ${total}`} height="full" showClose>
       <div className={styles.sheet}>
         <ChipRow label="상황으로 거르기" options={FILTERS} value={filter} onChange={(v) => setFilter(v ?? "all")} />
         {groups.map((g, gi) =>

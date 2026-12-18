@@ -1,7 +1,7 @@
 "use client";
 
-// 일정 화면 아래의 현장 소식·다녀온 후기.
-// 현장 소식: 열린 동안만 남긴다. 위에 "지금 상황"(최근 2시간 상태별 개수), 아래 오늘 소식 3개. 전체는 아래에서 올라오는 창.
+// 일정 화면 아래의 실시간 소식·다녀온 후기.
+// 실시간 소식: 열린 동안만 남긴다. 위에 "지금 상황"(최근 2시간 상태별 개수), 아래 오늘 소식 3개. 전체는 아래에서 올라오는 창.
 // 다녀온 후기: 시작한 뒤부터 남긴다. 최근 10개를 옆으로 넘기는 카드로, 전체는 /schedule/[id]/reviews.
 // 늘 새로 읽어야 하므로 캐시된 일정 화면과 따로, 화면이 열릴 때 서버에서 읽어 온다.
 import { useCallback, useEffect, useState } from "react";
@@ -70,7 +70,7 @@ export function ScheduleNotes({ scheduleId, startsOn, endsOn }: { scheduleId: nu
           <div className={styles.head}>
             <h2 id="live-title" className={styles.title}>
               {ongoing ? <span className={styles.liveDot} aria-hidden="true" /> : null}
-              현장 소식
+              실시간 소식
             </h2>
             {live.length ? <span className={styles.sub}>오늘 {live.length}</span> : null}
             {ongoing ? (
