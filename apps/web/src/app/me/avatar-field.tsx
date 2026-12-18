@@ -65,7 +65,7 @@ export function AvatarField({ nickname, src }: { nickname: string; src: string |
         </Button>
         {preview ? (
           <Button variant="ghost" size="sm" isDisabled={busy} onPress={clear}>
-            지우기
+            삭제하기
           </Button>
         ) : null}
       </div>

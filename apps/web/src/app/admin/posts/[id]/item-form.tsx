@@ -98,12 +98,12 @@ export function ItemForm({
     });
 
   return (
-    <form className={formStyles.box} onSubmit={onSubmit} onInput={onInput} noValidate aria-label={item ? "아이템 고치기" : "아이템 추가"}>
+    <form className={formStyles.box} onSubmit={onSubmit} onInput={onInput} noValidate aria-label={item ? "아이템 수정하기" : "아이템 추가"}>
       <input type="hidden" name="post_id" value={postId} />
       {item ? <input type="hidden" name="id" value={item.id} /> : null}
       <input type="hidden" name="kind" value={kind} />
       <p className={formStyles.sectionTitle}>
-        {KIND_TITLE[kind]} {item ? "고치기" : "추가"}
+        {KIND_TITLE[kind]} {item ? "수정하기" : "추가"}
       </p>
 
       {kind === "place" ? (

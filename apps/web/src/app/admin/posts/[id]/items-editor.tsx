@@ -135,7 +135,7 @@ export function ItemsEditor({
                         onPress={() => move(item.id, "down")}
                       />
                       <Button variant="ghost" size="sm" onPress={() => setEditing(item.id)}>
-                        고치기
+                        수정하기
                       </Button>
                       <Button variant="ghost" size="sm" onPress={() => setDeleting(item)}>
                         삭제

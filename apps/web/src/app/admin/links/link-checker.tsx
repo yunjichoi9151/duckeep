@@ -41,7 +41,7 @@ export function LinkChecker() {
                     </a>{" "}
                     ·{" "}
                     <Link href={`/admin/posts/${r.postId}`} className={styles.link}>
-                      {r.postTitle} 고치기
+                      {r.postTitle} 수정하기
                     </Link>
                   </p>
                 </li>

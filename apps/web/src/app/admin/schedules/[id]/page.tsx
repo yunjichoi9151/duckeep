@@ -8,7 +8,7 @@ import { DeleteScheduleButton } from "../delete-schedule";
 import { ScheduleForm } from "../schedule-form";
 import styles from "../../posts/[id]/page.module.css";
 
-export const metadata: Metadata = { title: "일정 고치기", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "일정 수정하기", robots: { index: false, follow: false } };
 export const instant = false;
 
 export default async function EditSchedulePage({
@@ -25,7 +25,7 @@ export default async function EditSchedulePage({
   if (!schedule) notFound();
 
   return (
-    <AdminShell title="일정 고치기" back={{ href: "/admin/schedules", label: "일정" }}>
+    <AdminShell title="일정 수정하기" back={{ href: "/admin/schedules", label: "일정" }}>
       {saved ? <SavedToast message="일정을 올렸어요" /> : null}
       <ScheduleForm schedule={schedule} options={options} />
       <div className={styles.danger}>

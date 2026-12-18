@@ -24,7 +24,7 @@ export function NoteAvatar({ note, size }: { note: ScheduleNote; size: number })
   );
 }
 
-/** 내 글이면 지우기, 남의 글이면 ⋯ 안의 신고 */
+/** 내 글이면 삭제하기, 남의 글이면 ⋯ 안의 신고 */
 export function NoteTools({ note, scheduleId, onRemoved }: { note: ScheduleNote; scheduleId: number; onRemoved: () => void }) {
   if (!note.mine) return <ReportButton kind="note" id={note.id} path={`/schedule/${scheduleId}`} asMenu />;
   return (
@@ -33,11 +33,11 @@ export function NoteTools({ note, scheduleId, onRemoved }: { note: ScheduleNote;
       variant="neutral"
       onPress={async () => {
         const res = await deleteScheduleNote(note.id);
-        toast.show({ message: res.ok ? "지웠어요" : res.message, icon: res.ok ? "success" : "error" });
+        toast.show({ message: res.ok ? "삭제했어요" : res.message, icon: res.ok ? "success" : "error" });
         if (res.ok) onRemoved();
       }}
     >
-      지우기
+      삭제하기
     </TextButton>
   );
 }

@@ -11,7 +11,7 @@ import { statusNow } from "../status";
 import { StatusBar } from "./status-bar";
 import styles from "./page.module.css";
 
-export const metadata: Metadata = { title: "게시물 고치기", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "게시물 수정하기", robots: { index: false, follow: false } };
 export const instant = false;
 
 export default async function EditPostPage({
@@ -40,7 +40,7 @@ export default async function EditPostPage({
   const publicPath = seriesSlug ? postPath(seriesSlug, post) : null;
 
   return (
-    <AdminShell title="게시물 고치기" back={{ href: "/admin/posts", label: "게시물" }}>
+    <AdminShell title="게시물 수정하기" back={{ href: "/admin/posts", label: "게시물" }}>
       <StatusBar
         id={post.id}
         status={statusNow(post.status, post.published_at)}

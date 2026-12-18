@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { BragEditPage } from "@/components/brag/brag-edit-page";
 
-export const metadata: Metadata = { title: "자랑글 고치기", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "자랑글 수정하기", robots: { index: false, follow: false } };
 export const instant = false;
 
 export default async function EditPage({ params }: { params: Promise<{ id: string }> }) {

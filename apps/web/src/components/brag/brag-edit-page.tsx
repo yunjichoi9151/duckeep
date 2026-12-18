@@ -25,7 +25,7 @@ export async function BragEditPage({ id, kind }: { id: number; kind: "brag" | "p
   return (
     <PageShell>
       <div className={styles.formPage}>
-        <FormPageHead title={kind === "pick" ? "추천템 고치기" : "자랑글 고치기"} description="사진 순서나 글, 작품을 고칠 수 있어요." />
+        <FormPageHead title={kind === "pick" ? "추천템 수정하기" : "자랑글 수정하기"} description="사진 순서나 글, 작품을 수정할 수 있어요." />
         <BragForm
           fandomTags={fandomTags}
           ownerId={viewer.id}

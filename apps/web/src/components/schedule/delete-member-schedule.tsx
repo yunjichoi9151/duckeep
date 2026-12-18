@@ -9,15 +9,15 @@ export function DeleteMemberSchedule({ id, title }: { id: number; title: string 
   return (
     <>
       <Button variant="ghost" size="sm" onPress={() => setOpen(true)}>
-        일정 지우기
+        일정 삭제하기
       </Button>
       <Dialog
         isOpen={open}
         onOpenChange={setOpen}
         variant="danger"
-        title="일정을 지울까요?"
-        description={`‘${title}’을 지워요. 되돌릴 수 없어요.`}
-        confirmLabel="지우기"
+        title="일정을 삭제할까요?"
+        description={`‘${title}’을 삭제해요. 되돌릴 수 없어요.`}
+        confirmLabel="삭제하기"
         cancelLabel="취소"
         onConfirm={async () => {
           try {
