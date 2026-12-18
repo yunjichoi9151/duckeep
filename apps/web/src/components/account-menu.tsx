@@ -45,6 +45,7 @@ export function AccountMenu() {
       items={[
         { id: "/me", label: "내 정보" },
         { id: "/me/settings", label: "계정 설정" },
+        { id: "/install", label: "앱으로 추가하기" },
         { id: "/contact", label: "문의하기" },
         { id: "logout", label: "로그아웃" },
       ]}

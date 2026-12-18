@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { I18nProvider } from "react-aria-components";
 import { RouterProvider, ToastProvider } from "@otbon/react";
 import { AccountSync } from "@/components/member/account-sync";
+import { InstallBanner } from "@/components/install/install-banner";
+import { InstallCapture } from "@/components/install/install-capture";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
 
 // 옷본 컴포넌트의 링크(Card·Tag·ListItem·TextButton의 href)는 react-aria가 그린다.
@@ -25,6 +27,8 @@ export function Providers({ children }: { children: ReactNode }) {
         <ToastProvider>
           {children}
           {MEMBERS_ENABLED ? <AccountSync /> : null}
+          <InstallCapture />
+          <InstallBanner />
         </ToastProvider>
       </RouterProvider>
     </I18nProvider>

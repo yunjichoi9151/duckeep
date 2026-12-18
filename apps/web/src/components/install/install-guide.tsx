@@ -1,0 +1,150 @@
+"use client";
+
+// 기기·브라우저마다 "앱으로 추가하기" 방법. 바로 설치 창을 띄울 수 있으면 버튼 하나로 끝낸다.
+import { useState, useSyncExternalStore } from "react";
+import { Button, toast } from "@otbon/react";
+import { MoreIcon, ShareIcon } from "@/components/icons";
+import { IN_APP_LABEL, readBrowserEnv, type BrowserEnv } from "@/lib/browser-env";
+import { promptInstall, useCanPromptInstall, useJustInstalled } from "@/lib/install";
+import styles from "./install.module.css";
+
+const noSubscribe = () => () => {};
+let envCache: BrowserEnv | null = null;
+const getEnv = () => (envCache ??= readBrowserEnv());
+
+export function useBrowserEnv(): BrowserEnv | null {
+  return useSyncExternalStore(noSubscribe, getEnv, () => null);
+}
+
+export function InstallGuide({ onDone }: { onDone?: () => void }) {
+  const env = useBrowserEnv();
+  const canPrompt = useCanPromptInstall();
+  const justInstalled = useJustInstalled();
+  const [busy, setBusy] = useState(false);
+  if (!env) return null;
+
+  if (env.standalone || justInstalled) {
+    return <p className={styles.done}>덕킵이 이미 앱으로 설치되어 있어요 ✓</p>;
+  }
+
+  if (env.inApp) {
+    return (
+      <ol className={styles.steps}>
+        <li>
+          지금은 {IN_APP_LABEL[env.inApp]} 안에서 열려 있어서 추가할 수 없어요. 오른쪽 위(또는 아래) <b>⋯</b> 메뉴에서{" "}
+          <b>{env.platform === "ios" ? "Safari로 열기" : "다른 브라우저로 열기"}</b>를 눌러요
+        </li>
+        <li>열린 브라우저에서 이 안내를 다시 따라 해요</li>
+      </ol>
+    );
+  }
+
+  if (canPrompt) {
+    return (
+      <div className={styles.oneTap}>
+        <Button
+          isFullWidth
+          isPending={busy}
+          onPress={async () => {
+            setBusy(true);
+            try {
+              if (await promptInstall()) {
+                toast.show({ message: "덕킵을 추가했어요. 홈 화면에서 열어 보세요", icon: "success" });
+                onDone?.();
+              }
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          앱으로 추가하기
+        </Button>
+      </div>
+    );
+  }
+
+  if (env.platform === "ios") {
+    if (env.iosBrowser === "other") {
+      return (
+        <ol className={styles.steps}>
+          <li>
+            이 브라우저에서는 추가가 안 될 수 있어요. <b>Safari</b>에서 duckeep.com을 열어요
+          </li>
+          <li>Safari 아래(또는 주소창 옆)의 공유 버튼을 눌러 <b>홈 화면에 추가</b>를 골라요</li>
+        </ol>
+      );
+    }
+    return (
+      <ol className={styles.steps}>
+        <li>
+          {env.iosBrowser === "chrome" ? "주소창 오른쪽의" : "화면 아래(또는 주소창 옆)의"} 공유 버튼
+          <span className={styles.icon}>
+            <ShareIcon />
+          </span>
+          을 눌러요
+        </li>
+        <li>
+          목록에서 <b>홈 화면에 추가</b>를 눌러요. 안 보이면 아래로 내리거나 <b>더 보기</b>를 눌러요
+        </li>
+        <li>
+          {env.iosVersion !== null && env.iosVersion >= 26 ? (
+            <>
+              <b>웹 앱으로 열기</b>가 켜져 있는지 보고 <b>추가</b>를 눌러요
+            </>
+          ) : (
+            <>
+              오른쪽 위 <b>추가</b>를 눌러요
+            </>
+          )}
+        </li>
+      </ol>
+    );
+  }
+
+  if (env.platform === "android") {
+    const samsung = env.androidBrowser === "samsung";
+    return (
+      <ol className={styles.steps}>
+        <li>
+          {samsung ? "아래 메뉴(≡)" : "오른쪽 위 메뉴"}
+          {samsung ? null : (
+            <span className={styles.icon}>
+              <MoreIcon />
+            </span>
+          )}
+          를 눌러요
+        </li>
+        <li>
+          <b>{samsung ? "현재 페이지 추가 → 홈 화면" : "홈 화면에 추가"}</b>(또는 <b>앱 설치</b>)를 눌러요
+        </li>
+        <li>
+          <b>추가</b>(또는 <b>설치</b>)를 누르면 홈 화면에 덕킵 아이콘이 생겨요
+        </li>
+      </ol>
+    );
+  }
+
+  return (
+    <ol className={styles.steps}>
+      <li>
+        크롬·엣지 주소창 오른쪽의 <b>설치</b> 아이콘(모니터 모양)을 누르거나, 메뉴에서 <b>앱 설치</b>를 눌러요
+      </li>
+      <li>휴대폰에서는 duckeep.com을 열어 같은 안내를 따라 하면 홈 화면에 추가돼요</li>
+    </ol>
+  );
+}
+
+/** 설치하면 좋은 점 */
+export function InstallBenefits() {
+  return (
+    <ul className={styles.benefits}>
+      <li>홈 화면 아이콘으로 바로 열려요(주소창 없이 앱처럼)</li>
+      <li>관심 작품 새 일정·마감 알림을 받을 수 있어요(아이폰은 추가해야 알림이 와요)</li>
+      <li>설치 파일이 없어 용량을 거의 안 차지해요</li>
+    </ul>
+  );
+}
+
+export function copyLink() {
+  void navigator.clipboard?.writeText(window.location.origin).then(() => toast.show({ message: "주소를 복사했어요", icon: "success" }));
+}

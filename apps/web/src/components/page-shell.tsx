@@ -70,6 +70,9 @@ export async function PageShell({ children, width = "narrow" }: { children: Reac
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
           <nav aria-label="사이트 정보" className={styles.footerLinks}>
+            <TextButton href="/install" variant="neutral" size="sm">
+              앱으로 추가하기
+            </TextButton>
             <TextButton href="/contact" variant="neutral" size="sm">
               문의하기
             </TextButton>
