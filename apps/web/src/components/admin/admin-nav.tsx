@@ -47,7 +47,6 @@ const GROUPS: { id: string; title: string; icon: ReactNode; items: Item[] }[] = 
     icon: <Icon d="M5 19V11M12 19V5M19 19v-6" />,
     items: [
       { id: "stats", label: "통계", href: "/admin/stats" },
-      { id: "links", label: "링크 점검", href: "/admin/links" },
       { id: "settings", label: "설정", href: "/admin/settings" },
     ],
   },

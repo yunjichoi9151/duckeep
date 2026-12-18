@@ -5,7 +5,7 @@
 import { randomUUID } from "node:crypto";
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { coordsFromMapUrl, CURRENCIES, isCoupangUrl, SCHEDULE_KINDS, thumbPathOf, type TablesInsert, type TablesUpdate, type TagKind } from "@duckeep/shared";
+import { coordsFromMapUrl, CURRENCIES, SCHEDULE_KINDS, thumbPathOf, type TablesInsert, type TablesUpdate, type TagKind } from "@duckeep/shared";
 import { requireAdmin } from "@/lib/admin";
 import { resumeAi, setAiCredit } from "@/lib/ai-status";
 import {
@@ -854,136 +854,6 @@ export async function findCoordsFromAddress(
   } catch {
     return { ok: false, message: "네이버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요" };
   }
-}
-
-// ───────── 아이템 재사용 ─────────
-
-export type ReusableItem = { id: number; title: string; kind: string; postTitle: string; seller: string | null; price: number | null; currency: string };
-
-/** 다른 게시물에 넣었던 아이템 찾기(이름·판매처로) */
-export async function searchReusableItems(postId: number, query: string): Promise<ReusableItem[]> {
-  await requireAdmin();
-  const supabase = await createOperatorClient();
-  const q = query.trim().slice(0, 50).replace(/[\\%_]/g, (c) => `\\${c}`);
-  let req = supabase
-    .from("items")
-    .select("id, title, kind, seller, price, currency, posts(title)")
-    .neq("post_id", postId)
-    .order("created_at", { ascending: false })
-    .limit(20);
-  if (q) req = req.or(`title.ilike.%${q.replace(/[,()]/g, " ")}%,seller.ilike.%${q.replace(/[,()]/g, " ")}%`);
-  const { data } = await req;
-  return (data ?? []).map((i) => ({
-    id: i.id,
-    title: i.title,
-    kind: i.kind,
-    seller: i.seller,
-    price: i.price,
-    currency: i.currency,
-    postTitle: i.posts?.title ?? "",
-  }));
-}
-
-/** 예전 아이템을 이 게시물 맨 아래에 복사해 넣는다. 사진은 따로 복사해서 한쪽을 지워도 다른 쪽이 안 깨지게 한다 */
-export async function copyItemToPost(itemId: number, postId: number): Promise<{ ok: boolean; message: string }> {
-  await requireAdmin();
-  const supabase = await createOperatorClient();
-  const { data: src } = await supabase.from("items").select("*").eq("id", itemId).maybeSingle();
-  if (!src) return { ok: false, message: "아이템을 찾지 못했어요" };
-
-  let imagePath: string | null = null;
-  if (src.image_path) {
-    const ext = src.image_path.split(".").pop() ?? "jpg";
-    const next = `items/${randomUUID()}.${ext}`;
-    const { error } = await supabase.storage.from("media").copy(src.image_path, next);
-    imagePath = error ? null : next;
-  }
-  const { data: last } = await supabase
-    .from("items")
-    .select("sort_order")
-    .eq("post_id", postId)
-    .order("sort_order", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  const { error } = await supabase.from("items").insert({
-    post_id: postId,
-    kind: src.kind,
-    title: src.title,
-    url: src.url,
-    image_path: imagePath,
-    note: src.note,
-    disclosure: src.disclosure,
-    status: src.status,
-    price: src.price,
-    currency: src.currency,
-    price_checked_on: src.price_checked_on,
-    seller: src.seller,
-    place_id: src.place_id,
-    body: src.body,
-    copy_texts: src.copy_texts,
-    sort_order: (last?.sort_order ?? 0) + 10,
-  });
-  if (error) return { ok: false, message: "가져오지 못했어요" };
-  changed();
-  return { ok: true, message: `‘${src.title}’을 가져왔어요. 가격·날짜가 지금도 맞는지 확인해 주세요` };
-}
-
-// ───────── 링크 점검 ─────────
-
-export type LinkCheck = {
-  itemId: number;
-  postId: number;
-  postTitle: string;
-  title: string;
-  url: string;
-  result: "ok" | "broken" | "unknown";
-  detail: string;
-};
-
-/** 공개 게시물 아이템 링크가 아직 열리는지 확인한다. 쇼핑몰은 자동 접속을 막기도 해서 그런 곳은 "직접 확인"으로 둔다 */
-export async function checkLinks(): Promise<LinkCheck[]> {
-  await requireAdmin();
-  const supabase = await createOperatorClient();
-  const { data } = await supabase
-    .from("items")
-    .select("id, title, url, post_id, posts!inner(title, status)")
-    .not("url", "is", null)
-    .eq("posts.status", "published")
-    .limit(100);
-  const items = (data ?? []).filter((i): i is typeof i & { url: string } => !!i.url);
-
-  const check = async (i: (typeof items)[number]): Promise<LinkCheck> => {
-    const base = { itemId: i.id, postId: i.post_id, postTitle: i.posts.title, title: i.title, url: i.url };
-    // 쿠팡은 자동 접속을 늘 막아서(봇 차단) 열어 볼 수 없다. 접속하지 않고 바로 "직접 확인"
-    if (isCoupangUrl(i.url)) return { ...base, result: "unknown", detail: "쿠팡은 자동 확인을 막아 두었어요. 직접 열어 확인해 주세요" };
-    try {
-      const res = await safeFetch(i.url, "text/html,*/*;q=0.5", 7000);
-      void res.body?.cancel();
-      if (res.ok) return { ...base, result: "ok", detail: "열려요" };
-      if (res.status === 404 || res.status === 410) return { ...base, result: "broken", detail: `페이지가 없어요 (${res.status})` };
-      if (res.status >= 500) return { ...base, result: "broken", detail: `사이트 오류 (${res.status})` };
-      return { ...base, result: "unknown", detail: `이 사이트는 자동 확인을 막아 두었어요 (${res.status}). 직접 열어 확인해 주세요` };
-    } catch {
-      return { ...base, result: "unknown", detail: "응답이 없어요. 직접 열어 확인해 주세요" };
-    }
-  };
-
-  // 한 번에 5개씩
-  const results: LinkCheck[] = [];
-  for (let i = 0; i < items.length; i += 5) {
-    results.push(...(await Promise.all(items.slice(i, i + 5).map(check))));
-  }
-  // 결과를 아이템에 남겨 둔다(관리 홈의 "할 일"에 끊긴 링크 수가 보인다)
-  const checkedAt = new Date().toISOString();
-  for (const state of ["ok", "broken", "unknown"] as const) {
-    const ids = results.filter((r) => r.result === state).map((r) => r.itemId);
-    if (ids.length) await supabase.from("items").update({ link_status: state, link_checked_at: checkedAt }).in("id", ids);
-  }
-  refresh();
-
-  const order = { broken: 0, unknown: 1, ok: 2 };
-  return results.sort((a, b) => order[a.result] - order[b.result]);
 }
 
 // ───────── 사진 정리 ─────────

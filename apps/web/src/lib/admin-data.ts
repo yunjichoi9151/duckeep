@@ -327,38 +327,19 @@ export async function countNewInquiries(): Promise<number> {
 }
 
 export type AdminTodo = {
-  /** 가격 확인한 지 30일 지난 판매 중 상품(공개 게시물) */
-  stalePrices: { itemId: number; postId: number; title: string; checkedOn: string }[];
-  staleCount: number;
-  /** 지난 링크 점검에서 끊긴 링크 */
-  brokenCount: number;
   /** 지난 30일 동안 찾았는데 결과가 없던 검색어(많이 찾은 순) */
   zeroSearches: { query: string; count: number }[];
   /** 장소가 목록에 없어서 글·지도 링크로만 받은 일정(장소로 등록하면 지도에 뜬다) */
   needsPlace: { id: number; title: string }[];
-  /** 회원이 요청한 작품 이름(아직 처리 안 한 것), 이름별 요청 수 */
-  workRequests: { name: string; count: number; firstAt: string }[];
 };
 
 /** 관리 홈의 "할 일" */
 export async function getTodo(): Promise<AdminTodo> {
   const supabase = await createOperatorClient();
   const seoulToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
-  const cutoff = new Date(Date.parse(`${seoulToday}T00:00:00Z`) - 30 * 86400_000).toISOString().slice(0, 10);
   const since = new Date(Date.now() - 30 * 86400_000).toISOString();
 
-  const [stale, broken, searches, unplaced, requests] = await Promise.all([
-    supabase
-      .from("items")
-      .select("id, post_id, title, price_checked_on, posts!inner(status)", { count: "exact" })
-      .eq("kind", "product")
-      .eq("status", "active")
-      .not("price", "is", null)
-      .lt("price_checked_on", cutoff)
-      .eq("posts.status", "published")
-      .order("price_checked_on")
-      .limit(5),
-    supabase.from("items").select("id", { count: "exact", head: true }).eq("link_status", "broken"),
+  const [searches, unplaced] = await Promise.all([
     supabase.from("events").select("query").eq("kind", "search").eq("result_count", 0).gte("created_at", since).limit(2000),
     supabase
       .from("schedules")
@@ -368,7 +349,6 @@ export async function getTodo(): Promise<AdminTodo> {
       .or(`ends_on.gte.${seoulToday},and(ends_on.is.null,starts_on.gte.${seoulToday})`)
       .order("starts_on")
       .limit(50),
-    supabase.from("work_requests").select("name, created_at").is("resolved_at", null).order("created_at").limit(500),
   ]);
 
   const counts = new Map<string, number>();
@@ -378,28 +358,12 @@ export async function getTodo(): Promise<AdminTodo> {
   }
 
   return {
-    stalePrices: (stale.data ?? []).map((i) => ({ itemId: i.id, postId: i.post_id, title: i.title, checkedOn: i.price_checked_on ?? "" })),
-    staleCount: stale.count ?? 0,
-    brokenCount: broken.count ?? 0,
     zeroSearches: [...counts.entries()]
       .sort((a, b) => b[1] - a[1])
       .slice(0, 5)
       .map(([query, count]) => ({ query, count })),
     needsPlace: (unplaced.data ?? []).map((sc) => ({ id: sc.id, title: sc.title })),
-    workRequests: groupRequests(requests.data ?? []),
   };
-}
-
-/** 같은 이름(띄어쓰기·대소문자만 다른 것 포함)끼리 묶는다. 요청 많은 순 */
-function groupRequests(rows: { name: string; created_at: string }[]): AdminTodo["workRequests"] {
-  const map = new Map<string, { name: string; count: number; firstAt: string }>();
-  for (const r of rows) {
-    const key = r.name.trim().toLowerCase().replace(/\s+/g, "");
-    const cur = map.get(key);
-    if (cur) cur.count++;
-    else map.set(key, { name: r.name.trim(), count: 1, firstAt: r.created_at });
-  }
-  return [...map.values()].sort((a, b) => b.count - a.count || a.firstAt.localeCompare(b.firstAt));
 }
 
 /** 게시물 상태별 개수(공개·예약·초안·숨김) */

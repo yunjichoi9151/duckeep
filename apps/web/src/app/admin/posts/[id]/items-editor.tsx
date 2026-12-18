@@ -7,7 +7,6 @@ import { formatPrice, type Tables } from "@duckeep/shared";
 import { deleteItem, moveItem } from "@/app/admin/actions";
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon } from "@/components/icons";
 import { ItemForm, type ItemKind, type PlaceOption } from "./item-form";
-import { ReusePanel } from "./reuse-panel";
 import styles from "./items-editor.module.css";
 
 const ADD_BUTTONS: { kind: ItemKind; label: string }[] = [
@@ -35,7 +34,7 @@ export function ItemsEditor({
   /** 방금 등록하고 돌아온 장소 */
   newPlaceId?: number;
 }) {
-  const [editing, setEditing] = useState<number | "new" | "reuse" | null>(newPlaceId ? "new" : null);
+  const [editing, setEditing] = useState<number | "new" | null>(newPlaceId ? "new" : null);
   const [newKind, setNewKind] = useState<ItemKind>(newPlaceId ? "place" : "product");
   // 새 아이템을 저장하면 폼을 비우고 열어 둔다(여러 개를 이어서 넣기 쉽게)
   const [formRound, setFormRound] = useState(0);
@@ -55,9 +54,7 @@ export function ItemsEditor({
       </div>
 
       {/* 종류별 추가 버튼. 무엇을 넣을 수 있는지 한눈에 보이게 */}
-      {editing === "reuse" ? (
-        <ReusePanel postId={postId} onDone={close} />
-      ) : editing !== "new" ? (
+      {editing !== "new" ? (
         <div className={styles.addRow} role="group" aria-label="아이템 추가">
           {ADD_BUTTONS.map((b) => (
             <Button
@@ -73,9 +70,6 @@ export function ItemsEditor({
               {b.label}
             </Button>
           ))}
-          <Button size="sm" variant="ghost" onPress={() => setEditing("reuse")}>
-            예전 아이템 가져오기
-          </Button>
         </div>
       ) : (
         <ItemForm
