@@ -1,0 +1,49 @@
+"use client";
+
+// 일정 제목 옆 "⋯": 내가 올린 일정이면 수정하기·삭제하기, 아니면 신고(서버와 DB가 한 번 더 확인한다).
+// 운영자가 정리한 일정(올린 회원 없음)은 신고만 있다.
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Dialog, IconButton, Menu, toast } from "@otbon/react";
+import { deleteMemberSchedule } from "@/app/schedule/actions";
+import { MoreIcon } from "@/components/icons";
+import { ReportButton } from "@/components/member/report-button";
+import { useMember } from "@/components/member/use-member";
+
+export function ScheduleOwnerActions({ id, authorId, title, path }: { id: number; authorId: string | null; title: string; path: string }) {
+  const { userId } = useMember();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  if (!authorId || userId !== authorId) return <ReportButton kind="schedule" id={id} path={path} asMenu />;
+  return (
+    <>
+      <Menu
+        label="더 보기"
+        placement="bottom end"
+        trigger={<IconButton icon={<MoreIcon />} accessibilityLabel="더 보기" variant="ghost" />}
+        items={[
+          { id: "edit", label: "수정하기" },
+          { id: "delete", label: "삭제하기" },
+        ]}
+        onAction={(key) => (key === "edit" ? router.push(`/schedule/${id}/edit`) : setOpen(true))}
+      />
+      <Dialog
+        isOpen={open}
+        onOpenChange={setOpen}
+        variant="danger"
+        title="일정을 삭제할까요?"
+        description={`‘${title}’과 달린 현장 소식·후기가 함께 삭제되고 되돌릴 수 없어요.`}
+        confirmLabel="삭제하기"
+        cancelLabel="취소"
+        onConfirm={async () => {
+          try {
+            await deleteMemberSchedule(id);
+          } catch (e) {
+            if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) toast.show({ message: "삭제하지 못했어요", icon: "error" });
+            throw e;
+          }
+        }}
+      />
+    </>
+  );
+}

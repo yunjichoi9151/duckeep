@@ -7,7 +7,7 @@ import { formatPeriod, SCHEDULE_KIND_LABEL } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
 import { ScheduleSaveButton, ScheduleViewTracker } from "@/components/schedule/schedule-actions";
 import { AuthorName } from "@/components/member/author-name";
-import { ReportButton } from "@/components/member/report-button";
+import { ScheduleOwnerActions } from "@/components/schedule/schedule-owner-actions";
 import { ShareButton } from "@/components/post/share-button";
 import { PUSH_ENABLED } from "@/lib/push-config";
 import { getSchedule, getSchedules } from "@/lib/content";
@@ -91,10 +91,10 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
             </p>
             <div className={styles.titleRow}>
               <h1 className={styles.title}>{keepNumbers(s.title)}</h1>
-              {/* 공유는 제목 옆, 신고처럼 드문 행동은 "⋯" 메뉴 안 */}
+              {/* 공유는 제목 옆, 수정·삭제(내 일정)나 신고처럼 드문 행동은 "⋯" 메뉴 안 */}
               <span className={styles.titleTools}>
                 <ShareButton title={s.title} path={s.href} iconOnly />
-                <ReportButton kind="schedule" id={s.id} path={s.href} asMenu />
+                <ScheduleOwnerActions id={s.id} authorId={s.author?.id ?? null} title={s.title} path={s.href} />
               </span>
             </div>
             {/* 회원이 올린 일정만 올린 사람을 밝힌다(운영자가 정리한 일정은 따로 적지 않는다). 믿을지 판단하도록 제목 바로 아래 */}
