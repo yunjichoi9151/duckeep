@@ -66,3 +66,55 @@ export async function getAiAlert(): Promise<{ reason: AiFailReason; failedAt: st
 export async function resumeAi() {
   await createAdminClient().from("ai_status").update({ paused_until: null, failed_at: null, reason: null }).eq("id", true);
 }
+
+// ───────── 남은 크레딧 추정 ─────────
+// 일반 API 키로는 Anthropic 잔액을 읽을 수 없어서, 운영자가 적어 둔 Console 잔액에서 그 뒤 호출 비용을 뺀다.
+// 같은 Anthropic 조직을 다른 곳에서도 쓰면 그만큼은 안 잡히는 추정치다.
+
+/** Haiku 5.5 가격(USD, 100만 토큰당). 프롬프트가 10만 토큰 이하일 때. 모델·가격이 바뀌면 같이 고친다 */
+const PRICE = { input: 0.1, output: 0.5 };
+
+/** 남은 크레딧이 이보다 적으면 대시보드에 알린다: 적어 둔 잔액의 20% 또는 1달러 */
+const LOW_RATIO = 0.2;
+const LOW_USD = 1;
+
+export type AiUsage = { input_tokens?: number; output_tokens?: number } | undefined;
+
+/** AI 호출 한 번의 토큰·추정 비용을 남긴다. 실패해도 본 기능은 그대로 */
+export async function recordAiUsage(kind: "poster" | "goods", usage: AiUsage) {
+  const input = usage?.input_tokens ?? 0;
+  const output = usage?.output_tokens ?? 0;
+  if (!input && !output) return;
+  const cost = (input * PRICE.input + output * PRICE.output) / 1_000_000;
+  try {
+    await createAdminClient().from("ai_usage").insert({ kind, input_tokens: input, output_tokens: output, cost_usd: cost });
+  } catch {
+    // 기록만 못 남긴 것
+  }
+}
+
+export type AiCredit = { credit: number; at: string; spent: number; remaining: number; low: boolean; monthSpent: number };
+
+/** 적어 둔 잔액과 그 뒤 쓴 비용. 잔액을 아직 안 적었으면 credit 없이 이번 달 비용만 */
+export async function getAiCredit(): Promise<AiCredit | { credit: null; monthSpent: number }> {
+  const admin = createAdminClient();
+  const monthStart = new Date();
+  monthStart.setUTCDate(1);
+  monthStart.setUTCHours(0, 0, 0, 0);
+  const [{ data: status }, { data: month }] = await Promise.all([
+    admin.from("ai_status").select("credit_usd, credit_at").eq("id", true).maybeSingle(),
+    admin.rpc("ai_spent_since", { since: monthStart.toISOString() }),
+  ]);
+  const monthSpent = Number(month ?? 0);
+  if (status?.credit_usd == null || !status.credit_at) return { credit: null, monthSpent };
+  const { data: since } = await admin.rpc("ai_spent_since", { since: status.credit_at });
+  const credit = Number(status.credit_usd);
+  const spent = Number(since ?? 0);
+  const remaining = Math.max(0, credit - spent);
+  return { credit, at: status.credit_at, spent, remaining, low: remaining < Math.max(credit * LOW_RATIO, LOW_USD), monthSpent };
+}
+
+/** Console 잔액을 새로 적는다(충전했을 때). 이 시각부터 다시 뺀다 */
+export async function setAiCredit(usd: number) {
+  await createAdminClient().from("ai_status").update({ credit_usd: usd, credit_at: new Date().toISOString() }).eq("id", true);
+}

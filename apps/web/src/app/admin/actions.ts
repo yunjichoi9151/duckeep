@@ -7,7 +7,7 @@ import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { coordsFromMapUrl, CURRENCIES, isCoupangUrl, SCHEDULE_KINDS, thumbPathOf, type TablesInsert, type TablesUpdate, type TagKind } from "@duckeep/shared";
 import { requireAdmin } from "@/lib/admin";
-import { resumeAi } from "@/lib/ai-status";
+import { resumeAi, setAiCredit } from "@/lib/ai-status";
 import {
   mediaPath,
   oneOf,
@@ -1032,6 +1032,17 @@ export async function cleanUnusedMedia(): Promise<{ ok: boolean; message: string
     if (error) return { ok: false, message: "일부 사진을 지우지 못했어요. 다시 시도해 주세요" };
   }
   return { ok: true, message: `쓰지 않는 사진 ${unused.length}개를 지웠어요.${waitNote}` };
+}
+
+/** Console 잔액 적기(충전했을 때). 이 시각부터 AI 호출 비용을 빼서 남은 크레딧을 추정한다 */
+export async function saveAiCredit(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const raw = text(fd, "credit", 20).replace(/[$,\s]/g, "");
+  const usd = Number(raw);
+  if (!raw || !Number.isFinite(usd) || usd < 0 || usd > 100000) return { ok: false, errors: { credit: "금액을 숫자로 넣어 주세요" } };
+  await setAiCredit(Math.round(usd * 100) / 100);
+  refresh();
+  return { ok: true, message: `잔액 $${usd.toFixed(2)}을 적었어요` };
 }
 
 /** AI 기능 다시 켜기(충전·키 교체 뒤). 멈춘 기록도 지운다 */

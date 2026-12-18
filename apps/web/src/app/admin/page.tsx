@@ -5,7 +5,7 @@ import { formatDay } from "@duckeep/shared";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { ChevronRightIcon, PlusIcon } from "@/components/icons";
 import { requireAdmin } from "@/lib/admin";
-import { AI_FAIL_LABEL, getAiAlert } from "@/lib/ai-status";
+import { AI_FAIL_LABEL, getAiAlert, getAiCredit } from "@/lib/ai-status";
 import { resumeAiAction } from "./actions";
 import { countNewInquiries, countPostsByStatus, getStats, getTodo } from "@/lib/admin-data";
 import { createClient } from "@/lib/supabase/server";
@@ -39,7 +39,7 @@ export default async function AdminHome() {
     const { count } = await supabase.from(table).select("id", { count: "exact", head: true });
     return count ?? 0;
   };
-  const [week, fortnight, byStatus, places, lists, schedules, newInquiries, reports, todo, aiAlert] = await Promise.all([
+  const [week, fortnight, byStatus, places, lists, schedules, newInquiries, reports, todo, aiAlert, aiCredit] = await Promise.all([
     getStats(7),
     getStats(14),
     countPostsByStatus(),
@@ -50,6 +50,7 @@ export default async function AdminHome() {
     supabase.from("reports").select("id", { count: "exact", head: true }).is("resolved_at", null),
     getTodo(),
     getAiAlert(),
+    getAiCredit(),
   ]);
   const openReports = reports.count ?? 0;
   const prev = (key: "visit" | "view" | "click") => fortnight.totals[key] - week.totals[key];
@@ -103,6 +104,20 @@ export default async function AdminHome() {
               {aiAlert.paused ? "지금 다시 켜기" : "알림 지우기"}
             </Button>
           </form>
+        </div>
+      ) : null}
+
+      {aiCredit.credit != null && aiCredit.low ? (
+        <div className={styles.alert} role="alert">
+          <div className={styles.alertText}>
+            <strong>AI 크레딧이 얼마 안 남았어요</strong>
+            <span>
+              약 ${aiCredit.remaining.toFixed(2)} 남았어요(적어 둔 ${aiCredit.credit.toFixed(2)} 기준 추정). Anthropic Console에서 충전한 뒤 새 잔액을 적어 주세요.
+            </span>
+          </div>
+          <Button href="/admin/settings#ai" size="sm" variant="outline">
+            잔액 적기
+          </Button>
         </div>
       ) : null}
 

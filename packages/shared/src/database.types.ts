@@ -35,6 +35,8 @@ export type Database = {
       }
       ai_status: {
         Row: {
+          credit_at: string | null
+          credit_usd: number | null
           failed_at: string | null
           id: boolean
           paused_until: string | null
@@ -42,16 +44,48 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          credit_at?: string | null
+          credit_usd?: number | null
           failed_at?: string | null
           id?: boolean
           paused_until?: string | null
           reason?: string | null
         }
         Update: {
+          credit_at?: string | null
+          credit_usd?: number | null
           failed_at?: string | null
           id?: boolean
           paused_until?: string | null
           reason?: string | null
+        }
+        Relationships: []
+      }
+      ai_usage: {
+        Row: {
+          cost_usd: number
+          created_at: string
+          id: number
+          input_tokens: number
+          kind: string
+          output_tokens: number
+        }
+        ComputedFields: never
+        Insert: {
+          cost_usd?: number
+          created_at?: string
+          id?: never
+          input_tokens?: number
+          kind: string
+          output_tokens?: number
+        }
+        Update: {
+          cost_usd?: number
+          created_at?: string
+          id?: never
+          input_tokens?: number
+          kind?: string
+          output_tokens?: number
         }
         Relationships: []
       }
@@ -1108,6 +1142,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      ai_spent_since: { Args: { since: string }; Returns: number }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_live_post: {
         Args: { p_published_at: string; p_status: Database["public"]["Enums"]["post_status"] }

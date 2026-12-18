@@ -2,7 +2,7 @@
 // 키(ANTHROPIC_API_KEY)는 서버에만 둔다. 결과는 후보일 뿐이고, 회원이 확인·고친 뒤 저장한다.
 // 비용: Haiku 기준 포스터 한 장에 약 1원.
 import "server-only";
-import { aiAvailable, AiUnavailable, classifyAiFailure, pauseAi } from "@/lib/ai-status";
+import { aiAvailable, AiUnavailable, classifyAiFailure, pauseAi, recordAiUsage, type AiUsage } from "@/lib/ai-status";
 
 const MODEL = "claude-haiku-5-5";
 const API_VERSION = "2026-10-21";
@@ -79,7 +79,8 @@ export async function readPoster(image: ArrayBuffer, today: string, mediaType = 
     if (reason) throw new AiUnavailable(reason);
     throw new Error(`anthropic ${res.status}`);
   }
-  const data = (await res.json()) as { content?: { type: string; text?: string }[] };
+  const data = (await res.json()) as { content?: { type: string; text?: string }[]; usage?: AiUsage };
+  await recordAiUsage("poster", data.usage);
   const text = data.content?.find((c) => c.type === "text")?.text;
   if (!text) throw new Error("empty");
   const g = JSON.parse(text) as Record<string, unknown>;
@@ -167,7 +168,8 @@ ${names.map((n, i) => `${i + 1}. ${n}`).join("\n")}
       if (reason) await pauseAi(reason);
       return null;
     }
-    const data = (await res.json()) as { content?: { type: string; text?: string }[] };
+    const data = (await res.json()) as { content?: { type: string; text?: string }[]; usage?: AiUsage };
+    await recordAiUsage("goods", data.usage);
     const text = data.content?.find((c) => c.type === "text")?.text;
     if (!text) return null;
     const items = (JSON.parse(text) as { items?: { words?: unknown }[] }).items ?? [];
