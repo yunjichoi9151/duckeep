@@ -104,7 +104,6 @@ export function PlaceForm({ place, lists, returnPost }: Props) {
       <Checkbox name="is_permanent" defaultSelected={place?.is_permanent ?? false}>
         상설 매장이에요 (늘 열려 있는 곳)
       </Checkbox>
-      <p className={formStyles.help}>상설이 아니면 이 장소에 연결된 일정이 진행 중이거나 곧 시작할 때만 지도에 보여요.</p>
       <div className={formStyles.rowEnd}>
         <TextField label="주소" name="address" value={address} onChange={setAddress} maxLength={200} className={formStyles.grow} />
         {isDomestic ? (
@@ -113,9 +112,6 @@ export function PlaceForm({ place, lists, returnPost }: Props) {
           </Button>
         ) : null}
       </div>
-      <p className={formStyles.help}>
-        팝업·카페·전시 기간은 장소가 아니라 일정에 적어요. 장소를 등록한 뒤 관리 → 일정에서 이 장소를 골라 일정을 올려 주세요.
-      </p>
 
       <fieldset className={formStyles.box}>
         <legend className={formStyles.label}>지도</legend>
@@ -165,7 +161,7 @@ export function PlaceForm({ place, lists, returnPost }: Props) {
             inputMode="decimal"
             value={lat}
             onChange={onLatChange}
-            placeholder="37.5665"
+            placeholder="예: 37.56"
             isInvalid={!!err("lat")}
             errorMessage={err("lat")}
           />
@@ -175,12 +171,12 @@ export function PlaceForm({ place, lists, returnPost }: Props) {
             inputMode="decimal"
             value={lng}
             onChange={setLng}
-            placeholder="126.9780"
+            placeholder="예: 126.97"
             isInvalid={!!err("lng")}
             errorMessage={err("lng")}
           />
         </div>
-        <p className={formStyles.help}>좌표가 있어야 지도 페이지에 핀이 생겨요. 좌표 찾기가 안 되면 구글맵에서 핀을 길게 누르면 나오는 “37.5, 126.9” 숫자를 위도 칸에 붙여 넣어도 돼요.</p>
+        <p className={formStyles.help}>좌표가 있어야 지도에 핀이 생겨요. 구글맵 핀의 “37.5, 126.9”를 위도 칸에 붙여 넣어도 돼요.</p>
       </fieldset>
 
       <fieldset className={formStyles.box}>
@@ -190,7 +186,6 @@ export function PlaceForm({ place, lists, returnPost }: Props) {
           name="map_list_id"
           options={[{ value: "", label: "목록 없음" }, ...lists.map((l) => ({ value: String(l.id), label: l.name }))]}
           defaultValue={place?.map_list_id != null ? String(place.map_list_id) : ""}
-          description={lists.length ? undefined : "저장 목록 화면에서 지역·주제별 목록을 먼저 만들어 주세요"}
         />
         <Checkbox name="saved_to_list" defaultSelected={place?.saved_to_list ?? false}>
           구글맵·네이버지도 목록에도 저장했어요
