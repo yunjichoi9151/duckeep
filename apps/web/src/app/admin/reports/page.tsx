@@ -5,7 +5,7 @@ import { AdminShell } from "@/components/admin/admin-shell";
 import { requireAdmin } from "@/lib/admin";
 import { bragPhotoUrl } from "@/lib/brag";
 import { REPORT_REASONS, type ReportReason } from "@/lib/report-reasons";
-import { createClient } from "@/lib/supabase/server";
+import { createOperatorClient } from "@/lib/supabase/server";
 import { ReportActions } from "./report-actions";
 import styles from "../posts/[id]/page.module.css";
 import own from "./page.module.css";
@@ -16,7 +16,7 @@ export const instant = false;
 // 아직 처리하지 않은 신고를 글마다 묶어 보여 준다. 3명이 신고한 글은 이미 가려져 있다.
 export default async function AdminReportsPage() {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data: reports } = await supabase
     .from("reports")
     .select("id, target_kind, target_id, reason, detail, created_at")

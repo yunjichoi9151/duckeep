@@ -7,7 +7,7 @@ import { refresh, updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { text, type ActionState } from "@/lib/admin-form";
 import { CONTENT_TAG } from "@/lib/supabase/public";
-import { createClient } from "@/lib/supabase/server";
+import { createOperatorClient } from "@/lib/supabase/server";
 import { normalizeThreadsHandle } from "@/lib/threads";
 
 export async function setThreadsHandle(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -19,7 +19,7 @@ export async function setThreadsHandle(_prev: ActionState, fd: FormData): Promis
   if (!handle) errors.handle = "스레드 아이디를 확인해 주세요(영문 소문자·숫자·. _)";
   if (Object.keys(errors).length) return { ok: false, errors };
 
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data: member } = await supabase.from("profiles").select("id").eq("nickname", nickname).maybeSingle();
   if (!member) return { ok: false, errors: { nickname: "이 활동명의 회원이 없어요" } };
   // 다른 회원에게 같은 아이디가 붙어 있으면 그쪽을 먼저 뗀다
@@ -36,7 +36,7 @@ export async function setThreadsHandle(_prev: ActionState, fd: FormData): Promis
 
 export async function clearThreadsHandle(userId: string) {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { error } = await supabase.from("profiles").update({ threads_handle: null, threads_verified_at: null }).eq("id", userId);
   if (error) throw new Error("떼지 못했어요");
   updateTag(CONTENT_TAG);
@@ -46,7 +46,7 @@ export async function clearThreadsHandle(userId: string) {
 /** 요청을 확인했다: 그 회원에게 아이디를 붙이고 요청을 지운다 */
 export async function approveClaim(userId: string) {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data: claim } = await supabase.from("threads_claims").select("handle").eq("user_id", userId).maybeSingle();
   if (!claim) throw new Error("요청이 없어요");
   await supabase.from("profiles").update({ threads_handle: null, threads_verified_at: null }).eq("threads_handle", claim.handle).neq("id", userId);
@@ -63,7 +63,7 @@ export async function approveClaim(userId: string) {
 /** DM을 못 찾았거나 코드·보낸 계정이 맞지 않는다: 회원 화면에 "확인되지 않았어요"가 뜨고 다시 요청할 수 있다 */
 export async function rejectClaim(userId: string) {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { error } = await supabase.from("threads_claims").update({ rejected_at: new Date().toISOString() }).eq("user_id", userId);
   if (error) throw new Error("처리하지 못했어요");
   refresh();

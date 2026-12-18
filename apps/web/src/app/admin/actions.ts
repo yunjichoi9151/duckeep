@@ -20,10 +20,10 @@ import {
 } from "@/lib/admin-form";
 import { downloadImage, fetchLinkPreview, safeFetch } from "@/lib/link-preview";
 import { CONTENT_TAG } from "@/lib/supabase/public";
-import { createClient } from "@/lib/supabase/server";
+import { createOperatorClient } from "@/lib/supabase/server";
 import { parsePerks } from "@/lib/perks";
 
-type Supabase = Awaited<ReturnType<typeof createClient>>;
+type Supabase = Awaited<ReturnType<typeof createOperatorClient>>;
 
 function changed() {
   updateTag(CONTENT_TAG);
@@ -150,7 +150,7 @@ async function removeUnusedTags(supabase: Supabase) {
 
 export async function createPost(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { fields, errors } = await readPostForm(supabase, fd);
   if (!fields) return { ok: false, errors, message: "입력한 내용을 확인해 주세요" };
 
@@ -167,7 +167,7 @@ export async function createPost(_prev: ActionState, fd: FormData): Promise<Acti
 
 export async function updatePost(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const id = Number(text(fd, "id", 20));
   const { data: before } = await supabase.from("posts").select("cover_path, cover_thumb_path, card_paths").eq("id", id).maybeSingle();
   if (!before) return { ok: false, message: "게시물을 찾지 못했어요" };
@@ -192,7 +192,7 @@ export async function updatePost(_prev: ActionState, fd: FormData): Promise<Acti
 /** 게시물 고치기 화면 위쪽의 "공개하기·초안으로·숨기기" 버튼 */
 export async function setPostStatus(id: number, status: "draft" | "published" | "hidden"): Promise<{ ok: boolean; message: string }> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data: before } = await supabase.from("posts").select("published_at").eq("id", id).maybeSingle();
   if (!before) return { ok: false, message: "게시물을 찾지 못했어요" };
   const values: TablesUpdate<"posts"> = { status };
@@ -220,7 +220,7 @@ export async function schedulePost(id: number, when: string): Promise<{ ok: bool
   const ms = at.getTime() - Date.now();
   if (!Number.isFinite(ms) || ms < 60_000) return { ok: false, message: "지금보다 1분 이상 뒤로 골라 주세요" };
   if (ms > 90 * 86400_000) return { ok: false, message: "90일 안으로 골라 주세요" };
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { error, count } = await supabase
     .from("posts")
     .update({ status: "published", published_at: at.toISOString() }, { count: "exact" })
@@ -232,7 +232,7 @@ export async function schedulePost(id: number, when: string): Promise<{ ok: bool
 
 export async function deletePost(id: number) {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data } = await supabase.from("posts").select("cover_path, cover_thumb_path, card_paths, items(image_path)").eq("id", id).maybeSingle();
   if (!data) return;
   const { error } = await supabase.from("posts").delete().eq("id", id);
@@ -249,7 +249,7 @@ const ITEM_KINDS = ["product", "link", "info", "place"] as const;
 
 export async function saveItem(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const errors: Record<string, string> = {};
 
   const postId = Number(text(fd, "post_id", 20));
@@ -338,7 +338,7 @@ export async function saveItem(_prev: ActionState, fd: FormData): Promise<Action
 
 export async function deleteItem(id: number) {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data } = await supabase.from("items").select("image_path").eq("id", id).maybeSingle();
   const { error } = await supabase.from("items").delete().eq("id", id);
   if (error) throw new Error("삭제하지 못했어요");
@@ -349,7 +349,7 @@ export async function deleteItem(id: number) {
 /** 아이템 순서를 한 칸 올리거나 내린다 */
 export async function moveItem(id: number, direction: "up" | "down") {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data: item } = await supabase.from("items").select("id, post_id").eq("id", id).maybeSingle();
   if (!item) return;
   const { data: siblings } = await supabase
@@ -380,7 +380,7 @@ async function saveRemoteImage(url: string): Promise<string | null> {
   try {
     const image = await downloadImage(url);
     if (!image) return null;
-    const supabase = await createClient();
+    const supabase = await createOperatorClient();
     const path = `items/${randomUUID()}.${image.ext}`;
     const { error } = await supabase.storage.from("media").upload(path, image.bytes, { contentType: image.contentType });
     return error ? null : path;
@@ -413,7 +413,7 @@ export async function loadLinkPreview(rawUrl: string): Promise<LinkPreviewResult
 
 export async function saveProfile(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const errors: Record<string, string> = {};
 
   const name = text(fd, "name", 60);
@@ -444,7 +444,7 @@ export async function saveProfile(_prev: ActionState, fd: FormData): Promise<Act
 
 export async function saveSeries(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const id = Number(text(fd, "id", 20));
   const errors: Record<string, string> = {};
 
@@ -475,7 +475,7 @@ function optionalCoord(fd: FormData, name: string, limit: number): number | null
 
 export async function savePlace(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const errors: Record<string, string> = {};
   const id = Number(text(fd, "id", 20)) || null;
 
@@ -530,7 +530,7 @@ export async function savePlace(_prev: ActionState, fd: FormData): Promise<Actio
 
 export async function deletePlace(id: number): Promise<{ ok: false; message: string } | void> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { count } = await supabase.from("items").select("id", { count: "exact", head: true }).eq("place_id", id);
   if (count) return { ok: false, message: `게시물 ${count}곳에서 쓰는 장소예요. 그 아이템을 먼저 지워 주세요` };
   const { error } = await supabase.from("places").delete().eq("id", id);
@@ -579,7 +579,7 @@ export async function findCoordsFromLink(rawUrl: string): Promise<{ ok: true; la
 
 export async function saveMapList(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const errors: Record<string, string> = {};
   const id = Number(text(fd, "id", 20)) || null;
   const name = text(fd, "name", 60);
@@ -603,7 +603,7 @@ export async function saveMapList(_prev: ActionState, fd: FormData): Promise<Act
 
 export async function deleteMapList(id: number) {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { error } = await supabase.from("map_lists").delete().eq("id", id);
   if (error) throw new Error("삭제하지 못했어요");
   changed();
@@ -616,7 +616,7 @@ export type ScheduleActionState = (NonNullable<ActionState> & { duplicates?: { i
 /** 일정 저장. 같은 날짜에 같은 장소나 같은 최애 일정이 있으면 먼저 알려 주고, "그래도 저장"을 고르면 저장한다 */
 export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Promise<ScheduleActionState> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const errors: Record<string, string> = {};
   const id = Number(text(fd, "id", 20)) || null;
 
@@ -721,7 +721,7 @@ async function saveScheduleTags(supabase: Supabase, scheduleId: number, names: s
 
 export async function deleteSchedule(id: number) {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { error } = await supabase.from("schedules").delete().eq("id", id);
   if (error) throw new Error("삭제하지 못했어요");
   await removeUnusedTags(supabase);
@@ -745,7 +745,7 @@ function parseAliases(raw: string, name: string): string[] {
 /** 태그 이름·종류·작품·다른 표기 저장. id가 없으면 새로 만든다 */
 export async function saveTag(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const errors: Record<string, string> = {};
   const id = Number(text(fd, "id", 20)) || null;
   const name = text(fd, "name", 60).replace(/^#/, "").trim();
@@ -775,7 +775,7 @@ export async function saveTag(_prev: ActionState, fd: FormData): Promise<ActionS
 export async function mergeTag(fromId: number, intoId: number) {
   await requireAdmin();
   if (!fromId || !intoId || fromId === intoId) throw new Error("합칠 태그를 골라 주세요");
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data: tags } = await supabase.from("tags").select("id, name, aliases").in("id", [fromId, intoId]);
   const from = tags?.find((t) => t.id === fromId);
   const into = tags?.find((t) => t.id === intoId);
@@ -800,7 +800,7 @@ export async function mergeTag(fromId: number, intoId: number) {
 /** 태그 삭제. 게시물에서도 떨어진다 */
 export async function deleteTag(id: number) {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { error } = await supabase.from("tags").delete().eq("id", id);
   if (error) throw new Error("삭제하지 못했어요");
   changed();
@@ -810,7 +810,7 @@ export async function deleteTag(id: number) {
 
 export async function setInquiryStatus(id: number, status: "new" | "done") {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { error } = await supabase.from("inquiries").update({ status }).eq("id", id);
   if (error) throw new Error("바꾸지 못했어요");
   refresh();
@@ -818,7 +818,7 @@ export async function setInquiryStatus(id: number, status: "new" | "done") {
 
 export async function deleteInquiry(id: number) {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { error } = await supabase.from("inquiries").delete().eq("id", id);
   if (error) throw new Error("삭제하지 못했어요");
   refresh();
@@ -856,7 +856,7 @@ export type ReusableItem = { id: number; title: string; kind: string; postTitle:
 /** 다른 게시물에 넣었던 아이템 찾기(이름·판매처로) */
 export async function searchReusableItems(postId: number, query: string): Promise<ReusableItem[]> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const q = query.trim().slice(0, 50).replace(/[\\%_]/g, (c) => `\\${c}`);
   let req = supabase
     .from("items")
@@ -880,7 +880,7 @@ export async function searchReusableItems(postId: number, query: string): Promis
 /** 예전 아이템을 이 게시물 맨 아래에 복사해 넣는다. 사진은 따로 복사해서 한쪽을 지워도 다른 쪽이 안 깨지게 한다 */
 export async function copyItemToPost(itemId: number, postId: number): Promise<{ ok: boolean; message: string }> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data: src } = await supabase.from("items").select("*").eq("id", itemId).maybeSingle();
   if (!src) return { ok: false, message: "아이템을 찾지 못했어요" };
 
@@ -937,7 +937,7 @@ export type LinkCheck = {
 /** 공개 게시물 아이템 링크가 아직 열리는지 확인한다. 쇼핑몰은 자동 접속을 막기도 해서 그런 곳은 "직접 확인"으로 둔다 */
 export async function checkLinks(): Promise<LinkCheck[]> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data } = await supabase
     .from("items")
     .select("id, title, url, post_id, posts!inner(title, status)")
@@ -989,7 +989,7 @@ const MEDIA_FOLDERS = ["posts", "thumbs", "items", "profile"] as const;
  */
 export async function cleanUnusedMedia(): Promise<{ ok: boolean; message: string }> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
 
   const [posts, items, profile] = await Promise.all([
     supabase.from("posts").select("cover_path, cover_thumb_path, card_paths"),

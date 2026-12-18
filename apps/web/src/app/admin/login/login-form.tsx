@@ -5,7 +5,7 @@
 // 링크는 요청한 브라우저에서 열어야 한다(보안을 위해 이 브라우저에 확인값이 저장된다).
 import { useState } from "react";
 import { Button, TextField } from "@otbon/react";
-import { createClient } from "@/lib/supabase/client";
+import { createOperatorClient } from "@/lib/supabase/client";
 import styles from "../admin.module.css";
 
 const ERRORS: Record<string, string> = {
@@ -22,7 +22,7 @@ export function LoginForm({ next, error: initialError }: { next: string; error?:
   async function sendLink() {
     setPending(true);
     setError(null);
-    const supabase = createClient();
+    const supabase = createOperatorClient();
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
       options: {

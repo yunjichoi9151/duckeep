@@ -10,12 +10,12 @@ import { AdminNav, type AdminNavCounts } from "./admin-nav";
 import { AdminNavFooter } from "./admin-nav-footer";
 import { AdminTopBar } from "./admin-top-bar";
 import { countNewInquiries } from "@/lib/admin-data";
-import { createClient } from "@/lib/supabase/server";
+import { createOperatorClient } from "@/lib/supabase/server";
 import styles from "./admin-shell.module.css";
 
 /** 메뉴 옆 개수: 처리 안 한 신고, 새 문의, 확인 기다리는 스레드 인증 */
 async function navCounts(): Promise<AdminNavCounts> {
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const [reports, inquiries, threads] = await Promise.all([
     supabase.from("reports").select("id", { count: "exact", head: true }).is("resolved_at", null),
     countNewInquiries(),

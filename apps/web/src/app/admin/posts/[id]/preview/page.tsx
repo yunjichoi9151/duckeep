@@ -7,7 +7,7 @@ import { PageShell } from "@/components/page-shell";
 import { PostView } from "@/components/post/post-view";
 import { requireAdmin } from "@/lib/admin";
 import { selectPost, toPostDetail } from "@/lib/post";
-import { createClient } from "@/lib/supabase/server";
+import { createOperatorClient } from "@/lib/supabase/server";
 import { statusNow, STATUS_LABEL, STATUS_TONE } from "../../status";
 import styles from "./page.module.css";
 
@@ -20,7 +20,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id <= 0) notFound();
 
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const [{ data }, { data: profile }] = await Promise.all([
     selectPost(supabase, { id }),
     supabase.from("site_profile").select("affiliate_notice").eq("id", 1).maybeSingle(),

@@ -2,7 +2,7 @@
 
 // 사진 올리기 공통: 긴 변 1600px WebP로 줄여 media에 올리고, 목록용 작은 사진(긴 변 480px)도 thumbs/에 함께 올린다.
 import { thumbPathOf } from "@duckeep/shared";
-import { createClient } from "@/lib/supabase/client";
+import { createOperatorClient } from "@/lib/supabase/client";
 
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -38,7 +38,7 @@ export async function uploadImage(file: File, folder: "posts" | "items" | "profi
   if (blob.size > MAX_BYTES) throw new Error("5MB보다 작은 사진을 골라 주세요");
   const ext = blob.type === "image/webp" ? "webp" : (file.type.split("/")[1] ?? "jpg").replace("jpeg", "jpg");
   const path = `${folder}/${crypto.randomUUID()}.${ext}`;
-  const storage = createClient().storage.from("media");
+  const storage = createOperatorClient().storage.from("media");
   const { error } = await storage.upload(path, blob, { contentType: blob.type || file.type });
   if (error) throw new Error("사진을 올리지 못했어요. 다시 시도해 주세요");
 

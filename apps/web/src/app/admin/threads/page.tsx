@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { EmptyState, List, ListItem } from "@otbon/react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { requireAdmin } from "@/lib/admin";
-import { createClient } from "@/lib/supabase/server";
+import { createOperatorClient } from "@/lib/supabase/server";
 import { threadsProfileUrl } from "@/lib/threads";
 import { ClaimActions } from "./claim-actions";
 import { ClearThreadsButton, ThreadsHandleForm } from "./threads-form";
@@ -14,7 +14,7 @@ export const instant = false;
 // 스레드 아이디 인증: DM으로 받은 코드를 확인해 요청을 붙이거나 돌려보내고, 인증된 회원을 관리한다.
 export default async function AdminThreadsPage() {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data: verified } = await supabase
     .from("profiles")
     .select("id, nickname, threads_handle, threads_verified_at")

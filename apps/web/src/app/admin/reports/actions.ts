@@ -4,13 +4,13 @@
 import { refresh, updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { CONTENT_TAG } from "@/lib/supabase/public";
-import { createClient } from "@/lib/supabase/server";
+import { createOperatorClient } from "@/lib/supabase/server";
 
 export type ReportDecision = "restore" | "hide" | "dismiss";
 
 export async function decideReport(kind: "schedule" | "brag" | "note", targetId: number, decision: ReportDecision) {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const now = new Date().toISOString();
   if (decision !== "dismiss") {
     const values =
@@ -39,7 +39,7 @@ export async function decideReport(kind: "schedule" | "brag" | "note", targetId:
 /** 회원 정지·해제. 정지되면 일정 올리기·좋아요·신고를 못 하고, 로그인하면 바로 로그아웃된다 */
 export async function setMemberBan(userId: string, banned: boolean) {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { error } = await supabase
     .from("profiles")
     .update({ banned_at: banned ? new Date().toISOString() : null })

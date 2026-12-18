@@ -4,21 +4,21 @@ import "server-only";
 import { type Tables } from "@duckeep/shared";
 import { isRecording } from "@/lib/events";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { createOperatorClient } from "@/lib/supabase/server";
 import { mediaUrl } from "@/lib/supabase/public";
 import { viewStatus, type ViewStatus } from "@/app/admin/posts/status";
 
 export type SeriesRow = Tables<"series">;
 
 export async function listSeries(): Promise<SeriesRow[]> {
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data } = await supabase.from("series").select("*").order("sort_order").order("id");
   return data ?? [];
 }
 
 /** 시리즈마다 다음 회차 번호(지금까지 가장 큰 번호 + 1) */
 export async function nextNumbers(): Promise<Record<number, number>> {
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data } = await supabase.from("posts").select("series_id, number").not("number", "is", null);
   const result: Record<number, number> = {};
   for (const p of data ?? []) {
@@ -40,7 +40,7 @@ export type AdminPostRow = {
 };
 
 export async function listPosts(): Promise<AdminPostRow[]> {
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data } = await supabase
     .from("posts")
     .select("id, number, slug, title, status, published_at, cover_path, cover_thumb_path, updated_at, series!inner(name, number_format), items(count)")
@@ -61,7 +61,7 @@ export async function listPosts(): Promise<AdminPostRow[]> {
 export type AdminPost = Tables<"posts"> & { tags: string[]; items: Tables<"items">[] };
 
 export async function getPostForEdit(id: number): Promise<AdminPost | null> {
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data } = await supabase
     .from("posts")
     .select("*, post_tags(tags(name)), items(*)")
@@ -79,13 +79,13 @@ export async function getPostForEdit(id: number): Promise<AdminPost | null> {
 /** "예전에 쓴 태그"로 보여 줄 이름. 다른 게시물에 달려 있는 태그만 준다.
  *  고치는 게시물(exceptPostId)에만 달린 태그는 빼서, 그 게시물에서 지운 태그가 다시 권해지지 않게 한다 */
 export async function listTagNames(exceptPostId?: number): Promise<string[]> {
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data } = await supabase.from("tags").select("name, post_tags(post_id)").order("name");
   return (data ?? []).filter((t) => t.post_tags.some((pt) => pt.post_id !== exceptPostId)).map((t) => t.name);
 }
 
 export async function getProfileForEdit() {
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data } = await supabase.from("site_profile").select("*").eq("id", 1).maybeSingle();
   return data;
 }
@@ -103,7 +103,7 @@ export async function operatorIds(): Promise<Set<string>> {
 export type PlaceRow = Tables<"places"> & { usedBy: number; schedulesBy: number; byMember: boolean };
 
 export async function listPlaces(): Promise<PlaceRow[]> {
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const [{ data }, operators] = await Promise.all([
     supabase.from("places").select("*, items(count), schedules(count)").order("created_at", { ascending: false }),
     operatorIds(),
@@ -117,13 +117,13 @@ export async function listPlaces(): Promise<PlaceRow[]> {
 }
 
 export async function getPlace(id: number): Promise<Tables<"places"> | null> {
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data } = await supabase.from("places").select("*").eq("id", id).maybeSingle();
   return data;
 }
 
 export async function listMapLists(): Promise<(Tables<"map_lists"> & { placeCount: number })[]> {
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data } = await supabase.from("map_lists").select("*, places(count)").order("sort_order").order("id");
   return (data ?? []).map(({ places, ...l }) => ({ ...l, placeCount: places[0]?.count ?? 0 }));
 }
@@ -133,7 +133,7 @@ export type AdminSchedule = Tables<"schedules"> & { tags: string[]; placeName: s
 
 /** 관리 화면의 일정 목록(시작일이 늦은 것부터) */
 export async function listSchedules(): Promise<AdminSchedule[]> {
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const [{ data }, operators] = await Promise.all([
     supabase.from("schedules").select("*, places(name), schedule_tags(tags(name))").order("starts_on", { ascending: false }).limit(500),
     operatorIds(),
@@ -148,7 +148,7 @@ export async function listSchedules(): Promise<AdminSchedule[]> {
 }
 
 export async function getScheduleForEdit(id: number): Promise<AdminSchedule | null> {
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data } = await supabase.from("schedules").select("*, places(name), schedule_tags(tags(name))").eq("id", id).maybeSingle();
   if (!data) return null;
   const { places, schedule_tags, ...s } = data;
@@ -164,7 +164,7 @@ export async function getScheduleForEdit(id: number): Promise<AdminSchedule | nu
 
 /** 일정 폼에서 고를 것들: 장소, 게시물, 최애·판매처 태그 이름 */
 export async function getScheduleFormOptions() {
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const [places, posts, tags] = await Promise.all([
     supabase.from("places").select("id, name, country").order("name"),
     supabase.from("posts").select("id, title").order("created_at", { ascending: false }).limit(300),
@@ -181,7 +181,7 @@ export type AdminTag = Tables<"tags"> & { postCount: number };
 
 /** 관리 화면의 태그 목록(이름순)과 각 태그가 붙은 게시물 수 */
 export async function listTags(): Promise<AdminTag[]> {
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data } = await supabase.from("tags").select("*, post_tags(count)").order("name");
   return (data ?? []).map(({ post_tags, ...t }) => ({ ...t, postCount: post_tags[0]?.count ?? 0 }));
 }
@@ -218,7 +218,7 @@ const ranked = <K,>(map: Map<K, number>) => [...map.entries()].sort((a, b) => b[
 
 /** 최근 며칠의 방문·조회·클릭·길찾기·검색 기록을 모아 센다. 운영자 한 명 규모라 코드에서 직접 센다 */
 export async function getStats(days = 30): Promise<Stats> {
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const now = Date.now();
   const since = new Date(now - days * 86400000).toISOString();
   const { data: events } = await supabase
@@ -360,13 +360,13 @@ export async function getStats(days = 30): Promise<Stats> {
 }
 
 export async function listInquiries(): Promise<Tables<"inquiries">[]> {
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data } = await supabase.from("inquiries").select("*").order("created_at", { ascending: false }).limit(200);
   return data ?? [];
 }
 
 export async function countNewInquiries(): Promise<number> {
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { count } = await supabase.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "new");
   return count ?? 0;
 }
@@ -387,7 +387,7 @@ export type AdminTodo = {
 
 /** 관리 홈의 "할 일" */
 export async function getTodo(): Promise<AdminTodo> {
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const seoulToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
   const cutoff = new Date(Date.parse(`${seoulToday}T00:00:00Z`) - 30 * 86400_000).toISOString().slice(0, 10);
   const since = new Date(Date.now() - 30 * 86400_000).toISOString();
@@ -449,7 +449,7 @@ function groupRequests(rows: { name: string; created_at: string }[]): AdminTodo[
 
 /** 게시물 상태별 개수(공개·예약·초안·숨김) */
 export async function countPostsByStatus(): Promise<Record<ViewStatus, number>> {
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const { data } = await supabase.from("posts").select("status, published_at");
   const now = Date.now();
   const counts: Record<ViewStatus, number> = { published: 0, scheduled: 0, draft: 0, hidden: 0 };

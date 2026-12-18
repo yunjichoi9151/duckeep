@@ -7,13 +7,13 @@
 import { refresh, updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { CONTENT_TAG } from "@/lib/supabase/public";
-import { createClient } from "@/lib/supabase/server";
+import { createOperatorClient } from "@/lib/supabase/server";
 
 const key = (s: string) => s.trim().toLowerCase().replace(/\s+/g, "");
 
 export async function decideWorkRequest(name: string, accept: boolean) {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
   const clean = name.trim().slice(0, 30);
   if (!clean) throw new Error("이름이 없어요");
 

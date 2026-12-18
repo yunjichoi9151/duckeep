@@ -8,7 +8,7 @@ import { requireAdmin } from "@/lib/admin";
 import { AI_FAIL_LABEL, getAiAlert, getAiCredit } from "@/lib/ai-status";
 import { resumeAiAction } from "./actions";
 import { countNewInquiries, countPostsByStatus, getStats, getTodo } from "@/lib/admin-data";
-import { createClient } from "@/lib/supabase/server";
+import { createOperatorClient } from "@/lib/supabase/server";
 import { STATUS_LABEL } from "./posts/status";
 import styles from "./dashboard.module.css";
 
@@ -33,7 +33,7 @@ const shortDate = (date: string) => date.slice(5).replace("-", ".");
 
 export default async function AdminHome() {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await createOperatorClient();
 
   const count = async (table: "posts" | "places" | "map_lists" | "schedules") => {
     const { count } = await supabase.from(table).select("id", { count: "exact", head: true });

@@ -4,6 +4,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isAdminClaims } from "@duckeep/shared";
+import { ADMIN_AUTH_COOKIE } from "./cookie-names";
 
 const LOGIN_PATH = "/admin/login";
 /** 로그인하기 전에도 열려야 하는 관리자 경로: 로그인 화면, 메일 링크가 돌아오는 곳 */
@@ -11,11 +12,15 @@ const PUBLIC_PATHS = [LOGIN_PATH, "/admin/auth/callback"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
+  const { pathname, search } = request.nextUrl;
+  const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
+      // 관리자 화면은 관리자 로그인 쿠키를, 회원 화면은 회원 로그인 쿠키를 새로 고친다
+      ...(isAdminPath ? { cookieOptions: { name: ADMIN_AUTH_COOKIE } } : {}),
       cookies: {
         getAll() {
           return request.cookies.getAll();
@@ -34,8 +39,6 @@ export async function updateSession(request: NextRequest) {
   // createServerClient와 getClaims 사이에 다른 코드를 넣지 않는다. (무작위 로그아웃의 원인이 된다)
   const { data } = await supabase.auth.getClaims();
 
-  const { pathname, search } = request.nextUrl;
-  const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
   const isPublic = !isAdminPath || PUBLIC_PATHS.includes(pathname);
 
   if (!isPublic && !isAdminClaims(data?.claims)) {

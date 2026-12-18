@@ -2,7 +2,7 @@
 // 링크에 담긴 일회용 코드를 로그인 쿠키로 바꾸고, 운영자 계정이 아니면 바로 로그아웃시킨다.
 import { NextResponse, type NextRequest } from "next/server";
 import { isAdminClaims, safeNextPath } from "@duckeep/shared";
-import { createClient } from "@/lib/supabase/server";
+import { createOperatorClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   const next = safeNextPath(searchParams.get("next"), "/admin");
 
   if (code) {
-    const supabase = await createClient();
+    const supabase = await createOperatorClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
       const { data } = await supabase.auth.getClaims();
