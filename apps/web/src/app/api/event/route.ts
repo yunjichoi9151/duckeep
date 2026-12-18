@@ -10,7 +10,7 @@ const isId = (v: unknown): v is number => typeof v === "number" && Number.isInte
 const isPage = (v: unknown): v is EventPage => EVENT_PAGES.includes(v as EventPage);
 
 function toEvent(body: Record<string, unknown>, source: EventSource): TablesInsert<"events"> | null {
-  const { kind, postId, itemId, placeId, scheduleId, page, tag } = body;
+  const { kind, postId, itemId, placeId, scheduleId, page, tag, bragId, market, query } = body;
   const schedule_id = isId(scheduleId) ? scheduleId : null;
   if (kind === "view" && isId(postId)) return { kind, post_id: postId, source };
   if (kind === "view" && schedule_id) return { kind, schedule_id, source };
@@ -21,6 +21,9 @@ function toEvent(body: Record<string, unknown>, source: EventSource): TablesInse
   if (kind === "save" && (isId(postId) || schedule_id)) return { kind, post_id: isId(postId) ? postId : null, schedule_id, source };
   if (kind === "calendar" && schedule_id) return { kind, schedule_id, source };
   if (kind === "favorite" && typeof tag === "string" && tag.length <= 30) return { kind, query: tag, source };
+  // 굿즈 자랑 찾아보기에서 메루카링·번개장터를 누름. 검색한 단어도 남긴다(어떤 굿즈를 찾는지)
+  if (kind === "market" && isId(bragId) && (market === "mercaring" || market === "bunjang") && typeof query === "string")
+    return { kind, brag_id: bragId, market, query: query.trim().slice(0, 100) || null, source };
   return null;
 }
 

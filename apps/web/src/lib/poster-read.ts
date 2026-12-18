@@ -185,3 +185,48 @@ ${names.map((n, i) => `${i + 1}. ${n}`).join("\n")}
     return null;
   }
 }
+
+/**
+ * 한국어 단어 하나 → 메루카리 검색용 일본어 단어 하나. 굿즈 자랑 글쓴이가 검색 단어를 직접 고칠 때 쓴다.
+ * 예: "한정"(치이카와) → "限定". 키가 없거나 AI를 멈춰 둔 상태거나 실패하면 null.
+ */
+export async function translateGoodsWord(word: string, works: string[]): Promise<string | null> {
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key || !word.trim() || !(await aiAvailable())) return null;
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": API_VERSION },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 1500,
+        messages: [
+          {
+            role: "user",
+            content: `일본 메루카리에서 덕질 굿즈를 찾을 때 쓸 검색 단어로, 아래 한국어 단어를 일본어 단어 하나로 옮겨 줘.
+작품: ${works.join(", ") || "모름"}
+단어: ${word.trim()}
+규칙: 일본 판매자가 실제로 쓰는 표기. 캐릭터 이름은 공식 표기 그대로. 한국어를 섞지 말고 단어만.`,
+          },
+        ],
+        output_config: {
+          format: { type: "json_schema", schema: { type: "object", properties: { ja: { type: "string" } }, required: ["ja"], additionalProperties: false } },
+        },
+      }),
+      signal: AbortSignal.timeout(12_000),
+    });
+    if (!res.ok) {
+      const reason = await classifyAiFailure(res);
+      if (reason) await pauseAi(reason);
+      return null;
+    }
+    const data = (await res.json()) as { content?: { type: string; text?: string }[]; usage?: AiUsage };
+    await recordAiUsage("goods", data.usage);
+    const text = data.content?.find((c) => c.type === "text")?.text;
+    if (!text) return null;
+    const ja = String((JSON.parse(text) as { ja?: unknown }).ja ?? "").trim();
+    return ja && ja.length <= 30 && !/[가-힣]/.test(ja) ? ja : null;
+  } catch {
+    return null;
+  }
+}

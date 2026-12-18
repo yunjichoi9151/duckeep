@@ -9,7 +9,7 @@ import { getViewer } from "@/lib/member";
 import { CONTENT_TAG } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { japaneseName, mercariQuery } from "@/lib/goods-ja";
-import { translateGoodsItems } from "@/lib/poster-read";
+import { translateGoodsItems, translateGoodsWord } from "@/lib/poster-read";
 
 const PICK_CATEGORY_IDS = ["display", "storage", "deco", "outing"];
 
@@ -157,4 +157,50 @@ export async function deleteBrag(id: number) {
   updateTag(CONTENT_TAG);
   refresh();
   redirect(viewer.isAdmin && brag.author_id !== viewer.id ? "/admin/reports" : "/me");
+}
+
+// ───────── 찾아보기 검색 단어 직접 고치기(글쓴이만) ─────────
+
+const MAX_WORDS = 8;
+const HANGUL = /[가-힣ㄱ-ㅎㅏ-ㅣ]/;
+
+/** 한국어 단어를 메루카리 검색용 일본어로 바꾼다. 한글이 없으면 일본어로 보고 그대로 돌려준다 */
+export async function translateWordForBrag(bragId: number, word: string): Promise<{ ok: true; ja: string; ko: string } | Fail> {
+  const viewer = await getViewer();
+  if (!viewer?.profile) return { ok: false, message: "회원만 고칠 수 있어요" };
+  const w = word.trim().slice(0, 20);
+  if (!w) return { ok: false, message: "단어를 적어 주세요" };
+  if (!HANGUL.test(w)) return { ok: true, ja: w, ko: "" };
+  const supabase = await createClient();
+  const { data: brag } = await supabase.from("brags").select("author_id, brag_tags(tags(name, aliases, kind))").eq("id", bragId).maybeSingle();
+  if (!brag || brag.author_id !== viewer.id) return { ok: false, message: "고칠 수 있는 글이 아니에요" };
+  const works = brag.brag_tags.flatMap((bt) => (bt.tags ? [japaneseName(bt.tags.aliases) ?? bt.tags.name] : []));
+  const ja = await translateGoodsWord(w, works);
+  if (!ja) return { ok: false, message: "지금은 바꾸지 못했어요. 일본어로 직접 적어 주세요" };
+  return { ok: true, ja, ko: w };
+}
+
+/** 굿즈 하나(index번째)의 메루카리 검색 단어를 글쓴이가 고친 대로 저장한다 */
+export async function saveGoodsWords(bragId: number, index: number, words: { ja: string; ko: string }[]): Promise<{ ok: true } | Fail> {
+  const viewer = await getViewer();
+  if (!viewer?.profile) return { ok: false, message: "회원만 고칠 수 있어요" };
+  if (viewer.profile.banned) return { ok: false, message: "이용이 정지된 계정이에요" };
+  const clean = words
+    .map((w) => ({ ja: String(w?.ja ?? "").trim().slice(0, 30), ko: String(w?.ko ?? "").trim().slice(0, 20) }))
+    .filter((w) => w.ja && !HANGUL.test(w.ja))
+    .slice(0, MAX_WORDS);
+  if (!clean.length) return { ok: false, message: "단어를 하나 이상 남겨 주세요" };
+  const supabase = await createClient();
+  const { data: brag } = await supabase.from("brags").select("author_id, items").eq("id", bragId).maybeSingle();
+  if (!brag || brag.author_id !== viewer.id) return { ok: false, message: "고칠 수 있는 글이 아니에요" };
+  const items = Array.isArray(brag.items) ? (brag.items as Item[]) : [];
+  if (!Number.isInteger(index) || index < 0 || index >= items.length) return { ok: false, message: "굿즈를 찾지 못했어요" };
+  const next = items.map((it, i) => (i === index ? { ...it, ja: clean.map((w) => w.ja), jaKo: clean.map((w) => w.ko) } : it));
+  const patch: { items: Item[]; name_ja?: string } = { items: next };
+  if (index === 0) patch.name_ja = clean.map((w) => w.ja).join(" ");
+  const { error } = await supabase.from("brags").update(patch).eq("id", bragId).eq("author_id", viewer.id);
+  if (error) return { ok: false, message: "저장하지 못했어요. 잠시 후 다시 시도해 주세요" };
+  updateTag(CONTENT_TAG);
+  refresh();
+  return { ok: true };
 }

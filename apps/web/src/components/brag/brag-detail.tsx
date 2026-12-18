@@ -85,7 +85,7 @@ export async function BragDetailView({ id, kind }: { id: number; kind: BragKind 
               <ExternalIcon />
             </a>
           ) : null}
-          {!isPick && b.items?.length ? <GoodsFinder items={b.items} /> : null}
+          {!isPick && b.items?.length ? <GoodsFinder items={b.items} bragId={b.id} authorId={b.authorId} /> : null}
         </div>
       </article>
 

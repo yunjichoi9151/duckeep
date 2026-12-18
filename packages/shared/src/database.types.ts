@@ -202,10 +202,12 @@ export type Database = {
       }
       events: {
         Row: {
+          brag_id: number | null
           created_at: string
           id: number
           item_id: number | null
           kind: Database["public"]["Enums"]["event_kind"]
+          market: string | null
           page: string | null
           place_id: number | null
           post_id: number | null
@@ -217,10 +219,12 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          brag_id?: number | null
           created_at?: string
           id?: never
           item_id?: number | null
           kind: Database["public"]["Enums"]["event_kind"]
+          market?: string | null
           page?: string | null
           place_id?: number | null
           post_id?: number | null
@@ -231,10 +235,12 @@ export type Database = {
           tag_id?: number | null
         }
         Update: {
+          brag_id?: number | null
           created_at?: string
           id?: never
           item_id?: number | null
           kind?: Database["public"]["Enums"]["event_kind"]
+          market?: string | null
           page?: string | null
           place_id?: number | null
           post_id?: number | null
@@ -694,6 +700,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          is_operator: boolean
           avatar_path: string | null
           age_confirmed_at: string
           banned_at: string | null
@@ -707,6 +714,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          is_operator?: boolean
           avatar_path?: string | null
           age_confirmed_at?: string
           banned_at?: string | null
@@ -719,6 +727,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          is_operator?: boolean
           avatar_path?: string | null
           age_confirmed_at?: string
           banned_at?: string | null
@@ -1184,7 +1193,7 @@ export type Database = {
     }
     Enums: {
       disclosure: "none" | "affiliate" | "sponsored"
-      event_kind: "view" | "click" | "search" | "visit" | "route" | "save" | "favorite" | "calendar"
+      event_kind: "view" | "click" | "search" | "visit" | "route" | "save" | "favorite" | "calendar" | "market"
       event_source: "threads" | "instagram" | "direct" | "other"
       item_kind: "product" | "place" | "link" | "info"
       item_status: "active" | "sold_out" | "ended"
@@ -1320,7 +1329,7 @@ export const Constants = {
   public: {
     Enums: {
       disclosure: ["none", "affiliate", "sponsored"],
-      event_kind: ["view", "click", "search", "visit", "route", "save", "favorite", "calendar"],
+      event_kind: ["view", "click", "search", "visit", "route", "save", "favorite", "calendar", "market"],
       event_source: ["threads", "instagram", "direct", "other"],
       item_kind: ["product", "place", "link", "info"],
       item_status: ["active", "sold_out", "ended"],

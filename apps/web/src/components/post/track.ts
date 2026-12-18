@@ -53,7 +53,8 @@ type TrackEvent =
   | { kind: "route"; placeId: number; scheduleId?: number }
   | { kind: "save"; postId?: number; scheduleId?: number }
   | { kind: "favorite"; tag: string }
-  | { kind: "calendar"; scheduleId: number };
+  | { kind: "calendar"; scheduleId: number }
+  | { kind: "market"; bragId: number; market: "mercaring" | "bunjang"; query: string };
 
 export function track(event: TrackEvent) {
   const body = JSON.stringify({ ...event, source: currentSource() });

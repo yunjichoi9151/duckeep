@@ -3,6 +3,7 @@
 import "server-only";
 import { type Tables } from "@duckeep/shared";
 import { isRecording } from "@/lib/events";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { mediaUrl } from "@/lib/supabase/public";
 import { viewStatus, type ViewStatus } from "@/app/admin/posts/status";
@@ -89,12 +90,30 @@ export async function getProfileForEdit() {
   return data;
 }
 
-export type PlaceRow = Tables<"places"> & { usedBy: number };
+/**
+ * 운영자 본인의 회원 계정들(profiles.is_operator). 이 계정이 올린 일정·장소는 관리 화면에서 "회원"으로 따로 표시하지 않는다.
+ * 회원은 이 열을 읽을 수 없어서 관리 키로 읽는다.
+ */
+export async function operatorIds(): Promise<Set<string>> {
+  const { data } = await createAdminClient().from("profiles").select("id").eq("is_operator", true);
+  return new Set((data ?? []).map((p) => p.id));
+}
+
+/** usedBy: 이 장소를 쓰는 게시물 항목 수, schedulesBy: 이 장소의 일정 수. byMember: 회원(운영자 계정 빼고)이 일정을 올리며 더한 장소 */
+export type PlaceRow = Tables<"places"> & { usedBy: number; schedulesBy: number; byMember: boolean };
 
 export async function listPlaces(): Promise<PlaceRow[]> {
   const supabase = await createClient();
-  const { data } = await supabase.from("places").select("*, items(count)").order("created_at", { ascending: false });
-  return (data ?? []).map(({ items, ...p }) => ({ ...p, usedBy: items[0]?.count ?? 0 }));
+  const [{ data }, operators] = await Promise.all([
+    supabase.from("places").select("*, items(count), schedules(count)").order("created_at", { ascending: false }),
+    operatorIds(),
+  ]);
+  return (data ?? []).map(({ items, schedules, ...p }) => ({
+    ...p,
+    usedBy: items[0]?.count ?? 0,
+    schedulesBy: schedules[0]?.count ?? 0,
+    byMember: !!p.created_by && !operators.has(p.created_by),
+  }));
 }
 
 export async function getPlace(id: number): Promise<Tables<"places"> | null> {
@@ -109,21 +128,22 @@ export async function listMapLists(): Promise<(Tables<"map_lists"> & { placeCoun
   return (data ?? []).map(({ places, ...l }) => ({ ...l, placeCount: places[0]?.count ?? 0 }));
 }
 
-export type AdminSchedule = Tables<"schedules"> & { tags: string[]; placeName: string | null; authorName: string | null };
+/** byMember: 회원(운영자 계정 빼고)이 올린 일정 */
+export type AdminSchedule = Tables<"schedules"> & { tags: string[]; placeName: string | null; authorName: string | null; byMember: boolean };
 
 /** 관리 화면의 일정 목록(시작일이 늦은 것부터) */
 export async function listSchedules(): Promise<AdminSchedule[]> {
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("schedules")
-    .select("*, places(name), schedule_tags(tags(name))")
-    .order("starts_on", { ascending: false })
-    .limit(500);
+  const [{ data }, operators] = await Promise.all([
+    supabase.from("schedules").select("*, places(name), schedule_tags(tags(name))").order("starts_on", { ascending: false }).limit(500),
+    operatorIds(),
+  ]);
   return (data ?? []).map(({ places, schedule_tags, ...s }) => ({
     ...s,
     placeName: places?.name ?? null,
     tags: schedule_tags.flatMap((st) => (st.tags ? [st.tags.name] : [])),
     authorName: null,
+    byMember: !!s.author_id && !operators.has(s.author_id),
   }));
 }
 
@@ -132,7 +152,14 @@ export async function getScheduleForEdit(id: number): Promise<AdminSchedule | nu
   const { data } = await supabase.from("schedules").select("*, places(name), schedule_tags(tags(name))").eq("id", id).maybeSingle();
   if (!data) return null;
   const { places, schedule_tags, ...s } = data;
-  return { ...s, placeName: places?.name ?? null, tags: schedule_tags.flatMap((st) => (st.tags ? [st.tags.name] : [])), authorName: null };
+  const operators = s.author_id ? await operatorIds() : new Set<string>();
+  return {
+    ...s,
+    placeName: places?.name ?? null,
+    tags: schedule_tags.flatMap((st) => (st.tags ? [st.tags.name] : [])),
+    authorName: null,
+    byMember: !!s.author_id && !operators.has(s.author_id),
+  };
 }
 
 /** 일정 폼에서 고를 것들: 장소, 게시물, 최애·판매처 태그 이름 */
@@ -161,7 +188,7 @@ export async function listTags(): Promise<AdminTag[]> {
 
 export type Stats = {
   days: number;
-  totals: { visit: number; view: number; click: number; route: number; search: number; save: number; favorite: number; calendar: number };
+  totals: { visit: number; view: number; click: number; route: number; search: number; save: number; favorite: number; calendar: number; market: number };
   /** 유입 경로. 방문 기록이 생기기 전 기간이면 게시물 조회 기준으로 센다(basis) */
   sources: { source: string; count: number }[];
   sourceBasis: "visit" | "view";
@@ -177,6 +204,9 @@ export type Stats = {
   /** 최애별 즐겨찾기 */
   favorites: { name: string; count: number }[];
   searches: { query: string; count: number; zero: boolean }[];
+  /** 굿즈 자랑 찾아보기에서 누른 곳별 횟수와, 메루카링으로 많이 찾은 단어 */
+  markets: { market: string; count: number; brags: number }[];
+  marketQueries: { query: string; count: number }[];
   /** 지금 이 서버가 기록을 남기는지(운영 배포에서만 남긴다) */
   recording: boolean;
 };
@@ -193,13 +223,13 @@ export async function getStats(days = 30): Promise<Stats> {
   const since = new Date(now - days * 86400000).toISOString();
   const { data: events } = await supabase
     .from("events")
-    .select("kind, post_id, item_id, place_id, schedule_id, tag_id, page, query, result_count, source, created_at")
+    .select("kind, post_id, item_id, place_id, schedule_id, tag_id, brag_id, market, page, query, result_count, source, created_at")
     .gte("created_at", since)
     .order("created_at")
     .limit(50000);
   const list = events ?? [];
 
-  const totals = { visit: 0, view: 0, click: 0, route: 0, search: 0, save: 0, favorite: 0, calendar: 0 };
+  const totals = { visit: 0, view: 0, click: 0, route: 0, search: 0, save: 0, favorite: 0, calendar: 0, market: 0 };
   const visitSources = new Map<string, number>();
   const viewSources = new Map<string, number>();
   const landings = new Map<string, number>();
@@ -214,6 +244,9 @@ export async function getStats(days = 30): Promise<Stats> {
   const scheduleCalendars = new Map<number, number>();
   const favoriteCounts = new Map<string, number>();
   const searches = new Map<string, { count: number; zero: boolean }>();
+  const marketCounts = new Map<string, number>();
+  const marketBrags = new Map<string, Set<number>>();
+  const marketQueries = new Map<string, number>();
 
   for (const e of list) {
     totals[e.kind] += 1;
@@ -239,6 +272,12 @@ export async function getStats(days = 30): Promise<Stats> {
       if (e.item_id) bump(itemClicks, e.item_id);
     } else if (e.kind === "route") {
       if (e.place_id) bump(placeRoutes, e.place_id);
+    } else if (e.kind === "market") {
+      if (e.market) {
+        bump(marketCounts, e.market);
+        if (e.brag_id) marketBrags.set(e.market, (marketBrags.get(e.market) ?? new Set()).add(e.brag_id));
+        if (e.market === "mercaring" && e.query) bump(marketQueries, e.query);
+      }
     } else if (e.query) {
       const q = e.query.trim().toLowerCase();
       const prev = searches.get(q) ?? { count: 0, zero: false };
@@ -308,6 +347,10 @@ export async function getStats(days = 30): Promise<Stats> {
     places,
     schedules,
     favorites: ranked(favoriteCounts).map(([name, count]) => ({ name, count })),
+    markets: ranked(marketCounts).map(([market, count]) => ({ market, count, brags: marketBrags.get(market)?.size ?? 0 })),
+    marketQueries: ranked(marketQueries)
+      .slice(0, 10)
+      .map(([query, count]) => ({ query, count })),
     searches: [...searches.entries()]
       .map(([query, v]) => ({ query, ...v }))
       .sort((a, b) => Number(b.zero) - Number(a.zero) || b.count - a.count)

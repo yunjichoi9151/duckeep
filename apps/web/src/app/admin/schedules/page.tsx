@@ -26,7 +26,7 @@ export default async function AdminSchedulesPage() {
       description={[SCHEDULE_KIND_LABEL[s.kind], formatPeriod(s.starts_on, s.ends_on), s.placeName, s.tags.map((t) => `#${t}`).join(" ")]
         .filter(Boolean)
         .join(" · ")}
-      end={s.status === "hidden" ? <Badge tone="neutral">숨김</Badge> : s.author_id ? <Badge tone="info">회원</Badge> : null}
+      end={s.status === "hidden" ? <Badge tone="neutral">숨김</Badge> : s.byMember ? <Badge tone="info">회원</Badge> : null}
     />
   );
 

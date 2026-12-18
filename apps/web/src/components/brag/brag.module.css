@@ -334,6 +334,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  margin: 0;
+  padding: 0;
 }
 
 .word {
@@ -389,4 +391,67 @@
 
 .wordOn .gloss {
   color: color-mix(in srgb, var(--ob-color-fg-accent) 75%, var(--ob-color-fg-tertiary));
+}
+
+/* 찾아보기 창: 제목 줄 오른쪽 "단어 고치기" */
+.finderHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-sm);
+}
+
+/* 글쓴이 단어 고치기: 칩 오른쪽 위 × */
+.wordEdit {
+  position: relative;
+  padding-right: 30px;
+  cursor: default;
+  list-style: none;
+}
+
+.wordRemove {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ob-color-fg-accent);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.wordRemove svg {
+  width: 14px;
+  height: 14px;
+}
+
+.wordRemove:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.wordRemove:focus-visible {
+  outline: 2px solid var(--ob-color-border-focus);
+}
+
+.wordAdd {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--ob-space-xs);
+}
+
+.wordAdd > :first-child {
+  flex: 1;
+}
+
+.wordActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ob-space-xs);
 }

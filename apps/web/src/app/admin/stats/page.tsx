@@ -23,6 +23,8 @@ const PAGE_LABEL: Record<string, string> = {
   other: "기타",
 };
 
+const MARKET_LABEL: Record<string, string> = { mercaring: "메루카링", bunjang: "번개장터" };
+
 const PERIODS = [7, 30, 90];
 
 const percent = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);
@@ -206,6 +208,31 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
               <BarRow key={f.name} label={`#${f.name}`} count={f.count} total={stats.totals.favorite} />
             ))}
           </ul>
+        ) : (
+          <p className={styles.empty}>아직 기록이 없어요.</p>
+        )}
+      </section>
+
+      <section className={styles.section} aria-labelledby="market-title">
+        <h2 id="market-title" className={adminStyles.sectionTitle}>
+          굿즈 찾아보기 클릭
+        </h2>
+        <p className={styles.caption}>굿즈 자랑의 ‘이 굿즈 찾아보기’에서 메루카링·번개장터 버튼을 누른 횟수예요. 메루카링 등과 이야기할 때 근거로 써요.</p>
+        {stats.markets.length ? (
+          <>
+            <ul className={styles.bars}>
+              {stats.markets.map((m) => (
+                <BarRow key={m.market} label={`${MARKET_LABEL[m.market] ?? m.market} · 굿즈 자랑 ${m.brags}개에서`} count={m.count} total={stats.totals.market} />
+              ))}
+            </ul>
+            {stats.marketQueries.length ? (
+              <List aria-label="메루카링으로 많이 찾은 단어">
+                {stats.marketQueries.map((q) => (
+                  <ListItem key={q.query} title={q.query} end={<span className={styles.metric}>{q.count}회</span>} />
+                ))}
+              </List>
+            ) : null}
+          </>
         ) : (
           <p className={styles.empty}>아직 기록이 없어요.</p>
         )}
