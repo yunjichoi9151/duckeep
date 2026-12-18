@@ -11,9 +11,9 @@ export default function TermsPage() {
     <PageShell>
       <article className={styles.article}>
         <h1>이용약관</h1>
-        <p className={styles.updated}>시행 2026년 12월 25일 (이전 약관: 2026년 12월 16일 시행)</p>
+        <p className={styles.updated}>시행 2027년 1월 18일 (이전 약관: 2026년 12월 16일 시행)</p>
         <p>
-          12월 25일부터 바뀌는 내용: 현장 소식·후기도 올리고 신고할 수 있는 글에 넣었고, 프로필 사진과 활동명도 올릴 수 없는 것(3번)을 지켜야 한다는 내용을 더했습니다.
+          2027년 1월 18일부터 바뀌는 내용: 현장 소식·후기도 올리고 신고할 수 있는 글에 넣었고, 프로필 사진과 활동명도 올릴 수 없는 것(3번)을 지켜야 한다는 내용을 더했습니다.
         </p>
 
         <h2>1. Duckeep은</h2>

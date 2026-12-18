@@ -455,3 +455,51 @@
   justify-content: flex-end;
   gap: var(--ob-space-xs);
 }
+
+/* ───── 글 화면 글씨·구분(2026-12-18 저녁): 이름은 굵게, 본문은 한 단계 작게, 묶음마다 선으로 나눈다 ───── */
+.authorText {
+  gap: 1px;
+}
+
+/* 글쓴이 이름(스레드 인증 @아이디 포함): 진한 글자 굵게, 인증 표시만 초록 */
+.authorText a,
+.authorText span > span {
+  color: var(--ob-color-fg-default);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.authorText .date {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: var(--ob-font-weight-regular);
+  color: var(--ob-color-fg-tertiary);
+}
+
+.post {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: var(--ob-space-md) 0;
+  border-top: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
+  border-bottom: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
+}
+
+.text .post .body {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.post .tagLinks {
+  font-size: 13px;
+}
+
+.find .findTitle {
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.findItem {
+  font-size: 14px;
+}

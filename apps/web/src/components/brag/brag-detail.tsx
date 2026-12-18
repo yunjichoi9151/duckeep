@@ -65,16 +65,19 @@ export async function BragDetailView({ id, kind }: { id: number; kind: BragKind 
               {b.price != null ? <p className={styles.pickPrice}>{formatPrice(b.price, "KRW")}</p> : null}
             </div>
           ) : null}
-          {b.body ? <p className={styles.body}>{b.body}</p> : null}
-          {b.tags.length ? (
-            <p className={styles.tagLinks}>
-              {b.tags.map((t) => (
-                <Link key={t.name} href={`/tag/${encodeURIComponent(t.name)}`}>{`#${t.name}`}</Link>
-              ))}
-            </p>
-          ) : null}
-          <div className={styles.actions}>
-            <LikeButton kind="brag" id={b.id} path={b.href} />
+          {/* 글 묶음(본문·작품 태그·좋아요). 아래 구매처·찾아보기와 선으로 나눈다 */}
+          <div className={styles.post}>
+            {b.body ? <p className={styles.body}>{b.body}</p> : null}
+            {b.tags.length ? (
+              <p className={styles.tagLinks}>
+                {b.tags.map((t) => (
+                  <Link key={t.name} href={`/tag/${encodeURIComponent(t.name)}`}>{`#${t.name}`}</Link>
+                ))}
+              </p>
+            ) : null}
+            <div className={styles.actions}>
+              <LikeButton kind="brag" id={b.id} path={b.href} />
+            </div>
           </div>
           {b.linkUrl ? (
             <a href={b.linkUrl} target="_blank" rel="noopener noreferrer nofollow" className={styles.buyRow}>
