@@ -63,3 +63,13 @@ a {
   --ob-menu-icon: 18px;
   --ob-menu-radius: 14px;
 }
+
+/* 옷본 Tag·SegmentedControl: 기본(회색 바탕, 고른 칩은 검정)이 덕킵 홈 칩(연한 초록, 고르면 진한 초록)과 달라
+   화면마다 고른 칩 색이 달랐다. 회색은 '못 누름'처럼 보여서 덕킵에서는 초록 하나로 맞춘다. docs/otbon-feedback.md */
+:root {
+  --ob-tag-color-bg: var(--ob-color-bg-accent-subtle);
+  --ob-tag-color-bg-selected: var(--ob-color-bg-accent);
+  --ob-tag-color-fg-selected: var(--ob-color-fg-on-accent);
+  --ob-segmented-control-color-track: var(--ob-color-bg-accent-subtle);
+  --ob-segmented-control-color-fg-selected: var(--ob-color-fg-accent);
+}

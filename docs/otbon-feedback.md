@@ -27,3 +27,8 @@
 - `RouterProvider`는 옷본에서 가져온다.
 - 화면 가장자리 여백이 16 → 20으로 넓어졌다(옷본 0.3.0 기본값).
 | 2026-12-18 | FileUpload | 사진(image) 칸의 순서를 바꿀 수 없다(끌어서 놓기·키보드 모두). 첫 사진을 대표로 쓰는 화면에서 대표를 바꾸려면 지우고 다시 올려야 한다. "대표" 같은 첫 칸 표시도 없다 | `components/form/photo-field.tsx`에서 옷본 FileUpload와 같은 class로 사진 칸을 직접 그림. 마우스 끌기, 터치는 길게 누른 뒤 끌기, 화살표 키로 옮기기, 첫 칸 "대표" 표시 | |
+
+## Tag·SegmentedControl 색 (2026-12-18)
+- 현상: Tag 기본 바탕이 회색, 고른 Tag가 검정(진한 중립색), SegmentedControl 바탕도 회색이다. 덕킵 홈의 직접 만든 칩(연한 브랜드색 바탕, 고르면 진한 브랜드색)과 화면마다 달라 보였다. 회색 바탕은 '못 누름'처럼 읽힌다는 피드백도 있었다.
+- 덕킵 대응: globals.css에서 `--ob-tag-color-bg`·`--ob-tag-color-bg-selected`·`--ob-tag-color-fg-selected`와 `--ob-segmented-control-color-track`·`--ob-segmented-control-color-fg-selected`를 브랜드색 계열로 덮어씀.
+- 옷본 검토거리: 선택 가능한 Tag의 기본 선택색을 브랜드(accent)로 둘지, 테마 토큰 하나로 바꿀 수 있게 할지.
