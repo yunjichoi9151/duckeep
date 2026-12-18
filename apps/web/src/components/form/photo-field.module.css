@@ -1,0 +1,91 @@
+.tile {
+  cursor: grab;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.tile:focus-visible {
+  outline: var(--ob-focus-ring-width, 2px) solid var(--ob-color-border-focus);
+  outline-offset: 2px;
+}
+
+/* 끄는 중인 사진: 살짝 떠 보이게 */
+.dragging {
+  cursor: grabbing;
+  transform: scale(1.06);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.18);
+  z-index: 1;
+  opacity: 0.92;
+}
+
+.cover {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--ob-color-bg-accent);
+  color: var(--ob-color-fg-on-accent);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  pointer-events: none;
+}
+
+.progress {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ob-color-bg-accent) 30%, white);
+  overflow: hidden;
+}
+
+.progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: 2px;
+  background: var(--ob-color-bg-accent);
+  animation: slide 1s ease-in-out infinite;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    transition: none;
+  }
+  .progress::after {
+    animation: none;
+  }
+}
+
+/* 파일을 칸 위로 끌어 왔을 때 */
+.fileOver {
+  outline: 2px dashed var(--ob-color-fg-accent);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

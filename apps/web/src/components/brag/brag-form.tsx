@@ -6,10 +6,11 @@
 //   사진 첫 장에는 "대표" 표시가 붙는다(form.module.css .photos)
 import { useState } from "react";
 import Link from "next/link";
-import { Button, FileUpload, TextArea, TextField, toast } from "@otbon/react";
+import { Button, TextArea, TextField, toast } from "@otbon/react";
 import { createBrag } from "@/app/brag/actions";
 import { FormNotice, FormSection } from "@/components/form/form-section";
 import { usePhotoUploads } from "@/components/form/use-photo-uploads";
+import { PhotoField } from "@/components/form/photo-field";
 import { WorkTagSelect } from "@/components/form/work-tag-select";
 import formStyles from "@/components/form/form.module.css";
 
@@ -52,16 +53,14 @@ export function BragForm({ fandomTags, ownerId, kind = "brag" }: { fandomTags: F
   }
 
   const photoField = (
-    <FileUpload
+    <PhotoField
       label="사진"
-      variant="image"
       items={photos.photos}
       onSelect={(files) => photos.upload(files).catch((e: Error) => toast.show({ message: e.message, icon: "error" }))}
       onRemove={photos.remove}
-      accept={["image/*"]}
+      onMove={photos.move}
       maxCount={4}
       isDisabled={pending}
-      className={formStyles.photos}
     />
   );
   const buyLink = (

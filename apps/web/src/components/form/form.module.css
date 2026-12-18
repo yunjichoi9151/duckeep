@@ -272,28 +272,6 @@
   }
 }
 
-/* 사진 칸(옷본 FileUpload): 묶음 제목이 "사진"이라 칸 이름은 숨기고(읽기 도구에는 그대로 읽힌다),
-   첫 장에 "대표" 표시. 첫 번째 li는 추가 버튼이라 두 번째 li가 첫 사진이다 */
-.photos :global(.ob-FileUpload-label) {
-  display: none;
-}
-
-.photos :global(.ob-FileUpload-tiles) > li:nth-child(2)::after,
-.photosBadge :global(.ob-FileUpload-tiles) > li:nth-child(2)::after {
-  content: "대표";
-  position: absolute;
-  left: 4px;
-  bottom: 4px;
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: var(--ob-color-bg-accent);
-  color: var(--ob-color-fg-on-accent);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 16px;
-  pointer-events: none;
-}
-
 /* 칸 끝 단위(원) */
 .unit {
   color: var(--ob-color-fg-secondary);

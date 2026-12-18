@@ -66,7 +66,17 @@ export function usePhotoUploads({
     if (isNew) await browserClient().storage.from(bucket).remove([photo!.path!]);
   }
 
+  /** 순서 바꾸기(끌기·화살표 키). 첫 사진이 대표 */
+  function move(from: number, to: number) {
+    setPhotos((list) => {
+      const next = [...list];
+      const [item] = next.splice(from, 1);
+      next.splice(to, 0, item);
+      return next;
+    });
+  }
+
   const paths = photos.filter((p) => p.status === "done" && p.path).map((p) => p.path!);
   const uploading = photos.some((p) => p.status === "uploading");
-  return { photos, upload, remove, paths, uploading };
+  return { photos, upload, remove, move, paths, uploading };
 }

@@ -8,7 +8,7 @@
 // 구매처 링크는 넣을 수 있지만 내 수익이 되는 제휴 링크는 받지 않는다.
 import Link from "next/link";
 import { useState } from "react";
-import { Button, Checkbox, DatePicker, FileUpload, Select, TextArea, TextButton, TextField, TimePicker, toast } from "@otbon/react";
+import { Button, Checkbox, DatePicker, Select, TextArea, TextButton, TextField, TimePicker, toast } from "@otbon/react";
 import { SCHEDULE_KIND_LABEL, SCHEDULE_KINDS, scheduleKindGroup, type ScheduleKind } from "@duckeep/shared";
 import { fillFromPoster, saveMemberSchedule, type MemberScheduleState } from "@/app/schedule/actions";
 import { FormStatus } from "@/components/form/form-status";
@@ -16,6 +16,7 @@ import { useFormAction } from "@/components/form/use-form-action";
 import { WorkTagSelect } from "@/components/form/work-tag-select";
 import { FormNotice, FormSection } from "@/components/form/form-section";
 import { usePhotoUploads } from "@/components/form/use-photo-uploads";
+import { PhotoField } from "@/components/form/photo-field";
 import formStyles from "@/components/form/form.module.css";
 import { PerksField } from "@/components/admin/perks-field";
 import { PlaceField } from "./place-field";
@@ -173,17 +174,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
       <input type="hidden" name="image_paths" value={JSON.stringify(photos.paths)} />
 
       <FormSection step={1} title="포스터·사진">
-        <FileUpload
-          label="사진"
-          variant="image"
-          items={photos.photos}
-          onSelect={onPhotos}
-          onRemove={photos.remove}
-          accept={["image/*"]}
-          maxCount={10}
-          isDisabled={pending || reading}
-          className={formStyles.photosBadge}
-        />
+        <PhotoField label="사진" items={photos.photos} onSelect={onPhotos} onRemove={photos.remove} onMove={photos.move} maxCount={10} isDisabled={pending || reading} />
         {reading ? (
           <p className={formStyles.reading} role="status">
             <span className={formStyles.readingDot} aria-hidden="true" />

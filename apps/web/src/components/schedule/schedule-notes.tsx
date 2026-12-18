@@ -5,13 +5,14 @@
 // 다녀온 후기: 시작한 뒤부터 남길 수 있고, 글 한 줄이나 사진 몇 장.
 // 늘 새로 읽어야 하므로 캐시된 일정 화면과 따로, 화면이 열릴 때 서버에서 읽어 온다.
 import { useCallback, useEffect, useState } from "react";
-import { Button, FileUpload, TextArea, TextButton, TextField, toast } from "@otbon/react";
+import { Button, TextArea, TextButton, TextField, toast } from "@otbon/react";
 import { scheduleStatus } from "@duckeep/shared";
 import { addScheduleNote, deleteScheduleNote, loadScheduleNotes } from "@/app/schedule/note-actions";
 import { AuthorName } from "@/components/member/author-name";
 import { ReportButton } from "@/components/member/report-button";
 import { useMember } from "@/components/member/use-member";
 import { usePhotoUploads } from "@/components/form/use-photo-uploads";
+import { PhotoField } from "@/components/form/photo-field";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
 import { LIVE_HOURS, NOTE_STATES, REVIEW_PHOTOS, timeAgo, type NoteState, type ScheduleNote } from "@/lib/schedule-notes";
 import { useSeoulToday } from "@/lib/use-seoul-today";
@@ -234,16 +235,15 @@ function ReviewComposer({ scheduleId, ownerId, onDone }: { scheduleId: number; o
   return (
     <div className={styles.composer}>
       <TextArea label="후기" isLabelHidden value={body} onChange={setBody} maxLength={500} placeholder="예: 굿즈 종류가 많았고 포토존이 예뻤어요" />
-      <FileUpload
+      <PhotoField
         label="사진"
-        variant="image"
         items={photos.photos}
         onSelect={(files) => photos.upload(files).catch((e: Error) => toast.show({ message: e.message, icon: "error" }))}
         onRemove={photos.remove}
-        accept={["image/*"]}
+        onMove={photos.move}
         maxCount={REVIEW_PHOTOS}
         isDisabled={pending}
-        className={formStyles.photos}
+        coverBadge={false}
       />
       <div className={styles.actions}>
         <Button variant="ghost" size="sm" onPress={() => setOpen(false)} isDisabled={pending}>
