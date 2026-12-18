@@ -141,6 +141,7 @@
   gap: var(--ob-space-md);
   overflow-x: auto;
   scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--ob-layout-margin-mobile);
   scrollbar-width: none;
 }
 

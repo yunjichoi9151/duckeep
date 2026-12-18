@@ -4,7 +4,8 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition: box-shadow 0.15s ease;
+  will-change: transform;
 }
 
 .tile:focus-visible {
@@ -15,10 +16,8 @@
 /* 끄는 중인 사진: 살짝 떠 보이게 */
 .dragging {
   cursor: grabbing;
-  transform: scale(1.06);
-  box-shadow: 0 6px 16px rgb(0 0 0 / 0.18);
-  z-index: 1;
-  opacity: 0.92;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.2);
+  z-index: 2;
 }
 
 .cover {
