@@ -10,10 +10,10 @@ export function bunjangSearchUrl(nameKo: string): string {
 /**
  * 메루카링(메루카리 구매대행)으로 메루카리 검색(일본어 이름).
  * 메루카링 주소 뒤에 메루카리 검색 주소를 그대로 붙이는 방식이다.
- * 조건: 낮은 가격순, 판매 중, 신품·미사용, 배송비 포함(판매자 부담)
+ * 조건: 낮은 가격순, 판매 중, 배송비 포함(판매자 부담). 상품 상태는 가리지 않는다(중고도 함께)
  */
 export function mercaringSearchUrl(nameJa: string): string {
   const keyword = encodeURIComponent(nameJa.trim().replace(/\s+/g, " ")).replace(/%20/g, "+");
-  const mercari = `https://jp.mercari.com/search?sort=price&order=asc&keyword=${keyword}&item_condition_id=1&shipping_payer_id=2&status=on_sale`;
+  const mercari = `https://jp.mercari.com/search?sort=price&order=asc&keyword=${keyword}&shipping_payer_id=2&status=on_sale`;
   return `https://mercaring.co.kr/mercari.s/${mercari}`;
 }

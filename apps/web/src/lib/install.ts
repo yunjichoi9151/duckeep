@@ -52,27 +52,7 @@ export async function promptInstall(): Promise<boolean> {
 }
 
 // ───── 안내를 보여 줄 때(너무 자주 묻지 않게) ─────
-const VISIT_KEY = "duckeep:visit-days";
 const SNOOZE_KEY = "duckeep:install-snooze";
-
-/** 들어온 날 수 세기(같은 날은 한 번). 최근 30일만 둔다 */
-export function recordVisitDay() {
-  try {
-    const today = new Date().toISOString().slice(0, 10);
-    const days: string[] = JSON.parse(localStorage.getItem(VISIT_KEY) ?? "[]");
-    if (!days.includes(today)) localStorage.setItem(VISIT_KEY, JSON.stringify([...days, today].slice(-30)));
-  } catch {
-    // 저장이 막힌 브라우저
-  }
-}
-
-export function visitDays(): number {
-  try {
-    return (JSON.parse(localStorage.getItem(VISIT_KEY) ?? "[]") as string[]).length;
-  } catch {
-    return 0;
-  }
-}
 
 /** "나중에"를 누른 횟수와 다시 보여 줄 때. 2주 뒤 다시, 세 번 넘기면 더 묻지 않는다 */
 export function installSnoozed(): boolean {

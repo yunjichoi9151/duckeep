@@ -31,6 +31,7 @@ export default async function AdminPlacesPage() {
         <List aria-label="장소 목록">
           {places.map((p) => {
             const notes = [
+              p.created_by ? "회원이 추가" : null,
               PLACE_KIND_LABEL[p.kind],
               p.lat == null ? "좌표 없음(지도에 안 보임)" : null,
               p.usedBy ? `게시물 ${p.usedBy}곳` : "아직 안 씀",
