@@ -128,7 +128,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
         setPerkNote(g.perks);
         extra = true;
       }
-      if (extra || g.startsAt) setExtraOpen(true);
+      if (extra) setExtraOpen(true);
       toast.show({
         message: filled.length ? `포스터에서 ${filled.join("·")}을 채웠어요. 맞는지 확인해 주세요` : "포스터에서 채울 내용을 찾지 못했어요",
         icon: filled.length ? "success" : "info",
@@ -157,7 +157,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
   };
 
   // 고칠 때 선택 칸에 이미 값이 있으면 "더 알려 주기"를 펼쳐 둔다
-  const hasExtra = extraOpen ?? !!(schedule && (schedule.starts_at || schedule.buy_url || schedule.note || schedule.perk_note || parsePerks(schedule.perks).length || schedule.status !== "published"));
+  const hasExtra = extraOpen ?? !!(schedule && (schedule.buy_url || schedule.note || schedule.perk_note || parsePerks(schedule.perks).length || schedule.status !== "published"));
   return (
     <form
       className={formStyles.sections}
@@ -223,6 +223,24 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
             errorMessage={err("ends_on")}
           />
         </div>
+        {/* 시작 시각(여는 시각·발매 시각). 하루 종일이면 비워 둔다 */}
+        <div className={formStyles.rowEnd}>
+          <TimePicker
+            label="시작 시각"
+            name="starts_at"
+            value={startsAt}
+            onChange={setStartsAt}
+            minuteStep={10}
+            isInvalid={!!err("starts_at")}
+            errorMessage={err("starts_at")}
+            className={formStyles.grow}
+          />
+          {startsAt ? (
+            <Button variant="ghost" size="sm" onPress={() => setStartsAt(null)}>
+              시각 지우기
+            </Button>
+          ) : null}
+        </div>
         {online ? (
           <TextField
             label="구매처 주소"
@@ -256,26 +274,9 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
       <details className={formStyles.more} open={hasExtra}>
         <summary>
           <span className={formStyles.moreTitle}>더 알려 주기</span>
-          <span className={formStyles.moreHint}>시작 시각 · {online ? "" : "예매·구매처 · "}특전 · 메모</span>
+          <span className={formStyles.moreHint}>{online ? "" : "예매·구매처 · "}특전 · 메모</span>
         </summary>
         <div className={formStyles.moreBody}>
-          <div className={formStyles.rowEnd}>
-            <TimePicker
-              label="시작 시각"
-              name="starts_at"
-              value={startsAt}
-              onChange={setStartsAt}
-              minuteStep={10}
-              isInvalid={!!err("starts_at")}
-              errorMessage={err("starts_at")}
-              className={formStyles.grow}
-            />
-            {startsAt ? (
-              <Button variant="ghost" size="sm" onPress={() => setStartsAt(null)}>
-                시각 지우기
-              </Button>
-            ) : null}
-          </div>
           {online ? null : (
             <TextField
               label="예매·구매처 주소"
