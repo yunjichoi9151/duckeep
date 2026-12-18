@@ -302,3 +302,15 @@
     animation: none;
   }
 }
+
+/* 마우스로 끌어 넘기는 줄 */
+.stateRow,
+.cards {
+  cursor: grab;
+}
+
+.stateRow[data-dragging],
+.cards[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}

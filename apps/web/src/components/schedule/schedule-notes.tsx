@@ -4,7 +4,8 @@
 // 현장 소식: 열린 동안만 남길 수 있고, 최근 몇 시간 것만 보인다(줄·품절·특전 소진 같은 지금 상황).
 // 다녀온 후기: 시작한 뒤부터 남길 수 있고, 글 한 줄이나 사진 몇 장.
 // 늘 새로 읽어야 하므로 캐시된 일정 화면과 따로, 화면이 열릴 때 서버에서 읽어 온다.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useDragScroll } from "@/lib/use-drag-scroll";
 import { Button, TextArea, TextButton, TextField, toast } from "@otbon/react";
 import { scheduleStatus } from "@duckeep/shared";
 import { addScheduleNote, deleteScheduleNote, loadScheduleNotes } from "@/app/schedule/note-actions";
@@ -185,7 +186,7 @@ export function ScheduleNotes({ scheduleId, startsOn, endsOn }: { scheduleId: nu
         ) : null}
 
         {reviews.length ? (
-          <ul className={styles.cards}>
+          <DragRow>
             {reviews.map((n) => (
               <li key={n.id} className={`${styles.card} ${n.photoUrls.length ? "" : styles.cardText}`}>
                 {n.photoUrls.length ? (
@@ -206,12 +207,23 @@ export function ScheduleNotes({ scheduleId, startsOn, endsOn }: { scheduleId: nu
                 </div>
               </li>
             ))}
-          </ul>
+          </DragRow>
         ) : notes && composing !== "review" ? (
           <p className={styles.empty}>아직 후기가 없어요.</p>
         ) : null}
       </section>
     </div>
+  );
+}
+
+/** 옆으로 넘기는 후기 카드 줄(마우스로 끌어도 넘어간다) */
+function DragRow({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLUListElement>(null);
+  useDragScroll(ref);
+  return (
+    <ul ref={ref} className={styles.cards}>
+      {children}
+    </ul>
   );
 }
 
@@ -231,6 +243,8 @@ function LiveComposer({ scheduleId, onDone, onCancel }: { scheduleId: number; on
   const [state, setState] = useState<NoteState | null>(null);
   const [body, setBody] = useState("");
   const [pending, setPending] = useState(false);
+  const rowRef = useRef<HTMLDivElement>(null);
+  useDragScroll(rowRef);
 
   async function submit() {
     setPending(true);
@@ -246,7 +260,7 @@ function LiveComposer({ scheduleId, onDone, onCancel }: { scheduleId: number; on
   return (
     <div className={styles.composer}>
       {/* 상태는 한 줄 가로 스크롤 칩 */}
-      <div className={styles.stateRow} role="radiogroup" aria-label="지금 상황">
+      <div ref={rowRef} className={styles.stateRow} role="radiogroup" aria-label="지금 상황">
         {(Object.keys(NOTE_STATES) as NoteState[]).map((k) => (
           <button
             key={k}
