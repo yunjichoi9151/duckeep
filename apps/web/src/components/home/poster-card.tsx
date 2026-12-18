@@ -10,6 +10,7 @@ import { BookmarkIcon, CalendarIcon, StarIcon } from "@/components/icons";
 import { track } from "@/components/post/track";
 import { ScheduleBadges } from "@/components/schedule/schedule-badges";
 import { matchesFavorites } from "@/components/schedule/match";
+import { useNightAlertAsk } from "@/components/schedule/night-alert";
 import styles from "./home.module.css";
 
 export function PosterCard({ s, favorites, inGrid = false }: { s: ScheduleCard; favorites: Set<string>; inGrid?: boolean }) {
@@ -62,18 +63,25 @@ function placeName(s: { kind: string; place?: { name: string } | null }): string
 /** 사진 위 저장 아이콘: 저장 전은 흰 선, 저장하면 초록으로 채워진다 */
 function PosterSave({ item }: { item: ScheduleCard }) {
   const saved = !!savedSchedules.useHas(item.id);
+  const night = useNightAlertAsk();
   return (
+    <>
     <button
       type="button"
       className={`${styles.posterSave} ${saved ? styles.posterSaved : ""}`}
       aria-pressed={saved}
       aria-label={saved ? `${item.title} 저장 풀기` : `${item.title} 저장`}
       onClick={() => {
-        const now = savedSchedules.toggle({ id: item.id, href: item.href, title: item.title, startsOn: item.startsOn, endsOn: item.endsOn });
-        if (now) track({ kind: "save", scheduleId: item.id });
+        const now = savedSchedules.toggle({ id: item.id, href: item.href, title: item.title, startsOn: item.startsOn, endsOn: item.endsOn, startsAt: item.startsAt });
+        if (now) {
+          track({ kind: "save", scheduleId: item.id });
+          night.ask(item.id, item.startsAt);
+        }
       }}
     >
       <BookmarkIcon filled={saved} />
     </button>
+    {night.dialog}
+    </>
   );
 }

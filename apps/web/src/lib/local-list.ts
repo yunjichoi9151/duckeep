@@ -68,6 +68,12 @@ export function createLocalList<T extends LocalListItem>(key: string, isValid: (
       write([{ ...item, savedAt: new Date().toISOString() } as T, ...list]);
       return true;
     },
+    /** 담긴 것의 값을 바꾼다(없으면 그대로) */
+    update(id: T["id"], patch: Partial<Omit<T, "id" | "savedAt">>) {
+      const list = read();
+      if (!list.some((p) => p.id === id)) return;
+      write(list.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+    },
     remove(id: T["id"]) {
       write(read().filter((p) => p.id !== id));
     },

@@ -66,7 +66,10 @@ export function AccountSync() {
         unsubs.push(
           list.subscribe(() => {
             const now = new Map(list.getAll().map((i) => [keyOf(i.id), i]));
-            const added = [...now.entries()].filter(([k]) => !known.has(k)).map(([, i]) => i);
+            // 새로 담은 것과 값이 바뀐 것(밤 알림 선택 등)
+            const added = [...now.entries()]
+              .filter(([k, i]) => !known.has(k) || JSON.stringify(known.get(k)) !== JSON.stringify(i))
+              .map(([, i]) => i);
             const removed = [...known.keys()].filter((k) => !now.has(k));
             known = now;
             if (added.length) {

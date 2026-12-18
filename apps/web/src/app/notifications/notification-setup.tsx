@@ -438,7 +438,7 @@ function PushPanel({ env, fandomTags }: { env: BrowserEnv; fandomTags: FandomTag
         <Switch isSelected={prefs.briefing} onChange={(v) => void savePref("briefing", v)} description="매일 아침 9시, 오늘 열리는 일정과 저장한 일정의 마감 소식을 한 번에">
           아침 브리핑
         </Switch>
-        <Switch isSelected={prefs.soon} onChange={(v) => void savePref("soon", v)} description="시작 시각이 있는 일정이 10분 뒤 시작할 때">
+        <Switch isSelected={prefs.soon} onChange={(v) => void savePref("soon", v)} description="시작 시각이 있는 일정이 10분 뒤 시작할 때. 밤 10시~아침 9시에는 저장하면서 알림 받기를 고른 일정만">
           10분 전 알림
         </Switch>
       </section>

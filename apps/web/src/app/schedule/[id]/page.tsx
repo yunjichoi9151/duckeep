@@ -63,6 +63,7 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
     title: s.title,
     startsOn: s.startsOn,
     endsOn: s.endsOn,
+    startsAt: s.startsAt,
     location: location ?? s.placeText,
     note: s.note,
   };

@@ -11,8 +11,9 @@ import { ExternalIcon, BookmarkIcon } from "@/components/icons";
 import { track } from "@/components/post/track";
 import { savedSchedules } from "@/lib/saved";
 import { useSeoulToday } from "@/lib/use-seoul-today";
+import { NightAlertSwitch, useNightAlertAsk } from "./night-alert";
 
-type Item = { id: number; href: string; title: string; startsOn: string; endsOn: string | null; location: string | null; note: string };
+type Item = { id: number; href: string; title: string; startsOn: string; endsOn: string | null; startsAt: string | null; location: string | null; note: string };
 
 export function ScheduleViewTracker({ id }: { id: number }) {
   useEffect(() => track({ kind: "view", scheduleId: id }), [id]);
@@ -37,6 +38,7 @@ export function ScheduleSaveButton({ item, withAlert: alertOn }: { item: Item; w
   const ended = !!today && scheduleStatus(item.startsOn, item.endsOn, today).state === "ended";
   const withAlert = alertOn && !ended;
   const { ready, userId } = useMember();
+  const night = useNightAlertAsk();
   // 이 기기의 알림 허용 상태(서버에서 그릴 때는 모름 → null)
   const permission = useSyncExternalStore(
     noSubscribe,
@@ -69,13 +71,17 @@ export function ScheduleSaveButton({ item, withAlert: alertOn }: { item: Item; w
         iconStart={<BookmarkIcon filled={!!saved} />}
         aria-pressed={!!saved}
         onPress={() => {
-          const now = savedSchedules.toggle({ id: item.id, href: item.href, title: item.title, startsOn: item.startsOn, endsOn: item.endsOn });
+          const now = savedSchedules.toggle({ id: item.id, href: item.href, title: item.title, startsOn: item.startsOn, endsOn: item.endsOn, startsAt: item.startsAt });
           if (now) track({ kind: "save", scheduleId: item.id });
-          toast.show({ message: now ? "저장했어요" : "저장을 풀었어요", icon: "success" });
+          // 밤에 울리는 일정은 알림을 받을지 묻는다(묻는 창이 뜨면 저장 안내는 생략)
+          if (!(now && withAlert && night.ask(item.id, item.startsAt)))
+            toast.show({ message: now ? "저장했어요" : "저장을 풀었어요", icon: "success" });
         }}
       >
         {saved ? "저장한 일정" : withAlert ? "저장하고 알림 받기" : "저장하기"}
       </Button>
+      {withAlert && saved ? <NightAlertSwitch id={item.id} startsAt={item.startsAt} /> : null}
+      {night.dialog}
     </div>
   );
 }

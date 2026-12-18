@@ -3,7 +3,7 @@
 //     - 하루짜리 일정: 오늘 열리면
 //     - 기간이 긴 일정: 저장한 일정은 오픈 날·마감 3일 전·마감 날, 관심 작품이기만 하면 오픈 날만
 //     - 밤사이(22시~) 새로 공개된 관심 작품 일정도 "새 일정"으로 같이 넣는다
-//   soon(5분마다): 시작 시각이 있는 하루짜리·발매·예약 판매 일정이 10~15분 뒤에 시작하면 일정마다 한 통(티켓팅·선착순). 밤에도 보낸다(자정 발매 포함)
+//   soon(5분마다): 시작 시각이 있는 하루짜리·발매·예약 판매 일정이 10~15분 뒤에 시작하면 일정마다 한 통(티켓팅·선착순). 밤(22시~9시)에는 저장하며 "알림 받기"를 고른 일정만(lib/night-alert.ts)
 //   fresh(5분마다): 관심 작품에 새 일정이 공개되면 회원별로 묶어 한 통. 보낸 뒤 30분은 쉬고 쌓인 것을 다음에 묶는다.
 //     밤 10시~아침 9시 5분에는 보내지 않는다(아침 브리핑이 대신 알린다)
 // 받는 사람: 회원 중 그 일정을 저장했거나, 일정의 태그(작품이면 작품, 캐릭터면 캐릭터·속한 작품)를 관심 작품으로 고른 사람.
@@ -13,6 +13,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPush, type PushTarget } from "@/lib/push";
 import type { PushPayload } from "@/lib/push-config";
 import { addDays } from "@duckeep/shared";
+import { nightAlertTime } from "@/lib/night-alert";
 
 type Row = {
   id: number;
@@ -80,6 +81,8 @@ type Audience = {
   devices: Map<string, PushTarget[]>;
   favorites: Map<string, Set<string>>;
   saved: Map<string, Set<number>>;
+  /** 저장할 때 밤 알림 받기를 고른 일정 */
+  nightSaved: Map<string, Set<number>>;
   settings: Map<string, Prefs>;
 };
 
@@ -99,11 +102,12 @@ async function loadAudience(): Promise<Audience> {
   const users = [...devices.keys()];
   const favorites = new Map<string, Set<string>>();
   const saved = new Map<string, Set<number>>();
+  const nightSaved = new Map<string, Set<number>>();
   const settings = new Map<string, Prefs>();
-  if (users.length === 0) return { devices, favorites, saved, settings };
+  if (users.length === 0) return { devices, favorites, saved, nightSaved, settings };
 
   const [{ data: saves }, { data: prefs }] = await Promise.all([
-    admin.from("member_saves").select("user_id, kind, ref").in("user_id", users).in("kind", ["tag", "schedule"]),
+    admin.from("member_saves").select("user_id, kind, ref, payload").in("user_id", users).in("kind", ["tag", "schedule"]),
     admin.from("notification_settings").select("user_id, briefing, soon, fresh").in("user_id", users),
   ]);
   for (const s of saves ?? []) {
@@ -115,10 +119,16 @@ async function loadAudience(): Promise<Audience> {
       const set = saved.get(s.user_id) ?? new Set<number>();
       set.add(Number(s.ref));
       saved.set(s.user_id, set);
+      const p = s.payload as { nightAlert?: unknown } | null;
+      if (p && typeof p === "object" && p.nightAlert === true) {
+        const night = nightSaved.get(s.user_id) ?? new Set<number>();
+        night.add(Number(s.ref));
+        nightSaved.set(s.user_id, night);
+      }
     }
   }
   for (const p of prefs ?? []) settings.set(p.user_id, { briefing: p.briefing, soon: p.soon, fresh: p.fresh });
-  return { devices, favorites, saved, settings };
+  return { devices, favorites, saved, nightSaved, settings };
 }
 
 function wants(a: Audience, userId: string, item: Item): boolean {
@@ -288,7 +298,11 @@ export async function runSoon(now = new Date()): Promise<{ users: number; device
   let users = 0;
   let devices = 0;
   for (const item of items) {
-    const targets = [...a.devices.keys()].filter((u) => pref(a, u, "soon") && wants(a, u, item));
+    // 알림이 밤(22시~9시)에 울리는 일정은 저장하면서 "알림 받기"를 고른 사람에게만 보낸다(저장 화면에서 묻는 기준과 같게)
+    const quiet = nightAlertTime(item.sortKey) !== null;
+    const targets = [...a.devices.keys()].filter(
+      (u) => pref(a, u, "soon") && (quiet ? !!a.nightSaved.get(u)?.has(item.id) : wants(a, u, item)),
+    );
     const fresh = await claim(targets, () => `soon:${item.id}:${item.day}`);
     for (const userId of fresh) {
       users++;
