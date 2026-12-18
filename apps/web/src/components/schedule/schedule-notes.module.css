@@ -216,16 +216,26 @@
 }
 
 /* 후기: 옆으로 넘기는 카드 */
+/* 좁은 화면: 화면 끝까지 넘어가게(페이지 좌우 여백만큼 밖으로). 처음과 끝 카드는 제목 줄과 같은 선에 선다.
+   넓은 화면: 정보 칸 안에서만(옆 이미지 쪽으로 넘치지 않게) */
 .cards {
   list-style: none;
-  margin: 0 calc(var(--ob-space-lg) * -1);
-  padding: 2px var(--ob-space-lg) 6px;
+  margin: 0 calc(var(--ob-layout-margin-mobile) * -1);
+  padding: 2px var(--ob-layout-margin-mobile) 6px;
   display: flex;
   gap: 10px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--ob-space-lg);
+  scroll-padding-inline: var(--ob-layout-margin-mobile);
   scrollbar-width: none;
+}
+
+@media (min-width: 960px) {
+  .cards {
+    margin: 0;
+    padding: 2px 0 6px;
+    scroll-padding-inline: 0;
+  }
 }
 
 .cards::-webkit-scrollbar {
@@ -330,19 +340,23 @@
 
 /* "모두 보기" 줄 버튼 */
 .moreButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: 40px;
   border: 0;
   border-radius: 12px;
-  background: var(--ob-color-bg-subtle);
-  color: var(--ob-color-fg-default);
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-accent);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
 }
 
 .moreButton:hover {
-  background: var(--ob-color-bg-accent-subtle);
+  background: color-mix(in srgb, var(--ob-color-bg-accent-subtle) 70%, var(--ob-color-bg-accent) 12%);
   color: var(--ob-color-fg-accent);
 }
 
@@ -412,28 +426,6 @@
   outline: 2px solid var(--ob-color-border-focus);
   outline-offset: 2px;
   border-radius: 10px;
-}
-
-/* 캐러셀 끝 "모두 보기" 카드 */
-.allCard {
-  flex: none;
-  width: 120px;
-  scroll-snap-align: start;
-}
-
-.allCard a {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  height: 100%;
-  min-height: 120px;
-  border-radius: 16px;
-  background: var(--ob-color-bg-accent-subtle);
-  color: var(--ob-color-fg-accent);
-  font-size: 13px;
-  text-decoration: none;
 }
 
 /* 후기 크게 보기 */
@@ -573,4 +565,14 @@
 
 .detailPhotos::-webkit-scrollbar {
   display: none;
+}
+
+/* 더 불러오는 자리(무한 스크롤) */
+.sentinel {
+  display: flex;
+  justify-content: center;
+  min-height: 1px;
+  padding: var(--ob-space-sm) 0;
+  color: var(--ob-color-fg-tertiary);
+  font-size: 13px;
 }

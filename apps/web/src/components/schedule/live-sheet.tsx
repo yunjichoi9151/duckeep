@@ -1,9 +1,10 @@
 "use client";
 
 // 현장 소식 전체(아래에서 올라오는 창). 상태로 거르고, 시간으로 묶는다(최근 1시간 / 오늘 / 어제 / 날짜).
-// 지난 날 소식은 접어 두고 흐리게 보여 지금 정보로 착각하지 않게 한다. 20개씩 더 불러온다.
-import { useCallback, useEffect, useState } from "react";
-import { BottomSheet, Button } from "@otbon/react";
+// 지난 날 소식은 접어 두고 흐리게 보여 지금 정보로 착각하지 않게 한다. 내리면 20개씩 이어서 불러온다.
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useInfinite } from "@/lib/use-infinite";
+import { BottomSheet } from "@otbon/react";
 import { loadNotesPage } from "@/app/schedule/note-actions";
 import { NOTE_STATES, noteGroup, type NoteState, type ScheduleNote } from "@/lib/schedule-notes";
 import { ChipRow, LiveItem } from "./note-parts";
@@ -49,6 +50,8 @@ export function LiveSheet({ scheduleId, isOpen, onOpenChange, onChanged }: { sch
     if (last?.key === g.key) last.items.push(n);
     else groups.push({ ...g, items: [n] });
   }
+  const sentinel = useRef<HTMLDivElement>(null);
+  useInfinite(sentinel, isOpen && hasMore && !loading, () => load(false, items[items.length - 1]?.createdAt));
   const refresh = () => {
     void load(true);
     onChanged();
@@ -84,9 +87,9 @@ export function LiveSheet({ scheduleId, isOpen, onOpenChange, onChanged }: { sch
         )}
         {!loading && !items.length ? <p className={styles.empty}>{filter === "all" ? "아직 올라온 소식이 없어요." : "이 상황의 소식이 없어요."}</p> : null}
         {hasMore ? (
-          <Button variant="secondary" size="sm" isPending={loading} onPress={() => load(false, items[items.length - 1]?.createdAt)}>
-            20개 더 보기
-          </Button>
+          <div ref={sentinel} className={styles.sentinel} aria-live="polite">
+            {loading ? "불러오는 중…" : null}
+          </div>
         ) : null}
       </div>
     </BottomSheet>

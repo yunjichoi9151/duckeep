@@ -1,9 +1,10 @@
 "use client";
 
-// 후기 전체(/schedule/[id]/reviews): 2열 격자(넓은 화면 4열), "사진 있는 후기"만 거르기, 최신순·오래된순, 20개씩 더.
+// 후기 전체(/schedule/[id]/reviews): 2열 격자(넓은 화면 4열), "사진 있는 후기"만 거르기. 내리면 20개씩 이어서 불러온다.
 // 하나를 누르면 아래에서 올라오는 창으로 크게 본다.
-import { useCallback, useEffect, useState } from "react";
-import { BottomSheet, Button, TextButton } from "@otbon/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useInfinite } from "@/lib/use-infinite";
+import { BottomSheet, TextButton } from "@otbon/react";
 import { loadNotesPage } from "@/app/schedule/note-actions";
 import { PlusIcon } from "@/components/icons";
 import { useMember } from "@/components/member/use-member";
@@ -46,6 +47,8 @@ export function ReviewBoard({ scheduleId }: { scheduleId: number }) {
   }, [load]);
 
   const refresh = () => void load(true);
+  const sentinel = useRef<HTMLDivElement>(null);
+  useInfinite(sentinel, hasMore && !loading, () => load(false, items[items.length - 1]?.createdAt));
 
   return (
     <div className={styles.board}>
@@ -97,9 +100,9 @@ export function ReviewBoard({ scheduleId }: { scheduleId: number }) {
       ) : null}
 
       {hasMore ? (
-        <Button variant="secondary" isPending={loading} onPress={() => load(false, items[items.length - 1]?.createdAt)}>
-          20개 더 보기
-        </Button>
+        <div ref={sentinel} className={styles.sentinel} aria-live="polite">
+          {loading ? "불러오는 중…" : null}
+        </div>
       ) : null}
 
       <BottomSheet isOpen={!!opened} onOpenChange={(v) => !v && setOpened(null)} title="다녀온 후기" showClose>

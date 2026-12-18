@@ -171,17 +171,14 @@ export function ScheduleNotes({ scheduleId, startsOn, endsOn }: { scheduleId: nu
             {reviews.map((n) => (
               <ReviewCard key={n.id} note={n} now={now} scheduleId={scheduleId} onRemoved={refresh} onOpen={() => setOpened(n)} />
             ))}
-            {reviewTotal > 3 ? (
-              <li className={styles.allCard}>
-                <Link href={`/schedule/${scheduleId}/reviews`} draggable={false}>
-                  <b>후기 {reviewTotal}개</b>
-                  <span>모두 보기</span>
-                </Link>
-              </li>
-            ) : null}
           </DragRow>
         ) : notes && composing !== "review" ? (
           <p className={styles.empty}>아직 후기가 없어요.</p>
+        ) : null}
+        {reviewTotal > reviews.length || reviewTotal > 3 ? (
+          <Link href={`/schedule/${scheduleId}/reviews`} className={styles.moreButton}>
+            후기 {reviewTotal}개 모두 보기
+          </Link>
         ) : null}
         <BottomSheet isOpen={!!opened} onOpenChange={(v) => !v && setOpened(null)} title="다녀온 후기" showClose>
           {opened ? <ReviewDetail note={opened} now={now} /> : null}
