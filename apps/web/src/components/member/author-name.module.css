@@ -29,3 +29,20 @@
   height: 12px;
   color: var(--ob-color-fg-accent);
 }
+
+.name {
+  color: var(--ob-color-fg-default);
+  font-weight: var(--ob-type-label-sm-font-weight);
+}
+
+.avatar {
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  display: inline-grid;
+  place-items: center;
+  margin-right: 2px;
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-accent);
+  font-weight: 700;
+}

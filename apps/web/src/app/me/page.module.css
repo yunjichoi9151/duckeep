@@ -224,3 +224,16 @@
   flex-direction: column;
   gap: var(--ob-space-sm);
 }
+
+/* 인증한 회원은 이름 자리에 "@아이디 ✓" */
+.name .threadsLink {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.name .threadsLink svg {
+  width: 18px;
+  height: 18px;
+  color: var(--ob-color-fg-accent);
+}

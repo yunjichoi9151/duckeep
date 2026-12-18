@@ -31,13 +31,17 @@ export default async function AdminThreadsPage() {
   const claimIds = (claims ?? []).map((c) => c.user_id);
   const { data: claimers } = claimIds.length ? await supabase.from("profiles").select("id, nickname").in("id", claimIds) : { data: [] };
   const nickOf = new Map((claimers ?? []).map((p) => [p.id, p.nickname]));
+  // 인증 아이디와 같은 글자를 활동명으로 쓰는 다른 회원(인증 전부터 쓰던 사람). 화면에는 "@아이디 ✓"와 "아이디"로 갈려 보이지만 헷갈릴 수 있어 표시한다
+  const handles = [...(verified ?? []).map((v) => v.threads_handle!), ...(claims ?? []).map((c) => c.handle)];
+  const { data: lookalikes } = handles.length ? await supabase.from("profiles").select("id, nickname").in("nickname", handles) : { data: [] };
+  const lookalikeOf = (handle: string, selfId: string) => (lookalikes ?? []).find((p) => p.nickname.toLowerCase() === handle && p.id !== selfId);
   const fmt = new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "short", day: "numeric", timeZone: "Asia/Seoul" });
 
   return (
     <AdminShell title="스레드 인증" back={{ href: "/admin", label: "대시보드" }}>
       <p className={styles.note}>
         회원이 계정 설정에서 코드를 받아, 그 스레드 계정으로 덕킵 스레드에 DM을 보내요. 스레드 DM에서 <b>보낸 계정이 요청한 아이디와 같고 코드가 맞는지</b> 보고
-        붙이기를 눌러요. 붙이면 그 회원의 일정·자랑에 &lsquo;@아이디 ✓&rsquo;가 보여요. 스레드 아이디는 인스타 아이디를 따라 바뀌니, 바뀌면 다시 요청하게 해요.
+        붙이기를 눌러요. 붙이면 그 회원은 활동명 대신 &lsquo;@아이디 ✓&rsquo;로 보여요. 스레드 아이디는 인스타 아이디를 따라 바뀌니, 바뀌면 다시 요청하게 해요.
       </p>
       <section className={styles.section} aria-labelledby="threads-claims">
         <h2 id="threads-claims" className={styles.sectionTitle}>
@@ -49,7 +53,7 @@ export default async function AdminThreadsPage() {
               <ListItem
                 key={c.user_id}
                 title={`${c.code} · @${c.handle}`}
-                description={`${nickOf.get(c.user_id) ?? "회원"} · ${c.requested_at ? fmt.format(new Date(c.requested_at)) : ""} 요청`}
+                description={`${nickOf.get(c.user_id) ?? "회원"} · ${c.requested_at ? fmt.format(new Date(c.requested_at)) : ""} 요청${lookalikeOf(c.handle, c.user_id) ? ` · 같은 활동명 쓰는 회원 있음(${lookalikeOf(c.handle, c.user_id)!.nickname})` : ""}`}
                 end={<ClaimActions userId={c.user_id} handle={c.handle} />}
               />
             ))}
@@ -74,7 +78,7 @@ export default async function AdminThreadsPage() {
               <ListItem
                 key={v.id}
                 title={`${v.nickname} · @${v.threads_handle}`}
-                description={`${v.threads_verified_at ? fmt.format(new Date(v.threads_verified_at)) : ""} 인증 · ${threadsProfileUrl(v.threads_handle!)}`}
+                description={`${v.threads_verified_at ? fmt.format(new Date(v.threads_verified_at)) : ""} 인증 · ${threadsProfileUrl(v.threads_handle!)}${lookalikeOf(v.threads_handle!, v.id) ? ` · 같은 활동명 쓰는 회원 있음(${lookalikeOf(v.threads_handle!, v.id)!.nickname})` : ""}`}
                 end={<ClearThreadsButton userId={v.id} nickname={v.nickname} />}
               />
             ))}

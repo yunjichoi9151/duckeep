@@ -71,14 +71,17 @@ export default async function MePage() {
           <div className={styles.cover} aria-hidden="true" />
           <div className={styles.who}>
             <Avatar name={nickname} src={viewer.profile.avatarUrl ?? undefined} size="xl" isDecorative />
-            <h1 className={styles.name}>{nickname}</h1>
-            {/* 스레드 아이디는 인증했을 때만(인증 요청은 계정 설정에서) */}
+            {/* 이름은 하나만: 스레드를 인증했으면 "@아이디 ✓", 아니면 활동명 */}
             {threadsHandle ? (
-              <a href={threadsProfileUrl(threadsHandle)} target="_blank" rel="noopener noreferrer" className={styles.threadsLink} aria-label={`스레드 @${threadsHandle} (인증됨, 새 창)`}>
-                @{threadsHandle}
-                <VerifiedIcon />
-              </a>
-            ) : null}
+              <h1 className={styles.name}>
+                <a href={threadsProfileUrl(threadsHandle)} target="_blank" rel="noopener noreferrer" className={styles.threadsLink} aria-label={`@${threadsHandle} (스레드 인증됨, 새 창)`}>
+                  @{threadsHandle}
+                  <VerifiedIcon />
+                </a>
+              </h1>
+            ) : (
+              <h1 className={styles.name}>{nickname}</h1>
+            )}
           </div>
 
           <dl className={styles.stats}>

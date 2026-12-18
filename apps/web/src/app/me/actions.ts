@@ -15,6 +15,13 @@ import { normalizeThreadsHandle } from "@/lib/threads";
 /** 활동명 규칙은 앱과 같이 쓴다(@duckeep/shared) */
 const checkNickname = nicknameProblem;
 
+/** 다른 회원이 인증한 스레드 아이디는 활동명으로 쓸 수 없다(그 사람인 척을 막으려고) */
+async function takenByThreads(nickname: string, selfId: string): Promise<boolean> {
+  const { data } = await createAdminClient().from("profiles").select("id").eq("threads_handle", nickname.toLowerCase()).neq("id", selfId).limit(1);
+  return !!data?.length;
+}
+const TAKEN = "다른 회원이 인증한 스레드 아이디라 쓸 수 없어요";
+
 export async function createProfile(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const viewer = await getViewer();
   if (!viewer) redirect("/login");
@@ -26,6 +33,7 @@ export async function createProfile(_prev: ActionState, fd: FormData): Promise<A
   const nickname = text(fd, "nickname", 40);
   const bad = checkNickname(nickname);
   if (bad) errors.nickname = bad;
+  else if (await takenByThreads(nickname, viewer.id)) errors.nickname = TAKEN;
   if (fd.get("age") == null) errors.age = "만 14세 이상만 가입할 수 있어요";
   if (fd.get("terms") == null) errors.terms = "이용약관과 개인정보 처리방침에 동의해 주세요";
   if (Object.keys(errors).length) return { ok: false, errors, message: "입력한 내용을 확인해 주세요" };
@@ -47,6 +55,7 @@ export async function updateNickname(_prev: ActionState, fd: FormData): Promise<
   const bad = checkNickname(nickname);
   if (bad) return { ok: false, errors: { nickname: bad } };
   if (nickname === viewer.profile.nickname) return { ok: true, message: "그대로예요" };
+  if (await takenByThreads(nickname, viewer.id)) return { ok: false, errors: { nickname: TAKEN } };
 
   const supabase = await createClient();
   const { error } = await supabase.from("profiles").update({ nickname }).eq("id", viewer.id);
