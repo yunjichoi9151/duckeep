@@ -1154,6 +1154,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_event_stats: { Args: { since: string }; Returns: Json }
       ai_spent_since: { Args: { since: string }; Returns: number }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_live_post: {

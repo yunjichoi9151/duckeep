@@ -4,7 +4,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import type { TablesInsert } from "@duckeep/shared";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getAdmin } from "@/lib/supabase/server";
+import { createClient, getAdmin } from "@/lib/supabase/server";
 
 /**
  * 실제 사이트(운영 배포)에서만 기록한다. 운영 배포 환경변수에만 RECORD_EVENTS=true를 넣는다.
@@ -16,13 +16,24 @@ export function isRecording(): boolean {
 }
 
 /**
- * 운영자가 보낸 요청인지. 회원도 로그인하므로, 로그인 토큰의 운영자 표시(app_metadata.role)를 서명까지 확인한다.
+ * 운영자가 보낸 요청인지(통계에서 뺀다). 두 경우다:
+ *   1) 관리자 로그인(app_metadata.role, 서명까지 확인)
+ *   2) 운영자 본인의 회원 계정(profiles.is_operator)으로 로그인 — 관리자 로그인과 따로 담기므로 이것도 본다
  * 로그인 쿠키가 아예 없으면 확인 없이 바로 false. 서버 컴포넌트의 after() 안에서는 쿠키를 못 읽으므로 그 전에 부른다.
  */
 export async function isOwnerRequest(): Promise<boolean> {
   const hasAuth = (await cookies()).getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
   if (!hasAuth) return false;
-  return (await getAdmin()) !== null;
+  if ((await getAdmin()) !== null) return true;
+  const { data } = await (await createClient()).auth.getClaims();
+  const id = data?.claims?.sub;
+  if (!id) return false;
+  try {
+    const { data: profile } = await createAdminClient().from("profiles").select("is_operator").eq("id", id).maybeSingle();
+    return !!profile?.is_operator;
+  } catch {
+    return false;
+  }
 }
 
 // 같은 기록이 아주 짧은 사이에 두 번 들어오면(화면이 두 번 그려지거나 브라우저가 두 번 보냄) 한 번만 센다.

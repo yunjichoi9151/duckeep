@@ -214,82 +214,41 @@ export type Stats = {
 
 const seoulDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" });
 
-const bump = <K,>(map: Map<K, number>, key: K) => map.set(key, (map.get(key) ?? 0) + 1);
-const ranked = <K,>(map: Map<K, number>) => [...map.entries()].sort((a, b) => b[1] - a[1]);
+type Counts = Record<string, number>;
+type RawStats = {
+  totals?: Counts;
+  groups?: Record<string, Counts>;
+  ids?: Record<string, Counts>;
+  searches?: { query: string; count: number; zero: boolean }[];
+  marketQueries?: { query: string; count: number }[];
+};
+const ranked = (m: Counts | undefined) => Object.entries(m ?? {}).sort((a, b) => b[1] - a[1]);
+const idMap = (m: Counts | undefined) => new Map(Object.entries(m ?? {}).map(([k, v]) => [Number(k), v]));
 
-/** 최근 며칠의 방문·조회·클릭·길찾기·검색 기록을 모아 센다. 운영자 한 명 규모라 코드에서 직접 센다 */
+/** 최근 며칠의 방문·조회·클릭·길찾기·검색 기록을 센다. 세는 일은 DB 함수(admin_event_stats)가 하고, 여기서는 이름을 붙인다 */
 export async function getStats(days = 30): Promise<Stats> {
   const supabase = await createOperatorClient();
   const now = Date.now();
   const since = new Date(now - days * 86400000).toISOString();
-  const { data: events } = await supabase
-    .from("events")
-    .select("kind, post_id, item_id, place_id, schedule_id, tag_id, brag_id, market, page, query, result_count, source, created_at")
-    .gte("created_at", since)
-    .order("created_at")
-    .limit(50000);
-  const list = events ?? [];
-
+  const { data } = await supabase.rpc("admin_event_stats", { since });
+  const raw = (data ?? {}) as RawStats;
+  const g = raw.groups ?? {};
   const totals = { visit: 0, view: 0, click: 0, route: 0, search: 0, save: 0, favorite: 0, calendar: 0, market: 0 };
-  const visitSources = new Map<string, number>();
-  const viewSources = new Map<string, number>();
-  const landings = new Map<string, number>();
-  const dailyVisits = new Map<string, number>();
-  const dailyViews = new Map<string, number>();
-  const postViews = new Map<number, number>();
-  const postClicks = new Map<number, number>();
-  const itemClicks = new Map<number, number>();
-  const placeRoutes = new Map<number, number>();
-  const scheduleViews = new Map<number, number>();
-  const scheduleSaves = new Map<number, number>();
-  const scheduleCalendars = new Map<number, number>();
-  const favoriteCounts = new Map<string, number>();
-  const searches = new Map<string, { count: number; zero: boolean }>();
-  const marketCounts = new Map<string, number>();
-  const marketBrags = new Map<string, Set<number>>();
-  const marketQueries = new Map<string, number>();
-
-  for (const e of list) {
-    totals[e.kind] += 1;
-    const day = seoulDay.format(new Date(e.created_at));
-    if (e.kind === "visit") {
-      bump(visitSources, e.source);
-      bump(landings, e.page ?? "other");
-      bump(dailyVisits, day);
-    } else if (e.kind === "view" && e.schedule_id) {
-      bump(scheduleViews, e.schedule_id);
-    } else if (e.kind === "view") {
-      bump(viewSources, e.source);
-      bump(dailyViews, day);
-      if (e.post_id) bump(postViews, e.post_id);
-    } else if (e.kind === "save") {
-      if (e.schedule_id) bump(scheduleSaves, e.schedule_id);
-    } else if (e.kind === "calendar") {
-      if (e.schedule_id) bump(scheduleCalendars, e.schedule_id);
-    } else if (e.kind === "favorite") {
-      if (e.query) bump(favoriteCounts, e.query);
-    } else if (e.kind === "click") {
-      if (e.post_id) bump(postClicks, e.post_id);
-      if (e.item_id) bump(itemClicks, e.item_id);
-    } else if (e.kind === "route") {
-      if (e.place_id) bump(placeRoutes, e.place_id);
-    } else if (e.kind === "market") {
-      if (e.market) {
-        bump(marketCounts, e.market);
-        if (e.brag_id) marketBrags.set(e.market, (marketBrags.get(e.market) ?? new Set()).add(e.brag_id));
-        if (e.market === "mercaring" && e.query) bump(marketQueries, e.query);
-      }
-    } else if (e.query) {
-      const q = e.query.trim().toLowerCase();
-      const prev = searches.get(q) ?? { count: 0, zero: false };
-      searches.set(q, { count: prev.count + 1, zero: prev.zero || e.result_count === 0 });
-    }
-  }
+  for (const [k, n] of Object.entries(raw.totals ?? {})) if (k in totals) totals[k as keyof typeof totals] = n;
+  const dailyVisits = g.dailyVisits ?? {};
+  const dailyViews = g.dailyViews ?? {};
+  const postViews = idMap(raw.ids?.postViews);
+  const postClicks = idMap(raw.ids?.postClicks);
+  const itemClicks = idMap(raw.ids?.itemClicks);
+  const placeRoutes = idMap(raw.ids?.placeRoutes);
+  const scheduleViews = idMap(raw.ids?.scheduleViews);
+  const scheduleSaves = idMap(raw.ids?.scheduleSaves);
+  const scheduleCalendars = idMap(raw.ids?.scheduleCalendars);
 
   const daily: Stats["daily"] = [];
   for (let i = days - 1; i >= 0; i--) {
     const date = seoulDay.format(new Date(now - i * 86400000));
-    daily.push({ date, visits: dailyVisits.get(date) ?? 0, views: dailyViews.get(date) ?? 0 });
+    daily.push({ date, visits: dailyVisits[date] ?? 0, views: dailyViews[date] ?? 0 });
   }
 
   const postIds = [...new Set([...postViews.keys(), ...postClicks.keys()])];
@@ -339,23 +298,18 @@ export async function getStats(days = 30): Promise<Stats> {
   return {
     days,
     totals,
-    sources: ranked(sourceBasis === "visit" ? visitSources : viewSources).map(([source, count]) => ({ source, count })),
+    sources: ranked(sourceBasis === "visit" ? g.visitSources : g.viewSources).map(([source, count]) => ({ source, count })),
     sourceBasis,
-    landings: ranked(landings).map(([page, count]) => ({ page, count })),
+    landings: ranked(g.landings).map(([page, count]) => ({ page, count })),
     daily,
     posts,
     items,
     places,
     schedules,
-    favorites: ranked(favoriteCounts).map(([name, count]) => ({ name, count })),
-    markets: ranked(marketCounts).map(([market, count]) => ({ market, count, brags: marketBrags.get(market)?.size ?? 0 })),
-    marketQueries: ranked(marketQueries)
-      .slice(0, 10)
-      .map(([query, count]) => ({ query, count })),
-    searches: [...searches.entries()]
-      .map(([query, v]) => ({ query, ...v }))
-      .sort((a, b) => Number(b.zero) - Number(a.zero) || b.count - a.count)
-      .slice(0, 30),
+    favorites: ranked(g.favorites).map(([name, count]) => ({ name, count })),
+    markets: ranked(g.markets).map(([market, count]) => ({ market, count, brags: g.marketBrags?.[market] ?? 0 })),
+    marketQueries: raw.marketQueries ?? [],
+    searches: raw.searches ?? [],
     recording: isRecording(),
   };
 }
