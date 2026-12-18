@@ -3,6 +3,7 @@
 // 작품 태그 고르기(일정·굿즈 자랑·추천템 공용).
 // 고른 작품(진한 초록, ×로 빼기) → 검색칸 → 작품 목록 한 줄(옆으로 넘기기, 마우스로 끌기). 이름·줄임말로 찾는다.
 // 찾는 작품이 없으면 그 이름으로 바로 더하고 고른다(승인 없이. 운영자는 관리 > 태그에서 나중에 다듬는다).
+// 검색칸에서 엔터: 폼을 저장하지 않고, 맞는 작품 첫 번째(이름이 똑같으면 그 작품)를 고른다. 없으면 그 이름으로 작품을 더한다.
 // 고르면 검색칸을 비운다. "아직 없어요"는 입력을 멈추고 잠깐 뒤에만 보여 준다(한글 조합 중 ㅊ·치 같은 글자마다 깜빡이지 않게).
 import { useEffect, useRef, useState } from "react";
 import { Button, SearchField, toast } from "@otbon/react";
@@ -59,6 +60,18 @@ export function WorkTagSelect({
   };
   const missing = query.trim().slice(0, 30);
 
+  /** 검색칸 엔터: 맞는 작품을 고르거나, 없으면 더한다 */
+  function pickFromEnter() {
+    if (!k) return;
+    const exact = found.find((w) => [w.name, ...(w.aliases ?? [])].some((n) => keyOf(n) === k));
+    const first = exact ?? found[0];
+    if (first) {
+      if (selected.size < max) toggle(first.name);
+      return;
+    }
+    if (!matches.length && k.length >= 2 && !adding && selected.size < max) void add();
+  }
+
   async function add() {
     setAdding(true);
     const res = await addWorkTag(missing);
@@ -74,7 +87,18 @@ export function WorkTagSelect({
   }
 
   return (
-    <div className={styles.wrap} role="group" aria-label={label}>
+    <div
+      className={styles.wrap}
+      role="group"
+      aria-label={label}
+      onKeyDown={(e) => {
+        // 한글 조합 중 엔터(조합을 끝내는 엔터)는 그대로 둔다
+        if (e.key !== "Enter" || e.nativeEvent.isComposing || e.keyCode === 229) return;
+        if (!(e.target instanceof HTMLInputElement)) return;
+        e.preventDefault();
+        pickFromEnter();
+      }}
+    >
       {selected.size ? (
         <ul className={styles.chips} aria-label="고른 작품">
           {[...selected].map((n) => (
@@ -106,7 +130,8 @@ export function WorkTagSelect({
           </Button>
         </div>
       ) : null}
-      {error ? (
+      {/* "작품을 골라 주세요" 같은 오류는 하나라도 고르면 바로 숨긴다 */}
+      {error && !selected.size ? (
         <p className={styles.error} role="alert">
           {error}
         </p>
