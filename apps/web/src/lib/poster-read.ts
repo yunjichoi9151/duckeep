@@ -1,4 +1,4 @@
-// 포스터로 채우기: 회원이 올린 포스터 이미지를 Claude(Anthropic API)에 보내 일정 칸 후보를 받는다.
+// 포스터로 채우기(+ 굿즈 이름 → 메루카리 검색어): 회원이 올린 포스터 이미지를 Claude(Anthropic API)에 보내 일정 칸 후보를 받는다.
 // 키(ANTHROPIC_API_KEY)는 서버에만 둔다. 결과는 후보일 뿐이고, 회원이 확인·고친 뒤 저장한다.
 // 비용: Haiku 기준 포스터 한 장에 약 1원.
 import "server-only";
@@ -54,7 +54,7 @@ export async function readPoster(image: ArrayBuffer, today: string, mediaType = 
     headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": API_VERSION },
     body: JSON.stringify({
       model: MODEL,
-      max_tokens: 800,
+      max_tokens: 2000,
       messages: [
         {
           role: "user",
@@ -94,4 +94,49 @@ export async function readPoster(image: ArrayBuffer, today: string, mediaType = 
     perks: str(g.perks, 200),
     note: str(g.note, 300),
   };
+}
+
+/**
+ * 굿즈 이름(한국어) → 메루카리 검색어(일본어). 캐릭터·굿즈 종류·특징까지 일본 팬이 쓰는 말로 옮긴다.
+ * 예: "우사기 한복 마스코트"(치이카와) → "ちいかわ うさぎ 韓服 マスコット". 글만 보내므로 한 번에 0.1원 남짓.
+ * 키가 없거나 실패하면 null(쓰는 쪽이 사전으로 만든 검색어로 대신한다).
+ */
+export async function translateGoodsQuery(nameKo: string, works: { ko: string; ja: string | null }[]): Promise<string | null> {
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) return null;
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": API_VERSION },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 1024,
+        messages: [
+          {
+            role: "user",
+            content: `일본 메루카리에서 이 굿즈를 찾을 검색어를 만들어 줘.
+굿즈 이름(한국어): ${nameKo}
+작품: ${works.map((w) => (w.ja ? `${w.ko}(${w.ja})` : w.ko)).join(", ")}
+규칙: 일본 팬이 실제로 쓰는 표기로(캐릭터 이름은 공식 표기 그대로, 예: ちいかわ의 うさぎ는 히라가나). 작품 이름 + 캐릭터 이름(확실히 알 때만) + 굿즈 종류(누이→ぬいぐるみ, 마스코트→マスコット, 아크스탠드→アクリルスタンド처럼 꼭 넣기) + 눈에 띄는 특징 순으로, 공백으로 나눈 단어 2~5개. 모르는 고유명사는 지어내지 말고 빼. 한국어는 남기지 마.`,
+          },
+        ],
+        output_config: {
+          format: {
+            type: "json_schema",
+            schema: { type: "object", properties: { query: { type: "string" } }, required: ["query"], additionalProperties: false },
+          },
+        },
+      }),
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { content?: { type: string; text?: string }[] };
+    const text = data.content?.find((c) => c.type === "text")?.text;
+    const query = text ? String((JSON.parse(text) as { query?: unknown }).query ?? "").trim() : "";
+    // 한글이 남았거나 너무 길면 쓰지 않는다
+    if (!query || /[가-힣]/.test(query) || query.length > 80) return null;
+    return query;
+  } catch {
+    return null;
+  }
 }

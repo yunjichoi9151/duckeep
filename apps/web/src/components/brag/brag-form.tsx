@@ -7,7 +7,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Button, TextArea, TextField, toast } from "@otbon/react";
-import { createBrag } from "@/app/brag/actions";
+import { createBrag, updateBrag } from "@/app/brag/actions";
 import { FormNotice, FormSection } from "@/components/form/form-section";
 import { usePhotoUploads } from "@/components/form/use-photo-uploads";
 import { PhotoField } from "@/components/form/photo-field";
@@ -23,15 +23,37 @@ const CATEGORIES = [
 
 type FandomTag = { name: string; kind: string; work: string | null; aliases?: string[] };
 
-export function BragForm({ fandomTags, ownerId, kind = "brag" }: { fandomTags: FandomTag[]; ownerId: string; kind?: "brag" | "pick" }) {
+/** 고칠 때 이미 있는 값 */
+export type BragFormValues = {
+  id: number;
+  photos: { path: string; url: string }[];
+  body: string;
+  linkUrl: string | null;
+  nameKo: string | null;
+  category: string | null;
+  price: number | null;
+  tags: string[];
+};
+
+export function BragForm({
+  fandomTags,
+  ownerId,
+  kind = "brag",
+  brag,
+}: {
+  fandomTags: FandomTag[];
+  ownerId: string;
+  kind?: "brag" | "pick";
+  brag?: BragFormValues;
+}) {
   const isPick = kind === "pick";
-  const photos = usePhotoUploads({ bucket: "brags", ownerId, folder: (id) => id, max: 4 });
-  const [body, setBody] = useState("");
-  const [linkUrl, setLinkUrl] = useState("");
-  const [nameKo, setNameKo] = useState("");
-  const [category, setCategory] = useState("");
-  const [price, setPrice] = useState("");
-  const [tags, setTags] = useState<Set<string>>(new Set());
+  const photos = usePhotoUploads({ bucket: "brags", ownerId, folder: (id) => id, max: 4, initial: brag?.photos });
+  const [body, setBody] = useState(brag?.body ?? "");
+  const [linkUrl, setLinkUrl] = useState(brag?.linkUrl ?? "");
+  const [nameKo, setNameKo] = useState(brag?.nameKo ?? "");
+  const [category, setCategory] = useState(brag?.category ?? "");
+  const [price, setPrice] = useState(brag?.price != null ? brag.price.toLocaleString("ko-KR") : "");
+  const [tags, setTags] = useState<Set<string>>(new Set(brag?.tags ?? []));
   const [pending, setPending] = useState(false);
 
   async function submit() {
@@ -42,10 +64,11 @@ export function BragForm({ fandomTags, ownerId, kind = "brag" }: { fandomTags: F
     if (photos.uploading) return toast.show({ message: "사진이 다 올라갈 때까지 기다려 주세요", icon: "error" });
     setPending(true);
     try {
-      const res = await createBrag({ photoPaths: photos.paths, body, tags: [...tags], linkUrl, nameKo, kind, category, price });
+      const input = { photoPaths: photos.paths, body, tags: [...tags], linkUrl, nameKo, kind, category, price };
+      const res = brag ? await updateBrag(brag.id, input) : await createBrag(input);
       if (res && !res.ok) toast.show({ message: res.message, icon: "error" });
     } catch (e) {
-      if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) toast.show({ message: "올리지 못했어요", icon: "error" });
+      if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) toast.show({ message: brag ? "저장하지 못했어요" : "올리지 못했어요", icon: "error" });
       throw e;
     } finally {
       setPending(false);
@@ -153,7 +176,7 @@ export function BragForm({ fandomTags, ownerId, kind = "brag" }: { fandomTags: F
         <Link href="/terms">이용약관</Link>
       </FormNotice>
       <Button size="lg" isFullWidth isPending={pending} onPress={submit}>
-        {isPick ? "추천템 올리기" : "자랑하기"}
+        {brag ? "저장" : isPick ? "추천템 올리기" : "자랑하기"}
       </Button>
     </div>
   );
