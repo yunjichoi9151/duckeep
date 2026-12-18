@@ -52,3 +52,11 @@
   color: var(--ob-color-fg-accent);
   font-weight: 700;
 }
+
+/* 카드 안 글쓴이(링크 없음): "@아이디" 뒤 작은 인증 표시 */
+.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}

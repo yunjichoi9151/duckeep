@@ -58,3 +58,20 @@ export function AuthorName({
     </span>
   );
 }
+
+/**
+ * 카드 안처럼 이미 링크로 감싼 곳에서 쓰는 글쓴이 글자(링크 없음). AuthorName과 같은 규칙:
+ * 스레드 인증 회원은 "@아이디 ✓", 아니면 활동명.
+ */
+export function AuthorText({ nickname, threads }: { nickname: string | null; threads: string | null }) {
+  if (!threads) return <>{nickname ?? "회원"}</>;
+  return (
+    <span className={styles.inline} aria-label={`@${threads} (스레드 인증됨)`}>
+      @{threads}
+      <svg viewBox="0 0 16 16" aria-hidden="true" className={styles.check}>
+        <circle cx="8" cy="8" r="8" fill="currentColor" />
+        <path d="M4.5 8.2 7 10.6l4.5-5" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
+  );
+}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@otbon/react";
 import type { RankedBrag } from "@/lib/brag";
 import { HeartIcon, PlusIcon } from "@/components/icons";
+import { AuthorText } from "@/components/member/author-name";
 import { SectionHead } from "./section-head";
 import styles from "./home.module.css";
 
@@ -25,11 +26,13 @@ export function PopularBrags({ brags, canPost }: { brags: RankedBrag[]; canPost:
                 <span className={styles.rankText}>
                   <span className={styles.listTitle}>{b.body.split("\n")[0] || "굿즈 자랑"}</span>
                   <span className={styles.listMeta}>
-                    {b.author ?? "회원"}
-                    <span className={styles.likes}>
-                      <HeartIcon filled />
-                      {b.likes}
-                    </span>
+                    <AuthorText nickname={b.author} threads={b.authorThreads} />
+                    {b.likes > 0 ? (
+                      <span className={styles.likes} aria-label={`좋아요 ${b.likes}개`}>
+                        <HeartIcon filled />
+                        {b.likes}
+                      </span>
+                    ) : null}
                   </span>
                 </span>
                 {/* eslint-disable-next-line @next/next/no-img-element */}

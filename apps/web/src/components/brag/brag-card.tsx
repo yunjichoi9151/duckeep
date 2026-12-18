@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { RankedBrag } from "@/lib/brag-rank";
 import { HeartIcon } from "@/components/icons";
+import { AuthorText } from "@/components/member/author-name";
 import styles from "./brag-card.module.css";
 
 /** 자랑 첫 줄(제목처럼 쓴다) */
@@ -17,11 +18,14 @@ export function BragCard({ brag }: { brag: RankedBrag }) {
       </span>
       <span className={styles.title}>{bragHeadline(brag.body)}</span>
       <span className={styles.meta}>
-        {brag.author ?? "회원"}
-        <span className={styles.likes} aria-label={`좋아요 ${brag.likes}개`}>
-          <HeartIcon filled />
-          {brag.likes}
-        </span>
+        <AuthorText nickname={brag.author} threads={brag.authorThreads} />
+        {/* 좋아요는 1개 이상일 때만(0이 하트와 함께 보이면 썰렁하다) */}
+        {brag.likes > 0 ? (
+          <span className={styles.likes} aria-label={`좋아요 ${brag.likes}개`}>
+            <HeartIcon filled />
+            {brag.likes}
+          </span>
+        ) : null}
       </span>
     </Link>
   );
