@@ -513,7 +513,8 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  align-items: start;
+  /* 한 줄의 카드는 가장 큰 카드 높이에 맞춘다(글은 위, 프로필 줄은 맨 아래) */
+  align-items: stretch;
 }
 
 @media (min-width: 720px) {
@@ -575,4 +576,13 @@
   padding: var(--ob-space-sm) 0;
   color: var(--ob-color-fg-tertiary);
   font-size: 13px;
+}
+
+/* 카드 안: 사진·글은 위에서부터, 프로필 줄은 늘 맨 아래 */
+.card .cardOpen {
+  flex: none;
+}
+
+.card .cardFoot {
+  margin-top: auto;
 }
