@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { I18nProvider } from "react-aria-components";
 import { RouterProvider, ToastProvider } from "@otbon/react";
@@ -28,7 +28,11 @@ export function Providers({ children }: { children: ReactNode }) {
           {children}
           {MEMBERS_ENABLED ? <AccountSync /> : null}
           <InstallCapture />
-          <InstallBanner />
+          {/* 주소(usePathname)를 읽으므로, 미리 그려 두는 화면(주소가 정해지지 않은 [id] 화면 등)을 막지 않게 따로 감싼다.
+              브라우저에서만 뜨는 카드라 기다리는 동안 보여 줄 것은 없다 */}
+          <Suspense fallback={null}>
+            <InstallBanner />
+          </Suspense>
         </ToastProvider>
       </RouterProvider>
     </I18nProvider>
