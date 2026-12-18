@@ -67,7 +67,7 @@ export async function PageShell({ children, width = "narrow" }: { children: Reac
         </div>
       </header>
       <main className={width === "wide" ? styles.mainWide : styles.main}>{children}</main>
-      <footer className={styles.footer}>
+      <footer className={styles.footer} data-site-footer>
         <div className={styles.footerInner}>
           <nav aria-label="사이트 정보" className={styles.footerLinks}>
             <TextButton href="/install" variant="neutral" size="sm">
