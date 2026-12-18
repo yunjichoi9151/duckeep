@@ -2,7 +2,7 @@
 
 // 일정 목록 줄: 포스터(72×96) · 상태 배지 · 제목(16/22) · 핀+장소 / 달력+기간(각 한 줄)
 import Link from "next/link";
-import { formatPeriod } from "@duckeep/shared";
+import { formatPeriodTime } from "@duckeep/shared";
 import type { ScheduleCard } from "@/lib/content";
 import { keepNumbers } from "@/lib/text";
 import { CalendarIcon, MapPinIcon } from "@/components/icons";
@@ -41,8 +41,7 @@ export function ScheduleRows({ items }: { items: ScheduleCard[] }) {
                   <span className={styles.rowPeriod}>
                     <CalendarIcon />
                     <span>
-                      {formatPeriod(s.startsOn, s.endsOn)}
-                      {s.startsAt ? ` ${s.startsAt.slice(0, 5)}` : ""}
+                      {formatPeriodTime(s.startsOn, s.endsOn, s.startsAt)}
                     </span>
                   </span>
                 </span>

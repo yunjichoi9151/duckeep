@@ -338,6 +338,18 @@ export function formatPeriod(startsOn: string, endsOn: string | null): string {
   return `${a} ~ ${formatDay(endsOn) ?? endsOn}`;
 }
 
+/**
+ * 기간 + 시작 시각. 시각은 첫날에 붙인다(끝나는 날 시각처럼 보이지 않게).
+ * "12월 19일 10:00 ~ 1월 17일", 하루짜리는 "12월 19일 10:00"
+ */
+export function formatPeriodTime(startsOn: string, endsOn: string | null, startsAt: string | null): string {
+  const time = startsAt ? startsAt.slice(0, 5) : null;
+  const a = formatDay(startsOn) ?? startsOn;
+  const first = time ? `${a} ${time}` : a;
+  if (!endsOn || endsOn === startsOn) return first;
+  return `${first} ~ ${formatDay(endsOn) ?? endsOn}`;
+}
+
 /** 일정 정렬: 진행 중(끝나는 날이 가까운 순) → 곧 시작(시작이 가까운 순) → 지난 일정(최근 순) */
 export function compareSchedules(
   a: { startsOn: string; endsOn: string | null; kind?: string | null },

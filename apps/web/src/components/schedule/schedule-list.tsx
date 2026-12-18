@@ -2,7 +2,7 @@
 
 // 일정 목록 한 묶음. 상태(D-2·진행 중·종료)는 오늘 날짜로 브라우저에서 계산한다.
 import { List, ListItem } from "@otbon/react";
-import { formatPeriod, SCHEDULE_KIND_LABEL } from "@duckeep/shared";
+import { formatPeriodTime, SCHEDULE_KIND_LABEL } from "@duckeep/shared";
 import type { ScheduleCard } from "@/lib/content";
 import { CalendarIcon } from "@/components/icons";
 import { ScheduleBadges } from "./schedule-badges";
@@ -30,7 +30,7 @@ export function ScheduleList({ items, label }: { items: ScheduleCard[]; label: s
             }
             title={keepNumbers(s.title)}
             description={[
-              `${SCHEDULE_KIND_LABEL[s.kind]} · ${formatPeriod(s.startsOn, s.endsOn)}${s.startsAt ? ` ${s.startsAt}` : ""}`,
+              `${SCHEDULE_KIND_LABEL[s.kind]} · ${formatPeriodTime(s.startsOn, s.endsOn, s.startsAt)}`,
               [where, ...s.tags.filter((t) => t.kind !== "brand").map((t) => `#${t.name}`)].filter(Boolean).join(" · "),
             ]
               .filter(Boolean)

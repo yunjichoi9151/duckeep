@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Skeleton } from "@otbon/react";
-import { formatPeriod, SCHEDULE_KIND_LABEL } from "@duckeep/shared";
+import { formatPeriod, formatPeriodTime, SCHEDULE_KIND_LABEL } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
 import { ScheduleSaveButton, ScheduleViewTracker } from "@/components/schedule/schedule-actions";
 import { AuthorName } from "@/components/member/author-name";
@@ -111,7 +111,7 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
             <FactRow
               icon={<CalendarIcon />}
               emphasis
-              main={`${formatPeriod(s.startsOn, s.endsOn)}${s.startsAt ? ` · ${s.startsAt}${s.place && s.place.country !== "KR" ? " (현지 시각)" : ""}` : ""}`}
+              main={`${formatPeriodTime(s.startsOn, s.endsOn, s.startsAt)}${s.startsAt && s.place && s.place.country !== "KR" ? " (현지 시각)" : ""}`}
             />
 
             {s.place ? (
