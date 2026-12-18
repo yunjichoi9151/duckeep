@@ -3,8 +3,8 @@
 // 기기·브라우저마다 "앱으로 추가하기" 방법. 바로 설치 창을 띄울 수 있으면 버튼 하나로 끝낸다.
 import { useState, useSyncExternalStore } from "react";
 import { Button, toast } from "@otbon/react";
-import { MoreIcon, ShareIcon } from "@/components/icons";
-import { IN_APP_LABEL, readBrowserEnv, type BrowserEnv } from "@/lib/browser-env";
+import { CopyIcon, ExternalIcon, MoreIcon, ShareIcon } from "@/components/icons";
+import { IN_APP_LABEL, openExternalUrl, readBrowserEnv, type BrowserEnv } from "@/lib/browser-env";
 import { promptInstall, useCanPromptInstall, useJustInstalled } from "@/lib/install";
 import styles from "./install.module.css";
 
@@ -27,17 +27,7 @@ export function InstallGuide({ onDone }: { onDone?: () => void }) {
     return <p className={styles.done}>덕킵이 이미 앱으로 설치되어 있어요 ✓</p>;
   }
 
-  if (env.inApp) {
-    return (
-      <ol className={styles.steps}>
-        <li>
-          지금은 {IN_APP_LABEL[env.inApp]} 안에서 열려 있어서 추가할 수 없어요. 오른쪽 위(또는 아래) <b>⋯</b> 메뉴에서{" "}
-          <b>{env.platform === "ios" ? "Safari로 열기" : "다른 브라우저로 열기"}</b>를 눌러요
-        </li>
-        <li>열린 브라우저에서 이 안내를 다시 따라 해요</li>
-      </ol>
-    );
-  }
+  if (env.inApp) return <InAppSteps env={env} />;
 
   if (canPrompt) {
     return (
@@ -147,4 +137,50 @@ export function InstallBenefits() {
 
 export function copyLink() {
   void navigator.clipboard?.writeText(window.location.origin).then(() => toast.show({ message: "주소를 복사했어요", icon: "success" }));
+}
+
+/** 스레드·인스타 같은 앱 안 브라우저: 먼저 Safari·크롬으로 옮긴다(앱 안에서는 홈 화면 추가가 안 된다) */
+export function InAppSteps({ env }: { env: BrowserEnv }) {
+  const app = IN_APP_LABEL[env.inApp!];
+  const browser = env.platform === "ios" ? "Safari" : "크롬";
+  const external = typeof window !== "undefined" ? openExternalUrl(env, `${window.location.origin}/install`) : null;
+  return (
+    <div className={styles.inApp}>
+      <p className={styles.inAppText}>
+        지금은 {app} 안의 브라우저로 열려 있어요. 홈 화면 추가는 {browser}에서만 돼요.
+      </p>
+      {external ? (
+        <Button href={external} iconStart={<ExternalIcon />} isFullWidth>
+          {browser}로 열기
+        </Button>
+      ) : null}
+      <ol className={styles.steps}>
+        {env.platform === "ios" ? (
+          <>
+            <li>
+              화면 위나 아래의 <b>⋯</b>(또는 공유 버튼)을 눌러요
+            </li>
+            <li>
+              <b>Safari로 열기</b>(또는 <b>외부 브라우저로 열기</b>)를 눌러요
+            </li>
+          </>
+        ) : (
+          <>
+            <li>
+              오른쪽 위 <b>⋮</b> 메뉴를 눌러요
+            </li>
+            <li>
+              <b>외부 브라우저에서 열기</b>(또는 <b>Chrome으로 열기</b>)를 눌러요
+            </li>
+          </>
+        )}
+        <li>{browser}에서 열린 화면의 안내대로 홈 화면에 추가해요</li>
+      </ol>
+      <span>
+        <button type="button" className={styles.copy} onClick={copyLink}>
+          <CopyIcon /> 메뉴가 없으면 주소 복사하기
+        </button>
+      </span>
+    </div>
+  );
 }

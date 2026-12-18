@@ -110,6 +110,10 @@ export function readBrowserEnv(): BrowserEnv {
  * - 그 밖의 안드로이드 앱: intent:// 로 크롬을 연다(크롬이 없으면 원래 주소로)
  */
 export function openExternalUrl(env: BrowserEnv, url: string): string | null {
+  // 아이폰 iOS 17부터: x-safari-https:// 로 Safari를 바로 연다(앱이 막으면 아무 일도 안 일어난다)
+  if (env.platform === "ios" && env.inApp && env.inApp !== "kakaotalk" && env.inApp !== "line" && (env.iosVersion ?? 0) >= 17) {
+    return `x-safari-${url}`;
+  }
   if (env.inApp === "kakaotalk") return `kakaotalk://web/openExternal?url=${encodeURIComponent(url)}`;
   if (env.inApp === "line") {
     const u = new URL(url);
