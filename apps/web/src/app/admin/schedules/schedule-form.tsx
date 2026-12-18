@@ -50,7 +50,7 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
         label="일정 이름"
         name="title"
         defaultValue={schedule?.title ?? ""}
-        placeholder="우사기 생일카페 @홍대"
+        placeholder="예: ○○ 생일카페"
         maxLength={100}
         isInvalid={!!err("title")}
         errorMessage={err("title")}
@@ -59,24 +59,22 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
       <div className={formStyles.split}>
         <DatePicker label="시작일" name="starts_on" value={startsOn} onChange={setStartsOn} isInvalid={!!err("starts_on")} errorMessage={err("starts_on")} />
         <DatePicker
-          label="끝날"
+          label="종료일"
           name="ends_on"
           value={endsOn}
           onChange={setEndsOn}
           minValue={startsOn ?? undefined}
-          description="하루짜리는 비워 두세요"
           isInvalid={!!err("ends_on")}
           errorMessage={err("ends_on")}
         />
       </div>
       <div className={formStyles.rowEnd}>
         <TimePicker
-          label="시작 시각 (현지 시각, 선택)"
+          label="시작 시각 (선택)"
           name="starts_at"
           value={startsAt}
           onChange={setStartsAt}
           minuteStep={10}
-          description={online ? "발매·예약 오픈 시각" : "입장 시작 시각이 중요할 때만"}
           isInvalid={!!err("starts_at")}
           errorMessage={err("starts_at")}
           className={formStyles.grow}
@@ -89,9 +87,8 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
       </div>
 
       <div className={formStyles.box}>
-        <span className={formStyles.label}>최애 태그</span>
+        <span className={formStyles.label}>작품·캐릭터 태그</span>
         <TagInput name="tags" allTags={options.tagNames} defaultTags={schedule?.tags ?? []} />
-        <p className={formStyles.help}>작품·캐릭터를 달아요(예: 치이카와, 우사기). 새로 친 태그는 태그 화면의 &lsquo;정리 필요&rsquo;로 들어가요.</p>
       </div>
 
       <div className={formStyles.rowEnd}>
@@ -102,7 +99,6 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
           defaultValue={schedule?.place_id ? String(schedule.place_id) : null}
           allowEmpty
           placeholder={online ? "장소 없음 (온라인)" : "장소 고르기"}
-          description="해외 장소도 고를 수 있어요. 목록에 없으면 장소를 먼저 등록하세요"
           className={formStyles.grow}
         />
         <TextButton href="/admin/places/new" size="sm">
@@ -117,7 +113,6 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
         inputMode="url"
         defaultValue={schedule?.buy_url ?? ""}
         placeholder="https://…"
-        description="쿠팡이면 파트너스 링크로 넣어 주세요. 쿠팡 링크가 있으면 일정 화면에 파트너스 문구가 붙어요"
         isInvalid={!!err("buy_url")}
         errorMessage={err("buy_url")}
       />
@@ -171,7 +166,6 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
         options={postOptions}
         defaultValue={schedule?.post_id ? String(schedule.post_id) : null}
         allowEmpty
-        description="일정에 이미지가 없으면 게시물의 이미지를 대신 보여 줘요"
       />
 
       {dup?.length ? (

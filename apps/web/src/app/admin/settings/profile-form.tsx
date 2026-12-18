@@ -55,7 +55,7 @@ export function ProfileForm({ profile }: { profile: Tables<"site_profile"> | nul
         defaultValue={profile?.affiliate_notice ?? ""}
         maxLength={300}
         minRows={2}
-        description="쿠팡이 아닌 제휴 링크(다른 쇼핑몰 등)가 있는 게시물 제목 아래에 보여요. 쿠팡 파트너스 링크가 있으면 쿠팡 문구가 따로 자동으로 붙어요"
+        description="제휴·협찬 아이템이 있는 게시물 제목 아래에 보여요"
       />
 
       <FormStatus state={state} />

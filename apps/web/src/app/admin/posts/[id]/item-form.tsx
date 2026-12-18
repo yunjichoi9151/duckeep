@@ -191,8 +191,7 @@ export function ItemForm({
               label="가격 확인한 날"
               name="price_checked_on"
               defaultValue={item?.price_checked_on ?? ""}
-              placeholder="2026-12-10"
-              description="비우면 오늘 날짜"
+              placeholder="비우면 오늘"
               isInvalid={!!err("price_checked_on")}
               errorMessage={err("price_checked_on")}
             />
@@ -203,7 +202,6 @@ export function ItemForm({
               name="currency"
               options={CURRENCIES.map((c) => ({ value: c, label: `${CURRENCY_LABEL[c]} (${c})` }))}
               defaultValue={item?.currency ?? "KRW"}
-              description="일본 직구템은 엔(JPY)으로 넣으면 ¥1,650처럼 보여요"
             />
             <Select label="판매 상태" name="status" options={ITEM_STATUS_OPTIONS} defaultValue={item?.status ?? "active"} />
           </div>
@@ -217,7 +215,7 @@ export function ItemForm({
           value={seller}
           onChange={setSeller}
           maxLength={40}
-          placeholder={kind === "product" ? "쿠팡" : "공식 홈페이지"}
+          placeholder={kind === "product" ? "예: ○○" : "예: 공식 홈페이지"}
         />
       ) : null}
 
@@ -228,11 +226,7 @@ export function ItemForm({
           name="copy_texts"
           defaultValue={item?.copy_texts.join("\n") ?? ""}
           minRows={2}
-          description={
-            kind === "product"
-              ? "한 줄에 하나씩. 굿즈 아래에 칩으로 보이고 누르면 복사돼요 (예: 일본어 상품명·검색어)"
-              : "한 줄에 하나씩. 방문자가 누르면 복사돼요 (예: 일본어 검색어)"
-          }
+          placeholder="한 줄에 하나씩"
         />
       ) : null}
 
@@ -245,7 +239,6 @@ export function ItemForm({
           options={DISCLOSURE_OPTIONS}
           value={disclosure}
           onChange={(v) => setDisclosure(v ?? "none")}
-          description="제휴·협찬이면 게시물 맨 위에 안내가 자동으로 붙어요(설정의 제휴 안내 문구)"
         />
       ) : null}
 

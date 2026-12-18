@@ -80,7 +80,6 @@ export function PostForm({ series, nextNumbers, allTags, post }: Props) {
         defaultValue={post?.summary ?? ""}
         maxLength={500}
         minRows={2}
-        description="한두 줄. 공유 미리보기 설명으로도 쓰여요"
       />
 
       <CardsField name="card_paths" defaultPaths={post?.card_paths ?? []} />

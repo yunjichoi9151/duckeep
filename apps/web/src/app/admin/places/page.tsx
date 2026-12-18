@@ -5,7 +5,6 @@ import { AdminShell } from "@/components/admin/admin-shell";
 import { PlusIcon } from "@/components/icons";
 import { requireAdmin } from "@/lib/admin";
 import { listPlaces } from "@/lib/admin-data";
-import styles from "../posts/[id]/page.module.css";
 
 export const metadata: Metadata = { title: "장소", robots: { index: false, follow: false } };
 export const instant = false;
@@ -24,9 +23,6 @@ export default async function AdminPlacesPage() {
         </Button>
       }
     >
-      <p className={styles.note}>
-        장소는 저장하면 바로 지도에 나와요. 상설이 아닌 장소는 연결된 일정이 모두 끝나면 지도에서 숨겨져요.
-      </p>
       {places.length ? (
         <List aria-label="장소 목록">
           {places.map((p) => {

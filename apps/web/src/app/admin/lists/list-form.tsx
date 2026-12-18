@@ -27,12 +27,12 @@ export function MapListForm({ list, onCreated }: Props) {
           label="목록 이름"
           name="name"
           defaultValue={list?.name ?? ""}
-          placeholder="서울 팝업"
+          placeholder="예: ○○ 팝업"
           maxLength={30}
           isInvalid={!!err("name")}
           errorMessage={err("name")}
         />
-        <TextField label="순서" name="sort_order" inputMode="numeric" defaultValue={String(list?.sort_order ?? 0)} description="작은 숫자가 먼저" />
+        <TextField label="순서" name="sort_order" inputMode="numeric" defaultValue={String(list?.sort_order ?? 0)} />
       </div>
       <TextField
         label="구글맵 목록 공유 링크"

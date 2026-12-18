@@ -47,7 +47,7 @@ export function TagInput({ name, allTags, defaultTags }: { name: string; allTags
           label="태그"
           value={draft}
           onChange={setDraft}
-          placeholder="캐릭터·작품 이름 (예: 우사기)"
+          placeholder="캐릭터·작품 이름"
           maxLength={60}
           className={styles.grow}
         />

@@ -31,9 +31,8 @@ export function TagForm({ tag, works, allTags, onCreated }: Props) {
   return (
     <form className={formStyles.box} onSubmit={onSubmit} onInput={onInput} noValidate aria-label={tag ? `#${tag.name} 태그` : "새 태그"}>
       {tag ? <input type="hidden" name="id" value={tag.id} /> : null}
-      {tag?.byMember ? <p className={formStyles.help}>회원이 추가한 작품</p> : null}
       <div className={formStyles.split}>
-        <TextField label="이름" name="name" defaultValue={tag?.name ?? ""} placeholder="치이카와" maxLength={30} isInvalid={!!err("name")} errorMessage={err("name")} />
+        <TextField label="이름" name="name" defaultValue={tag?.name ?? ""} placeholder="예: ○○" maxLength={30} isInvalid={!!err("name")} errorMessage={err("name")} />
         <Select
           label="종류"
           name="kind"
@@ -52,7 +51,6 @@ export function TagForm({ tag, works, allTags, onCreated }: Props) {
           defaultValue={tag?.work_id ? String(tag.work_id) : null}
           allowEmpty
           placeholder={workOptions.length ? "작품 고르기" : "먼저 작품 태그를 만들어 주세요"}
-          description="작품 페이지에 이 캐릭터의 게시물도 함께 보여요"
           isInvalid={!!err("work_id")}
           errorMessage={err("work_id")}
         />
@@ -61,17 +59,8 @@ export function TagForm({ tag, works, allTags, onCreated }: Props) {
         label="다른 표기"
         name="aliases"
         defaultValue={tag?.aliases.join(", ") ?? ""}
-        placeholder="토끼, うさぎ"
-        description="쉼표로 나눠요. 검색할 때 같은 태그로 찾아요"
+        placeholder="쉼표로 나눠요. 예: ○○, ○○"
       />
-      {tag ? (
-        <p className={formStyles.help}>
-          게시물 {tag.postCount}개{" "}
-          <TextButton href={`/tag/${encodeURIComponent(tag.name)}`} size="sm" variant="neutral">
-            태그 페이지 보기
-          </TextButton>
-        </p>
-      ) : null}
       <FormStatus state={state} />
       <div className={formStyles.row}>
         <Button type="submit" size="sm" variant={tag ? "secondary" : "primary"} isPending={pending}>
@@ -80,11 +69,14 @@ export function TagForm({ tag, works, allTags, onCreated }: Props) {
         {tag ? (
           <>
             <Button size="sm" variant="ghost" onPress={() => setDialog("merge")}>
-              다른 태그로 합치기
+              합치기
             </Button>
             <Button size="sm" variant="ghost" onPress={() => setDialog("delete")}>
-              삭제
+              삭제하기
             </Button>
+            <TextButton href={`/tag/${encodeURIComponent(tag.name)}`} size="sm" variant="neutral">
+              태그 페이지
+            </TextButton>
           </>
         ) : null}
       </div>
@@ -118,7 +110,7 @@ export function TagForm({ tag, works, allTags, onCreated }: Props) {
             variant="danger"
             title={`#${tag.name} 태그를 삭제할까요?`}
             description={tag.postCount ? `게시물 ${tag.postCount}개에서도 이 태그가 떨어져요.` : "쓰는 게시물이 없는 태그예요."}
-            confirmLabel="삭제"
+            confirmLabel="삭제하기"
             cancelLabel="취소"
             onConfirm={async () => {
               try {
