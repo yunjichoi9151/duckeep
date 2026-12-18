@@ -4,6 +4,9 @@
 //   목록에서 고르기(이미 있는 장소) → 없으면 "새 장소 추가": 네이버지도에서 장소를 찾아 공유 링크를 붙여 넣으면
 //   이름·주소를 불러와 보여 주고, 일정을 저장할 때 장소도 함께 더한다(지도에도 바로 보인다).
 //   링크가 없으면 "이름만 적기"(운영자가 나중에 지도에 올린다).
+// 이름만 있는 장소(포스터로 채우기에서 찾은 이름, 예전에 이름만 적은 일정)는 바로 "새 장소 추가"를 펼쳐
+// 그 이름으로 네이버지도를 찾게 한다. 이름만 적고 넘어가면 지도에 정확한 장소가 안 남기 때문이다.
+// 링크를 안 붙이고 저장해도 그 이름은 그대로 남는다(숨은 칸).
 import { useState } from "react";
 import { Button, Select, TextButton, TextField } from "@otbon/react";
 import { previewNaverPlace } from "@/app/schedule/actions";
@@ -27,7 +30,9 @@ export function PlaceField({
   defaultUrl?: string | null;
   error?: string;
 }) {
-  const [mode, setMode] = useState<Mode>(!defaultPlaceId && defaultText ? "text" : "list");
+  const [mode, setMode] = useState<Mode>(!defaultPlaceId && defaultText ? (defaultUrl ? "text" : "add") : "list");
+  // 지도에서 찾아볼 이름(이름만 있던 장소)
+  const suggest = !defaultPlaceId && defaultText && !defaultUrl ? defaultText.trim() : "";
   const [placeId, setPlaceId] = useState<string | null>(defaultPlaceId ? String(defaultPlaceId) : null);
   const [link, setLink] = useState("");
   const [found, setFound] = useState<{ url: string; name: string; address: string } | null>(null);
@@ -86,11 +91,25 @@ export function PlaceField({
           </div>
         ) : (
           <>
+            {/* 링크를 안 붙이고 저장하면 이 이름이 장소로 남는다 */}
+            {suggest ? <input type="hidden" name="place_text" value={suggest} /> : null}
             <ol className={styles.steps}>
               <li>
-                네이버지도에서 장소를 찾아요
-                <Button href="https://map.naver.com" isExternal variant="secondary" size="sm" iconEnd={<ExternalIcon />}>
-                  네이버지도 열기
+                {suggest ? (
+                  <>
+                    <b>{suggest}</b> 장소를 네이버지도에서 찾아요
+                  </>
+                ) : (
+                  "네이버지도에서 장소를 찾아요"
+                )}
+                <Button
+                  href={suggest ? `https://map.naver.com/p/search/${encodeURIComponent(suggest)}` : "https://map.naver.com"}
+                  isExternal
+                  variant="secondary"
+                  size="sm"
+                  iconEnd={<ExternalIcon />}
+                >
+                  {suggest ? "네이버지도에서 찾기" : "네이버지도 열기"}
                 </Button>
               </li>
               <li>장소의 ‘공유 → 링크 복사’를 눌러 아래에 붙여 넣어요</li>
