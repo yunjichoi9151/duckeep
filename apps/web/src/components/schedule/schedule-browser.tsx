@@ -18,7 +18,7 @@ const WEEKDAY = ["일", "월", "화", "수", "목", "금", "토"];
 
 const dow = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay();
 const md = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8, 10))}일`;
-const openOn = (s: ScheduleCard, day: string) => s.startsOn <= day && scheduleLastDay(s.startsOn, s.endsOn) >= day;
+const openOn = (s: ScheduleCard, day: string) => s.startsOn <= day && scheduleLastDay(s.startsOn, s.endsOn, s.kind) >= day;
 
 const SCOPES = [
   { id: "all", label: "전체" },
@@ -51,7 +51,7 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
     .filter((s) => !onlyFavorites || !favorites.size || matchesFavorites(s.tags, favorites));
   const hasOn = (d: string) => filtered.some((s) => openOn(s, d));
   const list = filtered.filter((s) => openOn(s, day)).sort((a, b) => compareSchedules(a, b, today));
-  const past = filtered.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today).state === "ended").sort((a, b) => compareSchedules(a, b, today));
+  const past = filtered.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today, s.kind).state === "ended").sort((a, b) => compareSchedules(a, b, today));
 
   const pick = (d: string) => {
     setPicked(d);

@@ -28,7 +28,7 @@ export function PosterCard({ s, favorites, inGrid = false }: { s: ScheduleCard; 
             </span>
           )}
           <span className={styles.posterBadges}>
-            <ScheduleBadges startsOn={s.startsOn} endsOn={s.endsOn} onImage />
+            <ScheduleBadges startsOn={s.startsOn} endsOn={s.endsOn} kind={s.kind} onImage />
           </span>
         </span>
         {/* 관심 작품 일정은 제목 앞에 초록 별(사진은 가리지 않는다) */}

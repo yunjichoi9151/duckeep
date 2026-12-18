@@ -293,18 +293,37 @@ export function weekOf(today: string): { start: string; end: string } {
   return { start, end: addDays(start, 6) };
 }
 
-/** 일정의 마지막 날(하루짜리는 시작일) */
-export function scheduleLastDay(startsOn: string, endsOn: string | null): string {
+/**
+ * 종료일 없이 발매일만 있는 발매 일정은 발매일 뒤에도 이만큼 '진행 중'으로 둔다.
+ * 발매 시각이 지나도 한동안은 살 수 있어서, 다음 날 바로 '끝난 일정'이 되면 목록·작품 칩 개수에서 빠져 버렸다.
+ */
+export const RELEASE_OPEN_DAYS = 7;
+
+/** 종료일 없는 발매 일정인가 */
+const isOpenRelease = (kind: string | null | undefined, endsOn: string | null) => kind === "release" && !endsOn;
+
+/** 일정의 마지막 날(하루짜리는 시작일, 종료일 없는 발매는 발매일 + 7일) */
+export function scheduleLastDay(startsOn: string, endsOn: string | null, kind?: string | null): string {
+  if (isOpenRelease(kind, endsOn)) return addDays(startsOn, RELEASE_OPEN_DAYS);
   return endsOn ?? startsOn;
 }
 
 /** 일정이 [from, to] 기간과 하루라도 겹치는가 */
-export function overlaps(startsOn: string, endsOn: string | null, from: string, to: string): boolean {
-  return startsOn <= to && scheduleLastDay(startsOn, endsOn) >= from;
+export function overlaps(startsOn: string, endsOn: string | null, from: string, to: string, kind?: string | null): boolean {
+  return startsOn <= to && scheduleLastDay(startsOn, endsOn, kind) >= from;
 }
 
-/** 일정 상태 표시. 하루짜리 일정은 그날만 "오늘" */
-export function scheduleStatus(startsOn: string, endsOn: string | null, today: string): PeriodStatus {
+/**
+ * 일정 상태 표시. 하루짜리 일정은 그날만 "오늘".
+ * 종료일 없는 발매는 발매일 "오늘 발매", 그 뒤 7일은 "발매 D+n"으로 진행 중, 그다음 종료.
+ */
+export function scheduleStatus(startsOn: string, endsOn: string | null, today: string, kind?: string | null): PeriodStatus {
+  if (isOpenRelease(kind, endsOn)) {
+    const status = periodStatus(startsOn, scheduleLastDay(startsOn, endsOn, kind), today)!;
+    if (status.state !== "ongoing") return status;
+    const passed = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${startsOn}T00:00:00Z`)) / 86400000);
+    return { label: passed <= 0 ? "오늘 발매" : `발매 D+${passed}`, state: "ongoing" };
+  }
   const status = periodStatus(startsOn, scheduleLastDay(startsOn, endsOn), today)!;
   if (status.state === "ongoing" && !endsOn) return { label: "오늘", state: "ongoing" };
   return status;
@@ -319,20 +338,20 @@ export function formatPeriod(startsOn: string, endsOn: string | null): string {
 
 /** 일정 정렬: 진행 중(끝나는 날이 가까운 순) → 곧 시작(시작이 가까운 순) → 지난 일정(최근 순) */
 export function compareSchedules(
-  a: { startsOn: string; endsOn: string | null },
-  b: { startsOn: string; endsOn: string | null },
+  a: { startsOn: string; endsOn: string | null; kind?: string | null },
+  b: { startsOn: string; endsOn: string | null; kind?: string | null },
   today: string,
 ): number {
   const rank = (s: typeof a) => {
-    const st = scheduleStatus(s.startsOn, s.endsOn, today).state;
+    const st = scheduleStatus(s.startsOn, s.endsOn, today, s.kind).state;
     return st === "ongoing" ? 0 : st === "upcoming" ? 1 : 2;
   };
   const ra = rank(a);
   const rb = rank(b);
   if (ra !== rb) return ra - rb;
-  if (ra === 0) return scheduleLastDay(a.startsOn, a.endsOn).localeCompare(scheduleLastDay(b.startsOn, b.endsOn));
+  if (ra === 0) return scheduleLastDay(a.startsOn, a.endsOn, a.kind).localeCompare(scheduleLastDay(b.startsOn, b.endsOn, b.kind));
   if (ra === 1) return a.startsOn.localeCompare(b.startsOn);
-  return scheduleLastDay(b.startsOn, b.endsOn).localeCompare(scheduleLastDay(a.startsOn, a.endsOn));
+  return scheduleLastDay(b.startsOn, b.endsOn, b.kind).localeCompare(scheduleLastDay(a.startsOn, a.endsOn, a.kind));
 }
 
 // ───────── 지역 ─────────

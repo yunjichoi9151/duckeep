@@ -26,7 +26,7 @@ export function HomeSchedules({ schedules, fandomTags }: { schedules: ScheduleCa
   useDragScroll(rowRef);
 
   const inWork = (s: ScheduleCard, w: string) => s.tags.some((t) => t.name === w || t.work === w);
-  const live = today ? schedules.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today).state !== "ended") : schedules;
+  const live = today ? schedules.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today, s.kind).state !== "ended") : schedules;
   const works = fandomTags.filter((t) => t.kind === "work").map((t) => t.name);
   const count = (w: string) => live.filter((s) => inWork(s, w)).length;
   const ordered = [...works].sort(

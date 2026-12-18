@@ -2,20 +2,21 @@
 
 // 일정 상태 배지 하나. 열리기 전: [오픈 D-3] · 진행 중: [마감 D-28] · 하루짜리 당일: [오늘] · 끝남: [종료]
 // "마감 D-n"이 이미 진행 중이라는 뜻이라 "진행 중"을 따로 붙이지 않는다. 모두 색 있는 바탕 글씨.
-// 마감 7일 이하면 빨간 계열, 마지막 날은 "오늘 마감". 날마다 바뀌어서 브라우저에서 오늘 날짜로 계산한다.
+// 마감 7일 이하면 빨간 계열, 마지막 날은 "오늘 마감". 종료일 없는 발매는 [오늘 발매]·[발매 D+n](7일까지).
+// 날마다 바뀌어서 브라우저에서 오늘 날짜로 계산한다.
 import { Badge } from "@otbon/react";
 import { scheduleLastDay, scheduleStatus } from "@duckeep/shared";
 import { useSeoulToday } from "@/lib/use-seoul-today";
 
 const dayNum = (d: string) => Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)));
 
-export function ScheduleBadges({ startsOn, endsOn }: { startsOn: string; endsOn: string | null; onImage?: boolean }) {
+export function ScheduleBadges({ startsOn, endsOn, kind }: { startsOn: string; endsOn: string | null; kind?: string | null; onImage?: boolean }) {
   const today = useSeoulToday();
   if (!today) return null;
-  const status = scheduleStatus(startsOn, endsOn, today);
+  const status = scheduleStatus(startsOn, endsOn, today, kind);
   if (status.state === "ended") return <Badge tone="neutral">종료</Badge>;
   if (status.state === "upcoming") return <Badge tone="accent">{`오픈 ${status.label}`}</Badge>;
-  // 진행 중: 하루짜리(끝나는 날 없음)는 "오늘"만
+  // 진행 중: 하루짜리(끝나는 날 없음)는 "오늘"만, 종료일 없는 발매는 "오늘 발매"·"발매 D+n"
   if (!endsOn || endsOn === startsOn) return <Badge tone="success">{status.label}</Badge>;
   const left = Math.round((dayNum(scheduleLastDay(startsOn, endsOn)) - dayNum(today)) / 86400000);
   return <Badge tone={left <= 7 ? "danger" : "success"}>{left === 0 ? "오늘 마감" : `마감 D-${left}`}</Badge>;

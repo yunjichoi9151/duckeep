@@ -36,7 +36,7 @@ export function ScheduleList({ items, label }: { items: ScheduleCard[]; label: s
               .filter(Boolean)
               .join("\n")}
             descriptionLines={2}
-            end={<ScheduleBadges startsOn={s.startsOn} endsOn={s.endsOn} />}
+            end={<ScheduleBadges startsOn={s.startsOn} endsOn={s.endsOn} kind={s.kind} />}
           />
         );
       })}

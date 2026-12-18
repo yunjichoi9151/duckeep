@@ -87,7 +87,7 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
           <header className={styles.head}>
             <p className={styles.meta}>
               {/* 목록·홈과 같은 배지 하나(마감 D-n / 오픈 D-n). 종류 글자(행사 등)는 두지 않는다 */}
-              <ScheduleBadges startsOn={s.startsOn} endsOn={s.endsOn} />
+              <ScheduleBadges startsOn={s.startsOn} endsOn={s.endsOn} kind={s.kind} />
             </p>
             <div className={styles.titleRow}>
               <h1 className={styles.title}>{keepNumbers(s.title)}</h1>
