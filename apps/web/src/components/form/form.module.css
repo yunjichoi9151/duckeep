@@ -300,3 +300,34 @@
   font-size: var(--ob-type-body-md-font-size);
   font-style: normal;
 }
+
+/* 포스터를 읽는 동안 */
+.reading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--ob-color-fg-accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.readingDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ob-color-fg-accent);
+  animation: readingPulse 1s ease-in-out infinite;
+}
+
+@keyframes readingPulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .readingDot {
+    animation: none;
+  }
+}

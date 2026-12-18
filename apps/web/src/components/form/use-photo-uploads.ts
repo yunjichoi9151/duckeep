@@ -30,7 +30,8 @@ export function usePhotoUploads({
   );
   const update = (id: string, patch: Partial<Photo>) => setPhotos((list) => list.map((p) => (p.id === id ? { ...p, ...patch } : p)));
 
-  async function upload(files: File[]) {
+  /** 고른 사진을 올리고, 이번에 올라간 경로를 돌려준다 */
+  async function upload(files: File[]): Promise<string[]> {
     const { data } = await browserClient().auth.getSession();
     if (data.session?.user.id !== ownerId) {
       throw new Error("다른 탭에서 계정이 바뀌었어요. 새로 고침한 뒤 다시 올려 주세요");
@@ -41,6 +42,7 @@ export function usePhotoUploads({
       item: { id: crypto.randomUUID(), name: file.name, previewUrl: URL.createObjectURL(file), status: "uploading" as const, progress: 30 },
     }));
     setPhotos((list) => [...list, ...picked.map((p) => p.item)]);
+    const done: string[] = [];
     for (const { file, item } of picked) {
       try {
         const blob = await shrinkPhoto(file);
@@ -48,10 +50,12 @@ export function usePhotoUploads({
         const { error } = await browserClient().storage.from(bucket).upload(path, blob, { contentType: "image/jpeg" });
         if (error) throw error;
         update(item.id, { status: "done", path, size: blob.size });
+        done.push(path);
       } catch (e) {
         update(item.id, { status: "error", errorMessage: e instanceof Error && e.message.length < 40 ? e.message : "올리지 못했어요" });
       }
     }
+    return done;
   }
 
   /** 목록에서 뺀다. 이번에 새로 올린 사진이면 저장소에서도 지운다(원래 있던 사진은 저장할 때 정리) */

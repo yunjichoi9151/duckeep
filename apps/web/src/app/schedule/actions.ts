@@ -4,7 +4,7 @@
 // 로그인한 회원의 권한으로 저장하고, DB가 한 번 더 막는다(자기 일정만, 하루 10개, 신고로 가려진 일정은 다시 공개 불가).
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { linkProblem, SCHEDULE_KINDS } from "@duckeep/shared";
+import { linkProblem, SCHEDULE_KINDS, toSeoulDate } from "@duckeep/shared";
 import { oneOf, optionalDate, optionalUrl, text, type ActionState } from "@/lib/admin-form";
 import { getViewer } from "@/lib/member";
 import { REPORT_REASONS, type ReportReason } from "@/lib/report-reasons";
@@ -13,6 +13,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { lookupNaverPlace } from "@/lib/naver-place";
 import { parsePerks } from "@/lib/perks";
+import { posterReadEnabled, readPoster, type PosterGuess } from "@/lib/poster-read";
 
 export type MemberScheduleState = (NonNullable<ActionState> & { duplicates?: { id: number; title: string; period: string }[] }) | null;
 
@@ -224,4 +225,51 @@ export async function reportTarget(kind: "schedule" | "brag" | "note", targetId:
   if (error) return { ok: false, message: "신고하지 못했어요. 잠시 후 다시 시도해 주세요" };
   changed();
   return { ok: true, message: "신고했어요. 운영자가 확인할게요" };
+}
+
+const POSTER_READS_PER_DAY = 20;
+const squash = (v: string) => v.toLowerCase().replace(/[\s·.,()\-_/]/g, "");
+
+export type PosterFill =
+  | { ok: true; guess: PosterGuess; placeId: number | null }
+  | { ok: false; message: string };
+
+/**
+ * 포스터로 채우기. 회원이 방금 올린 포스터(자기 폴더의 사진)를 AI가 읽어 일정 칸 후보를 돌려준다.
+ * 장소는 이미 있는 장소와 이름이 맞으면 그 id를 함께 돌려준다. 회원당 하루 20번까지.
+ */
+export async function fillFromPoster(path: string): Promise<PosterFill> {
+  const viewer = await activeMember();
+  if (viewer.profile?.banned) return { ok: false, message: "이용이 정지된 계정이에요" };
+  if (!posterReadEnabled()) return { ok: false, message: "포스터로 채우기를 아직 쓸 수 없어요" };
+  if (!path.startsWith(`members/${viewer.id}/`)) return { ok: false, message: "내가 올린 사진만 읽을 수 있어요" };
+
+  const admin = createAdminClient();
+  const since = new Date(Date.now() - 86400_000).toISOString();
+  const { count } = await admin.from("ai_poster_reads").select("id", { count: "exact", head: true }).eq("user_id", viewer.id).gte("created_at", since);
+  if ((count ?? 0) >= POSTER_READS_PER_DAY) return { ok: false, message: `포스터로 채우기는 하루 ${POSTER_READS_PER_DAY}번까지 쓸 수 있어요` };
+
+  const { data: file, error } = await admin.storage.from("media").download(path);
+  if (error || !file) return { ok: false, message: "사진을 읽지 못했어요" };
+  await admin.from("ai_poster_reads").insert({ user_id: viewer.id });
+
+  let guess: PosterGuess | null;
+  try {
+    guess = await readPoster(await file.arrayBuffer(), toSeoulDate(new Date().toISOString()), file.type || "image/jpeg");
+  } catch {
+    return { ok: false, message: "포스터를 읽지 못했어요. 잠시 후 다시 해 주세요" };
+  }
+  if (!guess) return { ok: false, message: "일정 포스터가 아닌 것 같아요" };
+
+  let placeId: number | null = null;
+  if (guess.place) {
+    const { data: places } = await admin.from("places").select("id, name, address");
+    const want = squash(guess.place);
+    const hit = (places ?? []).find((p) => {
+      const name = squash(p.name);
+      return name.length > 1 && (want.includes(name) || name.includes(want));
+    });
+    placeId = hit?.id ?? null;
+  }
+  return { ok: true, guess, placeId };
 }

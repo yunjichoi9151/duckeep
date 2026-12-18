@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_poster_reads: {
+        Row: {
+          created_at: string
+          id: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          user_id?: string
+        }
+        Relationships: []
+      }
       app_login_codes: {
         Row: {
           challenge: string

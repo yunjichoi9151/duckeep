@@ -1,7 +1,8 @@
 "use client";
 
 // 회원이 일정을 올리거나 고치는 폼. 운영자 폼보다 단순하다: 이미 있는 작품 태그만 고르고, 출처 링크는 넣으면 좋고(공식이 아닌 글도 된다), 꼭 넣지 않아도 된다.
-// 묶음 카드: ① 무슨 일정(필수) ② 언제·어디서(필수) ③ 사진과 출처(선택) + 접어 둔 "더 알려 주기"(시작 시각·구매처·특전·메모)
+// 묶음 카드: ① 포스터·사진(선택) ② 무슨 일정(필수) ③ 언제·어디서(필수) ④ 출처(선택) + 접어 둔 "더 알려 주기"(시작 시각·구매처·특전·메모)
+// 새 일정에서 포스터를 처음 올리면 AI가 포스터를 읽어 빈 칸만 채운다(posterFill). 채운 값은 후보이고 회원이 확인한다.
 // 칸 밑 설명은 두지 않는다. 규칙(제휴 링크 금지 등)은 어겼을 때 오류 문구로만 알린다.
 // 하루짜리 일정은 종료일이 시작일과 같다(시작일을 고르면 종료일이 따라 채워진다).
 // 구매처 링크는 넣을 수 있지만 내 수익이 되는 제휴 링크는 받지 않는다.
@@ -9,7 +10,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button, Checkbox, DatePicker, FileUpload, Select, TextArea, TextButton, TextField, TimePicker, toast } from "@otbon/react";
 import { SCHEDULE_KIND_LABEL, SCHEDULE_KINDS, scheduleKindGroup, type ScheduleKind } from "@duckeep/shared";
-import { saveMemberSchedule, type MemberScheduleState } from "@/app/schedule/actions";
+import { fillFromPoster, saveMemberSchedule, type MemberScheduleState } from "@/app/schedule/actions";
 import { FormStatus } from "@/components/form/form-status";
 import { useFormAction } from "@/components/form/use-form-action";
 import { WorkTagSelect } from "@/components/form/work-tag-select";
@@ -18,6 +19,7 @@ import { usePhotoUploads } from "@/components/form/use-photo-uploads";
 import formStyles from "@/components/form/form.module.css";
 import { PerksField } from "@/components/admin/perks-field";
 import { PlaceField } from "./place-field";
+import { SparkleIcon } from "@/components/icons";
 import { parsePerks } from "@/lib/perks";
 
 const KIND_OPTIONS = SCHEDULE_KINDS.map((k) => ({ value: k, label: SCHEDULE_KIND_LABEL[k] }));
@@ -51,9 +53,13 @@ type Props = {
   initialTags?: string[];
   /** 지금 로그인한 회원 id(사진 폴더) */
   ownerId: string;
+  /** 포스터로 채우기(AI)를 쓸 수 있는지(서버에 키가 있을 때) */
+  posterFill?: boolean;
 };
 
-export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, ownerId }: Props) {
+const squash = (v: string) => v.toLowerCase().replace(/[\s·.,!?()\-_/:「」『』\[\]]/g, "");
+
+export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, ownerId, posterFill = false }: Props) {
   const { state, pending, onSubmit, onInput, err } = useFormAction(
     saveMemberSchedule as (prev: MemberScheduleState, fd: FormData) => Promise<MemberScheduleState>,
   );
@@ -65,6 +71,80 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
   const [tags, setTags] = useState<Set<string>>(new Set(schedule?.tags ?? initialTags ?? []));
   const photos = usePhotoUploads({ bucket: "media", ownerId, folder: (id) => `members/${id}`, max: 10, initial: schedule?.photos });
   const online = kind === "release" || kind === "preorder";
+  const [title, setTitle] = useState(schedule?.title ?? "");
+  const [note, setNote] = useState(schedule?.note ?? "");
+  const [perkNote, setPerkNote] = useState(schedule?.perk_note ?? "");
+  // 장소 칸은 스스로 상태를 가지므로, 포스터에서 장소를 찾으면 새 기본값으로 다시 그린다
+  const [placeSeed, setPlaceSeed] = useState({ n: 0, id: schedule?.place_id ?? null, text: schedule?.place_text ?? null });
+  const [reading, setReading] = useState(false);
+  const [extraOpen, setExtraOpen] = useState<boolean | null>(null);
+
+  /** 포스터를 읽어 빈 칸만 채운다(회원이 이미 적은 값은 그대로) */
+  async function readPoster(path: string) {
+    setReading(true);
+    try {
+      const res = await fillFromPoster(path);
+      if (!res.ok) {
+        toast.show({ message: res.message, icon: "error" });
+        return;
+      }
+      const g = res.guess;
+      const filled: string[] = [];
+      if (g.title && !title.trim()) {
+        setTitle(g.title);
+        filled.push("이름");
+      }
+      if (g.works.length && !tags.size) {
+        const wants = g.works.map(squash).filter((w) => w.length > 1);
+        const hits = fandomTags
+          .filter((t) => [t.name, t.work ?? "", ...(t.aliases ?? [])].map(squash).some((n) => n.length > 1 && wants.some((w) => w.includes(n) || n.includes(w))))
+          .map((t) => t.name);
+        if (hits.length) {
+          setTags(new Set(hits.slice(0, 3)));
+          filled.push("작품");
+        }
+      }
+      if (g.kind && !schedule) setKind(g.kind);
+      if (g.startsOn && !startsOn) {
+        setStartsOn(g.startsOn);
+        setEndsOn(g.endsOn && g.endsOn >= g.startsOn ? g.endsOn : g.startsOn);
+        filled.push("날짜");
+      }
+      if (g.startsAt && !startsAt) setStartsAt(g.startsAt);
+      if (g.kind !== "release" && g.kind !== "preorder" && !placeSeed.id && !placeSeed.text && (res.placeId || g.place)) {
+        setPlaceSeed({ n: placeSeed.n + 1, id: res.placeId, text: res.placeId ? null : g.place });
+        filled.push("장소");
+      }
+      let extra = false;
+      if (g.note && !note.trim()) {
+        setNote(g.note);
+        extra = true;
+      }
+      if (g.perks && !perkNote.trim()) {
+        setPerkNote(g.perks);
+        extra = true;
+      }
+      if (extra || g.startsAt) setExtraOpen(true);
+      toast.show({
+        message: filled.length ? `포스터에서 ${filled.join("·")}을 채웠어요. 맞는지 확인해 주세요` : "포스터에서 채울 내용을 찾지 못했어요",
+        icon: filled.length ? "success" : "info",
+      });
+    } catch {
+      toast.show({ message: "포스터를 읽지 못했어요. 잠시 후 다시 해 주세요", icon: "error" });
+    } finally {
+      setReading(false);
+    }
+  }
+
+  const onPhotos = async (files: File[]) => {
+    const firstUpload = photos.paths.length === 0;
+    try {
+      const done = await photos.upload(files);
+      if (posterFill && !schedule && firstUpload && done[0]) await readPoster(done[0]);
+    } catch (e) {
+      toast.show({ message: (e as Error).message, icon: "error" });
+    }
+  };
 
   // 시작일을 고르면 종료일이 비었거나 더 앞일 때 같은 날로 맞춘다(하루짜리는 그대로 두면 된다)
   const pickStart = (v: string | null) => {
@@ -73,7 +153,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
   };
 
   // 고칠 때 선택 칸에 이미 값이 있으면 "더 알려 주기"를 펼쳐 둔다
-  const hasExtra = !!(schedule && (schedule.starts_at || schedule.buy_url || schedule.note || schedule.perk_note || parsePerks(schedule.perks).length || schedule.status !== "published"));
+  const hasExtra = extraOpen ?? !!(schedule && (schedule.starts_at || schedule.buy_url || schedule.note || schedule.perk_note || parsePerks(schedule.perks).length || schedule.status !== "published"));
   return (
     <form
       className={formStyles.sections}
@@ -92,11 +172,38 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
       <input type="hidden" name="tags" value={JSON.stringify([...tags])} />
       <input type="hidden" name="image_paths" value={JSON.stringify(photos.paths)} />
 
-      <FormSection step={1} title="무슨 일정인가요" required>
+      <FormSection step={1} title="포스터·사진">
+        <FileUpload
+          label="사진"
+          variant="image"
+          items={photos.photos}
+          onSelect={onPhotos}
+          onRemove={photos.remove}
+          accept={["image/*"]}
+          maxCount={10}
+          isDisabled={pending || reading}
+          className={formStyles.photosBadge}
+        />
+        {reading ? (
+          <p className={formStyles.reading} role="status">
+            <span className={formStyles.readingDot} aria-hidden="true" />
+            포스터를 읽고 있어요
+          </p>
+        ) : posterFill && photos.paths.length ? (
+          <span>
+            <TextButton size="sm" iconStart={<SparkleIcon />} onPress={() => readPoster(photos.paths[0])}>
+              대표 사진으로 빈 칸 채우기
+            </TextButton>
+          </span>
+        ) : null}
+      </FormSection>
+
+      <FormSection step={2} title="무슨 일정인가요" required>
         <TextField
           label="일정 이름"
           name="title"
-          defaultValue={schedule?.title ?? ""}
+          value={title}
+          onChange={setTitle}
           placeholder="예: ○○ 생일카페, △△ 팝업스토어"
           maxLength={100}
           isInvalid={!!err("title")}
@@ -109,7 +216,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
         <Select label="종류" name="kind" options={KIND_OPTIONS} value={kind} onChange={(v) => v && setKind(v)} />
       </FormSection>
 
-      <FormSection step={2} title={online ? "언제, 어디서 사나요" : "언제, 어디서 하나요"} required>
+      <FormSection step={3} title={online ? "언제, 어디서 사나요" : "언제, 어디서 하나요"} required>
         <div className={formStyles.split}>
           <DatePicker label="시작일" name="starts_on" value={startsOn} onChange={pickStart} isInvalid={!!err("starts_on")} errorMessage={err("starts_on")} />
           <DatePicker
@@ -134,22 +241,11 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
             errorMessage={err("buy_url")}
           />
         ) : (
-          <PlaceField places={places} defaultPlaceId={schedule?.place_id ?? null} defaultText={schedule?.place_text ?? null} defaultUrl={schedule?.place_url ?? null} error={err("place_id") ?? err("place_text")} />
+          <PlaceField key={placeSeed.n} places={places} defaultPlaceId={placeSeed.id} defaultText={placeSeed.text} defaultUrl={schedule?.place_url ?? null} error={err("place_id") ?? err("place_text")} />
         )}
       </FormSection>
 
-      <FormSection step={3} title="사진과 출처">
-        <FileUpload
-          label="사진"
-          variant="image"
-          items={photos.photos}
-          onSelect={(files) => photos.upload(files).catch((e: Error) => toast.show({ message: e.message, icon: "error" }))}
-          onRemove={photos.remove}
-          accept={["image/*"]}
-          maxCount={10}
-          isDisabled={pending}
-          className={formStyles.photosBadge}
-        />
+      <FormSection step={4} title="출처">
         <TextField
           label="출처 링크"
           name="source_url"
@@ -202,7 +298,8 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
           <TextField
             label="특전 참고"
             name="perk_note"
-            defaultValue={schedule?.perk_note ?? ""}
+            value={perkNote}
+            onChange={setPerkNote}
             placeholder="예: 1인 1회, 소진 시 종료"
             maxLength={200}
             isInvalid={!!err("perk_note")}
@@ -211,7 +308,8 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
           <TextArea
             label="메모"
             name="note"
-            defaultValue={schedule?.note ?? ""}
+            value={note}
+            onChange={setNote}
             placeholder="예: 예약 필수, 입장 마감 30분 전"
             maxLength={300}
             isInvalid={!!err("note")}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { posterReadEnabled } from "@/lib/poster-read";
 import { PageShell } from "@/components/page-shell";
 import { FormPageHead } from "@/components/form/form-section";
 import { MemberScheduleForm } from "@/components/schedule/member-schedule-form";
@@ -24,7 +25,7 @@ export default async function NewSchedulePage({ searchParams }: { searchParams: 
             이용이 정지된 계정이라 일정을 올릴 수 없어요.
           </p>
         ) : (
-          <MemberScheduleForm places={places} fandomTags={fandomTags} initialTags={initialTags} ownerId={viewer.id} />
+          <MemberScheduleForm places={places} fandomTags={fandomTags} initialTags={initialTags} ownerId={viewer.id} posterFill={posterReadEnabled()} />
         )}
       </div>
     </PageShell>
