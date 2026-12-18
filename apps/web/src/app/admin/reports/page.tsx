@@ -24,10 +24,10 @@ export default async function AdminReportsPage() {
     .order("created_at", { ascending: false })
     .limit(500);
 
-  const groups = new Map<string, { kind: "schedule" | "brag"; id: number; items: NonNullable<typeof reports> }>();
+  const groups = new Map<string, { kind: "schedule" | "brag" | "note"; id: number; items: NonNullable<typeof reports> }>();
   for (const r of reports ?? []) {
     const key = `${r.target_kind}:${r.target_id}`;
-    const g = groups.get(key) ?? { kind: r.target_kind as "schedule" | "brag", id: r.target_id, items: [] };
+    const g = groups.get(key) ?? { kind: r.target_kind as "schedule" | "brag" | "note", id: r.target_id, items: [] };
     g.items.push(r);
     groups.set(key, g);
   }
@@ -40,27 +40,33 @@ export default async function AdminReportsPage() {
   const { data: brags } = bragIds.length
     ? await supabase.from("brags").select("id, body, photo_paths, status, moderated_at, author_id").in("id", bragIds)
     : { data: [] };
+  const noteIds = [...groups.values()].filter((g) => g.kind === "note").map((g) => g.id);
+  const { data: notes } = noteIds.length
+    ? await supabase.from("schedule_notes").select("id, kind, body, photo_paths, moderated_at, author_id, schedule_id").in("id", noteIds)
+    : { data: [] };
   const authorIds = [
-    ...new Set([...(schedules ?? []), ...(brags ?? [])].map((s) => s.author_id).filter((x): x is string => !!x)),
+    ...new Set([...(schedules ?? []), ...(brags ?? []), ...(notes ?? [])].map((s) => s.author_id).filter((x): x is string => !!x)),
   ];
   const { data: authors } = authorIds.length
     ? await supabase.from("profiles").select("id, nickname, banned_at").in("id", authorIds)
     : { data: [] };
   const scheduleById = new Map((schedules ?? []).map((s) => [s.id, s]));
   const bragById = new Map((brags ?? []).map((b) => [b.id, b]));
+  const noteById = new Map((notes ?? []).map((n) => [n.id, n]));
   const authorById = new Map((authors ?? []).map((a) => [a.id, a]));
 
   return (
     <AdminShell title="신고" back={{ href: "/admin", label: "대시보드" }}>
       <p className={styles.note}>
-        일정과 굿즈 자랑글의 신고예요. 서로 다른 회원 3명이 신고하면 바로 가려져요. 확인한 뒤 다시 공개하거나, 가린 채로 두거나, 신고만 닫아요.
+        일정·굿즈 자랑글·현장 소식과 후기의 신고예요. 서로 다른 회원 3명이 신고하면 바로 가려져요. 확인한 뒤 다시 공개하거나, 가린 채로 두거나, 신고만 닫아요.
       </p>
       {groups.size ? (
         <ul className={own.list}>
           {[...groups.values()].map((g) => {
             const s = g.kind === "schedule" ? scheduleById.get(g.id) : undefined;
             const b = g.kind === "brag" ? bragById.get(g.id) : undefined;
-            const target = s ?? b;
+            const n = g.kind === "note" ? noteById.get(g.id) : undefined;
+            const target = s ?? b ?? (n ? { ...n, status: n.moderated_at ? "hidden" : "published" } : undefined);
             const authorId = target?.author_id;
             const author = authorId ? authorById.get(authorId) : undefined;
             const counts = new Map<string, number>();
@@ -72,8 +78,12 @@ export default async function AdminReportsPage() {
                     <TextButton href={`/admin/schedules/${s.id}`}>{s.title}</TextButton>
                   ) : b ? (
                     <span>자랑글: {b.body.slice(0, 40) || "(사진만)"}</span>
+                  ) : n ? (
+                    <TextButton href={`/schedule/${n.schedule_id}`}>
+                      {`${n.kind === "live" ? "현장 소식" : "후기"}: ${n.body.slice(0, 40) || "(사진만)"}`}
+                    </TextButton>
                   ) : (
-                    <span>{g.kind === "brag" ? "자랑글" : "일정"} #{g.id} (지워짐)</span>
+                    <span>{g.kind === "brag" ? "자랑글" : g.kind === "note" ? "현장 소식·후기" : "일정"} #{g.id} (지워짐)</span>
                   )}
                   {target?.moderated_at ? (
                     <Badge tone="danger">가려짐</Badge>
@@ -81,9 +91,9 @@ export default async function AdminReportsPage() {
                     <Badge tone="success">공개 중</Badge>
                   ) : null}
                 </div>
-                {b ? (
+                {(b ?? n)?.photo_paths.length ? (
                   <div className={own.photos}>
-                    {b.photo_paths.map((p) => (
+                    {(b ?? n)!.photo_paths.map((p) => (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img key={p} src={bragPhotoUrl(p)} alt="" />
                     ))}

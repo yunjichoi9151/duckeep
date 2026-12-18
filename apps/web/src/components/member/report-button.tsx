@@ -14,7 +14,7 @@ import styles from "./report-button.module.css";
 const OPTIONS = Object.entries(REPORT_REASONS).map(([value, label]) => ({ value, label }));
 
 /** asMenu면 "⋯" 버튼을 누르면 열리는 메뉴 안에 신고를 둔다(제목 옆처럼 자주 안 쓰는 행동을 숨길 때) */
-export function ReportButton({ kind, id, path, asMenu = false }: { kind: "schedule" | "brag"; id: number; path: string; asMenu?: boolean }) {
+export function ReportButton({ kind, id, path, asMenu = false }: { kind: "schedule" | "brag" | "note"; id: number; path: string; asMenu?: boolean }) {
   const { userId } = useMember();
   const router = useRouter();
   const [open, setOpen] = useState(false);

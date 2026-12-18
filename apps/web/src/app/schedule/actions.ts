@@ -210,7 +210,7 @@ export async function deleteMemberSchedule(id: number) {
 
 
 /** 신고. 서로 다른 회원 3명이 신고하면 DB가 바로 가린다. 같은 사람이 같은 글을 두 번 신고하면 한 번만 센다 */
-export async function reportTarget(kind: "schedule" | "brag", targetId: number, reason: ReportReason, detail: string) {
+export async function reportTarget(kind: "schedule" | "brag" | "note", targetId: number, reason: ReportReason, detail: string) {
   const viewer = await getViewer();
   if (!viewer?.profile) return { ok: false, message: "로그인한 회원만 신고할 수 있어요" };
   if (viewer.profile.banned) return { ok: false, message: "이용이 정지된 계정이에요" };

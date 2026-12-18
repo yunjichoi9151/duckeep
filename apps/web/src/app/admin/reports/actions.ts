@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export type ReportDecision = "restore" | "hide" | "dismiss";
 
-export async function decideReport(kind: "schedule" | "brag", targetId: number, decision: ReportDecision) {
+export async function decideReport(kind: "schedule" | "brag" | "note", targetId: number, decision: ReportDecision) {
   await requireAdmin();
   const supabase = await createClient();
   const now = new Date().toISOString();
@@ -20,7 +20,9 @@ export async function decideReport(kind: "schedule" | "brag", targetId: number, 
     const { error } =
       kind === "schedule"
         ? await supabase.from("schedules").update(values).eq("id", targetId)
-        : await supabase.from("brags").update(values).eq("id", targetId);
+        : kind === "brag"
+          ? await supabase.from("brags").update(values).eq("id", targetId)
+          : await supabase.from("schedule_notes").update({ moderated_at: values.moderated_at }).eq("id", targetId);
     if (error) throw new Error("바꾸지 못했어요");
   }
   const { error } = await supabase

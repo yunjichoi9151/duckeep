@@ -21,6 +21,7 @@ import { CalendarIcon, InfoIcon, LinkIcon, MapPinIcon } from "@/components/icons
 import { describeLink } from "@/lib/link-label";
 import { ScheduleBadges } from "@/components/schedule/schedule-badges";
 import { RelatedSchedules } from "@/components/schedule/related-schedules";
+import { ScheduleNotes } from "@/components/schedule/schedule-notes";
 import styles from "../page.module.css";
 
 type Params = { id: string };
@@ -167,6 +168,8 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
           <div className={styles.saveBar}>
             <ScheduleSaveButton item={saveItem} withAlert={PUSH_ENABLED} />
           </div>
+
+          <ScheduleNotes scheduleId={s.id} startsOn={s.startsOn} endsOn={s.endsOn} />
         </div>
       </article>
       <RelatedSchedules currentId={s.id} tags={s.tags} schedules={all} />

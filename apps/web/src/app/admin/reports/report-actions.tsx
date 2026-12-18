@@ -6,7 +6,7 @@ import { decideReport, setMemberBan, type ReportDecision } from "./actions";
 import styles from "./page.module.css";
 
 type Props = {
-  kind: "schedule" | "brag";
+  kind: "schedule" | "brag" | "note";
   id: number;
   exists: boolean;
   author: { id: string; nickname: string; banned: boolean } | null;

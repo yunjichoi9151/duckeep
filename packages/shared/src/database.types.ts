@@ -741,6 +741,51 @@ export type Database = {
         }
         Relationships: []
       }
+      schedule_notes: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: number
+          kind: string
+          moderated_at: string | null
+          photo_paths: string[]
+          schedule_id: number
+          state: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: never
+          kind: string
+          moderated_at?: string | null
+          photo_paths?: string[]
+          schedule_id: number
+          state?: string | null
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: never
+          kind?: string
+          moderated_at?: string | null
+          photo_paths?: string[]
+          schedule_id?: number
+          state?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "schedule_notes_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "schedules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       schedule_tags: {
         Row: {
           schedule_id: number
