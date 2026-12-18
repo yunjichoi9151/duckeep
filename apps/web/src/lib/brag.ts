@@ -70,7 +70,7 @@ async function toCards(rows: Row[]): Promise<BragDetail[]> {
   const byId = new Map((authors ?? []).map((a) => [a.id, a]));
   return rows.map((r) => ({
     id: r.id,
-    href: r.kind === "pick" ? `/recommend/${r.id}` : `/brag/${r.id}`,
+    href: r.kind === "pick" ? `/recommend/${r.id}` : `/goods/${r.id}`,
     body: r.body,
     photoUrls: r.photo_paths.map(bragPhotoUrl),
     author: byId.get(r.author_id)?.nickname ?? null,

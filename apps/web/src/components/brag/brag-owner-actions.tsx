@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Dialog, IconButton, Menu, toast } from "@otbon/react";
-import { deleteBrag } from "@/app/brag/actions";
+import { deleteBrag } from "@/app/goods/actions";
 import { MoreIcon } from "@/components/icons";
 import { ReportButton } from "@/components/member/report-button";
 import { useMember } from "@/components/member/use-member";
@@ -24,7 +24,7 @@ export function BragOwnerActions({ id, authorId, kind = "brag", path }: { id: nu
           { id: "edit", label: "수정하기" },
           { id: "delete", label: "삭제하기" },
         ]}
-        onAction={(key) => (key === "edit" ? router.push(`${kind === "pick" ? "/recommend" : "/brag"}/${id}/edit`) : setOpen(true))}
+        onAction={(key) => (key === "edit" ? router.push(`${kind === "pick" ? "/recommend" : "/goods"}/${id}/edit`) : setOpen(true))}
       />
       <Dialog
         isOpen={open}

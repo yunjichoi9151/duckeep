@@ -11,7 +11,7 @@ import styles from "@/app/schedule/page.module.css";
 export const metadata: Metadata = {
   title: "굿즈 자랑",
   description: "덕후들이 직접 찍어 올린 굿즈·장식장·덕질템 자랑 모음.",
-  alternates: { canonical: "/brag" },
+  alternates: { canonical: "/goods" },
 };
 
 // 굿즈 자랑 목록: 제목 · (최애 칩 · 인기/최신) · 사진 격자(좁은 화면 2칸, 넓은 화면 4칸)
@@ -24,7 +24,7 @@ export default function BragListPage() {
           <p className={styles.caption}>덕후들이 직접 올린 굿즈 사진이에요.</p>
         </div>
         {MEMBERS_ENABLED ? (
-          <Button href="/brag/new" variant="secondary" size="sm" iconStart={<PlusIcon />}>
+          <Button href="/goods/new" variant="secondary" size="sm" iconStart={<PlusIcon />}>
             내 굿즈 자랑하기
           </Button>
         ) : null}

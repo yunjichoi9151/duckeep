@@ -14,7 +14,7 @@ export function PopularBrags({ brags, canPost }: { brags: RankedBrag[]; canPost:
         id="brag-title"
         title="지금 뜨는 굿즈 자랑"
         description={brags.length ? "좋아요를 많이 받은 자랑이에요" : "덕후들이 직접 올리는 굿즈 사진이에요"}
-        moreHref={brags.length ? "/brag" : undefined}
+        moreHref={brags.length ? "/goods" : undefined}
       />
       {brags.length ? (
         <ol className={styles.rank}>
@@ -43,7 +43,7 @@ export function PopularBrags({ brags, canPost }: { brags: RankedBrag[]; canPost:
       )}
       {canPost ? (
         <div className={styles.cta}>
-          <Button href="/brag/new" variant="secondary" isFullWidth iconStart={<PlusIcon />}>
+          <Button href="/goods/new" variant="secondary" isFullWidth iconStart={<PlusIcon />}>
             내 굿즈 자랑하기
           </Button>
         </div>

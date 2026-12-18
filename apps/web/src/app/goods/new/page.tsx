@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "굿즈 자랑하기", robots: { inde
 export const instant = false;
 
 export default async function NewBragPage() {
-  const viewer = await requireMember("/brag/new");
+  const viewer = await requireMember("/goods/new");
   const fandomTags = await getFandomTags();
   return (
     <PageShell>

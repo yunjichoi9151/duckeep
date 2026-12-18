@@ -67,7 +67,7 @@ export function MyActivity({ schedules, brags, picks, canPost }: { schedules: My
         )}
       </TabPanel>
       <TabPanel id="brags">
-        {head("굿즈 자랑", brags.length, "/brag/new", "자랑하기")}
+        {head("굿즈 자랑", brags.length, "/goods/new", "자랑하기")}
         {brags.length ? <PhotoGrid items={brags} /> : <EmptyState title="아직 올린 자랑이 없어요" description="장식장·최애 굿즈 사진을 올려 보세요." />}
       </TabPanel>
       <TabPanel id="picks">

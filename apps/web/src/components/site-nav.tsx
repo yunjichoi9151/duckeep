@@ -23,7 +23,7 @@ function NavLinks({ pathname, seriesSlugs }: Props & { pathname: string | null }
   const items = [
     { href: "/", key: "/", label: "홈" },
     { href: "/schedule", key: "/schedule", label: "일정" },
-    { href: "/brag", key: "/brag", label: "굿즈 자랑" },
+    { href: "/goods", key: "/goods", label: "굿즈 자랑" },
     { href: "/recommend", key: "@series", label: "추천" },
     { href: "/map", key: "/map", label: "지도" },
   ];

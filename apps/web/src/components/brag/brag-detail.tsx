@@ -132,7 +132,7 @@ export async function BragDetailView({ id, kind }: { id: number; kind: BragKind 
             <h2 id="more-brags" className={more.moreTitle}>
               {isPick ? "다른 추천템" : "다른 굿즈 자랑"}
             </h2>
-            <TextButton href={isPick ? "/recommend?show=members" : "/brag"} variant="neutral" size="sm">
+            <TextButton href={isPick ? "/recommend?show=members" : "/goods"} variant="neutral" size="sm">
               전체
             </TextButton>
           </div>

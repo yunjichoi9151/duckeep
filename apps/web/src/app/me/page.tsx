@@ -49,7 +49,7 @@ export default async function MePage() {
   }));
   const toBrag = (b: NonNullable<typeof myBrags>[number]): MyBrag => ({
     id: b.id,
-    href: b.kind === "pick" ? `/recommend/${b.id}` : `/brag/${b.id}`,
+    href: b.kind === "pick" ? `/recommend/${b.id}` : `/goods/${b.id}`,
     photoUrl: bragPhotoUrl(b.photo_paths[0]),
     name: b.name_ko,
     priceText: b.price != null ? `${b.price.toLocaleString("ko-KR")}원` : null,

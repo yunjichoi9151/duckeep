@@ -3,7 +3,7 @@ import { updateSession } from "@/lib/supabase/proxy";
 
 // 로그인을 쓰는 곳: 관리자 화면, 회원 화면(내 정보·가입 마무리·일정 올리기·고치기·자랑하기).
 // 이 경로에서만 로그인 토큰을 새로 고친다(아래 matcher는 점검 모드 때문에 모든 화면을 거친다).
-const SESSION_PATHS = [/^\/admin(\/|$)/, /^\/me(\/|$)/, /^\/welcome$/, /^\/schedule\/new$/, /^\/schedule\/[^/]+\/edit$/, /^\/brag\/new$/];
+const SESSION_PATHS = [/^\/admin(\/|$)/, /^\/me(\/|$)/, /^\/welcome$/, /^\/schedule\/new$/, /^\/schedule\/[^/]+\/edit$/, /^\/goods\/new$/, /^\/goods\/[^/]+\/edit$/, /^\/recommend\/new$/, /^\/recommend\/[^/]+\/edit$/];
 
 // 점검 모드(MAINTENANCE_MODE=1)에도 열려 있어야 하는 곳: 관리자 화면·로그인, 서버 작업(API·알림 cron), 점검 화면 자신
 const MAINTENANCE_OPEN = [/^\/admin(\/|$)/, /^\/auth(\/|$)/, /^\/login(\/|$)/, /^\/api(\/|$)/, /^\/maintenance$/];

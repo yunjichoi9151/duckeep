@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import styles from "@/app/me/page.module.css";
 
 export async function BragEditPage({ id, kind }: { id: number; kind: "brag" | "pick" }) {
-  const base = kind === "pick" ? "/recommend" : "/brag";
+  const base = kind === "pick" ? "/recommend" : "/goods";
   const viewer = await requireMember(`${base}/${id}/edit`);
   const supabase = await createClient();
   const { data: b } = await supabase
@@ -19,7 +19,7 @@ export async function BragEditPage({ id, kind }: { id: number; kind: "brag" | "p
     .eq("id", id)
     .maybeSingle();
   if (!b || b.author_id !== viewer.id) notFound();
-  if (b.kind !== kind) redirect(`${b.kind === "pick" ? "/recommend" : "/brag"}/${id}/edit`);
+  if (b.kind !== kind) redirect(`${b.kind === "pick" ? "/recommend" : "/goods"}/${id}/edit`);
   const fandomTags = await getFandomTags();
   const tags = (b.brag_tags as unknown as { tags: { name: string } | null }[]).flatMap((t) => (t.tags ? [t.tags.name] : []));
   return (

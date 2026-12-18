@@ -23,7 +23,7 @@ export function UploadMenu() {
       items={[
         // 오른쪽 설명은 두지 않는다(이름만으로 충분하고 메뉴가 넓어진다). 일정에 발매·예약 판매가 들어가는 건 작성 화면에서 고른다
         { id: "/schedule/new", label: "일정", icon: <CalendarIcon /> },
-        { id: "/brag/new", label: "굿즈 자랑", icon: <PhotoIcon /> },
+        { id: "/goods/new", label: "굿즈 자랑", icon: <PhotoIcon /> },
         { id: "/recommend/new", label: "추천템", icon: <StarIcon /> },
       ]}
       onAction={(id) => router.push(id)}

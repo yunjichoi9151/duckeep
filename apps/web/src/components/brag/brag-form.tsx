@@ -7,7 +7,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Button, TextArea, TextField, toast } from "@otbon/react";
-import { createBrag, updateBrag } from "@/app/brag/actions";
+import { createBrag, updateBrag } from "@/app/goods/actions";
 import { FormNotice, FormSection } from "@/components/form/form-section";
 import { usePhotoUploads } from "@/components/form/use-photo-uploads";
 import { PhotoField } from "@/components/form/photo-field";
