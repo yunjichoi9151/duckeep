@@ -26,7 +26,7 @@ export default async function MePage() {
       .from("schedules")
       .select("id, title, starts_on, ends_on, month_only, status, moderated_at, image_paths")
       .eq("author_id", viewer.id)
-      .order("starts_on", { ascending: false })
+      .order("created_at", { ascending: false }) // 올린 일정은 최신 등록순
       .limit(100),
     supabase
       .from("brags")

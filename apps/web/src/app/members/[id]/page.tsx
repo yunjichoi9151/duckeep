@@ -41,7 +41,7 @@ export default async function MemberPage({ params }: { params: Promise<Params> }
       .eq("author_id", member.id)
       .eq("status", "published")
       .is("moderated_at", null)
-      .order("starts_on", { ascending: false })
+      .order("created_at", { ascending: false }) // 올린 일정은 최신 등록순
       .limit(100),
     supabase
       .from("brags")
