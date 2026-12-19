@@ -259,6 +259,8 @@ export async function reportTarget(kind: "schedule" | "brag" | "note", targetId:
 }
 
 const POSTER_READS_PER_DAY = 20;
+/** 운영자 계정의 하루 안전선(잘못 반복 호출돼도 크레딧이 한꺼번에 나가지 않게) */
+const OPERATOR_POSTER_READS_PER_DAY = 300;
 const AI_OFF_MESSAGE = "지금은 포스터로 채우기를 쓸 수 없어요. 칸을 직접 채워 주세요";
 const squash = (v: string) => v.toLowerCase().replace(/[\s·.,()\-_/]/g, "");
 
@@ -279,8 +281,13 @@ export async function fillFromPoster(path: string): Promise<PosterFill> {
 
   const admin = createAdminClient();
   const since = new Date(Date.now() - 86400_000).toISOString();
-  const { count } = await admin.from("ai_poster_reads").select("id", { count: "exact", head: true }).eq("user_id", viewer.id).gte("created_at", since);
-  if ((count ?? 0) >= POSTER_READS_PER_DAY) return { ok: false, message: `포스터로 채우기는 하루 ${POSTER_READS_PER_DAY}번까지 쓸 수 있어요` };
+  // 운영자 본인 회원 계정(profiles.is_operator)은 하루 20번 제한 대신, 크레딧을 지키는 넉넉한 안전선만 둔다
+  const [{ count }, { data: me }] = await Promise.all([
+    admin.from("ai_poster_reads").select("id", { count: "exact", head: true }).eq("user_id", viewer.id).gte("created_at", since),
+    admin.from("profiles").select("is_operator").eq("id", viewer.id).maybeSingle(),
+  ]);
+  const limit = me?.is_operator ? OPERATOR_POSTER_READS_PER_DAY : POSTER_READS_PER_DAY;
+  if ((count ?? 0) >= limit) return { ok: false, message: `포스터로 채우기는 하루 ${limit}번까지 쓸 수 있어요` };
 
   const { data: file, error } = await admin.storage.from("media").download(path);
   if (error || !file) return { ok: false, message: "사진을 읽지 못했어요" };
