@@ -108,6 +108,10 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
     ...(others.length ? [{ section: seoul.length ? "그 밖 지역" : "지역", options: others.map((r) => ({ value: r, label: regionLabel(r) })) }] : []),
   ];
   const hasFilters = kinds.length > 1 || regions.length > 1;
+  // 전체 | 관심 작품: 아래 목록 전체(날짜 미정 칸 + 고른 날)에 걸리므로 맨 위 제목 줄 오른쪽에 둔다
+  const scopeFilter = favorites.size ? (
+    <TextFilter label="보여 줄 일정" options={SCOPES} value={onlyFavorites ? "fav" : "all"} onChange={(v) => setOnlyFavorites(v === "fav")} />
+  ) : null;
   const filters = (wide: boolean) => (
     <>
       {kinds.length > 1 ? (
@@ -189,26 +193,20 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
               <h3 id="undated-title" className={styles.dayTitle}>
                 {Number(pickedMonth.slice(5, 7))}월 · 날짜 미정<span className={styles.count}>{` 판매 ${undated.length}개`}</span>
               </h3>
+              {scopeFilter}
             </div>
             <ScheduleRows items={undated} />
           </section>
         ) : null}
 
         <section aria-labelledby="day-title" className={styles.dayList}>
-          {/* 날짜 제목 줄 오른쪽: 전체 | 관심 작품(관심 작품이 있을 때만). 관심 작품 바꾸기는 내 정보에서 */}
+          {/* 날짜 미정 칸이 없을 때는 날짜 제목 줄 오른쪽에 전체 | 관심 작품(관심 작품이 있을 때만). 관심 작품 바꾸기는 내 정보에서 */}
           <div className={styles.dayHead}>
             <h3 id="day-title" className={styles.dayTitle}>
               {day === today ? "오늘 · " : ""}
               {md(day)} ({WEEKDAY[dow(day)]})<span className={styles.count}>{list.length ? ` 일정 ${list.length}개` : ""}</span>
             </h3>
-            {favorites.size ? (
-              <TextFilter
-                label="보여 줄 일정"
-                options={SCOPES}
-                value={onlyFavorites ? "fav" : "all"}
-                onChange={(v) => setOnlyFavorites(v === "fav")}
-              />
-            ) : null}
+            {undated.length ? null : scopeFilter}
           </div>
           {list.length ? (
             <ScheduleRows items={list} />
