@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { lookupNaverPlace } from "@/lib/naver-place";
 import { isGoogleMapsUrl, lookupGooglePlace } from "@/lib/google-place";
+import { geocodeAddress, looksLikeAddress } from "@/lib/address-geocode";
 import { parsePerks } from "@/lib/perks";
 import { AiUnavailable, pauseAi } from "@/lib/ai-status";
 import { posterReadEnabled, readPoster, type PosterGuess } from "@/lib/poster-read";
@@ -32,10 +33,20 @@ function changed() {
   refresh();
 }
 
-/** 일정 올리기의 "새 장소 추가": 네이버지도·구글맵 링크로 이름·주소를 불러와 보여 준다(저장은 일정을 저장할 때) */
-export async function previewNaverPlace(url: string): Promise<{ ok: true; name: string; address: string } | { ok: false; message: string }> {
+/**
+ * 일정 올리기의 "새 장소 추가": 네이버지도·구글맵 링크로 이름·주소를 불러와 보여 준다(저장은 일정을 저장할 때).
+ * 링크 대신 주소를 넣으면 주소로 위치를 찾고(byAddress), 이름은 회원이 적는다.
+ */
+export async function previewNaverPlace(
+  url: string,
+): Promise<{ ok: true; name: string; address: string; byAddress?: boolean } | { ok: false; message: string }> {
   const viewer = await activeMember();
   if (viewer.profile?.banned) return { ok: false, message: "이용이 정지된 계정이에요" };
+  if (looksLikeAddress(url)) {
+    const hit = await geocodeAddress(url);
+    if (!hit) return { ok: false, message: "이 주소로 위치를 찾지 못했어요. 도로명 주소로 다시 적거나 지도 링크를 붙여 넣어 주세요" };
+    return { ok: true, name: "", address: hit.address, byAddress: true };
+  }
   if (isGoogleMapsUrl(url)) {
     const g = await lookupGooglePlace(url);
     if (!g) return { ok: false, message: "장소를 불러오지 못했어요. 구글맵에서 장소를 연 뒤 ‘공유 → 링크 복사’ 주소인지 확인해 주세요" };
@@ -44,6 +55,21 @@ export async function previewNaverPlace(url: string): Promise<{ ok: true; name: 
   const place = await lookupNaverPlace(url);
   if (!place) return { ok: false, message: "장소를 불러오지 못했어요. 네이버지도·구글맵의 ‘공유 → 링크 복사’ 주소인지 확인해 주세요" };
   return { ok: true, name: place.name, address: place.address };
+}
+
+/** 주소로 찾은 장소를 넣고 그 id를 돌려준다. 같은 이름·같은 주소가 이미 있으면 그걸 쓴다 */
+async function placeFromAddress(address: string, name: string, userId: string): Promise<number | null> {
+  const hit = await geocodeAddress(address);
+  if (!hit) return null;
+  const admin = createAdminClient();
+  const { data: same } = await admin.from("places").select("id").eq("name", name).eq("address", hit.address).limit(1).maybeSingle();
+  if (same) return same.id;
+  const { data, error } = await admin
+    .from("places")
+    .insert({ name, address: hit.address, lat: hit.lat, lng: hit.lng, country: hit.country, created_by: userId })
+    .select("id")
+    .single();
+  return error || !data ? null : data.id;
 }
 
 /** 지도 링크(네이버지도·구글맵)의 장소를 찾거나 새로 넣고 그 id를 돌려준다. 같은 장소·같은 이름이 이미 있으면 그걸 쓴다 */
@@ -109,6 +135,17 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   if (!placeId && newPlaceUrl) {
     placeId = await placeFromNaverLink(newPlaceUrl, viewer.id);
     if (!placeId) errors.place_id = "장소를 불러오지 못했어요. 지도 링크를 다시 확인하거나 이름만 적어 주세요";
+  }
+  // 목록에 없는 장소: 주소로 새로 더한다(이름은 회원이 적는다)
+  const newPlaceAddress = text(fd, "new_place_address", 200);
+  if (!placeId && !newPlaceUrl && newPlaceAddress) {
+    const newPlaceName = text(fd, "new_place_name", 80);
+    if (!newPlaceName) errors.place_id = "장소 이름을 적어 주세요";
+    else if (newPlaceName.length > 60) errors.place_id = "장소 이름은 60자까지 쓸 수 있어요";
+    else {
+      placeId = await placeFromAddress(newPlaceAddress, newPlaceName, viewer.id);
+      if (!placeId) errors.place_id = "주소로 장소를 넣지 못했어요. 지도 링크를 붙여 넣거나 이름만 적어 주세요";
+    }
   }
   const placeText = text(fd, "place_text", 200);
   if (placeText.length > 100) errors.place_text = "100자까지 쓸 수 있어요";

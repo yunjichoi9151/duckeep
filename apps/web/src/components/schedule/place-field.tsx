@@ -3,6 +3,7 @@
 // 일정 올리기의 장소. 위의 [목록에서 고르기 · 지도 링크로 추가 · 이름만 적기] 중 하나로 정한다:
 //   목록에서 고르기(이미 있는 장소) → 없으면 "지도 링크로 추가": 네이버지도·구글맵에서 장소를 찾아 공유 링크를 붙여 넣으면
 //   이름·주소를 불러와 보여 주고, 일정을 저장할 때 장소도 함께 더한다(지도에도 바로 보인다).
+//   링크 대신 주소(도로명·지번)를 넣으면 주소로 위치를 찾고, 장소 이름은 회원이 적는다.
 //   링크가 없으면 "이름만 적기"(운영자가 나중에 지도에 올린다).
 // 이름만 있는 장소(포스터로 채우기에서 찾은 이름, 예전에 이름만 적은 일정)는 바로 "새 장소 추가"를 펼쳐
 // 그 이름으로 네이버지도를 찾게 한다. 이름만 적고 넘어가면 지도에 정확한 장소가 안 남기 때문이다.
@@ -35,7 +36,7 @@ export function PlaceField({
   const suggest = !defaultPlaceId && defaultText && !defaultUrl ? defaultText.trim() : "";
   const [placeId, setPlaceId] = useState<string | null>(defaultPlaceId ? String(defaultPlaceId) : null);
   const [link, setLink] = useState("");
-  const [found, setFound] = useState<{ url: string; name: string; address: string } | null>(null);
+  const [found, setFound] = useState<{ url: string; name: string; address: string; byAddress: boolean } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const options = places.map((p) => ({ value: String(p.id), label: p.country === "KR" ? p.name : `${p.name} (${p.country})` }));
@@ -45,7 +46,7 @@ export function PlaceField({
     setMessage(null);
     try {
       const res = await previewNaverPlace(link.trim());
-      if (res.ok) setFound({ url: link.trim(), name: res.name, address: res.address });
+      if (res.ok) setFound({ url: link.trim(), name: res.name, address: res.address, byAddress: !!res.byAddress });
       else setMessage(res.message);
     } catch {
       setMessage("장소를 불러오지 못했어요. 잠시 후 다시 해 주세요");
@@ -98,7 +99,31 @@ export function PlaceField({
       <div className={formStyles.field}>
         {tabs}
       <div className={styles.add}>
-        {found ? (
+        {found?.byAddress ? (
+          <>
+            <div className={styles.found}>
+              <MapPinIcon />
+              <span className={styles.foundText}>
+                <b>주소로 찾은 위치</b>
+                <span>{found.address}</span>
+              </span>
+              <TextButton size="sm" variant="neutral" onPress={() => setFound(null)}>
+                바꾸기
+              </TextButton>
+              <input type="hidden" name="new_place_address" value={found.address} />
+            </div>
+            <TextField
+              label="장소 이름"
+              name="new_place_name"
+              defaultValue={suggest}
+              placeholder="예: ○○ 팝업스토어, ○○ 카페"
+              maxLength={60}
+              isInvalid={!!error}
+              errorMessage={error}
+              autoFocus
+            />
+          </>
+        ) : found ? (
           <div className={styles.found}>
             <MapPinIcon />
             <span className={styles.foundText}>
@@ -144,17 +169,15 @@ export function PlaceField({
                   </Button>
                 </span>
               </li>
-              <li>장소의 ‘공유 → 링크 복사’를 눌러 아래에 붙여 넣어요</li>
+              <li>장소의 ‘공유 → 링크 복사’를 눌러 아래에 붙여 넣어요. 주소를 적어도 돼요</li>
             </ol>
             <div className={formStyles.rowTop}>
               <TextField
-                label="지도 링크"
+                label="지도 링크 또는 주소"
                 isLabelHidden
-                type="url"
-                inputMode="url"
                 value={link}
                 onChange={setLink}
-                placeholder="https://naver.me/… 또는 https://maps.app.goo.gl/…"
+                placeholder="https://naver.me/… 또는 서울 ○○구 ○○로 12"
                 isInvalid={!!message || !!error}
                 errorMessage={message ?? error}
                 className={formStyles.grow}
