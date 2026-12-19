@@ -33,8 +33,9 @@ export function RelatedSchedules({ currentId, tags, schedules }: { currentId: nu
         <h2 id="related-title" className={styles.title}>
           {works.length === 1 ? `${main}의 다른 일정` : "같은 작품의 다른 일정"}
         </h2>
-        <Link href={`/tag/${encodeURIComponent(main)}`} className={styles.more}>
-          {main} 모아보기 ›
+        {/* 제목에 작품 이름이 있으면 링크는 "모아보기"만(이름이 두 번 나와 줄이 넘치지 않게). 여러 작품이면 어느 작품인지 붙인다 */}
+        <Link href={`/tag/${encodeURIComponent(main)}`} className={styles.more} aria-label={`${main} 모아보기`}>
+          {works.length === 1 ? "모아보기" : `${main} 모아보기`} ›
         </Link>
       </div>
       <ScheduleRows items={items.slice(0, LIMIT)} />
