@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Skeleton } from "@otbon/react";
-import { formatPeriod, formatPeriodTime, SCHEDULE_KIND_LABEL } from "@duckeep/shared";
+import { formatPeriod, SCHEDULE_KIND_LABEL } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
 import { ScheduleSaveButton, ScheduleViewTracker } from "@/components/schedule/schedule-actions";
 import { AuthorName } from "@/components/member/author-name";
@@ -14,6 +14,7 @@ import { getSchedule, getSchedules } from "@/lib/content";
 import { keepNumbers } from "@/lib/text";
 import { CardGallery } from "@/components/post/card-gallery";
 import { FactList, FactRow, PerkBox } from "@/components/schedule/schedule-facts";
+import { PeriodText } from "@/components/schedule/period-text";
 import { BagIcon, CalendarIcon, InfoIcon, LinkIcon, MapPinIcon, TicketIcon } from "@/components/icons";
 import { describeLink } from "@/lib/link-label";
 import { ScheduleBadges } from "@/components/schedule/schedule-badges";
@@ -114,7 +115,15 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
             <FactRow
               icon={<CalendarIcon />}
               emphasis
-              main={`${formatPeriodTime(s.startsOn, s.endsOn, s.startsAt, s.monthOnly)}${s.startsAt && s.place && s.place.country !== "KR" ? " (현지 시각)" : ""}`}
+              main={
+                <PeriodText
+                  startsOn={s.startsOn}
+                  endsOn={s.endsOn}
+                  startsAt={s.startsAt}
+                  monthOnly={s.monthOnly}
+                  suffix={s.startsAt && s.place && s.place.country !== "KR" ? " (현지 시각)" : ""}
+                />
+              }
             />
 
             {s.place ? (

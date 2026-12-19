@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Badge, EmptyState, TextButton } from "@otbon/react";
-import { formatPeriod } from "@duckeep/shared";
+import { formatPeriod, seoulYear } from "@duckeep/shared";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { requireAdmin } from "@/lib/admin";
 import { bragPhotoUrl } from "@/lib/brag";
@@ -99,7 +99,7 @@ export default async function AdminReportsPage() {
                 ) : null}
                 {target ? (
                   <p className={own.meta}>
-                    {s ? `${formatPeriod(s.starts_on, s.ends_on, s.month_only)} · ` : ""}
+                    {s ? `${formatPeriod(s.starts_on, s.ends_on, s.month_only, seoulYear())} · ` : ""}
                     {author ? `${author.nickname}${author.banned_at ? " (정지됨)" : ""}` : "운영자"}
                   </p>
                 ) : null}

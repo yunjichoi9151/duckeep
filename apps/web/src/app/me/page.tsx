@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { IconButton } from "@otbon/react";
-import { formatPeriod, thumbPathOf } from "@duckeep/shared";
+import { formatPeriod, seoulYear, thumbPathOf } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
 import { SettingsIcon } from "@/components/icons";
 import { bragPhotoUrl } from "@/lib/brag";
@@ -43,7 +43,7 @@ export default async function MePage() {
     id: s.id,
     href: s.status === "published" ? `/schedule/${s.id}` : `/schedule/${s.id}/edit`,
     title: s.title,
-    period: formatPeriod(s.starts_on, s.ends_on, s.month_only),
+    period: formatPeriod(s.starts_on, s.ends_on, s.month_only, seoulYear()),
     thumbUrl: s.image_paths?.[0] ? (mediaUrl(thumbPathOf(s.image_paths[0])) ?? mediaUrl(s.image_paths[0])) : null,
     state: s.moderated_at ? "hidden" : s.status !== "published" ? "private" : null,
   }));

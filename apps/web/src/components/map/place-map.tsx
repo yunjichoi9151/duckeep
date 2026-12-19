@@ -243,7 +243,7 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
                   <ul className={styles.posts} aria-label="이곳의 일정과 추천 글">
                     {live.map((sc) => (
                       <li key={`s${sc.id}`}>
-                        <Link href={sc.href} className={styles.postLink} title={formatPeriod(sc.startsOn, sc.endsOn, sc.monthOnly)}>
+                        <Link href={sc.href} className={styles.postLink} title={formatPeriod(sc.startsOn, sc.endsOn, sc.monthOnly, today?.slice(0, 4))}>
                           <Dday startsOn={sc.startsOn} endsOn={sc.endsOn} kind={sc.kind} monthOnly={sc.monthOnly} today={today!} />
                           <span className={styles.postTitle}>{sc.title}</span>
                           <ChevronRightIcon />

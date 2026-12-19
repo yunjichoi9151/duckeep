@@ -3,7 +3,8 @@
 // 일정 포스터 카드(홈 "이번 주 덕질 일정", 저장 화면 같이 쓴다).
 // 사진(왼쪽 위 상태 배지 하나 · 오른쪽 위 저장 아이콘) → 제목(관심 작품이면 앞에 초록 별) → 장소 → 기간
 import Link from "next/link";
-import { formatPeriodTime, seoulYear } from "@duckeep/shared";
+import { formatPeriodTime } from "@duckeep/shared";
+import { useSeoulToday } from "@/lib/use-seoul-today";
 import type { ScheduleCard } from "@/lib/content";
 import { savedSchedules } from "@/lib/saved";
 import { keepNumbers } from "@/lib/text";
@@ -15,6 +16,8 @@ import { useNightAlertAsk } from "@/components/schedule/night-alert";
 import styles from "./home.module.css";
 
 export function PosterCard({ s, favorites, inGrid = false }: { s: ScheduleCard; favorites: Set<string>; inGrid?: boolean }) {
+  // 올해가 아닌 날짜에만 연도(브라우저에서 안다)
+  const year = useSeoulToday()?.slice(0, 4);
   return (
     <li className={`${styles.posterItem} ${inGrid ? styles.posterInGrid : ""}`}>
       {/* 저장은 사진 오른쪽 위 아이콘 하나(링크 밖에 둬서 눌러도 일정 화면으로 가지 않는다) */}
@@ -45,16 +48,15 @@ export function PosterCard({ s, favorites, inGrid = false }: { s: ScheduleCard; 
         {/* 예매 사이트(NOL 티켓 등)처럼: 제목 → 장소(조금 진한 회색) → 기간(숫자만 짧게, 연한 회색).
             줄마다 넘치면 말줄임이라 카드 높이가 같다 */}
         {placeName(s) ? <span className={styles.cardPlace}>{placeName(s)}</span> : null}
-        <span className={styles.cardPeriod}>{s.monthOnly ? formatPeriodTime(s.startsOn, null, null, true) : shortPeriod(s.startsOn, s.endsOn)}</span>
+        <span className={styles.cardPeriod}>{s.monthOnly ? formatPeriodTime(s.startsOn, null, null, true, year) : shortPeriod(s.startsOn, s.endsOn, year)}</span>
       </Link>
     </li>
   );
 }
 
 /** "12.3 ~ 1.13", 하루짜리는 "12.3". 올해가 아닌 날짜는 "27.1.13"처럼 연도 두 자리를 붙인다 */
-function shortPeriod(startsOn: string, endsOn: string | null): string {
-  const year = seoulYear();
-  const d = (x: string) => `${x.slice(0, 4) === year ? "" : `${x.slice(2, 4)}.`}${Number(x.slice(5, 7))}.${Number(x.slice(8, 10))}`;
+function shortPeriod(startsOn: string, endsOn: string | null, year: string | undefined): string {
+  const d = (x: string) => `${!year || x.slice(0, 4) === year ? "" : `${x.slice(2, 4)}.`}${Number(x.slice(5, 7))}.${Number(x.slice(8, 10))}`;
   return !endsOn || endsOn === startsOn ? d(startsOn) : `${d(startsOn)} ~ ${d(endsOn)}`;
 }
 

@@ -7,9 +7,11 @@ import type { ScheduleCard } from "@/lib/content";
 import { CalendarIcon } from "@/components/icons";
 import { ScheduleBadges } from "./schedule-badges";
 import { keepNumbers } from "@/lib/text";
+import { useSeoulToday } from "@/lib/use-seoul-today";
 import styles from "./schedule.module.css";
 
 export function ScheduleList({ items, label }: { items: ScheduleCard[]; label: string }) {
+  const year = useSeoulToday()?.slice(0, 4);
   return (
     <List aria-label={label}>
       {items.map((s) => {
@@ -30,7 +32,7 @@ export function ScheduleList({ items, label }: { items: ScheduleCard[]; label: s
             }
             title={keepNumbers(s.title)}
             description={[
-              `${SCHEDULE_KIND_LABEL[s.kind]} · ${formatPeriodTime(s.startsOn, s.endsOn, s.startsAt, s.monthOnly)}`,
+              `${SCHEDULE_KIND_LABEL[s.kind]} · ${formatPeriodTime(s.startsOn, s.endsOn, s.startsAt, s.monthOnly, year)}`,
               [where, ...s.tags.filter((t) => t.kind !== "brand").map((t) => `#${t.name}`)].filter(Boolean).join(" · "),
             ]
               .filter(Boolean)

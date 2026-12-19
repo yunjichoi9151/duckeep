@@ -8,9 +8,12 @@ import type { ScheduleCard } from "@/lib/content";
 import { keepNumbers } from "@/lib/text";
 import { CalendarIcon, MapPinIcon } from "@/components/icons";
 import { ScheduleBadges } from "./schedule-badges";
+import { useSeoulToday } from "@/lib/use-seoul-today";
 import styles from "./schedule-browser.module.css";
 
 export function ScheduleRows({ items, compact = false }: { items: ScheduleCard[]; compact?: boolean }) {
+  // 올해가 아닌 날짜에만 연도를 붙인다(올해는 브라우저에서 안다. 서버에서 미리 그릴 때는 연도 없이)
+  const year = useSeoulToday()?.slice(0, 4);
   return (
     <ul className={`${styles.rows} ${compact ? styles.compact : ""}`}>
       {items.map((s) => {
@@ -35,7 +38,7 @@ export function ScheduleRows({ items, compact = false }: { items: ScheduleCard[]
                   <span className={styles.rowPeriod}>
                     <span>
                       {where ? <span className={styles.rowWhere}>{where} · </span> : null}
-                      {formatPeriodTime(s.startsOn, s.endsOn, s.startsAt, s.monthOnly)}
+                      {formatPeriodTime(s.startsOn, s.endsOn, s.startsAt, s.monthOnly, year)}
                     </span>
                   </span>
                 ) : (
@@ -50,7 +53,7 @@ export function ScheduleRows({ items, compact = false }: { items: ScheduleCard[]
                   <span className={styles.rowPeriod}>
                     <CalendarIcon />
                     <span>
-                      {formatPeriodTime(s.startsOn, s.endsOn, s.startsAt, s.monthOnly)}
+                      {formatPeriodTime(s.startsOn, s.endsOn, s.startsAt, s.monthOnly, year)}
                     </span>
                   </span>
                 </span>

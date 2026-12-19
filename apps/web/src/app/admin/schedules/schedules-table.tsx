@@ -5,6 +5,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { formatPeriod } from "@duckeep/shared";
+import { useSeoulToday } from "@/lib/use-seoul-today";
 import styles from "../posts/posts-table.module.css";
 
 export type ScheduleRowView = {
@@ -35,6 +36,7 @@ const inTab = (r: ScheduleRowView, t: Tab) =>
   t === "all" ? true : t === "hidden" ? r.hidden : t === "member" ? r.byMember : t === "past" ? r.past && !r.hidden : !r.past && !r.hidden;
 
 export function SchedulesTable({ rows }: { rows: ScheduleRowView[] }) {
+  const year = useSeoulToday()?.slice(0, 4);
   const [tab, setTab] = useState<Tab>("now");
   const [q, setQ] = useState("");
   const counts = useMemo(() => Object.fromEntries(TABS.map((t) => [t.id, rows.filter((r) => inTab(r, t.id)).length])), [rows]);
@@ -99,12 +101,12 @@ export function SchedulesTable({ rows }: { rows: ScheduleRowView[] }) {
                     <span className={styles.titleText}>
                       <span className={styles.titleLine}>{r.title}</span>
                       {r.tags.length ? <span className={`${styles.rowTags} ${styles.hideSm}`}>{r.tags.map((t) => `#${t}`).join(" ")}</span> : null}
-                      <span className={`${styles.rowTags} ${styles.showSm}`}>{formatPeriod(r.startsOn, r.endsOn, r.monthOnly)}</span>
+                      <span className={`${styles.rowTags} ${styles.showSm}`}>{formatPeriod(r.startsOn, r.endsOn, r.monthOnly, year)}</span>
                     </span>
                   </Link>
                 </td>
                 <td className={`${styles.sub} ${styles.hideSm}`}>{r.kindLabel}</td>
-                <td className={`${styles.sub} ${styles.nowrap} ${styles.hideSm}`}>{formatPeriod(r.startsOn, r.endsOn, r.monthOnly)}</td>
+                <td className={`${styles.sub} ${styles.nowrap} ${styles.hideSm}`}>{formatPeriod(r.startsOn, r.endsOn, r.monthOnly, year)}</td>
                 <td className={`${styles.sub} ${styles.hideSm} ${styles.clip}`}>{r.place ?? "온라인"}</td>
                 <td className={`${styles.sub} ${styles.hideSm}`}>{r.byMember ? "회원" : "운영자"}</td>
                 <td>

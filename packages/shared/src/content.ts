@@ -129,9 +129,11 @@ export function seoulYear(now = new Date()): string {
 /**
  * 날짜 표시: 올해면 "12월 17일", 다른 해면 "2027년 1월 12일".
  * 사이트가 오래되면 지난 일정·내년 일정이 섞이므로, 올해가 아닌 날짜에만 연도를 붙인다.
+ * year(올해)는 부르는 쪽이 넘긴다: 화면은 브라우저의 오늘(useSeoulToday)로, 요청마다 그리는 서버 화면은 seoulYear()로.
+ * 미리 그려 두는 화면(prerender)에서는 지금 시각을 쓸 수 없어서 year 없이 부르면 연도를 붙이지 않는다(해를 넘기는 기간의 끝만 붙는다).
  */
-export function formatDate(date: string, year = seoulYear()): string {
-  return formatDay(date, date.slice(0, 4) !== year) ?? date;
+export function formatDate(date: string, year?: string | null): string {
+  return formatDay(date, !!year && date.slice(0, 4) !== year) ?? date;
 }
 
 /** 시각(ISO) → 서울 기준 날짜 "2026-12-10" */
@@ -370,22 +372,22 @@ export function scheduleStatus(startsOn: string, endsOn: string | null, today: s
 }
 
 /** 월까지만 정해진 일정의 달: 올해면 "3월", 다른 해면 "2027년 3월" */
-function monthOf(startsOn: string, year: string): string {
-  return startsOn.slice(0, 4) === year ? `${Number(startsOn.slice(5, 7))}월` : monthName(startsOn);
+function monthOf(startsOn: string, year?: string | null): string {
+  return !year || startsOn.slice(0, 4) === year ? `${Number(startsOn.slice(5, 7))}월` : monthName(startsOn);
 }
 
 /** 기간 끝: 시작과 같은 해면 연도를 다시 쓰지 않고, 해가 바뀌면 붙인다("12월 18일 ~ 2027년 1월 12일") */
-function periodEnd(startsOn: string, endsOn: string, year: string): string {
+function periodEnd(startsOn: string, endsOn: string, year?: string | null): string {
   const startYear = startsOn.slice(0, 4);
   const endYear = endsOn.slice(0, 4);
-  return formatDay(endsOn, endYear !== startYear || (endYear !== year && startYear !== year)) ?? endsOn;
+  return formatDay(endsOn, endYear !== startYear || (!!year && endYear !== year && startYear !== year)) ?? endsOn;
 }
 
 /**
  * "12월 17일 ~ 2월 15일", 하루짜리는 "12월 17일", 월까지만 정해진 일정은 "3월 중".
  * 올해가 아닌 날짜에는 연도를 붙인다("2025년 12월 1일 ~ 12월 20일", "12월 18일 ~ 2027년 1월 12일")
  */
-export function formatPeriod(startsOn: string, endsOn: string | null, monthOnly?: boolean, year = seoulYear()): string {
+export function formatPeriod(startsOn: string, endsOn: string | null, monthOnly?: boolean, year?: string | null): string {
   if (monthOnly) return `${monthOf(startsOn, year)} 중`;
   const a = formatDate(startsOn, year);
   if (!endsOn || endsOn === startsOn) return a;
@@ -396,7 +398,7 @@ export function formatPeriod(startsOn: string, endsOn: string | null, monthOnly?
  * 기간 + 시작 시각. 시각은 첫날에 붙인다(끝나는 날 시각처럼 보이지 않게).
  * "12월 19일 10:00 ~ 1월 17일", 하루짜리는 "12월 19일 10:00"
  */
-export function formatPeriodTime(startsOn: string, endsOn: string | null, startsAt: string | null, monthOnly?: boolean, year = seoulYear()): string {
+export function formatPeriodTime(startsOn: string, endsOn: string | null, startsAt: string | null, monthOnly?: boolean, year?: string | null): string {
   if (monthOnly) return `${monthOf(startsOn, year)} 중 · 날짜 미정`;
   const time = startsAt ? startsAt.slice(0, 5) : null;
   const a = formatDate(startsOn, year);
