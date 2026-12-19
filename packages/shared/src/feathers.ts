@@ -5,11 +5,11 @@
 //   첫 일정 하나로 '깨어나는 알', 가끔 올리는 회원이 한 달쯤이면 '아기 오리', 자주 올리는 회원은 반년쯤에 '황금 오리'.
 
 export const FEATHER_RULES = [
-  { label: "일정 올리기", feathers: 10 },
-  { label: "굿즈 자랑·추천템", feathers: 8 },
-  { label: "실시간 소식·후기", feathers: 3 },
-  { label: "내 일정을 누가 저장하면", feathers: 2 },
-  { label: "내 자랑에 좋아요가 오면", feathers: 2 },
+  { group: "post", label: "일정 올리기", feathers: 10 },
+  { group: "post", label: "굿즈 자랑·추천템 올리기", feathers: 8 },
+  { group: "post", label: "실시간 소식·후기 남기기", feathers: 3 },
+  { group: "reaction", label: "내 일정을 누가 저장할 때", feathers: 2 },
+  { group: "reaction", label: "내 자랑에 좋아요가 올 때", feathers: 2 },
 ] as const;
 /** 글로 받는 깃털의 하루 한도(반응으로 받는 깃털은 따로) */
 export const FEATHER_DAILY_POST_CAP = 50;

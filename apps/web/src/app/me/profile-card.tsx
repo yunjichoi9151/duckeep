@@ -96,15 +96,27 @@ export function ProfileCard({
               </li>
             ))}
           </ol>
-          <ul>
-            {FEATHER_RULES.map((r) => (
-              <li key={r.label}>
-                <span>{r.label}</span>
-                <b>+{r.feathers}</b>
-              </li>
-            ))}
-          </ul>
-          <p>글로 받는 깃털은 하루 {FEATHER_DAILY_POST_CAP}개까지예요. 가려지거나 지운 글의 깃털은 빠져요.</p>
+          {/* 두 묶음: 글을 올릴 때(하루 한도 있음) · 반응을 받을 때. 숫자는 오른쪽 초록 칩 */}
+          {([
+            ["post", "글을 올리면", `하루 ${FEATHER_DAILY_POST_CAP}개까지`],
+            ["reaction", "반응을 받으면", "한도 없음"],
+          ] as const).map(([group, title, note]) => (
+            <section key={group} className={styles.featherGroup}>
+              <h3>
+                {title}
+                <small>{note}</small>
+              </h3>
+              <ul>
+                {FEATHER_RULES.filter((r) => r.group === group).map((r) => (
+                  <li key={r.label}>
+                    <span>{r.label}</span>
+                    <b>+{r.feathers}</b>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          <p>가려지거나 지운 글로 받은 깃털은 빠져요.</p>
         </details>
       ) : null}
 

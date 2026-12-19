@@ -204,22 +204,62 @@
   display: none;
 }
 
-.featherHelp ul {
-  display: grid;
-  gap: 4px;
-  margin: var(--ob-space-xs) 0 0;
+/* 깃털 규칙 묶음: 연한 초록 상자, 줄마다 얇은 구분선, 숫자는 초록 칩 */
+.featherGroup {
+  margin-top: var(--ob-space-xs);
+  padding: 10px 12px 4px;
+  border-radius: 12px;
+  background: var(--ob-color-bg-accent-subtle);
+}
+
+.featherGroup h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 2px;
+  color: var(--ob-color-fg-default);
+  font-size: 13px;
+  font-weight: var(--ob-font-weight-semibold);
+  line-height: 18px;
+}
+
+.featherGroup h3 small {
+  color: var(--ob-color-fg-accent);
+  font-size: 11px;
+  font-weight: var(--ob-font-weight-medium, 500);
+}
+
+.featherGroup ul {
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.featherHelp ul li {
+.featherGroup li {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0;
   color: var(--ob-color-fg-secondary);
+  line-height: 18px;
 }
 
-.featherHelp ul li b {
+.featherGroup li + li {
+  border-top: 1px solid color-mix(in srgb, var(--ob-color-bg-accent) 14%, transparent);
+}
+
+.featherGroup li b {
+  flex: none;
+  min-width: 38px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--ob-color-bg-canvas);
   color: var(--ob-color-fg-accent);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .featherHelp p {
