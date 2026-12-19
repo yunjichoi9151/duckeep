@@ -34,8 +34,12 @@ export async function addWorkTag(rawName: string): Promise<AddWorkResult> {
   }
 
   const since = new Date(Date.now() - 86_400_000).toISOString();
-  const { count } = await admin.from("tags").select("id", { count: "exact", head: true }).eq("created_by", viewer.id).gte("created_at", since);
-  if ((count ?? 0) >= PER_DAY) return { ok: false, message: `작품은 하루에 ${PER_DAY}개까지 더할 수 있어요` };
+  // 운영자 본인 회원 계정(profiles.is_operator)은 하루 개수 제한을 받지 않는다
+  const [{ count }, { data: me }] = await Promise.all([
+    admin.from("tags").select("id", { count: "exact", head: true }).eq("created_by", viewer.id).gte("created_at", since),
+    admin.from("profiles").select("is_operator").eq("id", viewer.id).maybeSingle(),
+  ]);
+  if (!me?.is_operator && (count ?? 0) >= PER_DAY) return { ok: false, message: `작품은 하루에 ${PER_DAY}개까지 더할 수 있어요` };
 
   const { error } = await admin.from("tags").insert({ name, kind: "work", created_by: viewer.id });
   if (error) {

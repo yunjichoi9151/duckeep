@@ -7,6 +7,7 @@ import { Button, Dialog, toast } from "@otbon/react";
 import type { AdminMember } from "@/lib/admin-data";
 import { setMemberBan } from "../reports/actions";
 import styles from "../posts/posts-table.module.css";
+import own from "./members-table.module.css";
 
 const day = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "2-digit", month: "2-digit", day: "2-digit" });
 const fmt = (iso: string | null) => (iso ? day.format(new Date(iso)).replace(/\s/g, "").replace(/\.$/, "") : "—");
@@ -65,6 +66,9 @@ export function MembersTable({ members }: { members: AdminMember[] }) {
                 올린 것
               </th>
               <th scope="col">상태</th>
+              <th scope="col" className={own.actions}>
+                <span className="sr-only">관리</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -85,12 +89,19 @@ export function MembersTable({ members }: { members: AdminMember[] }) {
                 <td className={`${styles.sub} ${styles.hideSm} ${styles.nowrap}`}>
                   일정 {m.schedules} · 자랑 {m.brags} · 소식 {m.notes}
                 </td>
-                <td>
+                <td className={styles.nowrap}>
                   {m.operator ? (
                     <span className={`${styles.badge} ${styles.published}`}>운영자</span>
+                  ) : m.banned ? (
+                    <span className={`${styles.badge} ${own.banned}`}>정지됨</span>
                   ) : (
-                    <Button size="sm" variant={m.banned ? "secondary" : "ghost"} onPress={() => setTarget(m)}>
-                      {m.banned ? "정지됨 · 풀기" : "정지"}
+                    <span className={`${styles.badge} ${styles.published}`}>활동 중</span>
+                  )}
+                </td>
+                <td className={own.actions}>
+                  {m.operator ? null : (
+                    <Button size="sm" variant="ghost" onPress={() => setTarget(m)}>
+                      {m.banned ? "정지 풀기" : "정지하기"}
                     </Button>
                   )}
                 </td>

@@ -1,0 +1,11 @@
+/* 회원 표에만 쓰는 것: 정지 배지, 오른쪽 끝 관리 버튼 칸 */
+.banned {
+  background: var(--ob-color-bg-danger-subtle, #fdecec);
+  color: var(--ob-color-fg-danger, #c4352b);
+}
+
+.actions {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
