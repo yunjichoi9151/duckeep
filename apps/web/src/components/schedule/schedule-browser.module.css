@@ -122,12 +122,38 @@
   outline-offset: var(--ob-focus-ring-offset);
 }
 
-.mobileFilters,
+/* 넓은 화면(달력 아래): 라벨 + 칸을 위아래로 */
 .asideFilters {
   display: flex;
   flex-direction: column;
+  gap: var(--ob-space-md);
+  min-width: 0;
+}
+
+/* 좁은 화면(주간 날짜 줄 아래): 종류와 지역을 한 줄에 */
+.mobileFilters {
+  display: flex;
+  align-items: center;
   gap: var(--ob-space-sm);
   min-width: 0;
+}
+
+.mobileFilters .regionSelect {
+  flex: 1;
+  min-width: 0;
+}
+
+.filterField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.filterLabel {
+  color: var(--ob-color-fg-default);
+  font-size: var(--ob-type-label-md-font-size, 14px);
+  font-weight: var(--ob-font-weight-semibold, 600);
 }
 
 .dayList {

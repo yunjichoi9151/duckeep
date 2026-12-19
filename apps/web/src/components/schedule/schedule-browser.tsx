@@ -3,7 +3,7 @@
 // 일정 페이지: 주간 날짜 줄(넓은 화면은 월 달력) → 종류·관심 작품 → 고른 날 열려 있는 일정.
 // 날짜를 고르면 그날 열려 있는 일정(진행 중 포함)을 보여 준다. 처음엔 오늘. 지난 일정은 맨 아래에서 따로 연다.
 import { useState } from "react";
-import { Button, EmptyState, IconButton, Tag, TagGroup } from "@otbon/react";
+import { Button, EmptyState, IconButton, SegmentedControl, Select } from "@otbon/react";
 import { addDays, compareSchedules, scheduleKindGroup, scheduleLastDay, scheduleStatus, SCHEDULE_KIND_LABEL, weekOf, type ScheduleKind } from "@duckeep/shared";
 import type { ScheduleCard } from "@/lib/content";
 import { favoriteTags } from "@/lib/saved";
@@ -96,41 +96,46 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
     );
   };
 
-  const filters = (
+  // 거르기: 종류는 셋 중 하나라 SegmentedControl, 지역은 많아서 묶음이 있는 Select(온라인 · 서울 · 그 밖, 일정 많은 순)
+  const kindItems = [{ id: "all", label: "전체" }, ...kinds.map((k) => ({ id: k, label: SCHEDULE_KIND_LABEL[k] }))];
+  const regionLabel = (r: string) => `${r} · ${regionCount.get(r)}`;
+  const seoul = regions.filter((r) => r.startsWith("서울 "));
+  const others = regions.filter((r) => r !== "온라인" && !r.startsWith("서울 "));
+  const regionOptions = [
+    { value: "all", label: "모든 지역" },
+    ...(regions.includes("온라인") ? [{ value: "온라인", label: regionLabel("온라인") }] : []),
+    ...(seoul.length ? [{ section: "서울", options: seoul.map((r) => ({ value: r, label: regionLabel(r) })) }] : []),
+    ...(others.length ? [{ section: seoul.length ? "그 밖 지역" : "지역", options: others.map((r) => ({ value: r, label: regionLabel(r) })) }] : []),
+  ];
+  const hasFilters = kinds.length > 1 || regions.length > 1;
+  const filters = (wide: boolean) => (
     <>
       {kinds.length > 1 ? (
-        <TagGroup
-          label="종류"
-          selectionMode="single"
-          disallowEmptySelection
-          selectedKeys={[kind]}
-          onSelectionChange={(keys) => setKind(([...keys][0] as ScheduleKind | "all") ?? "all")}
-        >
-          {[
-            <Tag key="all" id="all">
-              전체
-            </Tag>,
-            ...kinds.map((k) => (
-              <Tag key={k} id={k}>
-                {SCHEDULE_KIND_LABEL[k]}
-              </Tag>
-            )),
-          ]}
-        </TagGroup>
+        <div className={styles.filterField}>
+          {wide ? (
+            <span className={styles.filterLabel} aria-hidden="true">
+              종류
+            </span>
+          ) : null}
+          <SegmentedControl
+            label="종류"
+            items={kindItems}
+            value={kind}
+            onChange={(v) => setKind(v as ScheduleKind | "all")}
+            size={wide ? "sm" : "md"}
+            isFitContent={!wide}
+          />
+        </div>
       ) : null}
       {regions.length > 1 ? (
-        <TagGroup label="지역" selectionMode="single" disallowEmptySelection selectedKeys={[region]} onSelectionChange={(keys) => setRegion(String([...keys][0] ?? "all"))}>
-          {[
-            <Tag key="all" id="all">
-              모든 지역
-            </Tag>,
-            ...regions.map((r) => (
-              <Tag key={r} id={r}>
-                {r}
-              </Tag>
-            )),
-          ]}
-        </TagGroup>
+        <Select
+          label="지역"
+          isLabelHidden={!wide}
+          options={regionOptions}
+          value={region}
+          onChange={(v) => setRegion(v ?? "all")}
+          className={styles.regionSelect}
+        />
       ) : null}
     </>
   );
@@ -160,7 +165,7 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
             {monthDays.map((d) => dayButton(d, true))}
           </div>
         </div>
-        {kinds.length > 1 || regions.length > 1 ? <div className={styles.asideFilters}>{filters}</div> : null}
+        {hasFilters ? <div className={styles.asideFilters}>{filters(true)}</div> : null}
       </aside>
 
       <div className={styles.content}>
@@ -176,7 +181,7 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
         <div className={styles.week} role="group" aria-label="날짜 고르기">
           {days.map((d) => dayButton(d, false))}
         </div>
-        {kinds.length > 1 || regions.length > 1 ? <div className={styles.mobileFilters}>{filters}</div> : null}
+        {hasFilters ? <div className={styles.mobileFilters}>{filters(false)}</div> : null}
 
         {undated.length ? (
           <section aria-labelledby="undated-title" className={styles.dayList}>
