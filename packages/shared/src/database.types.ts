@@ -955,6 +955,12 @@ export type Database = {
           },
         ]
       }
+      schedule_reporters: {
+        Row: { created_at: string; handle: string; schedule_id: number }
+        Insert: { created_at?: string; handle: string; schedule_id: number }
+        Update: { created_at?: string; handle?: string; schedule_id?: number }
+        Relationships: []
+      }
       schedules: {
         Row: {
           author_id: string | null
@@ -971,7 +977,6 @@ export type Database = {
           perks: Json
           place_id: number | null
           place_text: string | null
-          reporter_handle: string | null
           place_url: string | null
           post_id: number | null
           published_at: string | null
@@ -998,7 +1003,6 @@ export type Database = {
           perks?: Json
           place_id?: number | null
           place_text?: string | null
-          reporter_handle?: string | null
           place_url?: string | null
           post_id?: number | null
           published_at?: string | null
@@ -1024,7 +1028,6 @@ export type Database = {
           perks?: Json
           place_id?: number | null
           place_text?: string | null
-          reporter_handle?: string | null
           place_url?: string | null
           post_id?: number | null
           published_at?: string | null
@@ -1230,6 +1233,7 @@ export type Database = {
         }[]
       }
       member_feathers: { Args: { p_user: string }; Returns: number }
+      schedule_reporter_member: { Args: { p_schedule: number }; Returns: string }
       member_feather_counts: { Args: { p_users: string[] }; Returns: { feathers: number; operator: boolean; user_id: string }[] }
       next_publish_at: { Args: Record<PropertyKey, never>; Returns: string }
       search_posts: {

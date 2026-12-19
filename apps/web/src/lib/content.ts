@@ -575,7 +575,7 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
   const { data } = await createPublicClient()
     .from("schedules")
     .select(
-      "id, kind, title, starts_on, ends_on, starts_at, month_only, note, perks, perk_note, source_url, buy_url, place_text, author_id, reporter_handle, image_paths, places(id, name, country, naver_url, google_url, address, lat, lng), schedule_tags(tags(name, kind, work:work_id(name))), posts(number, slug, title, cover_path, cover_thumb_path, card_paths, series(slug))",
+      "id, kind, title, starts_on, ends_on, starts_at, month_only, note, perks, perk_note, source_url, buy_url, place_text, author_id, image_paths, places(id, name, country, naver_url, google_url, address, lat, lng), schedule_tags(tags(name, kind, work:work_id(name))), posts(number, slug, title, cover_path, cover_thumb_path, card_paths, series(slug))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -588,7 +588,6 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
     buy_url: string | null;
     place_text: string | null;
     author_id: string | null;
-    reporter_handle: string | null;
     places: (ScheduleRow["places"] & { address: string; lat: number | null; lng: number | null }) | null;
     posts: { number: number | null; slug: string | null; title: string; cover_path: string | null; cover_thumb_path: string | null; card_paths: string[] | null; series: { slug: string } | null } | null;
   };
@@ -596,11 +595,12 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
   const own = row.image_paths ?? [];
   const imageUrls = (own.length ? own : (row.posts?.card_paths ?? [])).flatMap((p) => mediaUrl(p) ?? []);
   // 활동명은 profiles에 있다(운영자는 profiles가 없어서 null).
-  // 제보자 아이디가 있으면 그 아이디로 스레드 인증한 회원을 찾는다(아직 인증한 회원이 없으면 보이지 않는다)
+  // 제보자는 아이디를 공개하지 않고, 그 아이디로 스레드 인증한 회원이 있을 때만 회원 id를 받는다
   const pub = createPublicClient();
+  const { data: reporterId } = await pub.rpc("schedule_reporter_member", { p_schedule: row.id });
   const [{ data: author }, { data: reporter }] = await Promise.all([
     row.author_id ? pub.from("profiles").select("id, nickname, threads_handle, avatar_path").eq("id", row.author_id).maybeSingle() : Promise.resolve({ data: null }),
-    row.reporter_handle ? pub.from("profiles").select("id, nickname, threads_handle, avatar_path").eq("threads_handle", row.reporter_handle).maybeSingle() : Promise.resolve({ data: null }),
+    reporterId ? pub.from("profiles").select("id, nickname, threads_handle, avatar_path").eq("id", reporterId).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   // 올린 사람·제보자의 깃털 단계(알·아기 오리…, 운영자는 운영자 오리). 일정 화면은 한 시간 캐시라 조금 늦게 바뀔 수 있다
   const people = [author?.id, reporter?.id].filter((v): v is string => !!v);

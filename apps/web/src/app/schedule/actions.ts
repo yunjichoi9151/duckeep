@@ -9,6 +9,7 @@ import { linkProblem, SAVABLE_SCHEDULE_KINDS, toSeoulDate } from "@duckeep/share
 import { oneOf, optionalUrl, scheduleDates, text, type ActionState } from "@/lib/admin-form";
 import { getViewer } from "@/lib/member";
 import { isOperatorMember } from "@/lib/operator";
+import { setScheduleReporter } from "@/lib/schedule-reporter";
 import { normalizeThreadsHandle } from "@/lib/threads";
 import { REPORT_REASONS, type ReportReason } from "@/lib/report-reasons";
 import { CONTENT_TAG } from "@/lib/supabase/public";
@@ -227,7 +228,6 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
     perk_note: perkNote,
     status: visible ? ("published" as const) : ("draft" as const),
     published_at: visible ? new Date().toISOString() : null,
-    ...(operator ? { reporter_handle: reporterHandle } : {}),
   };
 
   let scheduleId = id;
@@ -262,6 +262,8 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   await supabase.from("schedule_tags").delete().eq("schedule_id", scheduleId!);
   const ids = (tags ?? []).map((t) => t.id);
   if (ids.length) await supabase.from("schedule_tags").insert(ids.map((tag_id) => ({ schedule_id: scheduleId!, tag_id })));
+  // 제보자(운영자 계정만): 공개로 읽히지 않는 표에 따로 둔다
+  if (operator) await setScheduleReporter(scheduleId!, reporterHandle);
 
   changed();
   redirect(visible ? `/schedule/${scheduleId}` : "/me");

@@ -168,7 +168,7 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
       <TextField
         label="제보자 스레드 아이디 (선택)"
         name="reporter_handle"
-        defaultValue={schedule?.reporter_handle ?? ""}
+        defaultValue={schedule?.reporterHandle ?? ""}
         placeholder="예: 아이디 또는 프로필 주소"
         isInvalid={!!err("reporter_handle")}
         errorMessage={err("reporter_handle")}

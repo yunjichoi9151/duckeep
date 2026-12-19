@@ -7,6 +7,7 @@ import { DeleteMemberSchedule } from "@/components/schedule/delete-member-schedu
 import { getFandomTags, getPublicPlaces } from "@/lib/content";
 import { requireMember } from "@/lib/member";
 import { isOperatorMember } from "@/lib/operator";
+import { getScheduleReporter } from "@/lib/schedule-reporter";
 import { createClient } from "@/lib/supabase/server";
 import { mediaUrl } from "@/lib/supabase/public";
 import styles from "@/app/me/page.module.css";
@@ -23,7 +24,7 @@ export default async function EditMemberSchedulePage({ params }: { params: Promi
   const [{ data: s }, places, fandomTags, operator] = await Promise.all([
     supabase
       .from("schedules")
-      .select("id, kind, title, starts_on, ends_on, starts_at, month_only, place_id, place_text, place_url, source_url, reporter_handle, buy_url, note, perks, perk_note, status, moderated_at, image_paths, schedule_tags(tags(name))")
+      .select("id, kind, title, starts_on, ends_on, starts_at, month_only, place_id, place_text, place_url, source_url, buy_url, note, perks, perk_note, status, moderated_at, image_paths, schedule_tags(tags(name))")
       .eq("id", id)
       .eq("author_id", viewer.id)
       .maybeSingle(),
@@ -32,6 +33,7 @@ export default async function EditMemberSchedulePage({ params }: { params: Promi
     isOperatorMember(viewer.id),
   ]);
   if (!s) notFound();
+  const reporterHandle = operator ? await getScheduleReporter(s.id) : null;
 
   return (
     <PageShell>
@@ -45,6 +47,7 @@ export default async function EditMemberSchedulePage({ params }: { params: Promi
           <MemberScheduleForm
             schedule={{
               ...s,
+              reporter_handle: reporterHandle,
               tags: s.schedule_tags.flatMap((st) => (st.tags ? [st.tags.name] : [])),
               photos: (s.image_paths ?? []).map((path) => ({ path, url: mediaUrl(path) ?? "" })),
             }}

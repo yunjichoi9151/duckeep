@@ -3,6 +3,7 @@
 // 관리자 화면의 저장·삭제. 모든 동작은 먼저 운영자인지 확인하고(DB의 RLS도 한 번 더 막는다),
 // 저장한 뒤에는 방문자 화면 캐시(CONTENT_TAG)를 새로 고친다.
 import { normalizeThreadsHandle } from "@/lib/threads";
+import { setScheduleReporter } from "@/lib/schedule-reporter";
 import { randomUUID } from "node:crypto";
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
@@ -690,7 +691,6 @@ export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Pr
     place_id: placeId,
     post_id: postId,
     source_url: sourceUrl || null,
-    reporter_handle: reporterHandle,
     buy_url: buyUrl || null,
     note,
     perk_note: perkNote,
@@ -712,6 +712,7 @@ export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Pr
     scheduleId = data.id;
   }
   await saveScheduleTags(supabase, scheduleId!, tags);
+  await setScheduleReporter(scheduleId!, reporterHandle);
   changed();
   if (!id) redirect(`/admin/schedules/${scheduleId}?saved=1`);
   return { ok: true, message: "일정을 저장했어요" };

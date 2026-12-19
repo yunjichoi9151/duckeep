@@ -129,7 +129,7 @@ export async function listMapLists(): Promise<(Tables<"map_lists"> & { placeCoun
 }
 
 /** byMember: 회원(운영자 계정 빼고)이 올린 일정 */
-export type AdminSchedule = Tables<"schedules"> & { tags: string[]; placeName: string | null; authorName: string | null; byMember: boolean };
+export type AdminSchedule = Tables<"schedules"> & { reporterHandle?: string | null; tags: string[]; placeName: string | null; authorName: string | null; byMember: boolean };
 
 /** 관리 화면의 일정 목록(시작일이 늦은 것부터) */
 export async function listSchedules(): Promise<AdminSchedule[]> {
@@ -152,9 +152,13 @@ export async function getScheduleForEdit(id: number): Promise<AdminSchedule | nu
   const { data } = await supabase.from("schedules").select("*, places(name), schedule_tags(tags(name))").eq("id", id).maybeSingle();
   if (!data) return null;
   const { places, schedule_tags, ...s } = data;
-  const operators = s.author_id ? await operatorIds() : new Set<string>();
+  const [operators, { data: reporter }] = await Promise.all([
+    s.author_id ? operatorIds() : Promise.resolve(new Set<string>()),
+    supabase.from("schedule_reporters").select("handle").eq("schedule_id", id).maybeSingle(),
+  ]);
   return {
     ...s,
+    reporterHandle: reporter?.handle ?? null,
     placeName: places?.name ?? null,
     tags: schedule_tags.flatMap((st) => (st.tags ? [st.tags.name] : [])),
     authorName: null,
