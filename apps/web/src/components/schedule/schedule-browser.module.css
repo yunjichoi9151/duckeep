@@ -162,11 +162,18 @@
   margin-top: var(--ob-space-sm);
 }
 
+/* 날짜(또는 "n월 · 날짜 미정") 제목: 목록의 큰 제목. 아래 묶음 이름보다 한 단계 크게 */
 .dayTitle {
   margin: 0;
-  font-size: var(--ob-type-label-lg-font-size);
-  line-height: 21px;
+  font-size: var(--ob-type-title-sm-font-size, 18px);
+  line-height: 26px;
   font-weight: var(--ob-font-weight-bold);
+  letter-spacing: -0.3px;
+}
+
+/* 날짜 미정 칸과 날짜 목록 사이를 넉넉히 띄운다 */
+.dayList + .dayList {
+  margin-top: var(--ob-space-2xl, 32px);
 }
 
 .count {
@@ -325,16 +332,28 @@
   margin-top: var(--ob-space-lg);
 }
 
+/* 묶음 이름: 작은 초록 글씨 + 오른쪽으로 이어지는 가는 선(날짜 제목과 두께·크기로 구분) */
 .groupTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: 0;
-  padding: var(--ob-space-xs) 0;
-  font-size: var(--ob-type-label-md-font-size);
-  font-weight: var(--ob-font-weight-bold);
-  color: var(--ob-color-fg-default);
+  padding: var(--ob-space-sm) 0 2px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: var(--ob-font-weight-semibold);
+  color: var(--ob-color-fg-accent);
+}
+
+.groupTitle::after {
+  content: "";
+  flex: 1;
+  height: var(--ob-border-width-1, 1px);
+  margin-left: 4px;
+  background: var(--ob-color-border-subtle);
 }
 
 .groupTitle span {
-  margin-left: 4px;
   font-weight: var(--ob-font-weight-medium);
   color: var(--ob-color-fg-tertiary);
 }
