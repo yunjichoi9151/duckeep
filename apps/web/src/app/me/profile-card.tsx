@@ -75,9 +75,8 @@ export function ProfileCard({
           <DuckLevel step={step} size={84} decorative />
         </span>
         <span className={styles.levelText}>
-          <span className={styles.levelStep}>
-            {operator ? "운영자" : `Lv.${level.step}`} · <FeatherIcon /> 깃털 {feathers.toLocaleString("ko-KR")}
-          </span>
+          {/* 깃털 수는 아래 숫자 칸에만. 운영자는 이름(운영자 오리)이 곧 단계라 윗줄을 두지 않는다 */}
+          {operator ? null : <span className={styles.levelStep}>Lv.{level.step}</span>}
           <b className={styles.levelName}>{operator ? OPERATOR_LEVEL.name : level.name}</b>
           {operator ? (
             <span className={styles.levelNext}>덕킵을 꾸려 가는 오리예요</span>
