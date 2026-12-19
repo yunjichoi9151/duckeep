@@ -3,6 +3,7 @@
 // 회원이 일정을 올리고·고치고·지우고, 일정을 신고한다.
 // 로그인한 회원의 권한으로 저장하고, DB가 한 번 더 막는다(자기 일정만, 하루 10개, 신고로 가려진 일정은 다시 공개 불가).
 import { refresh, updateTag } from "next/cache";
+import { notifyOperators } from "@/lib/operator-notify";
 import { redirect } from "next/navigation";
 import { linkProblem, SCHEDULE_KINDS, toSeoulDate } from "@duckeep/shared";
 import { oneOf, optionalDate, optionalUrl, text, type ActionState } from "@/lib/admin-form";
@@ -229,6 +230,8 @@ export async function reportTarget(kind: "schedule" | "brag" | "note", targetId:
   if (error?.message.includes("하루에")) return { ok: false, message: error.message };
   if (error) return { ok: false, message: "신고하지 못했어요. 잠시 후 다시 시도해 주세요" };
   changed();
+  const what = kind === "schedule" ? "일정" : kind === "brag" ? "굿즈 자랑" : "실시간 소식·후기";
+  await notifyOperators({ title: `새 신고 · ${what}`, body: `${REPORT_REASONS[reason]}${detail.trim() ? ` · ${detail.trim().slice(0, 80)}` : ""}`, url: "/admin/reports", tag: "report" });
   return { ok: true, message: "신고했어요. 운영자가 확인할게요" };
 }
 

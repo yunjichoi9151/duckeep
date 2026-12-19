@@ -7,7 +7,7 @@ import type { Tables } from "@duckeep/shared";
 import { deleteInquiry, setInquiryStatus } from "@/app/admin/actions";
 import styles from "./page.module.css";
 
-const KIND_LABEL: Record<string, string> = { fix: "정보 수정", remove: "내려 주세요", suggest: "제안", other: "기타" };
+const KIND_LABEL: Record<string, string> = { fix: "정보 수정", bug: "오류", remove: "내려 주세요", suggest: "제안", other: "기타" };
 
 export function InquiryCard({ inquiry, receivedAt }: { inquiry: Tables<"inquiries">; receivedAt: string }) {
   const [pending, start] = useTransition();
@@ -27,7 +27,7 @@ export function InquiryCard({ inquiry, receivedAt }: { inquiry: Tables<"inquirie
   return (
     <li className={`${styles.card} ${isNew ? "" : styles.done}`}>
       <div className={styles.head}>
-        <Badge tone={inquiry.kind === "remove" ? "danger" : inquiry.kind === "fix" ? "warning" : "neutral"}>
+        <Badge tone={inquiry.kind === "remove" || inquiry.kind === "bug" ? "danger" : inquiry.kind === "fix" ? "warning" : "neutral"}>
           {KIND_LABEL[inquiry.kind] ?? inquiry.kind}
         </Badge>
         {isNew ? <Badge tone="accent">새 문의</Badge> : <Badge tone="success">처리함</Badge>}
@@ -43,6 +43,7 @@ export function InquiryCard({ inquiry, receivedAt }: { inquiry: Tables<"inquirie
         </p>
       ) : null}
       {inquiry.reply_to ? <p className={styles.meta}>답장 받을 곳: {inquiry.reply_to}</p> : null}
+      {inquiry.device ? <p className={styles.meta}>기기: {inquiry.device}</p> : null}
       <div className={styles.actions}>
         {isNew ? (
           <Button size="sm" variant="secondary" isPending={pending} onPress={() => run(() => setInquiryStatus(inquiry.id, "done"), "처리함으로 바꿨어요")}>

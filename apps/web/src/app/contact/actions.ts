@@ -3,8 +3,10 @@
 // 방문자 문의 보내기. 로그인 없이 쓰고, DB에는 넣기만 할 수 있다(RLS). 운영자는 /admin/inquiries에서 본다.
 import type { ActionState } from "@/lib/admin-form-types";
 import { createPublicClient } from "@/lib/supabase/public";
+import { notifyOperators } from "@/lib/operator-notify";
 
-const KINDS = ["fix", "remove", "suggest", "other"] as const;
+const KINDS = ["fix", "bug", "remove", "suggest", "other"] as const;
+const KIND_TITLE: Record<string, string> = { fix: "정보 수정", bug: "오류", remove: "내려 주세요·권리 침해", suggest: "제안", other: "기타" };
 
 export async function sendInquiry(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const get = (name: string, max: number) => {
@@ -26,15 +28,18 @@ export async function sendInquiry(_prev: ActionState, fd: FormData): Promise<Act
   const kindRaw = get("kind", 20);
   const kind = (KINDS as readonly string[]).includes(kindRaw) ? kindRaw : "other";
   const page = get("page_path", 200);
+  // 오류 문의일 때만 기기·브라우저·화면 크기를 남긴다(재현용)
+  const device = kind === "bug" ? get("device", 300) : "";
 
   const { error } = await createPublicClient()
     .from("inquiries")
-    .insert({ kind, message, reply_to: replyTo || null, page_path: page.startsWith("/") && !page.startsWith("//") ? page : null });
+    .insert({ kind, message, reply_to: replyTo || null, device: device || null, page_path: page.startsWith("/") && !page.startsWith("//") ? page : null });
   if (error) {
     return {
       ok: false,
       message: error.message.includes("too many") ? "지금 문의가 많아요. 잠시 후 다시 보내 주세요" : "보내지 못했어요. 잠시 후 다시 시도해 주세요",
     };
   }
+  await notifyOperators({ title: `새 문의 · ${KIND_TITLE[kind] ?? "기타"}`, body: message.slice(0, 120), url: "/admin/inquiries", tag: "inquiry" });
   return { ok: true, message: "보냈어요" };
 }

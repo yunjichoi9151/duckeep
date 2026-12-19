@@ -291,6 +291,7 @@ export type Database = {
       inquiries: {
         Row: {
           created_at: string
+          device: string | null
           id: number
           kind: string
           message: string
@@ -301,6 +302,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          device?: string | null
           id?: never
           kind?: string
           message: string
@@ -310,6 +312,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          device?: string | null
           id?: never
           kind?: string
           message?: string

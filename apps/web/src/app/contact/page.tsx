@@ -15,7 +15,7 @@ export default function ContactPage({ searchParams }: { searchParams: SearchPara
     <PageShell>
       <header className={styles.header}>
         <h1 className={styles.title}>문의하기</h1>
-        <p className={styles.desc}>틀린 정보, 내려야 할 게시물, 소개해 줬으면 하는 덕질템이 있으면 알려 주세요.</p>
+        <p className={styles.desc}>틀린 정보, 사이트 오류, 내려야 할 글·사진, 소개해 줬으면 하는 덕질템이 있으면 알려 주세요.</p>
       </header>
       <div className={styles.card}>
         <Suspense fallback={<Skeleton lines={4} />}>
@@ -29,6 +29,6 @@ export default function ContactPage({ searchParams }: { searchParams: SearchPara
 async function FormWithParams({ searchParams }: { searchParams: SearchParams }) {
   const { page, kind } = await searchParams;
   const pagePath = typeof page === "string" && page.startsWith("/") && !page.startsWith("//") ? page.slice(0, 200) : null;
-  const safeKind = ["fix", "remove", "suggest", "other"].includes(kind ?? "") ? (kind as string) : pagePath ? "fix" : "other";
+  const safeKind = ["fix", "bug", "remove", "suggest", "other"].includes(kind ?? "") ? (kind as string) : pagePath ? "fix" : "other";
   return <ContactForm pagePath={pagePath} kind={safeKind} />;
 }
