@@ -153,7 +153,9 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
   // 시작일을 고르면 종료일이 비었거나 더 앞일 때 같은 날로 맞춘다(하루짜리는 그대로 두면 된다)
   const pickStart = (v: string | null) => {
     setStartsOn(v);
-    if (v && (!endsOn || endsOn < v)) setEndsOn(v);
+    // 행사는 종료일을 시작일로 채워 두고, 판매는 비워 둔다(마감일이 없으면 시작 후 7일만 보인다)
+    if (v && !online && (!endsOn || endsOn < v)) setEndsOn(v);
+    else if (v && online && endsOn && endsOn < v) setEndsOn(null);
   };
 
   // 고칠 때 선택 칸에 이미 값이 있으면 "더 알려 주기"를 펼쳐 둔다
@@ -212,9 +214,9 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
 
       <FormSection step={3} title={online ? "언제, 어디서 사나요" : "언제, 어디서 하나요"} required>
         <div className={formStyles.split}>
-          <DatePicker label="시작일" name="starts_on" value={startsOn} onChange={pickStart} isInvalid={!!err("starts_on")} errorMessage={err("starts_on")} />
+          <DatePicker label={online ? "판매 시작일" : "시작일"} name="starts_on" value={startsOn} onChange={pickStart} isInvalid={!!err("starts_on")} errorMessage={err("starts_on")} />
           <DatePicker
-            label="종료일"
+            label={online ? "판매 마감일 (선택)" : "종료일"}
             name="ends_on"
             value={endsOn}
             onChange={setEndsOn}

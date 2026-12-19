@@ -14,7 +14,7 @@ export function ScheduleBadges({ startsOn, endsOn, kind }: { startsOn: string; e
   const today = useSeoulToday();
   if (!today) return null;
   const status = scheduleStatus(startsOn, endsOn, today, kind);
-  if (status.state === "ended") return <Badge tone="neutral">종료</Badge>;
+  if (status.state === "ended") return <Badge tone="neutral">{status.label}</Badge>;
   // 판매: 기간과 상관없이 판매 시작일 기준 글자 그대로
   if (kind === "release") return <Badge tone={status.state === "upcoming" ? "accent" : "success"}>{status.label}</Badge>;
   if (status.state === "upcoming") return <Badge tone="accent">{`오픈 ${status.label}`}</Badge>;

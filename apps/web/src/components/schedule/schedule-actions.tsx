@@ -5,7 +5,7 @@ import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { useMember } from "@/components/member/use-member";
 import styles from "./schedule-actions.module.css";
-import { Badge, Button, toast } from "@otbon/react";
+import { Button, toast } from "@otbon/react";
 import { scheduleStatus } from "@duckeep/shared";
 import { ExternalIcon, BookmarkIcon } from "@/components/icons";
 import { track } from "@/components/post/track";
@@ -13,18 +13,11 @@ import { savedSchedules } from "@/lib/saved";
 import { useSeoulToday } from "@/lib/use-seoul-today";
 import { NightAlertSwitch, useNightAlertAsk } from "./night-alert";
 
-type Item = { id: number; href: string; title: string; startsOn: string; endsOn: string | null; startsAt: string | null; location: string | null; note: string };
+type Item = { id: number; href: string; title: string; kind: string; startsOn: string; endsOn: string | null; startsAt: string | null; location: string | null; note: string };
 
 export function ScheduleViewTracker({ id }: { id: number }) {
   useEffect(() => track({ kind: "view", scheduleId: id }), [id]);
   return null;
-}
-
-export function ScheduleStatusBadge({ startsOn, endsOn }: { startsOn: string; endsOn: string | null }) {
-  const today = useSeoulToday();
-  if (!today) return null;
-  const s = scheduleStatus(startsOn, endsOn, today);
-  return <Badge tone={s.state === "ongoing" ? "success" : s.state === "upcoming" ? "info" : "neutral"}>{s.label}</Badge>;
 }
 
 const noSubscribe = () => () => {};
@@ -35,7 +28,7 @@ export function ScheduleSaveButton({ item, withAlert: alertOn }: { item: Item; w
   const saved = savedSchedules.useHas(item.id);
   // 끝난 일정은 알릴 게 없으니 그냥 "저장하기"
   const today = useSeoulToday();
-  const ended = !!today && scheduleStatus(item.startsOn, item.endsOn, today).state === "ended";
+  const ended = !!today && scheduleStatus(item.startsOn, item.endsOn, today, item.kind).state === "ended";
   const withAlert = alertOn && !ended;
   const { ready, userId } = useMember();
   const night = useNightAlertAsk();

@@ -57,9 +57,9 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
       />
       <CardsField name="image_paths" defaultPaths={schedule?.image_paths ?? []} />
       <div className={formStyles.split}>
-        <DatePicker label="시작일" name="starts_on" value={startsOn} onChange={setStartsOn} isInvalid={!!err("starts_on")} errorMessage={err("starts_on")} />
+        <DatePicker label={online ? "판매 시작일" : "시작일"} name="starts_on" value={startsOn} onChange={setStartsOn} isInvalid={!!err("starts_on")} errorMessage={err("starts_on")} />
         <DatePicker
-          label="종료일"
+          label={online ? "판매 마감일 (선택)" : "종료일"}
           name="ends_on"
           value={endsOn}
           onChange={setEndsOn}

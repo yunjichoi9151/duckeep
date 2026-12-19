@@ -317,12 +317,13 @@ export function overlaps(startsOn: string, endsOn: string | null, from: string, 
 /**
  * 일정 상태 표시. 하루짜리 일정은 그날만 "오늘".
  * 판매 일정은 판매 기간이 있든 없든 판매 시작일 기준으로 센다: "판매 D-n" → "오늘 판매 시작" → "판매 D+n".
- * 끝나는 날은 종료일(판매 기간), 종료일이 없으면 발매일 + 7일.
+ * 끝나는 날은 판매 마감일, 마감일이 없으면 시작일 + 7일(그 뒤는 "판매 시작함").
  */
 export function scheduleStatus(startsOn: string, endsOn: string | null, today: string, kind?: string | null): PeriodStatus {
   if (kind === "release" || kind === "preorder") {
     const status = periodStatus(startsOn, scheduleLastDay(startsOn, endsOn, kind), today)!;
-    if (status.state === "ended") return status;
+    // 마감일 없는 판매는 7일이 지나도 판매가 끝난 게 아니라 새 소식이 아닐 뿐이라 "종료" 대신 "판매 시작함"
+    if (status.state === "ended") return isOpenRelease(kind, endsOn) ? { label: "판매 시작함", state: "ended" } : status;
     const diff = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${startsOn}T00:00:00Z`)) / 86400000);
     if (diff < 0) return { label: `판매 D-${-diff}`, state: "upcoming" };
     return { label: diff === 0 ? "오늘 판매 시작" : `판매 D+${diff}`, state: "ongoing" };
