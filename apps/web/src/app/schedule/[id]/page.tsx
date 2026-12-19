@@ -105,7 +105,6 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
             {s.author ? (
               <p className={styles.byline}>
                 <AuthorName nickname={s.author.nickname} threads={s.author.threads} avatar={s.author.avatar} userId={s.author.id} levelStep={s.author.levelStep} />
-                <span className={styles.authorLevel}>{s.author.level}</span>
                 <span>님이 알려 준 일정</span>
               </p>
             ) : null}

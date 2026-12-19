@@ -497,7 +497,7 @@ export type ScheduleDetail = ScheduleCard & {
   /** 등록된 장소가 없을 때 회원이 글로 적은 장소 */
   placeText: string | null;
   /** 회원이 올린 일정이면 그 회원(운영자가 올린 일정은 null). threads는 운영자가 확인한 스레드 아이디 */
-  author: { id: string; nickname: string; threads: string | null; avatar: string | null; level: string; levelStep: number } | null;
+  author: { id: string; nickname: string; threads: string | null; avatar: string | null; levelStep: number } | null;
 };
 
 const SCHEDULE_COLUMNS =
@@ -609,7 +609,7 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
     placeText: row.place_text,
     author:
       author && row.author_id
-        ? { id: row.author_id, nickname: author.nickname, threads: author.threads_handle, avatar: avatarUrl(author.avatar_path), level: featherLevel(feathers ?? 0).name, levelStep: featherLevel(feathers ?? 0).step }
+        ? { id: row.author_id, nickname: author.nickname, threads: author.threads_handle, avatar: avatarUrl(author.avatar_path), levelStep: featherLevel(feathers ?? 0).step }
         : null,
   };
 }

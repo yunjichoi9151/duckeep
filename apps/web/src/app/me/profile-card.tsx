@@ -4,8 +4,8 @@
 // 이름은 하나만: 스레드를 인증했으면 "@아이디 ✓", 아니면 활동명. 스레드 프로필은 이름이 아니라 아래 버튼으로 연다.
 import type { ReactNode } from "react";
 import { Avatar, Button } from "@otbon/react";
-import { FEATHER_DAILY_POST_CAP, FEATHER_RULES, featherLevel } from "@duckeep/shared";
-import { DuckLevel } from "@/components/feather/duck-level";
+import { FEATHER_DAILY_POST_CAP, FEATHER_LEVELS, FEATHER_RULES, featherLevel } from "@duckeep/shared";
+import { DuckFace, DuckLevel } from "@/components/feather/duck-level";
 import { ExternalIcon, VerifiedIcon } from "@/components/icons";
 import { threadsProfileUrl } from "@/lib/threads";
 import styles from "./page.module.css";
@@ -41,14 +41,10 @@ export function ProfileCard({
       {corner ? <span className={styles.settings}>{corner}</span> : null}
       <div className={styles.cover} aria-hidden="true" />
       <div className={styles.who}>
-        {/* 프로필 사진 왼쪽 위에 깃털 단계 오리 */}
-        <span className={styles.avatarWrap}>
-          <Avatar name={nickname} src={avatarUrl ?? undefined} size="xl" isDecorative />
-          <span className={styles.avatarBadge} title={level.name}>
-            <DuckLevel step={level.step} size={30} />
-          </span>
-        </span>
+        <Avatar name={nickname} src={avatarUrl ?? undefined} size="xl" isDecorative />
+        {/* 이름 왼쪽에 깃털 단계 얼굴(다른 화면의 글쓴이 표시와 같은 자리) */}
         <h1 className={styles.name}>
+          <DuckFace step={level.step} size={22} />
           {threadsHandle ? (
             <span className={styles.verified} aria-label={`@${threadsHandle} (스레드 인증됨)`}>
               @{threadsHandle}
@@ -65,10 +61,10 @@ export function ProfileCard({
         ) : null}
       </div>
 
-      {/* 깃털 단계: 오리 그림 · 단계 이름 · 다음 단계까지 막대 */}
+      {/* 깃털 단계: 지금 단계의 오리 전신 · 단계 이름 · 다음 단계까지 막대 */}
       <div className={styles.levelCard}>
         <span className={styles.levelDuck}>
-          <DuckLevel step={level.step} size={56} />
+          <DuckLevel step={level.step} size={84} decorative />
         </span>
         <span className={styles.levelText}>
           <span className={styles.levelStep}>
@@ -87,6 +83,15 @@ export function ProfileCard({
             <FeatherIcon />
             깃털 모으는 법
           </summary>
+          {/* 오리가 자라는 6단계: 지난 단계는 또렷하게, 아직인 단계는 흐리게 */}
+          <ol className={styles.ladder}>
+            {FEATHER_LEVELS.map((l, i) => (
+              <li key={l.name} title={`${l.name} · 깃털 ${l.min.toLocaleString("ko-KR")}개부터`} aria-label={`${l.name}, 깃털 ${l.min}개부터`} data-reached={i < level.step ? "" : undefined} aria-current={i + 1 === level.step ? "step" : undefined}>
+                <DuckLevel step={i + 1} size={40} decorative />
+                <small aria-hidden="true">{l.min.toLocaleString("ko-KR")}</small>
+              </li>
+            ))}
+          </ol>
           <ul>
             {FEATHER_RULES.map((r) => (
               <li key={r.label}>

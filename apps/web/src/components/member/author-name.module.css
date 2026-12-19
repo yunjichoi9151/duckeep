@@ -41,31 +41,6 @@
   font-weight: var(--ob-type-label-sm-font-weight);
 }
 
-/* 프로필 사진 + 왼쪽 위 깃털 단계 오리 */
-.avatarWrap {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-}
-
-.avatarBadge {
-  position: absolute;
-  top: -5px;
-  left: -6px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--ob-color-bg-canvas);
-  box-shadow: 0 0 0 1px var(--ob-color-border-subtle);
-  line-height: 0;
-}
-
-/* 사진이 없는 자리: 이름 앞 작은 오리 */
-.nameDuck {
-  display: inline-flex;
-  line-height: 0;
-}
-
 .avatar {
   flex: none;
   border-radius: 50%;
