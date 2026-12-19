@@ -16,7 +16,7 @@ export function DeleteAccount() {
         onOpenChange={setOpen}
         variant="danger"
         title="탈퇴할까요?"
-        description="활동명, 올린 일정·자랑글, 계정에 저장한 목록·좋아요가 바로 지워지고 되돌릴 수 없어요. 이 기기의 저장 목록은 남아요."
+        description="활동명, 자랑글·실시간 소식, 계정에 저장한 목록·좋아요가 바로 지워지고 되돌릴 수 없어요. 이미 공개된 일정은 작성자 표시 없이 남아요. 이 기기의 저장 목록은 남아요."
         confirmLabel="탈퇴"
         cancelLabel="취소"
         onConfirm={async () => {
