@@ -194,8 +194,9 @@
 /* 단계 카드 오른쪽 ? 단추: 작은 흰 동그라미(옷본 IconButton 크기·배경을 덮으려고 두 단계 선택자) */
 .levelCard .levelHelp {
   position: absolute;
-  top: 22px; /* 첫 줄(운영자·깃털)과 가운데를 맞춘다 */
-  right: 12px;
+  /* 카드 모서리에서 위·오른쪽을 같은 간격으로 띄운다(도움말 아이콘의 흔한 자리) */
+  top: 10px;
+  right: 10px;
   width: 20px;
   height: 20px;
   min-width: 20px;
