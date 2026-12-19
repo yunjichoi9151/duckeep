@@ -1227,6 +1227,7 @@ export type Database = {
         }[]
       }
       member_feathers: { Args: { p_user: string }; Returns: number }
+      member_feather_counts: { Args: { p_users: string[] }; Returns: { feathers: number; user_id: string }[] }
       next_publish_at: { Args: Record<PropertyKey, never>; Returns: string }
       search_posts: {
         Args: { q: string }

@@ -104,7 +104,7 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
             {/* 회원이 올린 일정만 올린 사람을 밝힌다(운영자가 정리한 일정은 따로 적지 않는다). 믿을지 판단하도록 제목 바로 아래 */}
             {s.author ? (
               <p className={styles.byline}>
-                <AuthorName nickname={s.author.nickname} threads={s.author.threads} avatar={s.author.avatar} userId={s.author.id} />
+                <AuthorName nickname={s.author.nickname} threads={s.author.threads} avatar={s.author.avatar} userId={s.author.id} levelStep={s.author.levelStep} />
                 <span className={styles.authorLevel}>{s.author.level}</span>
                 <span>님이 알려 준 일정</span>
               </p>

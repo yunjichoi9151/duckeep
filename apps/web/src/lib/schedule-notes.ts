@@ -21,7 +21,7 @@ export type ScheduleNote = {
   body: string;
   photoUrls: string[];
   createdAt: string;
-  author: { id: string | null; nickname: string; threads: string | null; avatarUrl: string | null };
+  author: { id: string | null; nickname: string; threads: string | null; avatarUrl: string | null; levelStep?: number };
   mine: boolean;
 };
 

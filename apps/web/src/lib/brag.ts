@@ -2,7 +2,7 @@
 // 표가 아직 없거나 읽기에 실패하면 빈 목록을 돌려준다(화면에서 자랑 칸이 사라질 뿐).
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import type { TagKind } from "@duckeep/shared";
+import { featherLevel, type TagKind } from "@duckeep/shared";
 import { CONTENT_TAG, createPublicClient } from "@/lib/supabase/public";
 import { avatarUrl } from "./avatar";
 import { byHot, type RankedBrag } from "./brag-rank";
@@ -23,6 +23,8 @@ export type BragCard = {
   authorThreads: string | null;
   /** 글쓴이 프로필 사진(없으면 null) */
   authorAvatar: string | null;
+  /** 글쓴이 깃털 단계(1~6) */
+  authorLevel?: number;
   createdAt: string;
   tags: { name: string; kind: TagKind }[];
 };
@@ -85,6 +87,8 @@ async function toCards(rows: Row[]): Promise<BragDetail[]> {
     ? await createPublicClient().from("profiles").select("id, nickname, threads_handle, avatar_path").in("id", ids)
     : { data: [] };
   const byId = new Map((authors ?? []).map((a) => [a.id, a]));
+  const { data: counts } = ids.length ? await createPublicClient().rpc("member_feather_counts", { p_users: ids }) : { data: [] };
+  const steps = new Map((counts ?? []).map((c) => [c.user_id, featherLevel(c.feathers).step]));
   return rows.map((r) => ({
     id: r.id,
     href: r.kind === "pick" ? `/recommend/${r.id}` : `/goods/${r.id}`,
@@ -93,6 +97,7 @@ async function toCards(rows: Row[]): Promise<BragDetail[]> {
     author: byId.get(r.author_id)?.nickname ?? null,
     authorThreads: byId.get(r.author_id)?.threads_handle ?? null,
     authorAvatar: avatarUrl(byId.get(r.author_id)?.avatar_path),
+    authorLevel: steps.get(r.author_id),
     authorId: r.author_id,
     linkUrl: r.link_url,
     nameKo: r.name_ko,

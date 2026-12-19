@@ -1,19 +1,39 @@
-// 깃털: 덕킵에서만 쓰는 활동 수치. 내가 올린 공개 일정을 다른 회원이 저장하거나, 내 자랑글에 좋아요가 오면 하나씩 쌓인다
-// (DB public.member_feathers가 센다. 올린 개수가 아니라 받은 반응이라, 대충 많이 올리는 것보다 쓸모 있는 글이 유리하다).
-// 단계는 오리가 자라는 순서: 알 → 아기 오리 → 오리 → 큰 오리 → 황금 오리.
+// 깃털: 덕킵에서만 쓰는 활동 수치(DB public.member_feathers가 센다).
+//   글을 올리면 바로 쌓이고(일정 10 · 자랑·추천템 8 · 실시간 소식·후기 3, 하루 50개까지), 다른 회원이 내 일정을 저장하거나
+//   내 자랑글에 좋아요를 누르면 2개씩 더 쌓인다. 가려지거나 지운 글의 깃털은 빠진다.
+// 단계는 오리가 자라는 순서. 구글 지역 가이드처럼 단계마다 필요한 깃털이 약 세 배씩 늘어난다:
+//   첫 일정 하나로 '깨어나는 알', 가끔 올리는 회원이 한 달쯤이면 '아기 오리', 자주 올리는 회원은 반년쯤에 '황금 오리'.
+
+export const FEATHER_RULES = [
+  { label: "일정 올리기", feathers: 10 },
+  { label: "굿즈 자랑·추천템", feathers: 8 },
+  { label: "실시간 소식·후기", feathers: 3 },
+  { label: "내 일정을 누가 저장하면", feathers: 2 },
+  { label: "내 자랑에 좋아요가 오면", feathers: 2 },
+] as const;
+/** 글로 받는 깃털의 하루 한도(반응으로 받는 깃털은 따로) */
+export const FEATHER_DAILY_POST_CAP = 50;
 
 export const FEATHER_LEVELS = [
   { min: 0, name: "알" },
-  { min: 5, name: "아기 오리" },
-  { min: 20, name: "오리" },
-  { min: 60, name: "큰 오리" },
-  { min: 150, name: "황금 오리" },
+  { min: 10, name: "깨어나는 알" },
+  { min: 50, name: "아기 오리" },
+  { min: 200, name: "오리" },
+  { min: 600, name: "멋쟁이 오리" },
+  { min: 1500, name: "황금 오리" },
 ] as const;
 
-/** 깃털 수 → 지금 단계와 다음 단계까지 남은 깃털(마지막 단계면 null) */
-export function featherLevel(feathers: number): { name: string; step: number; next: string | null; left: number | null } {
+/** 깃털 수 → 지금 단계(1~6)·이름, 다음 단계 이름과 남은 깃털, 이번 단계 안에서 채운 비율(0~1) */
+export function featherLevel(feathers: number): { name: string; step: number; next: string | null; left: number | null; progress: number } {
   let i = 0;
   while (i + 1 < FEATHER_LEVELS.length && feathers >= FEATHER_LEVELS[i + 1].min) i++;
+  const cur = FEATHER_LEVELS[i];
   const next = FEATHER_LEVELS[i + 1];
-  return { name: FEATHER_LEVELS[i].name, step: i + 1, next: next?.name ?? null, left: next ? next.min - feathers : null };
+  return {
+    name: cur.name,
+    step: i + 1,
+    next: next?.name ?? null,
+    left: next ? next.min - feathers : null,
+    progress: next ? Math.min(1, Math.max(0, (feathers - cur.min) / (next.min - cur.min))) : 1,
+  };
 }

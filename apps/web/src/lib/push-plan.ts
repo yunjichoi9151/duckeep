@@ -466,7 +466,8 @@ export async function runReactions(now = new Date()): Promise<{ users: number }>
     const body = [...list.slice(0, 3).map((g) => `· ${g.label} ${g.count}`), ...(list.length > 3 ? [`외 ${list.length - 3}개`] : [])].join("\n");
     await admin.from("notifications").insert({
       user_id: author,
-      title: `내 글에 깃털 ${total}개가 왔어요`,
+      // 저장·좋아요 하나에 깃털 2개
+      title: `내 글에 깃털 ${total * 2}개가 왔어요`,
       body,
       url: list.length === 1 ? list[0].url : "/me",
       kind: "reaction",

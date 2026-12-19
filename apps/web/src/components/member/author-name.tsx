@@ -4,6 +4,8 @@
 // userId를 넘기면 이름을 누를 때 그 회원의 덕킵 프로필(/members/아이디)로 간다. 스레드 프로필은 그 화면에서 따로 연다.
 // avatar를 넘기면 이름 앞에 프로필 사진(없으면 첫 글자)을 둔다.
 import Link from "next/link";
+import { DuckLevel } from "@/components/feather/duck-level";
+import { featherLevelName } from "@/lib/feather-name";
 import styles from "./author-name.module.css";
 
 export function AuthorName({
@@ -12,6 +14,7 @@ export function AuthorName({
   userId,
   avatar,
   avatarSize = 24,
+  levelStep,
 }: {
   nickname: string;
   threads: string | null;
@@ -20,19 +23,32 @@ export function AuthorName({
   /** 프로필 사진 주소. undefined면 사진 칸을 두지 않는다 */
   avatar?: string | null;
   avatarSize?: number;
+  /** 깃털 단계(1~6). 프로필 사진이 있으면 사진 왼쪽 위에 오리 표시, 없으면 이름 앞에 작은 오리 */
+  levelStep?: number;
 }) {
   const shown = threads ? `@${threads}` : nickname;
   return (
     <span className={styles.author}>
       {avatar !== undefined ? (
-        avatar ? (
+        <span className={styles.avatarWrap}>
+        {avatar ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={avatar} alt="" className={styles.avatar} style={{ width: avatarSize, height: avatarSize }} />
         ) : (
           <span className={styles.avatar} style={{ width: avatarSize, height: avatarSize, fontSize: Math.round(avatarSize * 0.45) }} aria-hidden="true">
             {(threads ?? nickname).slice(0, 1).toUpperCase()}
           </span>
-        )
+        )}
+        {levelStep ? (
+          <span className={styles.avatarBadge} title={featherLevelName(levelStep)}>
+            <DuckLevel step={levelStep} size={Math.max(14, Math.round(avatarSize * 0.62))} />
+          </span>
+        ) : null}
+        </span>
+      ) : levelStep ? (
+        <span className={styles.nameDuck} title={featherLevelName(levelStep)}>
+          <DuckLevel step={levelStep} size={18} />
+        </span>
       ) : null}
       {(() => {
         const label = (
