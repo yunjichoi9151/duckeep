@@ -256,13 +256,14 @@ export function thumbPathOf(path: string): string {
 // ───────── 일정 ─────────
 
 /**
- * 일정 종류. 크게 행사·발매·예약 판매·기타로 나눈다(생일카페·팝업·콜라보카페·전시·공연은 모두 행사).
+ * 일정 종류. 크게 행사·판매·기타로 나눈다(생일카페·팝업·콜라보카페·전시·공연은 모두 행사, 발매·예약 판매는 모두 판매).
+ * DB 값은 판매가 release다(예전 preorder도 판매로 보인다).
  * 예전 세부 값은 DB enum에 남아 있어 이름표만 행사로 둔다. 고를 수 있는 값은 SCHEDULE_KINDS뿐이다.
  */
 export const SCHEDULE_KIND_LABEL = {
   event: "행사",
-  release: "발매",
-  preorder: "예약 판매",
+  release: "판매",
+  preorder: "판매",
   other: "기타",
   birthday_cafe: "행사",
   popup: "행사",
@@ -271,11 +272,11 @@ export const SCHEDULE_KIND_LABEL = {
   concert: "행사",
 } as const;
 export type ScheduleKind = keyof typeof SCHEDULE_KIND_LABEL;
-export const SCHEDULE_KINDS: ScheduleKind[] = ["event", "release", "preorder", "other"];
+export const SCHEDULE_KINDS: ScheduleKind[] = ["event", "release", "other"];
 const LEGACY_EVENT_KINDS = new Set<string>(["birthday_cafe", "popup", "collab_cafe", "exhibition", "concert"]);
 /** 예전 세부 종류를 지금 고를 수 있는 큰 종류로 */
 export function scheduleKindGroup(kind: ScheduleKind): ScheduleKind {
-  return LEGACY_EVENT_KINDS.has(kind) ? "event" : kind;
+  return LEGACY_EVENT_KINDS.has(kind) ? "event" : kind === "preorder" ? "release" : kind;
 }
 
 const dayMs = (d: string) => Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)));
@@ -294,13 +295,13 @@ export function weekOf(today: string): { start: string; end: string } {
 }
 
 /**
- * 종료일 없이 발매일만 있는 발매 일정은 발매일 뒤에도 이만큼 '진행 중'으로 둔다.
+ * 종료일 없이 판매 시작일만 있는 판매 일정은 시작일 뒤에도 이만큼 '진행 중'으로 둔다.
  * 발매 시각이 지나도 한동안은 살 수 있어서, 다음 날 바로 '끝난 일정'이 되면 목록·작품 칩 개수에서 빠져 버렸다.
  */
 export const RELEASE_OPEN_DAYS = 7;
 
 /** 종료일 없는 발매 일정인가 */
-const isOpenRelease = (kind: string | null | undefined, endsOn: string | null) => kind === "release" && !endsOn;
+const isOpenRelease = (kind: string | null | undefined, endsOn: string | null) => (kind === "release" || kind === "preorder") && !endsOn;
 
 /** 일정의 마지막 날(하루짜리는 시작일, 종료일 없는 발매는 발매일 + 7일) */
 export function scheduleLastDay(startsOn: string, endsOn: string | null, kind?: string | null): string {
@@ -315,16 +316,16 @@ export function overlaps(startsOn: string, endsOn: string | null, from: string, 
 
 /**
  * 일정 상태 표시. 하루짜리 일정은 그날만 "오늘".
- * 발매 일정은 판매 기간이 있든 없든 발매일 기준으로 센다: "발매 D-n" → "오늘 발매" → "발매 D+n".
+ * 판매 일정은 판매 기간이 있든 없든 판매 시작일 기준으로 센다: "판매 D-n" → "오늘 판매 시작" → "판매 D+n".
  * 끝나는 날은 종료일(판매 기간), 종료일이 없으면 발매일 + 7일.
  */
 export function scheduleStatus(startsOn: string, endsOn: string | null, today: string, kind?: string | null): PeriodStatus {
-  if (kind === "release") {
+  if (kind === "release" || kind === "preorder") {
     const status = periodStatus(startsOn, scheduleLastDay(startsOn, endsOn, kind), today)!;
     if (status.state === "ended") return status;
     const diff = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${startsOn}T00:00:00Z`)) / 86400000);
-    if (diff < 0) return { label: `발매 D-${-diff}`, state: "upcoming" };
-    return { label: diff === 0 ? "오늘 발매" : `발매 D+${diff}`, state: "ongoing" };
+    if (diff < 0) return { label: `판매 D-${-diff}`, state: "upcoming" };
+    return { label: diff === 0 ? "오늘 판매 시작" : `판매 D+${diff}`, state: "ongoing" };
   }
   const status = periodStatus(startsOn, scheduleLastDay(startsOn, endsOn), today)!;
   if (status.state === "ongoing" && !endsOn) return { label: "오늘", state: "ongoing" };

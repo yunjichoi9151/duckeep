@@ -401,7 +401,7 @@ function PushPanel({ env, fandomTags }: { env: BrowserEnv; fandomTags: FandomTag
               <b>아침 9시 브리핑</b> 오늘 열리는 일정, 저장한 팝업·전시는 마감 3일 전과 마감 날도
             </li>
             <li>
-              <b>10분 전 알림</b> 발매·예매·선착순처럼 시작 시각이 있는 일정
+              <b>10분 전 알림</b> 판매 시작·예매·선착순처럼 시작 시각이 있는 일정
             </li>
           </ul>
           <Button onPress={turnOn} isPending={busy} iconStart={<BellIcon />} isFullWidth>

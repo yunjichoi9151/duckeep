@@ -200,8 +200,8 @@ async function markFresh(userId: string, items: Item[], extraKey?: string): Prom
 type Moment = "start" | "end" | "d3";
 const BADGE: Record<string, Record<Moment, string>> = {
   event: { start: "오픈", end: "마지막 날", d3: "마감 D-3" },
-  release: { start: "발매", end: "판매 마감", d3: "판매 마감 D-3" },
-  preorder: { start: "예약 오픈", end: "예약 마감", d3: "예약 마감 D-3" },
+  release: { start: "판매 시작", end: "판매 마감", d3: "판매 마감 D-3" },
+  preorder: { start: "판매 시작", end: "판매 마감", d3: "판매 마감 D-3" },
 };
 function lineOf(r: Pick<Row, "kind" | "title" | "starts_at" | "starts_on" | "ends_on">, moment: Moment): string {
   const words = BADGE[r.kind] ?? BADGE.event;
@@ -320,7 +320,7 @@ export async function runSoon(now = new Date()): Promise<{ users: number; device
     for (const userId of fresh) {
       users++;
       devices += await deliver(userId, a.devices.get(userId) ?? [], {
-        title: item.kind === "release" ? "10분 뒤 발매돼요" : item.kind === "preorder" ? "10분 뒤 예약이 열려요" : "10분 뒤 시작해요",
+        title: item.kind === "release" || item.kind === "preorder" ? "10분 뒤 판매가 시작돼요" : "10분 뒤 시작해요",
         body: item.label,
         url: `/schedule/${item.id}`,
         tag: `soon-${item.id}`,

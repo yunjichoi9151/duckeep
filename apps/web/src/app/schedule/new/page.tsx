@@ -19,7 +19,7 @@ export default async function NewSchedulePage({ searchParams }: { searchParams: 
   return (
     <PageShell>
       <div className={styles.formPage}>
-        <FormPageHead title="일정 올리기" description="알고 있는 팝업·카페·전시·발매 일정을 덕후들과 나눠 주세요." />
+        <FormPageHead title="일정 올리기" description="알고 있는 팝업·카페·전시·판매 일정을 덕후들과 나눠 주세요." />
         {viewer.profile.banned ? (
           <p className={styles.warn} role="alert">
             이용이 정지된 계정이라 일정을 올릴 수 없어요.

@@ -115,7 +115,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
         filled.push("날짜");
       }
       if (g.startsAt && !startsAt) setStartsAt(g.startsAt);
-      if (g.kind !== "release" && g.kind !== "preorder" && !placeSeed.id && !placeSeed.text && (res.placeId || g.place)) {
+      if (g.kind !== "release" && !placeSeed.id && !placeSeed.text && (res.placeId || g.place)) {
         setPlaceSeed({ n: placeSeed.n + 1, id: res.placeId, text: res.placeId ? null : g.place });
         filled.push("장소");
       }

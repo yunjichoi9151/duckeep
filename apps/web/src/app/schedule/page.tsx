@@ -11,7 +11,7 @@ import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "덕질 일정",
-  description: "생일카페·팝업·콜라보카페 같은 행사와 발매·예약 판매 일정을 한곳에서 봐요. 관심 작품을 고르면 그 일정부터 보여 줘요.",
+  description: "생일카페·팝업·콜라보카페 같은 행사와 굿즈 판매 일정을 한곳에서 봐요. 관심 작품을 고르면 그 일정부터 보여 줘요.",
   alternates: { canonical: "/schedule" },
 };
 
@@ -23,7 +23,7 @@ export default function SchedulePage() {
       <div className={styles.headRow}>
         <div className={styles.head}>
           <h1 className={styles.title}>덕질 일정</h1>
-          <p className={styles.caption}>팝업·카페·전시·공연 같은 행사와 발매·예약 판매 일정을 모았어요.</p>
+          <p className={styles.caption}>팝업·카페·전시·공연 같은 행사와 굿즈 판매 일정을 모았어요.</p>
         </div>
         {PUSH_ENABLED ? <NotifyButton /> : null}
       </div>
@@ -50,7 +50,7 @@ async function ScheduleContent() {
         <div className={styles.suggest}>
           <div>
             <b>빠진 일정이 있나요?</b>
-            <p>생일카페·팝업·발매일을 알려 주세요</p>
+            <p>생일카페·팝업·판매 일정을 알려 주세요</p>
           </div>
           <Button href="/schedule/new" size="sm">
             일정 올리기

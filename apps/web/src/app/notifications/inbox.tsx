@@ -77,7 +77,7 @@ function ago(iso: string): string {
   return new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date(iso));
 }
 
-// 알림 한 줄 읽기: "14:00 [발매] 제목". 예전 알림("· 00:41 제목", "· 오픈 제목", "제목 · 14:15")도 같은 모양으로 맞춰 그린다.
+// 알림 한 줄 읽기: "14:00 [판매 시작] 제목". 예전 알림("· 00:41 제목", "· 오픈 제목", "제목 · 14:15")도 같은 모양으로 맞춰 그린다.
 const LEGACY = ["3일 뒤 마감", "마지막 날", "오픈", "오늘"];
 function parseLine(raw: string): { time: string | null; badge: string | null; text: string } {
   let text = raw.replace(/^·\s*/, "");

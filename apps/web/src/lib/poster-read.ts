@@ -9,7 +9,7 @@ const API_VERSION = "2026-10-21";
 
 export type PosterGuess = {
   title: string;
-  kind: "event" | "release" | "preorder" | "other" | "";
+  kind: "event" | "release" | "other" | "";
   startsOn: string;
   endsOn: string;
   startsAt: string;
@@ -23,12 +23,12 @@ export type PosterGuess = {
 const SCHEMA = {
   type: "object",
   properties: {
-    is_schedule: { type: "boolean", description: "행사·팝업·카페·전시·발매·예약 판매 안내 포스터인가" },
+    is_schedule: { type: "boolean", description: "행사·팝업·카페·전시·굿즈 판매(발매·예약 판매) 안내 포스터인가" },
     title: { type: "string", description: "일정 이름. 『작품 이름』 + 행사 이름 꼴의 한국어(예: 『작품』 팝업스토어). 포스터가 영어·일본어뿐이면 한국 팬이 쓰는 한국어 이름으로. 없으면 빈 문자열" },
-    kind: { type: "string", enum: ["event", "release", "preorder", "other", ""], description: "event=현장 행사(팝업·카페·전시·생일카페·공연), release=발매, preorder=예약 판매" },
+    kind: { type: "string", enum: ["event", "release", "other", ""], description: "event=현장 행사(팝업·카페·전시·생일카페·공연), release=굿즈 판매(발매·예약 판매·온라인 판매)" },
     starts_on: { type: "string", description: "시작일 YYYY-MM-DD. 연도가 없으면 오늘 이후 가장 가까운 연도. 모르면 빈 문자열" },
     ends_on: { type: "string", description: "종료일 YYYY-MM-DD. 하루짜리면 시작일과 같게. 모르면 빈 문자열" },
-    starts_at: { type: "string", description: "시작 시각 HH:MM(24시간). 운영 시간의 여는 시각. 모르면 빈 문자열" },
+    starts_at: { type: "string", description: "시작 시각 HH:MM(24시간). 행사는 여는 시각, 판매는 판매(예약)가 열리는 시각. 모르면 빈 문자열" },
     place: { type: "string", description: "장소 이름(건물·매장·층). 온라인이면 빈 문자열" },
     address: { type: "string", description: "포스터에 주소가 적혀 있으면 그대로, 없으면 빈 문자열" },
     works: { type: "array", items: { type: "string" }, description: "포스터에 나온 작품·캐릭터 이름. 한국 팬이 쓰는 한국어 정식 이름으로(예: Haikyu!! → 하이큐!!)" },
@@ -92,7 +92,7 @@ export async function readPoster(image: ArrayBuffer, today: string, mediaType = 
   const kind = str(g.kind, 10);
   return {
     title: str(g.title, 100),
-    kind: (["event", "release", "preorder", "other"].includes(kind) ? kind : "") as PosterGuess["kind"],
+    kind: (kind === "preorder" ? "release" : ["event", "release", "other"].includes(kind) ? kind : "") as PosterGuess["kind"],
     startsOn: DATE.test(startsOn) ? startsOn : "",
     endsOn: DATE.test(endsOn) ? endsOn : "",
     startsAt: TIME.test(startsAt) ? startsAt : "",

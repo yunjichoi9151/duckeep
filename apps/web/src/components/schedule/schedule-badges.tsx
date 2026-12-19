@@ -2,7 +2,7 @@
 
 // 일정 상태 배지 하나. 열리기 전: [오픈 D-3] · 진행 중: [마감 D-28] · 하루짜리 당일: [오늘] · 끝남: [종료]
 // "마감 D-n"이 이미 진행 중이라는 뜻이라 "진행 중"을 따로 붙이지 않는다. 모두 색 있는 바탕 글씨.
-// 마감 7일 이하면 빨간 계열, 마지막 날은 "오늘 마감". 발매 일정은 판매 기간이 있어도 [발매 D-n]·[오늘 발매]·[발매 D+n].
+// 마감 7일 이하면 빨간 계열, 마지막 날은 "오늘 마감". 판매 일정은 판매 기간이 있어도 [판매 D-n]·[오늘 판매 시작]·[판매 D+n].
 // 날마다 바뀌어서 브라우저에서 오늘 날짜로 계산한다.
 import { Badge } from "@otbon/react";
 import { scheduleLastDay, scheduleStatus } from "@duckeep/shared";
@@ -15,7 +15,7 @@ export function ScheduleBadges({ startsOn, endsOn, kind }: { startsOn: string; e
   if (!today) return null;
   const status = scheduleStatus(startsOn, endsOn, today, kind);
   if (status.state === "ended") return <Badge tone="neutral">종료</Badge>;
-  // 발매: 기간과 상관없이 발매일 기준 글자 그대로
+  // 판매: 기간과 상관없이 판매 시작일 기준 글자 그대로
   if (kind === "release") return <Badge tone={status.state === "upcoming" ? "accent" : "success"}>{status.label}</Badge>;
   if (status.state === "upcoming") return <Badge tone="accent">{`오픈 ${status.label}`}</Badge>;
   // 진행 중: 하루짜리(끝나는 날 없음)는 "오늘"만
