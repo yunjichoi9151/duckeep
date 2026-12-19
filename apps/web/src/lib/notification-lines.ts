@@ -1,7 +1,7 @@
 // 알림함에 남기는 알림의 모양(서버·화면 공용). notifications.kind / notifications.lines에 그대로 들어간다.
 // 기기 알림은 title·body 글자로 보내고, 알림함은 lines로 줄마다 시각·배지·제목·받은 이유를 그린다.
 
-export type NoteKind = "briefing" | "soon" | "fresh" | "operator" | "other";
+export type NoteKind = "briefing" | "soon" | "fresh" | "operator" | "reaction" | "other";
 
 /** 알림 한 줄 = 일정 하나 */
 export type NoteLine = {
@@ -46,5 +46,5 @@ export function readLines(raw: unknown): NoteLine[] {
   return out;
 }
 
-export const NOTE_KINDS: readonly NoteKind[] = ["briefing", "soon", "fresh", "operator", "other"];
+export const NOTE_KINDS: readonly NoteKind[] = ["briefing", "soon", "fresh", "operator", "reaction", "other"];
 export const asNoteKind = (v: unknown): NoteKind => (NOTE_KINDS.includes(v as NoteKind) ? (v as NoteKind) : "other");

@@ -140,6 +140,17 @@
   line-height: 20px;
 }
 
+/* 올린 사람의 깃털 단계(아기 오리 등): 작은 연한 초록 칩 */
+.authorLevel {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-accent);
+  font-size: 12px;
+  font-weight: var(--ob-font-weight-semibold);
+  line-height: 18px;
+}
+
 /* 작품 태그: 회색 칩 대신 초록 글자 링크 */
 .tagLinks {
   display: flex;

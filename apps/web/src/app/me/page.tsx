@@ -35,9 +35,8 @@ export default async function MePage() {
       .order("created_at", { ascending: false })
       .limit(120),
   ]);
-  const bragIds = (myBrags ?? []).map((b) => b.id);
-  const { data: likeRows } = bragIds.length ? await supabase.rpc("like_counts", { p_kind: "brag", p_ids: bragIds }) : { data: [] };
-  const likes = (likeRows ?? []).reduce((sum, r) => sum + Number(r.likes), 0);
+  // 깃털: 내 글에 다른 회원이 보낸 저장·좋아요(가려진 글·운영자 계정은 0)
+  const { data: feathers } = await supabase.rpc("member_feathers", { p_user: viewer.id });
 
   const schedules: MySchedule[] = (mine ?? []).map((s) => ({
     id: s.id,
@@ -69,7 +68,8 @@ export default async function MePage() {
           threadsHandle={threadsHandle}
           avatarUrl={viewer.profile.avatarUrl}
           posts={schedules.length + brags.length + picks.length}
-          likes={likes}
+          feathers={feathers ?? 0}
+          owner
           days={days}
           corner={<IconButton href="/me/settings" icon={<SettingsIcon />} accessibilityLabel="계정 설정" variant="ghost" />}
         >

@@ -2,7 +2,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { avatarUrl } from "./avatar";
-import { addDays, formatPrice, parsePostKey, postPath, regionOf, scheduleLastDay, thumbPathOf, toSeoulDate, type ScheduleKind, type TagKind } from "@duckeep/shared";
+import { addDays, featherLevel, formatPrice, parsePostKey, postPath, regionOf, scheduleLastDay, thumbPathOf, toSeoulDate, type ScheduleKind, type TagKind } from "@duckeep/shared";
 import { parsePerks, type Perk } from "@/lib/perks";
 import { selectPost, toPostDetail, type PostDetail } from "@/lib/post";
 import { CONTENT_TAG, createPublicClient, mediaUrl } from "@/lib/supabase/public";
@@ -497,7 +497,7 @@ export type ScheduleDetail = ScheduleCard & {
   /** 등록된 장소가 없을 때 회원이 글로 적은 장소 */
   placeText: string | null;
   /** 회원이 올린 일정이면 그 회원(운영자가 올린 일정은 null). threads는 운영자가 확인한 스레드 아이디 */
-  author: { id: string; nickname: string; threads: string | null; avatar: string | null } | null;
+  author: { id: string; nickname: string; threads: string | null; avatar: string | null; level: string } | null;
 };
 
 const SCHEDULE_COLUMNS =
@@ -593,6 +593,8 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
   const { data: author } = row.author_id
     ? await createPublicClient().from("profiles").select("nickname, threads_handle, avatar_path").eq("id", row.author_id).maybeSingle()
     : { data: null };
+  // 올린 사람의 깃털 단계(알·아기 오리…). 일정 화면은 한 시간 캐시라 조금 늦게 바뀔 수 있다
+  const { data: feathers } = author && row.author_id ? await createPublicClient().rpc("member_feathers", { p_user: row.author_id }) : { data: 0 };
   return {
     ...card,
     note: row.note,
@@ -605,7 +607,10 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
     coverUrl: imageUrls[0] ?? mediaUrl(row.posts?.cover_path),
     imageUrls,
     placeText: row.place_text,
-    author: author && row.author_id ? { id: row.author_id, nickname: author.nickname, threads: author.threads_handle, avatar: avatarUrl(author.avatar_path) } : null,
+    author:
+      author && row.author_id
+        ? { id: row.author_id, nickname: author.nickname, threads: author.threads_handle, avatar: avatarUrl(author.avatar_path), level: featherLevel(feathers ?? 0).name }
+        : null,
   };
 }
 

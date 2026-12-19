@@ -25,12 +25,13 @@ type Item = {
   lines: NoteLine[];
 };
 
-type Tab = "all" | "soon" | "briefing" | "fresh" | "operator";
-const TAB_LABEL: Record<Tab, string> = { all: "전체", soon: "곧 시작", briefing: "오늘 일정", fresh: "새 일정", operator: "운영" };
+type Tab = "all" | "soon" | "briefing" | "fresh" | "reaction" | "operator";
+const TAB_LABEL: Record<Tab, string> = { all: "전체", soon: "곧 시작", briefing: "오늘 일정", fresh: "새 일정", reaction: "깃털", operator: "운영" };
 const EMPTY_TEXT: Record<Exclude<Tab, "all">, string> = {
   soon: "시작 10분 전에 받은 알림이 여기 모여요",
   briefing: "아침 9시에 받은 오늘의 일정이 여기 모여요",
   fresh: "관심 작품에 새로 올라온 일정 알림이 여기 모여요",
+  reaction: "내가 올린 글에 저장·좋아요가 오면 여기 모여요",
   operator: "새 문의·신고 알림이 여기 모여요",
 };
 /** 한 알림에서 바로 보여 줄 줄 수(나머지는 "외 n개") */
@@ -53,6 +54,7 @@ export function Inbox({ items, titles }: { items: Item[]; titles: Record<number,
 
   const tabs = useMemo(() => {
     const list: Tab[] = ["all", "soon", "briefing", "fresh"];
+    if (items.some((i) => i.kind === "reaction")) list.push("reaction");
     if (items.some((i) => i.kind === "operator")) list.push("operator");
     return list.map((id) => ({ id, label: TAB_LABEL[id] }));
   }, [items]);

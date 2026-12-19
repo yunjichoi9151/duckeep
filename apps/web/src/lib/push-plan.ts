@@ -409,3 +409,69 @@ export async function runFresh(now = new Date()): Promise<{ users: number; devic
   }
   return { users, devices };
 }
+
+/**
+ * 반응 알림(매일 20시): 지난 하루 동안 내 공개 글에 다른 회원이 보낸 저장·좋아요(= 새 깃털)를 회원마다 한 통으로 묶어 알림함에 남긴다.
+ * 기기 알림은 보내지 않는다(급한 소식이 아니라서. 알림함 종 점으로만 알린다). 같은 날 두 번 남기지 않는다(push_log reaction:날짜).
+ */
+export async function runReactions(now = new Date()): Promise<{ users: number }> {
+  const { today } = seoulNow(now);
+  const since = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
+  const admin = createAdminClient();
+  const [{ data: saves }, { data: likes }] = await Promise.all([
+    admin.from("member_saves").select("user_id, ref").eq("kind", "schedule").gte("created_at", since).limit(5000),
+    admin.from("likes").select("user_id, target_id").eq("target_kind", "brag").gte("created_at", since).limit(5000),
+  ]);
+  const scheduleIds = [...new Set((saves ?? []).map((s) => Number(s.ref)).filter((n) => Number.isInteger(n) && n > 0))];
+  const bragIds = [...new Set((likes ?? []).map((l) => l.target_id))];
+  const [{ data: schedules }, { data: brags }] = await Promise.all([
+    scheduleIds.length
+      ? admin.from("schedules").select("id, title, author_id").in("id", scheduleIds).eq("status", "published").is("moderated_at", null).not("author_id", "is", null)
+      : Promise.resolve({ data: [] as { id: number; title: string; author_id: string | null }[] }),
+    bragIds.length
+      ? admin.from("brags").select("id, name_ko, body, kind, author_id").in("id", bragIds).eq("status", "published").is("moderated_at", null)
+      : Promise.resolve({ data: [] as { id: number; name_ko: string | null; body: string; kind: string; author_id: string }[] }),
+  ]);
+  // 회원별: 글마다 새로 받은 수
+  type Got = { label: string; count: number; url: string };
+  const byAuthor = new Map<string, Map<string, Got>>();
+  const add = (author: string, key: string, label: string, url: string) => {
+    const mine = byAuthor.get(author) ?? new Map<string, Got>();
+    const got = mine.get(key) ?? { label, count: 0, url };
+    got.count++;
+    mine.set(key, got);
+    byAuthor.set(author, mine);
+  };
+  const scheduleById = new Map((schedules ?? []).map((s) => [s.id, s]));
+  for (const s of saves ?? []) {
+    const sc = scheduleById.get(Number(s.ref));
+    if (!sc?.author_id || sc.author_id === s.user_id) continue;
+    add(sc.author_id, `s${sc.id}`, `${sc.title} · 저장`, `/schedule/${sc.id}`);
+  }
+  const bragById = new Map((brags ?? []).map((b) => [b.id, b]));
+  for (const l of likes ?? []) {
+    const b = bragById.get(l.target_id);
+    if (!b || b.author_id === l.user_id) continue;
+    const name = (b.name_ko || b.body.split("\n")[0] || (b.kind === "pick" ? "추천템" : "자랑글")).slice(0, 40);
+    add(b.author_id, `b${b.id}`, `${name} · 좋아요`, "/me");
+  }
+  if (byAuthor.size === 0) return { users: 0 };
+
+  const claimed = await claim([...byAuthor.keys()], () => `reaction:${today}`);
+  let users = 0;
+  for (const [author, got] of byAuthor) {
+    if (!claimed.has(author)) continue;
+    const list = [...got.values()].sort((a, b) => b.count - a.count);
+    const total = list.reduce((n, g) => n + g.count, 0);
+    const body = [...list.slice(0, 3).map((g) => `· ${g.label} ${g.count}`), ...(list.length > 3 ? [`외 ${list.length - 3}개`] : [])].join("\n");
+    await admin.from("notifications").insert({
+      user_id: author,
+      title: `내 글에 깃털 ${total}개가 왔어요`,
+      body,
+      url: list.length === 1 ? list[0].url : "/me",
+      kind: "reaction",
+    });
+    users++;
+  }
+  return { users };
+}

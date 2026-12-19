@@ -1226,6 +1226,7 @@ export type Database = {
           target_id: number
         }[]
       }
+      member_feathers: { Args: { p_user: string }; Returns: number }
       next_publish_at: { Args: Record<PropertyKey, never>; Returns: string }
       search_posts: {
         Args: { q: string }

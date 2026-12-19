@@ -68,6 +68,26 @@
   word-break: break-all;
 }
 
+/* 깃털 단계: 이름 아래 연한 초록 칩 */
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-accent);
+  font-size: 13px;
+  font-weight: var(--ob-font-weight-semibold);
+  line-height: 20px;
+}
+
+.levelNext {
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-caption-font-size);
+  line-height: 18px;
+}
+
 /* 숫자 세 칸: 이름(위, 작게) · 숫자(아래, 크게) */
 .stats {
   display: grid;

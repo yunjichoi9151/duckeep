@@ -51,9 +51,8 @@ export default async function MemberPage({ params }: { params: Promise<Params> }
       .order("created_at", { ascending: false })
       .limit(120),
   ]);
-  const bragIds = (bragRows ?? []).map((b) => b.id);
-  const { data: likeRows } = bragIds.length ? await supabase.rpc("like_counts", { p_kind: "brag", p_ids: bragIds }) : { data: [] };
-  const likes = (likeRows ?? []).reduce((sum, r) => sum + Number(r.likes), 0);
+  // 깃털: 내 글에 다른 회원이 보낸 저장·좋아요(가려진 글·운영자 계정은 0)
+  const { data: feathers } = await supabase.rpc("member_feathers", { p_user: member.id });
 
   const schedules: MySchedule[] = (rows ?? []).map((s) => ({
     id: s.id,
@@ -84,7 +83,7 @@ export default async function MemberPage({ params }: { params: Promise<Params> }
           threadsHandle={member.threads_handle}
           avatarUrl={avatarUrl(member.avatar_path)}
           posts={schedules.length + brags.length + picks.length}
-          likes={likes}
+          feathers={feathers ?? 0}
           days={daysSince(member.created_at)}
         />
         <div className={styles.main}>
