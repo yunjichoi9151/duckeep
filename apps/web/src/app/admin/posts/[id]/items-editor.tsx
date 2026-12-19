@@ -132,7 +132,7 @@ export function ItemsEditor({
                         수정하기
                       </Button>
                       <Button variant="ghost" size="sm" onPress={() => setDeleting(item)}>
-                        삭제
+                        삭제하기
                       </Button>
                     </div>
                   </div>
@@ -151,7 +151,7 @@ export function ItemsEditor({
         variant="danger"
         title="아이템을 삭제할까요?"
         description={deleting ? `‘${deleting.title}’을 지워요. 되돌릴 수 없어요.` : undefined}
-        confirmLabel="삭제"
+        confirmLabel="삭제하기"
         cancelLabel="취소"
         onConfirm={async () => {
           if (!deleting) return;

@@ -54,7 +54,7 @@ export function InquiryCard({ inquiry, receivedAt }: { inquiry: Tables<"inquirie
           </Button>
         )}
         <Button size="sm" variant="ghost" onPress={() => setConfirming(true)}>
-          삭제
+          삭제하기
         </Button>
       </div>
       <Dialog
@@ -63,7 +63,7 @@ export function InquiryCard({ inquiry, receivedAt }: { inquiry: Tables<"inquirie
         variant="danger"
         title="문의를 삭제할까요?"
         description="삭제한 문의는 되돌릴 수 없어요."
-        confirmLabel="삭제"
+        confirmLabel="삭제하기"
         cancelLabel="취소"
         onConfirm={() => run(() => deleteInquiry(inquiry.id), "문의를 삭제했어요")}
       />

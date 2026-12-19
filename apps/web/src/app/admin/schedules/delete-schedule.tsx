@@ -9,7 +9,7 @@ export function DeleteScheduleButton({ id, title }: { id: number; title: string 
   return (
     <>
       <Button variant="ghost" size="sm" onPress={() => setOpen(true)}>
-        일정 삭제
+        일정 삭제하기
       </Button>
       <Dialog
         isOpen={open}
@@ -17,7 +17,7 @@ export function DeleteScheduleButton({ id, title }: { id: number; title: string 
         variant="danger"
         title="일정을 삭제할까요?"
         description={`‘${title}’을 지워요. 저장해 둔 방문자의 목록에서도 사라져요. 잠시 내리려면 ‘숨김’으로 저장하세요.`}
-        confirmLabel="삭제"
+        confirmLabel="삭제하기"
         cancelLabel="취소"
         onConfirm={async () => {
           try {

@@ -62,7 +62,7 @@ export function MapListForm({ list, onCreated }: Props) {
         </Button>
         {list ? (
           <Button size="sm" variant="ghost" onPress={() => setConfirming(true)}>
-            삭제
+            삭제하기
           </Button>
         ) : null}
       </div>
@@ -73,7 +73,7 @@ export function MapListForm({ list, onCreated }: Props) {
           variant="danger"
           title="목록을 삭제할까요?"
           description="목록만 지워져요. 들어 있던 장소는 ‘목록 없음’이 돼요."
-          confirmLabel="삭제"
+          confirmLabel="삭제하기"
           cancelLabel="취소"
           onConfirm={async () => {
             try {

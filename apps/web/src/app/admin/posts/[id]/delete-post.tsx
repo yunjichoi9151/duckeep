@@ -9,7 +9,7 @@ export function DeletePostButton({ id, title }: { id: number; title: string }) {
   return (
     <>
       <Button variant="ghost" size="sm" onPress={() => setOpen(true)}>
-        게시물 삭제
+        게시물 삭제하기
       </Button>
       <Dialog
         isOpen={open}
@@ -17,7 +17,7 @@ export function DeletePostButton({ id, title }: { id: number; title: string }) {
         variant="danger"
         title="게시물을 삭제할까요?"
         description={`‘${title}’과 그 안의 아이템·사진을 모두 지워요. 되돌릴 수 없어요.`}
-        confirmLabel="삭제"
+        confirmLabel="삭제하기"
         cancelLabel="취소"
         onConfirm={async () => {
           try {
