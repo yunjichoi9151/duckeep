@@ -200,6 +200,45 @@ export type Database = {
         }
         Relationships: []
       }
+      client_errors: {
+        Row: {
+          count: number
+          day: string
+          device: string | null
+          fingerprint: string
+          first_at: string
+          id: number
+          last_at: string
+          message: string
+          page: string | null
+          stack: string | null
+        }
+        Insert: {
+          count?: number
+          day?: string
+          device?: string | null
+          fingerprint: string
+          first_at?: string
+          id?: never
+          last_at?: string
+          message: string
+          page?: string | null
+          stack?: string | null
+        }
+        Update: {
+          count?: number
+          day?: string
+          device?: string | null
+          fingerprint?: string
+          first_at?: string
+          id?: never
+          last_at?: string
+          message?: string
+          page?: string | null
+          stack?: string | null
+        }
+        Relationships: []
+      }
       events: {
         Row: {
           brag_id: number | null
@@ -1160,6 +1199,10 @@ export type Database = {
       admin_event_stats: { Args: { since: string }; Returns: Json }
       ai_spent_since: { Args: { since: string }; Returns: number }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      log_client_error: {
+        Args: { p_device: string; p_fingerprint: string; p_message: string; p_page: string; p_stack: string }
+        Returns: undefined
+      }
       is_live_post: {
         Args: { p_published_at: string; p_status: Database["public"]["Enums"]["post_status"] }
         Returns: boolean

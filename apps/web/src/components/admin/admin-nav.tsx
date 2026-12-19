@@ -9,7 +9,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import styles from "./admin-nav.module.css";
 
-export type AdminNavCounts = { reports: number; inquiries: number; threads: number };
+export type AdminNavCounts = { reports: number; inquiries: number; threads: number; errors: number };
 
 const Icon = ({ d }: { d: string }) => (
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -47,6 +47,7 @@ const GROUPS: { id: string; title: string; icon: ReactNode; items: Item[] }[] = 
     icon: <Icon d="M5 19V11M12 19V5M19 19v-6" />,
     items: [
       { id: "stats", label: "통계", href: "/admin/stats" },
+      { id: "errors", label: "오류 기록", href: "/admin/errors", count: "errors" },
       { id: "settings", label: "설정", href: "/admin/settings" },
     ],
   },

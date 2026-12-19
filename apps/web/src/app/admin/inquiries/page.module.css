@@ -19,8 +19,9 @@
   flex-direction: column;
   gap: var(--ob-space-sm);
   padding: var(--ob-space-md);
-  border-radius: var(--ob-radius-card);
-  background: var(--ob-color-bg-subtle);
+  border-radius: 14px;
+  border: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
+  background: var(--ob-color-bg-canvas);
 }
 
 .done .message {
@@ -63,4 +64,25 @@
   display: flex;
   justify-content: flex-end;
   gap: var(--ob-space-2xs);
+}
+
+/* 오류 기록: 쌓인 호출 위치(접어 둔다) */
+.stack {
+  margin: 0;
+  padding: var(--ob-space-sm);
+  border-radius: 8px;
+  background: var(--ob-color-bg-subtle);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.stackToggle {
+  color: var(--ob-color-fg-secondary);
+  font-size: var(--ob-type-body-sm-font-size);
+  cursor: pointer;
 }

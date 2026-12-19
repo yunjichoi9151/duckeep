@@ -823,6 +823,15 @@ export async function setInquiryStatus(id: number, status: "new" | "done") {
   refresh();
 }
 
+/** 고친 오류는 기록을 지운다(같은 오류의 모든 날짜) */
+export async function deleteClientError(fingerprint: string) {
+  await requireAdmin();
+  const supabase = await createOperatorClient();
+  const { error } = await supabase.from("client_errors").delete().eq("fingerprint", fingerprint);
+  if (error) throw new Error("지우지 못했어요");
+  refresh();
+}
+
 export async function deleteInquiry(id: number) {
   await requireAdmin();
   const supabase = await createOperatorClient();

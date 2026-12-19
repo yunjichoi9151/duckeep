@@ -6,7 +6,7 @@ import { ChevronRightIcon, PlusIcon } from "@/components/icons";
 import { requireAdmin } from "@/lib/admin";
 import { AI_FAIL_LABEL, getAiAlert, getAiCredit } from "@/lib/ai-status";
 import { resumeAiAction } from "./actions";
-import { countNewInquiries, getStats, getTodo } from "@/lib/admin-data";
+import { countNewInquiries, countRecentClientErrors, getStats, getTodo } from "@/lib/admin-data";
 import { createOperatorClient } from "@/lib/supabase/server";
 import { TrendChart } from "@/components/admin/trend-chart";
 import styles from "./dashboard.module.css";
@@ -23,7 +23,7 @@ export const instant = false;
 export default async function AdminHome() {
   await requireAdmin();
   const supabase = await createOperatorClient();
-  const [stats, newInquiries, reports, claims, todo, aiAlert, aiCredit] = await Promise.all([
+  const [stats, newInquiries, reports, claims, todo, aiAlert, aiCredit, recentErrors] = await Promise.all([
     getStats(60),
     countNewInquiries(),
     supabase.from("reports").select("id", { count: "exact", head: true }).is("resolved_at", null),
@@ -31,12 +31,14 @@ export default async function AdminHome() {
     getTodo(),
     getAiAlert(),
     getAiCredit(),
+    countRecentClientErrors(),
   ]);
 
   const tasks = [
     { label: "처리 안 한 신고", count: reports.count ?? 0, href: "/admin/reports" },
     { label: "스레드 인증 요청", count: claims.count ?? 0, href: "/admin/threads" },
     { label: "새 문의", count: newInquiries, href: "/admin/inquiries" },
+    { label: "최근 24시간 화면 오류", count: recentErrors, href: "/admin/errors" },
     {
       label: "장소 등록이 필요한 일정",
       count: todo.needsPlace.length,

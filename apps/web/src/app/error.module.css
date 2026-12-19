@@ -1,0 +1,14 @@
+.wrap {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  padding: var(--ob-space-xl) var(--ob-layout-margin-mobile, 20px);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ob-space-md);
+}

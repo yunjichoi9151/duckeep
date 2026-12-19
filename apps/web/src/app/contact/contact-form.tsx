@@ -9,6 +9,7 @@ import { FormStatus } from "@/components/form/form-status";
 import { useFormAction } from "@/components/form/use-form-action";
 import formStyles from "@/components/form/form.module.css";
 import { sendInquiry } from "./actions";
+import { deviceSummary } from "@/lib/device-summary";
 import styles from "./page.module.css";
 
 const KIND_OPTIONS = [
@@ -30,29 +31,6 @@ function referrerPath(): string | null {
   } catch {
     return null;
   }
-}
-
-/** "iPhone · Safari · 390×844" 같은 짧은 기기 설명 */
-function deviceSummary(): string {
-  const ua = navigator.userAgent;
-  const os = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Mac OS X/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : "기타";
-  const browser = /Threads|Barcelona/.test(ua)
-    ? "스레드 앱"
-    : /Instagram/.test(ua)
-      ? "인스타 앱"
-      : /KAKAOTALK/.test(ua)
-        ? "카카오톡 앱"
-        : /SamsungBrowser/.test(ua)
-          ? "삼성 인터넷"
-          : /Edg\//.test(ua)
-            ? "Edge"
-            : /CriOS|Chrome\//.test(ua)
-              ? "Chrome"
-              : /Safari\//.test(ua)
-                ? "Safari"
-                : "기타 브라우저";
-  const app = window.matchMedia("(display-mode: standalone)").matches ? " · 홈 화면 앱" : "";
-  return `${os} · ${browser}${app} · ${window.innerWidth}×${window.innerHeight}`;
 }
 
 export function ContactForm({ pagePath: givenPath, kind: initialKind }: { pagePath: string | null; kind: string }) {

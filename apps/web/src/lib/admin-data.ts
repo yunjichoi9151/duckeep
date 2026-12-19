@@ -376,3 +376,53 @@ export async function countPostsByStatus(): Promise<Record<ViewStatus, number>> 
   for (const p of data ?? []) counts[viewStatus(p.status, p.published_at, now)]++;
   return counts;
 }
+
+/** 화면 오류 기록: 같은 오류(fingerprint)끼리 날짜를 합쳐 최근 것부터 */
+export type ClientErrorGroup = {
+  fingerprint: string;
+  message: string;
+  stack: string | null;
+  page: string | null;
+  device: string | null;
+  count: number;
+  days: number;
+  firstAt: string;
+  lastAt: string;
+  /** 최근 24시간 안에 났는지 */
+  recent: boolean;
+};
+
+export async function listClientErrors(): Promise<ClientErrorGroup[]> {
+  const supabase = await createOperatorClient();
+  const { data } = await supabase.from("client_errors").select("*").order("last_at", { ascending: false }).limit(1000);
+  const groups = new Map<string, ClientErrorGroup>();
+  for (const r of data ?? []) {
+    const g = groups.get(r.fingerprint);
+    if (!g) {
+      groups.set(r.fingerprint, {
+        fingerprint: r.fingerprint,
+        message: r.message,
+        stack: r.stack,
+        page: r.page,
+        device: r.device,
+        count: r.count,
+        days: 1,
+        firstAt: r.first_at,
+        lastAt: r.last_at,
+        recent: Date.parse(r.last_at) > Date.now() - 86400_000,
+      });
+    } else {
+      g.count += r.count;
+      g.days += 1;
+      if (r.first_at < g.firstAt) g.firstAt = r.first_at;
+    }
+  }
+  return [...groups.values()];
+}
+
+/** 최근 24시간 동안 새로 난(또는 다시 난) 오류 가지 수 */
+export async function countRecentClientErrors(): Promise<number> {
+  const supabase = await createOperatorClient();
+  const { data } = await supabase.from("client_errors").select("fingerprint").gte("last_at", new Date(Date.now() - 86400_000).toISOString());
+  return new Set((data ?? []).map((r) => r.fingerprint)).size;
+}

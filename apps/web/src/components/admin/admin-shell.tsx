@@ -9,19 +9,20 @@ import { AdminMenuButton } from "./admin-menu-button";
 import { AdminNav, type AdminNavCounts } from "./admin-nav";
 import { AdminNavFooter } from "./admin-nav-footer";
 import { AdminTopBar } from "./admin-top-bar";
-import { countNewInquiries } from "@/lib/admin-data";
+import { countNewInquiries, countRecentClientErrors } from "@/lib/admin-data";
 import { createOperatorClient } from "@/lib/supabase/server";
 import styles from "./admin-shell.module.css";
 
-/** 메뉴 옆 개수: 처리 안 한 신고, 새 문의, 확인 기다리는 스레드 인증 */
+/** 메뉴 옆 개수: 처리 안 한 신고, 새 문의, 확인 기다리는 스레드 인증, 최근 24시간 오류 */
 async function navCounts(): Promise<AdminNavCounts> {
   const supabase = await createOperatorClient();
-  const [reports, inquiries, threads] = await Promise.all([
+  const [reports, inquiries, threads, errors] = await Promise.all([
     supabase.from("reports").select("id", { count: "exact", head: true }).is("resolved_at", null),
     countNewInquiries(),
     supabase.from("threads_claims").select("user_id", { count: "exact", head: true }).not("requested_at", "is", null).is("rejected_at", null),
+    countRecentClientErrors(),
   ]);
-  return { reports: reports.count ?? 0, inquiries, threads: threads.count ?? 0 };
+  return { reports: reports.count ?? 0, inquiries, threads: threads.count ?? 0, errors };
 }
 
 type Props = {
