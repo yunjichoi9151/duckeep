@@ -208,6 +208,13 @@
   font-size: 12px;
 }
 
+/* 프로필 카드의 아이콘 단추(?·스레드·설정): 마우스를 올리거나 누를 때 회색 대신 연한 초록이 겹친다 */
+.levelCard .levelHelp,
+.settings {
+  --ob-color-state-hover: color-mix(in srgb, var(--ob-color-bg-accent) 18%, transparent);
+  --ob-color-state-pressed: color-mix(in srgb, var(--ob-color-bg-accent) 28%, transparent);
+}
+
 /* 깃털 모으는 법 말풍선 */
 .featherHelp {
   width: min(320px, calc(100vw - 32px));
