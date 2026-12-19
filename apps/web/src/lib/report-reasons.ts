@@ -6,6 +6,7 @@ export const REPORT_REASONS = {
   copyright: "남의 사진·글을 허락 없이 썼어요",
   privacy: "개인정보가 들어 있어요",
   abuse: "욕설·비방이 있어요",
+  adult: "청소년에게 부적절해요",
   rights: "다른 권리를 침해해요",
 } as const;
 export type ReportReason = keyof typeof REPORT_REASONS;

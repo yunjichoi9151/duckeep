@@ -202,7 +202,9 @@ export function BragForm({
         </>
       )}
       <FormNotice>
-        {isPick ? "직접 써 본 물건만 올려 주세요. 광고·홍보 글은 올릴 수 없어요. " : "양도·거래 글이나 남이 찍은 사진은 올릴 수 없어요. "}
+        {isPick
+          ? "직접 써 본 물건만 올려 주세요. 광고·홍보 글과 청소년 이용불가(19세) 굿즈는 올릴 수 없어요. "
+          : "양도·거래 글, 남이 찍은 사진, 청소년 이용불가(19세) 굿즈는 올릴 수 없어요. "}
         <Link href="/terms">이용약관</Link>
       </FormNotice>
       <Button size="lg" isFullWidth isPending={pending} onPress={submit}>

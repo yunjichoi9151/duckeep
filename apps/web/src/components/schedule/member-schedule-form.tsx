@@ -406,7 +406,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
       ) : null}
 
       <FormNotice>
-        양도·거래 글은 올릴 수 없어요. 신고가 쌓이면 바로 가려져요. <Link href="/terms">이용약관</Link>
+        양도·거래 글과 청소년 이용불가(19세) 작품·굿즈·행사는 올릴 수 없어요. 신고가 쌓이면 바로 가려져요. <Link href="/terms">이용약관</Link>
       </FormNotice>
       <FormStatus state={state} />
       <Button type="submit" size="lg" isFullWidth isPending={pending}>
