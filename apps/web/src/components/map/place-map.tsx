@@ -7,7 +7,7 @@ import { useSeoulToday } from "@/lib/use-seoul-today";
 import Link from "next/link";
 import { APIProvider, AdvancedMarker, Map, Pin, useMap } from "@vis.gl/react-google-maps";
 import { Button, Menu, Tabs, Tag, TagGroup } from "@otbon/react";
-import { compareSchedules, formatPeriod, periodStatus, scheduleStatus } from "@duckeep/shared";
+import { compareSchedules, formatPeriod, isAnimeKind, periodStatus, scheduleStatus } from "@duckeep/shared";
 import type { MapList, MapPlace } from "@/lib/content";
 import { BookmarkIcon, ChevronRightIcon, ExternalIcon } from "@/components/icons";
 import { hasNaverMap, NaverPinMap, type MapPin } from "./naver-pin-map";
@@ -284,7 +284,7 @@ function Dday({ startsOn, endsOn, kind, monthOnly, today }: { startsOn: string; 
   const status = scheduleStatus(startsOn, endsOn, today, kind, monthOnly);
   const st = status.state;
   let text: string;
-  if (monthOnly || kind === "release" || kind === "preorder") text = status.label;
+  if (monthOnly || kind === "release" || kind === "preorder" || isAnimeKind(kind)) text = status.label;
   else if (st === "upcoming") text = `오픈 D-${days(today, startsOn)}`;
   else if (!endsOn || endsOn === startsOn) text = "오늘";
   else {

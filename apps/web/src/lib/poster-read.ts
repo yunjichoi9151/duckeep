@@ -9,7 +9,7 @@ const API_VERSION = "2026-10-21";
 
 export type PosterGuess = {
   title: string;
-  kind: "event" | "release" | "other" | "";
+  kind: "event" | "release" | "anime_movie" | "anime_tv" | "other" | "";
   startsOn: string;
   endsOn: string;
   startsAt: string;
@@ -23,9 +23,13 @@ export type PosterGuess = {
 const SCHEMA = {
   type: "object",
   properties: {
-    is_schedule: { type: "boolean", description: "행사·팝업·카페·전시·굿즈 판매(발매·예약 판매) 안내 포스터인가" },
+    is_schedule: { type: "boolean", description: "행사·팝업·카페·전시·굿즈 판매(발매·예약 판매)·애니 극장판 개봉·TV 애니 방영 안내 포스터인가" },
     title: { type: "string", description: "일정 이름. 『작품 이름』 + 행사 이름 꼴의 한국어(예: 『작품』 팝업스토어). 포스터가 영어·일본어뿐이면 한국 팬이 쓰는 한국어 이름으로. 없으면 빈 문자열" },
-    kind: { type: "string", enum: ["event", "release", "other", ""], description: "event=현장 행사(팝업·카페·전시·생일카페·공연), release=굿즈 판매(발매·예약 판매·온라인 판매)" },
+    kind: {
+      type: "string",
+      enum: ["event", "release", "anime_movie", "anime_tv", "other", ""],
+      description: "event=현장 행사(팝업·카페·전시·생일카페·공연), release=굿즈 판매(발매·예약 판매·온라인 판매), anime_movie=애니 극장판 개봉, anime_tv=TV·OTT 애니 방영 시작",
+    },
     starts_on: { type: "string", description: "시작일 YYYY-MM-DD. 연도가 없으면 오늘 이후 가장 가까운 연도. 모르면 빈 문자열" },
     ends_on: { type: "string", description: "종료일 YYYY-MM-DD. 하루짜리면 시작일과 같게. 모르면 빈 문자열" },
     starts_at: { type: "string", description: "시작 시각 HH:MM(24시간). 행사는 여는 시각, 판매는 판매(예약)가 열리는 시각. 모르면 빈 문자열" },
@@ -92,7 +96,7 @@ export async function readPoster(image: ArrayBuffer, today: string, mediaType = 
   const kind = str(g.kind, 10);
   return {
     title: str(g.title, 100),
-    kind: (kind === "preorder" ? "release" : ["event", "release", "other"].includes(kind) ? kind : "") as PosterGuess["kind"],
+    kind: (kind === "preorder" ? "release" : ["event", "release", "anime_movie", "anime_tv", "other"].includes(kind) ? kind : "") as PosterGuess["kind"],
     startsOn: DATE.test(startsOn) ? startsOn : "",
     endsOn: DATE.test(endsOn) ? endsOn : "",
     startsAt: TIME.test(startsAt) ? startsAt : "",

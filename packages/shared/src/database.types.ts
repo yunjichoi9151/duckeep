@@ -1261,7 +1261,7 @@ export type Database = {
       item_status: "active" | "sold_out" | "ended"
       place_kind: "popup" | "cafe" | "shop" | "exhibition" | "other"
       post_status: "draft" | "published" | "hidden"
-      schedule_kind: "birthday_cafe" | "event" | "popup" | "collab_cafe" | "exhibition" | "release" | "preorder" | "concert" | "other"
+      schedule_kind: "birthday_cafe" | "event" | "popup" | "collab_cafe" | "exhibition" | "release" | "preorder" | "concert" | "other" | "anime_movie" | "anime_tv"
       tag_kind: "character" | "work" | "brand" | "other"
     }
     CompositeTypes: {
@@ -1397,7 +1397,7 @@ export const Constants = {
       item_status: ["active", "sold_out", "ended"],
       place_kind: ["popup", "cafe", "shop", "exhibition", "other"],
       post_status: ["draft", "published", "hidden"],
-      schedule_kind: ["birthday_cafe", "event", "popup", "collab_cafe", "exhibition", "release", "preorder", "concert", "other"],
+      schedule_kind: ["birthday_cafe", "event", "popup", "collab_cafe", "exhibition", "release", "preorder", "concert", "other", "anime_movie", "anime_tv"],
       tag_kind: ["character", "work", "brand", "other"],
     },
   },

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Button, EmptyState } from "@otbon/react";
-import { SCHEDULE_KIND_LABEL, scheduleLastDay, toSeoulDate } from "@duckeep/shared";
+import { ANIME_FORMAT_LABEL, isAnimeKind, SCHEDULE_KIND_LABEL, scheduleLastDay, toSeoulDate } from "@duckeep/shared";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { PlusIcon } from "@/components/icons";
 import { requireAdmin } from "@/lib/admin";
@@ -18,7 +18,7 @@ export default async function AdminSchedulesPage() {
   const rows: ScheduleRowView[] = list.map((s) => ({
     id: s.id,
     title: s.title,
-    kindLabel: SCHEDULE_KIND_LABEL[s.kind],
+    kindLabel: isAnimeKind(s.kind) ? `애니 · ${ANIME_FORMAT_LABEL[s.kind]}` : SCHEDULE_KIND_LABEL[s.kind],
     startsOn: s.starts_on,
     endsOn: s.ends_on,
     monthOnly: s.month_only,

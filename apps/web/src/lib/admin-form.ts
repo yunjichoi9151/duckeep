@@ -60,7 +60,8 @@ export function scheduleDates(
   if (!startsOn) errors.starts_on = "시작일을 골라 주세요";
   if (endsOn === false) errors.ends_on = "날짜를 다시 골라 주세요";
   if (startsOn && endsOn && endsOn < startsOn) errors.ends_on = "시작일보다 뒤여야 해요";
-  const startsAt = text(fd, "starts_at", 5);
+  // 극장판 개봉은 시각을 받지 않는다(개봉일 하루 종일)
+  const startsAt = kind === "anime_movie" ? "" : text(fd, "starts_at", 5);
   if (startsAt && !/^\d{2}:\d{2}$/.test(startsAt)) errors.starts_at = "시각을 다시 골라 주세요";
   return { startsOn: startsOn || null, endsOn: endsOn || null, startsAt: startsAt || null, monthOnly: false };
 }

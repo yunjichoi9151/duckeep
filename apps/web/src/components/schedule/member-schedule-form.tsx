@@ -9,7 +9,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button, Checkbox, DatePicker, SegmentedControl, Select, TextArea, TextButton, TextField, TimePicker, toast } from "@otbon/react";
-import { SCHEDULE_KIND_LABEL, SCHEDULE_KINDS, scheduleKindGroup, type ScheduleKind } from "@duckeep/shared";
+import { ANIME_FORMAT_LABEL, SCHEDULE_KIND_LABEL, SCHEDULE_KINDS, scheduleKindGroup, type ScheduleKind } from "@duckeep/shared";
 import { fillFromPoster, saveMemberSchedule, type MemberScheduleState } from "@/app/schedule/actions";
 import { FormStatus } from "@/components/form/form-status";
 import { useFormAction } from "@/components/form/use-form-action";
@@ -75,6 +75,12 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
   const [tags, setTags] = useState<Set<string>>(new Set(schedule?.tags ?? initialTags ?? []));
   const photos = usePhotoUploads({ bucket: "media", ownerId, folder: (id) => `members/${id}`, max: 10, initial: schedule?.photos });
   const sale = kind === "release" || kind === "preorder";
+  // 애니는 종류에서 "애니"를 고른 뒤 극장판 / TV·OTT를 한 번 더 고른다(저장되는 종류는 anime_movie · anime_tv)
+  const [animeFormat, setAnimeFormat] = useState<"anime_movie" | "anime_tv">(schedule?.kind === "anime_tv" ? "anime_tv" : "anime_movie");
+  const anime = kind === "anime_movie";
+  const movie = anime && animeFormat === "anime_movie";
+  const tv = anime && animeFormat === "anime_tv";
+  const savedKind = anime ? animeFormat : kind;
   // 판매 날짜가 아직 월까지만 정해졌으면 연·월만 고른다
   const [monthOnly, setMonthOnly] = useState(!!schedule?.month_only);
   const [month, setMonth] = useState<string | null>(schedule?.month_only ? schedule.starts_on.slice(0, 7) : null);
@@ -118,7 +124,11 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
           filled.push("작품");
         }
       }
-      if (g.kind && !schedule) setKind(g.kind);
+      if (g.kind && !schedule) {
+        // 애니는 종류 칸에 "애니"(anime_movie)를 두고 극장판/TV·OTT를 따로 고른다
+        setKind(g.kind === "anime_tv" ? "anime_movie" : g.kind);
+        if (g.kind === "anime_movie" || g.kind === "anime_tv") setAnimeFormat(g.kind);
+      }
       if (g.startsOn && !startsOn) {
         setStartsOn(g.startsOn);
         setEndsOn(g.endsOn && g.endsOn >= g.startsOn ? g.endsOn : g.startsOn);
@@ -166,8 +176,9 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
   const pickStart = (v: string | null) => {
     setStartsOn(v);
     // 행사는 종료일을 시작일로 채워 두고, 판매는 비워 둔다(마감일이 없으면 시작 후 7일만 보인다)
-    if (v && !sale && (!endsOn || endsOn < v)) setEndsOn(v);
-    else if (v && sale && endsOn && endsOn < v) setEndsOn(null);
+    // 애니도 판매처럼 비워 둔다(상영 종료일·종영일은 모르는 경우가 많다)
+    if (v && !sale && !anime && (!endsOn || endsOn < v)) setEndsOn(v);
+    else if (v && (sale || anime) && endsOn && endsOn < v) setEndsOn(null);
   };
 
   // 고칠 때 선택 칸에 이미 값이 있으면 "더 알려 주기"를 펼쳐 둔다
@@ -221,10 +232,24 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
           <span className={formStyles.fieldLabel}>작품</span>
           <WorkTagSelect label="작품" tags={fandomTags} selected={tags} onChange={setTags} error={err("tags")} />
         </div>
-        <Select label="종류" name="kind" options={KIND_OPTIONS} value={kind} onChange={(v) => v && setKind(v)} />
+        <input type="hidden" name="kind" value={savedKind} />
+        <Select label="종류" options={KIND_OPTIONS} value={kind} onChange={(v) => v && setKind(v)} />
+        {anime ? (
+          <SegmentedControl
+            label="애니 종류"
+            items={[
+              { id: "anime_movie", label: ANIME_FORMAT_LABEL.anime_movie },
+              { id: "anime_tv", label: ANIME_FORMAT_LABEL.anime_tv },
+            ]}
+            value={animeFormat}
+            onChange={(v) => setAnimeFormat(v as "anime_movie" | "anime_tv")}
+            size="sm"
+            isFitContent
+          />
+        ) : null}
       </FormSection>
 
-      <FormSection step={3} title={sale ? "언제, 어디서 사나요" : "언제, 어디서 하나요"} required>
+      <FormSection step={3} title={sale ? "언제, 어디서 사나요" : movie ? "언제, 어디서 개봉하나요" : tv ? "언제 방송하나요" : "언제, 어디서 하나요"} required>
         {sale ? (
           <Checkbox isSelected={monthOnly} onChange={setMonthOnly}>
             날짜 미정 (몇 월인지만 알아요)
@@ -235,9 +260,9 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
         ) : (
           <>
             <div className={formStyles.split}>
-              <DatePicker label={sale ? "판매 시작일" : "시작일"} name="starts_on" value={startsOn} onChange={pickStart} isInvalid={!!err("starts_on")} errorMessage={err("starts_on")} />
+              <DatePicker label={sale ? "판매 시작일" : movie ? "개봉일" : tv ? "첫 방송일" : "시작일"} name="starts_on" value={startsOn} onChange={pickStart} isInvalid={!!err("starts_on")} errorMessage={err("starts_on")} />
               <DatePicker
-                label={sale ? "판매 마감일 (선택)" : "종료일"}
+                label={sale ? "판매 마감일 (선택)" : movie ? "상영 종료일 (선택)" : tv ? "종영일 (선택)" : "종료일"}
                 name="ends_on"
                 value={endsOn}
                 onChange={setEndsOn}
@@ -246,24 +271,26 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
                 errorMessage={err("ends_on")}
               />
             </div>
-            {/* 시작 시각(여는 시각·발매 시각). 하루 종일이면 비워 둔다 */}
-            <div className={formStyles.rowEnd}>
-              <TimePicker
-                label="시작 시각"
-                name="starts_at"
-                value={startsAt}
-                onChange={setStartsAt}
-                minuteStep={10}
-                isInvalid={!!err("starts_at")}
-                errorMessage={err("starts_at")}
-                className={formStyles.grow}
-              />
-              {startsAt ? (
-                <Button variant="ghost" size="sm" onPress={() => setStartsAt(null)}>
-                  시각 지우기
-                </Button>
-              ) : null}
-            </div>
+            {/* 시작 시각(여는 시각·발매 시각·첫 방송 시각). 하루 종일이면 비워 둔다. 극장판 개봉은 시각이 없다 */}
+            {movie ? null : (
+              <div className={formStyles.rowEnd}>
+                <TimePicker
+                  label={tv ? "첫 방송 시각" : "시작 시각"}
+                  name="starts_at"
+                  value={startsAt}
+                  onChange={setStartsAt}
+                  minuteStep={10}
+                  isInvalid={!!err("starts_at")}
+                  errorMessage={err("starts_at")}
+                  className={formStyles.grow}
+                />
+                {startsAt ? (
+                  <Button variant="ghost" size="sm" onPress={() => setStartsAt(null)}>
+                    시각 지우기
+                  </Button>
+                ) : null}
+              </div>
+            )}
           </>
         )}
         {sale ? <input type="hidden" name="sale_where" value={where} /> : null}
@@ -280,7 +307,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
             isFitContent
           />
         ) : null}
-        {online ? (
+        {tv ? null : online ? (
           <TextField
             label="구매처 주소"
             name="buy_url"

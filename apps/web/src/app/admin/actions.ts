@@ -5,7 +5,7 @@
 import { randomUUID } from "node:crypto";
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { coordsFromMapUrl, CURRENCIES, SCHEDULE_KINDS, thumbPathOf, type TablesInsert, type TablesUpdate, type TagKind } from "@duckeep/shared";
+import { coordsFromMapUrl, CURRENCIES, SAVABLE_SCHEDULE_KINDS, thumbPathOf, type TablesInsert, type TablesUpdate, type TagKind } from "@duckeep/shared";
 import { requireAdmin } from "@/lib/admin";
 import { resumeAi, setAiCredit } from "@/lib/ai-status";
 import {
@@ -631,7 +631,7 @@ export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Pr
   const errors: Record<string, string> = {};
   const id = Number(text(fd, "id", 20)) || null;
 
-  const kind = oneOf(fd, "kind", SCHEDULE_KINDS, "other");
+  const kind = oneOf(fd, "kind", SAVABLE_SCHEDULE_KINDS, "other");
   const title = text(fd, "title", 200);
   if (!title) errors.title = "일정 이름을 넣어 주세요";
   else if (title.length > 100) errors.title = "100자까지 쓸 수 있어요";

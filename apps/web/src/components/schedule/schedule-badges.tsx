@@ -6,7 +6,7 @@
 // 날짜가 월까지만 정해진 판매는 [3월 판매 예정] 등(D-day 없음).
 // 날마다 바뀌어서 브라우저에서 오늘 날짜로 계산한다.
 import { Badge } from "@otbon/react";
-import { scheduleLastDay, scheduleStatus } from "@duckeep/shared";
+import { isAnimeKind, scheduleLastDay, scheduleStatus } from "@duckeep/shared";
 import { useSeoulToday } from "@/lib/use-seoul-today";
 
 const dayNum = (d: string) => Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)));
@@ -30,7 +30,8 @@ export function ScheduleBadges({
   if (monthOnly) return <Badge tone="accent">{status.label}</Badge>;
   if (status.state === "ended") return <Badge tone="neutral">{status.label}</Badge>;
   // 판매: 기간과 상관없이 판매 시작일 기준 글자 그대로
-  if (kind === "release") return <Badge tone={status.state === "upcoming" ? "accent" : "success"}>{status.label}</Badge>;
+  // 애니: "개봉 D-n" · "오늘 개봉" · "상영 중" / "방영 D-n" · "오늘 첫 방송" · "방영 중"
+  if (kind === "release" || isAnimeKind(kind)) return <Badge tone={status.state === "upcoming" ? "accent" : "success"}>{status.label}</Badge>;
   if (status.state === "upcoming") return <Badge tone="accent">{`오픈 ${status.label}`}</Badge>;
   // 진행 중: 하루짜리(끝나는 날 없음)는 "오늘"만
   if (!endsOn || endsOn === startsOn) return <Badge tone="success">{status.label}</Badge>;

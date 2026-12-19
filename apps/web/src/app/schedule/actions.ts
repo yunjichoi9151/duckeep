@@ -5,7 +5,7 @@
 import { refresh, updateTag } from "next/cache";
 import { notifyOperators } from "@/lib/operator-notify";
 import { redirect } from "next/navigation";
-import { linkProblem, SCHEDULE_KINDS, toSeoulDate } from "@duckeep/shared";
+import { linkProblem, SAVABLE_SCHEDULE_KINDS, toSeoulDate } from "@duckeep/shared";
 import { oneOf, optionalUrl, scheduleDates, text, type ActionState } from "@/lib/admin-form";
 import { getViewer } from "@/lib/member";
 import { REPORT_REASONS, type ReportReason } from "@/lib/report-reasons";
@@ -116,7 +116,7 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   const errors: Record<string, string> = {};
   const id = Number(text(fd, "id", 20)) || null;
 
-  const kind = oneOf(fd, "kind", SCHEDULE_KINDS, "other");
+  const kind = oneOf(fd, "kind", SAVABLE_SCHEDULE_KINDS, "other");
   const title = text(fd, "title", 200);
   if (!title) errors.title = "일정 이름을 넣어 주세요";
   else if (title.length > 100) errors.title = "100자까지 쓸 수 있어요";

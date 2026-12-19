@@ -279,6 +279,8 @@ export const SCHEDULE_KIND_LABEL = {
   event: "행사",
   release: "판매",
   preorder: "판매",
+  anime_movie: "애니",
+  anime_tv: "애니",
   other: "기타",
   birthday_cafe: "행사",
   popup: "행사",
@@ -287,11 +289,18 @@ export const SCHEDULE_KIND_LABEL = {
   concert: "행사",
 } as const;
 export type ScheduleKind = keyof typeof SCHEDULE_KIND_LABEL;
-export const SCHEDULE_KINDS: ScheduleKind[] = ["event", "release", "other"];
+/** 고르는 칸에 나오는 종류. 애니는 anime_movie로 고른 뒤 극장판/TV·OTT를 한 번 더 고른다 */
+export const SCHEDULE_KINDS: ScheduleKind[] = ["event", "release", "anime_movie", "other"];
+/** 저장할 수 있는 종류(고르는 칸 + TV·OTT 애니) */
+export const SAVABLE_SCHEDULE_KINDS: ScheduleKind[] = [...SCHEDULE_KINDS, "anime_tv"];
+/** 애니 일정인지(극장판 개봉·TV·OTT 방영) */
+export const isAnimeKind = (kind: string | null | undefined): kind is "anime_movie" | "anime_tv" => kind === "anime_movie" || kind === "anime_tv";
+/** 애니 세부 종류 이름 */
+export const ANIME_FORMAT_LABEL = { anime_movie: "극장판", anime_tv: "TV·OTT" } as const;
 const LEGACY_EVENT_KINDS = new Set<string>(["birthday_cafe", "popup", "collab_cafe", "exhibition", "concert"]);
 /** 예전 세부 종류를 지금 고를 수 있는 큰 종류로 */
 export function scheduleKindGroup(kind: ScheduleKind): ScheduleKind {
-  return LEGACY_EVENT_KINDS.has(kind) ? "event" : kind === "preorder" ? "release" : kind;
+  return LEGACY_EVENT_KINDS.has(kind) ? "event" : kind === "preorder" ? "release" : kind === "anime_tv" ? "anime_movie" : kind;
 }
 
 const dayMs = (d: string) => Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)));
@@ -318,6 +327,13 @@ export const RELEASE_OPEN_DAYS = 7;
 /** 종료일 없는 발매 일정인가 */
 const isOpenRelease = (kind: string | null | undefined, endsOn: string | null) => (kind === "release" || kind === "preorder") && !endsOn;
 
+/**
+ * 상영·종영일을 모르는 애니(개봉·첫 방송만 아는 것)는 이만큼 '상영 중·방영 중'으로 둔다.
+ * 극장판은 보통 몇 주 걸리고 TV 애니는 한 분기라, 목록에서 바로 사라지지 않게 4주로 잡았다.
+ */
+export const ANIME_OPEN_DAYS = 28;
+const isOpenAnime = (kind: string | null | undefined, endsOn: string | null) => isAnimeKind(kind) && !endsOn;
+
 /** "2027-03-01" → 그달 마지막 날 "2027-03-31" */
 export function endOfMonth(date: string): string {
   return isoDay(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)), 0));
@@ -335,6 +351,7 @@ export function monthName(startsOn: string): string {
 export function scheduleLastDay(startsOn: string, endsOn: string | null, kind?: string | null, monthOnly?: boolean): string {
   if (monthOnly) return endOfMonth(startsOn);
   if (isOpenRelease(kind, endsOn)) return addDays(startsOn, RELEASE_OPEN_DAYS);
+  if (isOpenAnime(kind, endsOn)) return addDays(startsOn, ANIME_OPEN_DAYS);
   return endsOn ?? startsOn;
 }
 
@@ -357,6 +374,17 @@ export function scheduleStatus(startsOn: string, endsOn: string | null, today: s
     if (month > now) return { label: month.slice(0, 4) === now.slice(0, 4) ? `${Number(month.slice(5, 7))}월 판매 예정` : `${monthName(startsOn)} 예정`, state: "upcoming" };
     if (month === now) return { label: "이번 달 판매 예정", state: "upcoming" };
     return { label: "판매일 미정", state: "upcoming" };
+  }
+  // 애니: 극장판 "개봉 D-n" → "오늘 개봉" → "상영 중" → "상영 종료"(종료일을 모르면 4주 뒤 "개봉함")
+  //       TV·OTT "방영 D-n" → "오늘 첫 방송" → "방영 중" → "종영"(종영일을 모르면 4주 뒤 "방영 시작함")
+  if (isAnimeKind(kind)) {
+    const movie = kind === "anime_movie";
+    const status = periodStatus(startsOn, scheduleLastDay(startsOn, endsOn, kind), today)!;
+    if (status.state === "ended") return { label: endsOn ? (movie ? "상영 종료" : "종영") : movie ? "개봉함" : "방영 시작함", state: "ended" };
+    const diff = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${startsOn}T00:00:00Z`)) / 86400000);
+    if (diff < 0) return { label: `${movie ? "개봉" : "방영"} D-${-diff}`, state: "upcoming" };
+    if (diff === 0) return { label: movie ? "오늘 개봉" : "오늘 첫 방송", state: "ongoing" };
+    return { label: movie ? "상영 중" : "방영 중", state: "ongoing" };
   }
   if (kind === "release" || kind === "preorder") {
     const status = periodStatus(startsOn, scheduleLastDay(startsOn, endsOn, kind), today)!;

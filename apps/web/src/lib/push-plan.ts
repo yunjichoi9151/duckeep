@@ -76,7 +76,9 @@ const tagNames = (r: Row) =>
 /** 하루짜리인지(끝나는 날이 없거나 시작일과 같다) */
 const isOneDay = (r: Row) => !r.ends_on || r.ends_on === r.starts_on;
 /** 시작 시각에 맞춰야 하는 일정: 하루짜리, 또는 발매·예약 판매(판매 기간이 있어도 여는 시각이 중요하다) */
-const isTimed = (r: Row) => isOneDay(r) || r.kind === "release" || r.kind === "preorder";
+// 시각이 중요한 일정: 하루짜리, 판매(판매 기간이 있어도 여는 시각), TV·OTT 애니 첫 방송(종영일이 있어도 첫 방송 시각).
+// 극장판 개봉은 시각을 받지 않아서 10분 전 알림이 없다
+const isTimed = (r: Row) => isOneDay(r) || r.kind === "release" || r.kind === "preorder" || r.kind === "anime_tv";
 /** 해외 일정의 시각은 현지 시각이라 10분 전 알림에서 뺀다(국내·온라인만) */
 const isDomestic = (r: Row) => !r.places?.country || r.places.country === "KR";
 
@@ -226,6 +228,8 @@ const BADGE: Record<string, Record<Moment, string>> = {
   event: { start: "오픈", end: "마지막 날", d3: "마감 D-3" },
   release: { start: "판매 시작", end: "판매 마감", d3: "판매 마감 D-3" },
   preorder: { start: "판매 시작", end: "판매 마감", d3: "판매 마감 D-3" },
+  anime_movie: { start: "오늘 개봉", end: "상영 마지막 날", d3: "상영 종료 D-3" },
+  anime_tv: { start: "첫 방송", end: "마지막 방송", d3: "종영 D-3" },
 };
 function partsOf(r: Pick<Row, "kind" | "title" | "starts_at" | "starts_on" | "ends_on">, moment: Moment): { time: string | null; badge: string } {
   const words = BADGE[r.kind] ?? BADGE.event;
@@ -350,7 +354,12 @@ export async function runSoon(now = new Date()): Promise<{ users: number; device
     for (const userId of fresh) {
       users++;
       devices += await deliver(userId, a.devices.get(userId) ?? [], {
-        title: item.kind === "release" || item.kind === "preorder" ? "10분 뒤 판매가 시작돼요" : "10분 뒤 시작해요",
+        title:
+          item.kind === "release" || item.kind === "preorder"
+            ? "10분 뒤 판매가 시작돼요"
+            : item.kind === "anime_tv"
+              ? "10분 뒤 첫 방송이에요"
+              : "10분 뒤 시작해요",
         body: item.label,
         url: `/schedule/${item.id}`,
         tag: `soon-${item.id}`,

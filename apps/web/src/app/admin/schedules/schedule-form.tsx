@@ -3,8 +3,8 @@
 // 일정 올리기·고치기. 하루짜리는 끝날을 비운다. 장소가 없는 일정(발매·온라인 예약 판매)도 된다.
 // 같은 기간에 같은 장소·같은 최애 일정이 있으면 저장 전에 알려 준다.
 import { useState } from "react";
-import { Button, Checkbox, DatePicker, Select, TextArea, TextButton, TextField, TimePicker } from "@otbon/react";
-import { SCHEDULE_KIND_LABEL, SCHEDULE_KINDS, scheduleKindGroup, type ScheduleKind } from "@duckeep/shared";
+import { Button, Checkbox, DatePicker, SegmentedControl, Select, TextArea, TextButton, TextField, TimePicker } from "@otbon/react";
+import { ANIME_FORMAT_LABEL, SCHEDULE_KIND_LABEL, SCHEDULE_KINDS, scheduleKindGroup, type ScheduleKind } from "@duckeep/shared";
 import { saveSchedule, type ScheduleActionState } from "@/app/admin/actions";
 import { CardsField } from "@/components/admin/cards-field";
 import { PerksField } from "@/components/admin/perks-field";
@@ -28,6 +28,11 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
   const [startsAt, setStartsAt] = useState<string | null>(schedule?.starts_at?.slice(0, 5) ?? null);
   const [kind, setKind] = useState<string>(schedule?.kind ? scheduleKindGroup(schedule.kind as ScheduleKind) : "event");
   const online = kind === "release" || kind === "preorder";
+  // 애니: "애니"를 고른 뒤 극장판 / TV·OTT(저장되는 종류는 anime_movie · anime_tv)
+  const [animeFormat, setAnimeFormat] = useState<"anime_movie" | "anime_tv">(schedule?.kind === "anime_tv" ? "anime_tv" : "anime_movie");
+  const anime = kind === "anime_movie";
+  const movie = anime && animeFormat === "anime_movie";
+  const tv = anime && animeFormat === "anime_tv";
   // 판매 날짜가 아직 월까지만 정해졌으면 연·월만 고른다
   const [monthOnly, setMonthOnly] = useState(!!schedule?.month_only);
   const [month, setMonth] = useState<string | null>(schedule?.month_only ? schedule.starts_on.slice(0, 7) : null);
@@ -40,7 +45,8 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
     <form className={formStyles.form} onSubmit={onSubmit} onInput={onInput} noValidate>
       {schedule ? <input type="hidden" name="id" value={schedule.id} /> : null}
       <div className={formStyles.split}>
-        <Select label="종류" name="kind" options={KIND_OPTIONS} value={kind} onChange={(v) => v && setKind(v)} />
+        <input type="hidden" name="kind" value={anime ? animeFormat : kind} />
+        <Select label="종류" options={KIND_OPTIONS} value={kind} onChange={(v) => v && setKind(v)} />
         <Select
           label="공개"
           name="status"
@@ -51,6 +57,19 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
           defaultValue={schedule?.status === "hidden" ? "hidden" : "published"}
         />
       </div>
+      {anime ? (
+        <SegmentedControl
+          label="애니 종류"
+          items={[
+            { id: "anime_movie", label: ANIME_FORMAT_LABEL.anime_movie },
+            { id: "anime_tv", label: ANIME_FORMAT_LABEL.anime_tv },
+          ]}
+          value={animeFormat}
+          onChange={(v) => setAnimeFormat(v as "anime_movie" | "anime_tv")}
+          size="sm"
+          isFitContent
+        />
+      ) : null}
       <TextField
         label="일정 이름"
         name="title"
@@ -71,9 +90,9 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
       ) : (
         <>
           <div className={formStyles.split}>
-            <DatePicker label={online ? "판매 시작일" : "시작일"} name="starts_on" value={startsOn} onChange={setStartsOn} isInvalid={!!err("starts_on")} errorMessage={err("starts_on")} />
+            <DatePicker label={online ? "판매 시작일" : movie ? "개봉일" : tv ? "첫 방송일" : "시작일"} name="starts_on" value={startsOn} onChange={setStartsOn} isInvalid={!!err("starts_on")} errorMessage={err("starts_on")} />
             <DatePicker
-              label={online ? "판매 마감일 (선택)" : "종료일"}
+              label={online ? "판매 마감일 (선택)" : movie ? "상영 종료일 (선택)" : tv ? "종영일 (선택)" : "종료일"}
               name="ends_on"
               value={endsOn}
               onChange={setEndsOn}
@@ -82,23 +101,26 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
               errorMessage={err("ends_on")}
             />
           </div>
-          <div className={formStyles.rowEnd}>
-            <TimePicker
-              label="시작 시각 (선택)"
-              name="starts_at"
-              value={startsAt}
-              onChange={setStartsAt}
-              minuteStep={10}
-              isInvalid={!!err("starts_at")}
-              errorMessage={err("starts_at")}
-              className={formStyles.grow}
-            />
-            {startsAt ? (
-              <Button variant="ghost" size="sm" onPress={() => setStartsAt(null)}>
-                시각 지우기
-              </Button>
-            ) : null}
-          </div>
+          {/* 극장판 개봉은 시각이 없다 */}
+          {movie ? null : (
+            <div className={formStyles.rowEnd}>
+              <TimePicker
+                label={tv ? "첫 방송 시각 (선택)" : "시작 시각 (선택)"}
+                name="starts_at"
+                value={startsAt}
+                onChange={setStartsAt}
+                minuteStep={10}
+                isInvalid={!!err("starts_at")}
+                errorMessage={err("starts_at")}
+                className={formStyles.grow}
+              />
+              {startsAt ? (
+                <Button variant="ghost" size="sm" onPress={() => setStartsAt(null)}>
+                  시각 지우기
+                </Button>
+              ) : null}
+            </div>
+          )}
         </>
       )}
 
