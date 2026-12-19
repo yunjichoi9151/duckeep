@@ -250,7 +250,7 @@ export type MapPlace = {
   listId: number | null;
   posts: { id: number; href: string; title: string; label: string | null }[];
   /** 이 장소에서 열리는(열렸던) 공개 일정. 기간 표시(D-day)는 장소가 아니라 일정마다 한다 */
-  schedules: { id: number; href: string; title: string; startsOn: string; endsOn: string | null }[];
+  schedules: { id: number; href: string; title: string; startsOn: string; endsOn: string | null; kind: string; monthOnly: boolean }[];
 };
 
 export type MapList = { id: number; name: string; googleUrl: string | null; naverUrl: string | null };
@@ -266,7 +266,7 @@ export async function getMapData(): Promise<{ places: MapPlace[]; lists: MapList
     supabase
       .from("places")
       .select(
-        "id, name, address, lat, lng, country, kind, is_permanent, naver_url, google_url, map_list_id, items(posts(id, number, slug, title, status, published_at, series(slug, number_format))), schedules(id, title, starts_on, ends_on, post_id)",
+        "id, name, address, lat, lng, country, kind, is_permanent, naver_url, google_url, map_list_id, items(posts(id, number, slug, title, status, published_at, series(slug, number_format))), schedules(id, title, kind, starts_on, ends_on, month_only, post_id)",
       )
       .order("created_at", { ascending: false }),
     supabase.from("map_lists").select("id, name, google_url, naver_url").order("sort_order").order("id"),
@@ -275,7 +275,7 @@ export async function getMapData(): Promise<{ places: MapPlace[]; lists: MapList
   const places: MapPlace[] = (placesRes.data ?? []).map((p) => {
     // 기간은 일정이 맡는다. 일정이 여럿이면 가장 늦게 끝나는 일정의 기간으로 장소를 보일지 정한다
     const schedules = [...(p.schedules ?? [])].sort((a, b) =>
-      scheduleLastDay(b.starts_on, b.ends_on).localeCompare(scheduleLastDay(a.starts_on, a.ends_on)),
+      scheduleLastDay(b.starts_on, b.ends_on, b.kind, b.month_only).localeCompare(scheduleLastDay(a.starts_on, a.ends_on, a.kind, a.month_only)),
     );
     const period = schedules[0];
     // 일정으로 만든 추천 글은 일정 줄이 대신한다(기간이 보이는 쪽을 남긴다)
@@ -297,8 +297,16 @@ export async function getMapData(): Promise<{ places: MapPlace[]; lists: MapList
       kind: p.kind,
       isPermanent: p.is_permanent,
       startsOn: period?.starts_on ?? null,
-      endsOn: period ? scheduleLastDay(period.starts_on, period.ends_on) : null,
-      schedules: schedules.map((sc) => ({ id: sc.id, href: `/schedule/${sc.id}`, title: sc.title, startsOn: sc.starts_on, endsOn: sc.ends_on })),
+      endsOn: period ? scheduleLastDay(period.starts_on, period.ends_on, period.kind, period.month_only) : null,
+      schedules: schedules.map((sc) => ({
+        id: sc.id,
+        href: `/schedule/${sc.id}`,
+        title: sc.title,
+        startsOn: sc.starts_on,
+        endsOn: sc.ends_on,
+        kind: sc.kind,
+        monthOnly: sc.month_only,
+      })),
       naverUrl: p.naver_url,
       googleUrl: p.google_url,
       listId: p.map_list_id,
@@ -463,6 +471,8 @@ export type ScheduleCard = {
   startsOn: string;
   endsOn: string | null;
   startsAt: string | null;
+  /** 날짜가 월까지만 정해진 판매(startsOn은 그달 1일) */
+  monthOnly: boolean;
   place: { id: number; name: string; country: string; naverUrl: string | null; googleUrl: string | null } | null;
   /** 장소 목록에 없이 이름만 적은 장소(예: "전국 ○○ 매장") */
   placeText: string | null;
@@ -491,7 +501,7 @@ export type ScheduleDetail = ScheduleCard & {
 };
 
 const SCHEDULE_COLUMNS =
-  "id, kind, title, starts_on, ends_on, starts_at, place_text, places(id, name, country, address, naver_url, google_url), schedule_tags(tags(name, kind, work:work_id(name))), image_paths, posts(cover_path, cover_thumb_path)";
+  "id, kind, title, starts_on, ends_on, starts_at, month_only, place_text, places(id, name, country, address, naver_url, google_url), schedule_tags(tags(name, kind, work:work_id(name))), image_paths, posts(cover_path, cover_thumb_path)";
 
 type ScheduleRow = {
   id: number;
@@ -500,6 +510,7 @@ type ScheduleRow = {
   starts_on: string;
   ends_on: string | null;
   starts_at: string | null;
+  month_only?: boolean;
   place_text?: string | null;
   places: { id: number; name: string; country: string; address: string; naver_url: string | null; google_url: string | null } | null;
   schedule_tags: { tags: { name: string; kind: TagKind; work: { name: string } | null } | null }[];
@@ -516,6 +527,7 @@ function toScheduleCard(r: ScheduleRow): ScheduleCard {
     startsOn: r.starts_on,
     endsOn: r.ends_on,
     startsAt: r.starts_at ? r.starts_at.slice(0, 5) : null,
+    monthOnly: !!r.month_only,
     place: r.places
       ? { id: r.places.id, name: r.places.name, country: r.places.country, naverUrl: r.places.naver_url, googleUrl: r.places.google_url }
       : null,
@@ -558,7 +570,7 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
   const { data } = await createPublicClient()
     .from("schedules")
     .select(
-      "id, kind, title, starts_on, ends_on, starts_at, note, perks, perk_note, source_url, buy_url, place_text, author_id, image_paths, places(id, name, country, naver_url, google_url, address, lat, lng), schedule_tags(tags(name, kind, work:work_id(name))), posts(number, slug, title, cover_path, cover_thumb_path, card_paths, series(slug))",
+      "id, kind, title, starts_on, ends_on, starts_at, month_only, note, perks, perk_note, source_url, buy_url, place_text, author_id, image_paths, places(id, name, country, naver_url, google_url, address, lat, lng), schedule_tags(tags(name, kind, work:work_id(name))), posts(number, slug, title, cover_path, cover_thumb_path, card_paths, series(slug))",
     )
     .eq("id", id)
     .maybeSingle();

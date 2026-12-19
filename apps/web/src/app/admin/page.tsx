@@ -23,7 +23,9 @@ export const instant = false;
 export default async function AdminHome() {
   await requireAdmin();
   const supabase = await createOperatorClient();
-  const [stats, newInquiries, reports, claims, todo, aiAlert, aiCredit, recentErrors] = await Promise.all([
+  // 날짜가 월까지만 정해진 판매 중 그달이 지난 것(연기됐거나 날짜가 나왔는지 확인할 일정)
+  const thisMonth = `${new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date()).slice(0, 7)}-01`;
+  const [stats, newInquiries, reports, claims, todo, aiAlert, aiCredit, recentErrors, undated] = await Promise.all([
     getStats(60),
     countNewInquiries(),
     supabase.from("reports").select("id", { count: "exact", head: true }).is("resolved_at", null),
@@ -32,6 +34,7 @@ export default async function AdminHome() {
     getAiAlert(),
     getAiCredit(),
     countRecentClientErrors(),
+    supabase.from("schedules").select("id").eq("month_only", true).eq("status", "published").lt("starts_on", thisMonth).order("starts_on").limit(50),
   ]);
 
   const tasks = [
@@ -39,6 +42,11 @@ export default async function AdminHome() {
     { label: "스레드 인증 요청", count: claims.count ?? 0, href: "/admin/threads" },
     { label: "새 문의", count: newInquiries, href: "/admin/inquiries" },
     { label: "최근 24시간 화면 오류", count: recentErrors, href: "/admin/errors" },
+    {
+      label: "판매 날짜 확인이 필요한 일정",
+      count: undated.data?.length ?? 0,
+      href: undated.data?.[0] ? `/admin/schedules/${undated.data[0].id}` : "/admin/schedules",
+    },
     {
       label: "장소 등록이 필요한 일정",
       count: todo.needsPlace.length,

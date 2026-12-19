@@ -39,6 +39,32 @@ export function optionalDate(fd: FormData, name: string): string | null | false 
   return Number.isNaN(Date.parse(iso)) ? false : iso;
 }
 
+/**
+ * 일정 날짜 읽기(운영자·회원 폼 공용). 판매에서 "날짜 미정(월만)"을 고르면 month("2027-03")를 그달 1일로 바꾸고 마감일·시각은 비운다.
+ * errors에 칸 이름(starts_on·ends_on·starts_at·month)으로 오류를 채운다.
+ */
+export function scheduleDates(
+  fd: FormData,
+  kind: string,
+  errors: Record<string, string>,
+): { startsOn: string | null; endsOn: string | null; startsAt: string | null; monthOnly: boolean } {
+  const monthOnly = (kind === "release" || kind === "preorder") && text(fd, "month_only", 2) === "1";
+  if (monthOnly) {
+    const m = /^(\d{4})-(\d{2})$/.exec(text(fd, "month", 10));
+    const month = m && Number(m[2]) >= 1 && Number(m[2]) <= 12 ? `${m[1]}-${m[2]}` : null;
+    if (!month) errors.month = "몇 년 몇 월인지 골라 주세요";
+    return { startsOn: month ? `${month}-01` : null, endsOn: null, startsAt: null, monthOnly: true };
+  }
+  const startsOn = optionalDate(fd, "starts_on");
+  const endsOn = optionalDate(fd, "ends_on");
+  if (!startsOn) errors.starts_on = "시작일을 골라 주세요";
+  if (endsOn === false) errors.ends_on = "날짜를 다시 골라 주세요";
+  if (startsOn && endsOn && endsOn < startsOn) errors.ends_on = "시작일보다 뒤여야 해요";
+  const startsAt = text(fd, "starts_at", 5);
+  if (startsAt && !/^\d{2}:\d{2}$/.test(startsAt)) errors.starts_at = "시각을 다시 골라 주세요";
+  return { startsOn: startsOn || null, endsOn: endsOn || null, startsAt: startsAt || null, monthOnly: false };
+}
+
 /** Storage에 우리가 올린 사진 경로인지(다른 값이 DB에 들어가지 않게) */
 export function mediaPath(fd: FormData, name: string): string | null {
   const v = text(fd, name, 200);

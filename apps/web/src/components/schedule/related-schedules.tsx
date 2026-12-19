@@ -21,7 +21,7 @@ export function RelatedSchedules({ currentId, tags, schedules }: { currentId: nu
   if (!today || works.length === 0) return null;
 
   const items = schedules
-    .filter((s) => s.id !== currentId && scheduleStatus(s.startsOn, s.endsOn, today, s.kind).state !== "ended")
+    .filter((s) => s.id !== currentId && scheduleStatus(s.startsOn, s.endsOn, today, s.kind, s.monthOnly).state !== "ended")
     .filter((s) => worksOf(s.tags).some((w) => works.includes(w)))
     .sort((a, b) => compareSchedules(a, b, today));
   if (items.length === 0) return null;

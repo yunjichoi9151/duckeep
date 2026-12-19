@@ -37,7 +37,7 @@ export default async function MemberPage({ params }: { params: Promise<Params> }
   const [{ data: rows }, { data: bragRows }] = await Promise.all([
     supabase
       .from("schedules")
-      .select("id, title, starts_on, ends_on, image_paths")
+      .select("id, title, starts_on, ends_on, month_only, image_paths")
       .eq("author_id", member.id)
       .eq("status", "published")
       .is("moderated_at", null)
@@ -59,7 +59,7 @@ export default async function MemberPage({ params }: { params: Promise<Params> }
     id: s.id,
     href: `/schedule/${s.id}`,
     title: s.title,
-    period: formatPeriod(s.starts_on, s.ends_on),
+    period: formatPeriod(s.starts_on, s.ends_on, s.month_only),
     thumbUrl: s.image_paths?.[0] ? (mediaUrl(thumbPathOf(s.image_paths[0])) ?? mediaUrl(s.image_paths[0])) : null,
     state: null,
   }));

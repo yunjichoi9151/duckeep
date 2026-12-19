@@ -12,6 +12,8 @@ export type ScheduleRowView = {
   title: string;
   kindLabel: string;
   startsOn: string;
+  /** 날짜가 월까지만 정해진 판매 */
+  monthOnly?: boolean;
   endsOn: string | null;
   place: string | null;
   tags: string[];
@@ -97,12 +99,12 @@ export function SchedulesTable({ rows }: { rows: ScheduleRowView[] }) {
                     <span className={styles.titleText}>
                       <span className={styles.titleLine}>{r.title}</span>
                       {r.tags.length ? <span className={`${styles.rowTags} ${styles.hideSm}`}>{r.tags.map((t) => `#${t}`).join(" ")}</span> : null}
-                      <span className={`${styles.rowTags} ${styles.showSm}`}>{formatPeriod(r.startsOn, r.endsOn)}</span>
+                      <span className={`${styles.rowTags} ${styles.showSm}`}>{formatPeriod(r.startsOn, r.endsOn, r.monthOnly)}</span>
                     </span>
                   </Link>
                 </td>
                 <td className={`${styles.sub} ${styles.hideSm}`}>{r.kindLabel}</td>
-                <td className={`${styles.sub} ${styles.nowrap} ${styles.hideSm}`}>{formatPeriod(r.startsOn, r.endsOn)}</td>
+                <td className={`${styles.sub} ${styles.nowrap} ${styles.hideSm}`}>{formatPeriod(r.startsOn, r.endsOn, r.monthOnly)}</td>
                 <td className={`${styles.sub} ${styles.hideSm} ${styles.clip}`}>{r.place ?? "온라인"}</td>
                 <td className={`${styles.sub} ${styles.hideSm}`}>{r.byMember ? "회원" : "운영자"}</td>
                 <td>

@@ -33,10 +33,10 @@ export function PosterRail({
   if (!today) return null;
 
   const week = weekOf(today);
-  const live = schedules.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today, s.kind).state !== "ended");
+  const live = schedules.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today, s.kind, s.monthOnly).state !== "ended");
   const order = (a: ScheduleCard, b: ScheduleCard) =>
     Number(matchesFavorites(b.tags, favorites)) - Number(matchesFavorites(a.tags, favorites)) || compareSchedules(a, b, today);
-  const thisWeek = live.filter((s) => overlaps(s.startsOn, s.endsOn, week.start, week.end, s.kind)).sort(order);
+  const thisWeek = live.filter((s) => !s.monthOnly && overlaps(s.startsOn, s.endsOn, week.start, week.end, s.kind)).sort(order);
   const items = (thisWeek.length ? thisWeek : live.sort(order)).slice(0, LIMIT);
   if (!items.length && !emptyText) return null;
 

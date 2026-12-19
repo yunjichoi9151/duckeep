@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const where = s.place?.name ?? s.placeText ?? (s.kind === "release" || s.kind === "preorder" ? "온라인" : "");
   return {
     title: s.title,
-    description: `${SCHEDULE_KIND_LABEL[s.kind]} · ${formatPeriod(s.startsOn, s.endsOn)}${where ? ` · ${where}` : ""}. ${s.note}`.slice(0, 150),
+    description: `${SCHEDULE_KIND_LABEL[s.kind]} · ${formatPeriod(s.startsOn, s.endsOn, s.monthOnly)}${where ? ` · ${where}` : ""}. ${s.note}`.slice(0, 150),
     alternates: { canonical: s.href },
     openGraph: s.coverUrl ? { images: [s.coverUrl] } : undefined,
   };
@@ -64,6 +64,7 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
     startsOn: s.startsOn,
     endsOn: s.endsOn,
     startsAt: s.startsAt,
+    monthOnly: s.monthOnly,
     kind: s.kind,
     location: location ?? s.placeText,
     note: s.note,
@@ -89,7 +90,7 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
           <header className={styles.head}>
             <p className={styles.meta}>
               {/* 목록·홈과 같은 배지 하나(마감 D-n / 오픈 D-n). 종류 글자(행사 등)는 두지 않는다 */}
-              <ScheduleBadges startsOn={s.startsOn} endsOn={s.endsOn} kind={s.kind} />
+              <ScheduleBadges startsOn={s.startsOn} endsOn={s.endsOn} kind={s.kind} monthOnly={s.monthOnly} />
             </p>
             <div className={styles.titleRow}>
               <h1 className={styles.title}>{keepNumbers(s.title)}</h1>
@@ -113,7 +114,7 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
             <FactRow
               icon={<CalendarIcon />}
               emphasis
-              main={`${formatPeriodTime(s.startsOn, s.endsOn, s.startsAt)}${s.startsAt && s.place && s.place.country !== "KR" ? " (현지 시각)" : ""}`}
+              main={`${formatPeriodTime(s.startsOn, s.endsOn, s.startsAt, s.monthOnly)}${s.startsAt && s.place && s.place.country !== "KR" ? " (현지 시각)" : ""}`}
             />
 
             {s.place ? (

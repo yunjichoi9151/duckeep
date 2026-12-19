@@ -29,7 +29,7 @@ export function PosterCard({ s, favorites, inGrid = false }: { s: ScheduleCard; 
             </span>
           )}
           <span className={styles.posterBadges}>
-            <ScheduleBadges startsOn={s.startsOn} endsOn={s.endsOn} kind={s.kind} onImage />
+            <ScheduleBadges startsOn={s.startsOn} endsOn={s.endsOn} kind={s.kind} monthOnly={s.monthOnly} onImage />
           </span>
         </span>
         {/* 관심 작품 일정은 제목 앞에 초록 별(사진은 가리지 않는다) */}
@@ -44,7 +44,7 @@ export function PosterCard({ s, favorites, inGrid = false }: { s: ScheduleCard; 
         {/* 예매 사이트(NOL 티켓 등)처럼: 제목 → 장소(조금 진한 회색) → 기간(숫자만 짧게, 연한 회색).
             줄마다 넘치면 말줄임이라 카드 높이가 같다 */}
         {placeName(s) ? <span className={styles.cardPlace}>{placeName(s)}</span> : null}
-        <span className={styles.cardPeriod}>{shortPeriod(s.startsOn, s.endsOn)}</span>
+        <span className={styles.cardPeriod}>{s.monthOnly ? `${Number(s.startsOn.slice(5, 7))}월 중 · 날짜 미정` : shortPeriod(s.startsOn, s.endsOn)}</span>
       </Link>
     </li>
   );

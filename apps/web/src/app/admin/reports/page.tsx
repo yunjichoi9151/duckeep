@@ -34,7 +34,7 @@ export default async function AdminReportsPage() {
 
   const scheduleIds = [...groups.values()].filter((g) => g.kind === "schedule").map((g) => g.id);
   const { data: schedules } = scheduleIds.length
-    ? await supabase.from("schedules").select("id, title, starts_on, ends_on, status, moderated_at, author_id").in("id", scheduleIds)
+    ? await supabase.from("schedules").select("id, title, starts_on, ends_on, month_only, status, moderated_at, author_id").in("id", scheduleIds)
     : { data: [] };
   const bragIds = [...groups.values()].filter((g) => g.kind === "brag").map((g) => g.id);
   const { data: brags } = bragIds.length
@@ -99,7 +99,7 @@ export default async function AdminReportsPage() {
                 ) : null}
                 {target ? (
                   <p className={own.meta}>
-                    {s ? `${formatPeriod(s.starts_on, s.ends_on)} · ` : ""}
+                    {s ? `${formatPeriod(s.starts_on, s.ends_on, s.month_only)} · ` : ""}
                     {author ? `${author.nickname}${author.banned_at ? " (정지됨)" : ""}` : "운영자"}
                   </p>
                 ) : null}

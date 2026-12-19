@@ -965,6 +965,7 @@ export type Database = {
           id: number
           kind: Database["public"]["Enums"]["schedule_kind"]
           moderated_at: string | null
+          month_only: boolean
           note: string
           perk_note: string
           perks: Json
@@ -990,6 +991,7 @@ export type Database = {
           id?: never
           kind: Database["public"]["Enums"]["schedule_kind"]
           moderated_at?: string | null
+          month_only?: boolean
           note?: string
           perk_note?: string
           perks?: Json
@@ -1014,6 +1016,7 @@ export type Database = {
           id?: never
           kind?: Database["public"]["Enums"]["schedule_kind"]
           moderated_at?: string | null
+          month_only?: boolean
           note?: string
           perk_note?: string
           perks?: Json

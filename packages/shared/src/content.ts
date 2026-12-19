@@ -303,15 +303,29 @@ export const RELEASE_OPEN_DAYS = 7;
 /** 종료일 없는 발매 일정인가 */
 const isOpenRelease = (kind: string | null | undefined, endsOn: string | null) => (kind === "release" || kind === "preorder") && !endsOn;
 
-/** 일정의 마지막 날(하루짜리는 시작일, 종료일 없는 발매는 발매일 + 7일) */
-export function scheduleLastDay(startsOn: string, endsOn: string | null, kind?: string | null): string {
+/** "2027-03-01" → 그달 마지막 날 "2027-03-31" */
+export function endOfMonth(date: string): string {
+  return isoDay(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)), 0));
+}
+
+/**
+ * 날짜가 월까지만 정해진 판매 일정(month_only)의 이름: "2027년 3월". starts_on은 그달 1일이다.
+ * 이런 일정은 D-day·10분 전 알림·아침 브리핑이 없고, 그달이 지나도 날짜가 정해질 때까지 "판매일 미정"으로 남는다.
+ */
+export function monthName(startsOn: string): string {
+  return `${startsOn.slice(0, 4)}년 ${Number(startsOn.slice(5, 7))}월`;
+}
+
+/** 일정의 마지막 날(하루짜리는 시작일, 종료일 없는 발매는 발매일 + 7일, 월까지만 정해진 일정은 그달 마지막 날) */
+export function scheduleLastDay(startsOn: string, endsOn: string | null, kind?: string | null, monthOnly?: boolean): string {
+  if (monthOnly) return endOfMonth(startsOn);
   if (isOpenRelease(kind, endsOn)) return addDays(startsOn, RELEASE_OPEN_DAYS);
   return endsOn ?? startsOn;
 }
 
 /** 일정이 [from, to] 기간과 하루라도 겹치는가 */
-export function overlaps(startsOn: string, endsOn: string | null, from: string, to: string, kind?: string | null): boolean {
-  return startsOn <= to && scheduleLastDay(startsOn, endsOn, kind) >= from;
+export function overlaps(startsOn: string, endsOn: string | null, from: string, to: string, kind?: string | null, monthOnly?: boolean): boolean {
+  return startsOn <= to && scheduleLastDay(startsOn, endsOn, kind, monthOnly) >= from;
 }
 
 /**
@@ -319,7 +333,16 @@ export function overlaps(startsOn: string, endsOn: string | null, from: string, 
  * 판매 일정은 판매 기간이 있든 없든 판매 시작일 기준으로 센다: "판매 D-n" → "오늘 판매 시작" → "판매 D+n".
  * 끝나는 날은 판매 마감일, 마감일이 없으면 시작일 + 7일(그 뒤는 "판매 시작함").
  */
-export function scheduleStatus(startsOn: string, endsOn: string | null, today: string, kind?: string | null): PeriodStatus {
+export function scheduleStatus(startsOn: string, endsOn: string | null, today: string, kind?: string | null, monthOnly?: boolean): PeriodStatus {
+  // 월까지만 정해진 판매: 그달 전 "3월 판매 예정"(해가 다르면 "2027년 3월 예정"), 그달 안 "이번 달 판매 예정",
+  // 그달이 지나면 "판매일 미정". 날짜가 정해질 때까지 끝난 일정으로 치지 않는다(연기됐을 수 있다)
+  if (monthOnly) {
+    const month = startsOn.slice(0, 7);
+    const now = today.slice(0, 7);
+    if (month > now) return { label: month.slice(0, 4) === now.slice(0, 4) ? `${Number(month.slice(5, 7))}월 판매 예정` : `${monthName(startsOn)} 예정`, state: "upcoming" };
+    if (month === now) return { label: "이번 달 판매 예정", state: "upcoming" };
+    return { label: "판매일 미정", state: "upcoming" };
+  }
   if (kind === "release" || kind === "preorder") {
     const status = periodStatus(startsOn, scheduleLastDay(startsOn, endsOn, kind), today)!;
     // 마감일 없는 판매는 7일이 지나도 판매가 끝난 게 아니라 새 소식이 아닐 뿐이라 "종료" 대신 "판매 시작함"
@@ -333,8 +356,9 @@ export function scheduleStatus(startsOn: string, endsOn: string | null, today: s
   return status;
 }
 
-/** "12월 17일 ~ 2월 15일", 하루짜리는 "12월 17일" */
-export function formatPeriod(startsOn: string, endsOn: string | null): string {
+/** "12월 17일 ~ 2월 15일", 하루짜리는 "12월 17일", 월까지만 정해진 일정은 "2027년 3월 중" */
+export function formatPeriod(startsOn: string, endsOn: string | null, monthOnly?: boolean): string {
+  if (monthOnly) return `${monthName(startsOn)} 중`;
   const a = formatDay(startsOn) ?? startsOn;
   if (!endsOn || endsOn === startsOn) return a;
   return `${a} ~ ${formatDay(endsOn) ?? endsOn}`;
@@ -344,7 +368,8 @@ export function formatPeriod(startsOn: string, endsOn: string | null): string {
  * 기간 + 시작 시각. 시각은 첫날에 붙인다(끝나는 날 시각처럼 보이지 않게).
  * "12월 19일 10:00 ~ 1월 17일", 하루짜리는 "12월 19일 10:00"
  */
-export function formatPeriodTime(startsOn: string, endsOn: string | null, startsAt: string | null): string {
+export function formatPeriodTime(startsOn: string, endsOn: string | null, startsAt: string | null, monthOnly?: boolean): string {
+  if (monthOnly) return `${monthName(startsOn)} 중 · 날짜 미정`;
   const time = startsAt ? startsAt.slice(0, 5) : null;
   const a = formatDay(startsOn) ?? startsOn;
   const first = time ? `${a} ${time}` : a;
@@ -354,20 +379,20 @@ export function formatPeriodTime(startsOn: string, endsOn: string | null, starts
 
 /** 일정 정렬: 진행 중(끝나는 날이 가까운 순) → 곧 시작(시작이 가까운 순) → 지난 일정(최근 순) */
 export function compareSchedules(
-  a: { startsOn: string; endsOn: string | null; kind?: string | null },
-  b: { startsOn: string; endsOn: string | null; kind?: string | null },
+  a: { startsOn: string; endsOn: string | null; kind?: string | null; monthOnly?: boolean },
+  b: { startsOn: string; endsOn: string | null; kind?: string | null; monthOnly?: boolean },
   today: string,
 ): number {
   const rank = (s: typeof a) => {
-    const st = scheduleStatus(s.startsOn, s.endsOn, today, s.kind).state;
+    const st = scheduleStatus(s.startsOn, s.endsOn, today, s.kind, s.monthOnly).state;
     return st === "ongoing" ? 0 : st === "upcoming" ? 1 : 2;
   };
   const ra = rank(a);
   const rb = rank(b);
   if (ra !== rb) return ra - rb;
-  if (ra === 0) return scheduleLastDay(a.startsOn, a.endsOn, a.kind).localeCompare(scheduleLastDay(b.startsOn, b.endsOn, b.kind));
+  if (ra === 0) return scheduleLastDay(a.startsOn, a.endsOn, a.kind, a.monthOnly).localeCompare(scheduleLastDay(b.startsOn, b.endsOn, b.kind, b.monthOnly));
   if (ra === 1) return a.startsOn.localeCompare(b.startsOn);
-  return scheduleLastDay(b.startsOn, b.endsOn, b.kind).localeCompare(scheduleLastDay(a.startsOn, a.endsOn, a.kind));
+  return scheduleLastDay(b.startsOn, b.endsOn, b.kind, b.monthOnly).localeCompare(scheduleLastDay(a.startsOn, a.endsOn, a.kind, a.monthOnly));
 }
 
 // ───────── 지역 ─────────

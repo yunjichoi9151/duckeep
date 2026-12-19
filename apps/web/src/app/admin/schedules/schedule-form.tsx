@@ -14,6 +14,7 @@ import { FormStatus } from "@/components/form/form-status";
 import { useFormAction } from "@/components/form/use-form-action";
 import type { AdminSchedule, getScheduleFormOptions } from "@/lib/admin-data";
 import formStyles from "@/components/form/form.module.css";
+import { MonthPick } from "@/components/schedule/month-pick";
 
 type Options = Awaited<ReturnType<typeof getScheduleFormOptions>>;
 
@@ -27,6 +28,10 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
   const [startsAt, setStartsAt] = useState<string | null>(schedule?.starts_at?.slice(0, 5) ?? null);
   const [kind, setKind] = useState<string>(schedule?.kind ? scheduleKindGroup(schedule.kind as ScheduleKind) : "event");
   const online = kind === "release" || kind === "preorder";
+  // 판매 날짜가 아직 월까지만 정해졌으면 연·월만 고른다
+  const [monthOnly, setMonthOnly] = useState(!!schedule?.month_only);
+  const [month, setMonth] = useState<string | null>(schedule?.month_only ? schedule.starts_on.slice(0, 7) : null);
+  const byMonth = online && monthOnly;
 
   const placeOptions = options.places.map((p) => ({ value: String(p.id), label: p.country === "KR" ? p.name : `${p.name} (${p.country})` }));
   const postOptions = options.posts.map((p) => ({ value: String(p.id), label: p.title }));
@@ -56,35 +61,46 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
         errorMessage={err("title")}
       />
       <CardsField name="image_paths" defaultPaths={schedule?.image_paths ?? []} />
-      <div className={formStyles.split}>
-        <DatePicker label={online ? "판매 시작일" : "시작일"} name="starts_on" value={startsOn} onChange={setStartsOn} isInvalid={!!err("starts_on")} errorMessage={err("starts_on")} />
-        <DatePicker
-          label={online ? "판매 마감일 (선택)" : "종료일"}
-          name="ends_on"
-          value={endsOn}
-          onChange={setEndsOn}
-          minValue={startsOn ?? undefined}
-          isInvalid={!!err("ends_on")}
-          errorMessage={err("ends_on")}
-        />
-      </div>
-      <div className={formStyles.rowEnd}>
-        <TimePicker
-          label="시작 시각 (선택)"
-          name="starts_at"
-          value={startsAt}
-          onChange={setStartsAt}
-          minuteStep={10}
-          isInvalid={!!err("starts_at")}
-          errorMessage={err("starts_at")}
-          className={formStyles.grow}
-        />
-        {startsAt ? (
-          <Button variant="ghost" size="sm" onPress={() => setStartsAt(null)}>
-            시각 지우기
-          </Button>
-        ) : null}
-      </div>
+      {online ? (
+        <Checkbox isSelected={monthOnly} onChange={setMonthOnly}>
+          날짜 미정 (몇 월인지만 알아요)
+        </Checkbox>
+      ) : null}
+      {byMonth ? (
+        <MonthPick value={month} onChange={setMonth} error={err("month")} />
+      ) : (
+        <>
+          <div className={formStyles.split}>
+            <DatePicker label={online ? "판매 시작일" : "시작일"} name="starts_on" value={startsOn} onChange={setStartsOn} isInvalid={!!err("starts_on")} errorMessage={err("starts_on")} />
+            <DatePicker
+              label={online ? "판매 마감일 (선택)" : "종료일"}
+              name="ends_on"
+              value={endsOn}
+              onChange={setEndsOn}
+              minValue={startsOn ?? undefined}
+              isInvalid={!!err("ends_on")}
+              errorMessage={err("ends_on")}
+            />
+          </div>
+          <div className={formStyles.rowEnd}>
+            <TimePicker
+              label="시작 시각 (선택)"
+              name="starts_at"
+              value={startsAt}
+              onChange={setStartsAt}
+              minuteStep={10}
+              isInvalid={!!err("starts_at")}
+              errorMessage={err("starts_at")}
+              className={formStyles.grow}
+            />
+            {startsAt ? (
+              <Button variant="ghost" size="sm" onPress={() => setStartsAt(null)}>
+                시각 지우기
+              </Button>
+            ) : null}
+          </div>
+        </>
+      )}
 
       <div className={formStyles.box}>
         <span className={formStyles.label}>작품·캐릭터 태그</span>

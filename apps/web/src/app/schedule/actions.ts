@@ -6,7 +6,7 @@ import { refresh, updateTag } from "next/cache";
 import { notifyOperators } from "@/lib/operator-notify";
 import { redirect } from "next/navigation";
 import { linkProblem, SCHEDULE_KINDS, toSeoulDate } from "@duckeep/shared";
-import { oneOf, optionalDate, optionalUrl, text, type ActionState } from "@/lib/admin-form";
+import { oneOf, optionalUrl, scheduleDates, text, type ActionState } from "@/lib/admin-form";
 import { getViewer } from "@/lib/member";
 import { REPORT_REASONS, type ReportReason } from "@/lib/report-reasons";
 import { CONTENT_TAG } from "@/lib/supabase/public";
@@ -94,13 +94,8 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   const title = text(fd, "title", 200);
   if (!title) errors.title = "일정 이름을 넣어 주세요";
   else if (title.length > 100) errors.title = "100자까지 쓸 수 있어요";
-  const startsOn = optionalDate(fd, "starts_on");
-  const endsOn = optionalDate(fd, "ends_on");
-  if (!startsOn) errors.starts_on = "시작일을 골라 주세요";
-  if (endsOn === false) errors.ends_on = "날짜를 다시 골라 주세요";
-  if (startsOn && endsOn && endsOn < startsOn) errors.ends_on = "시작일보다 뒤여야 해요";
-  const startsAt = text(fd, "starts_at", 5);
-  if (startsAt && !/^\d{2}:\d{2}$/.test(startsAt)) errors.starts_at = "시각을 다시 골라 주세요";
+  // 날짜(판매에서 "날짜 미정"을 고르면 그달 1일, 마감일·시각 없음)
+  const { startsOn, endsOn, startsAt, monthOnly } = scheduleDates(fd, kind, errors);
   // 출처 링크는 선택: 공식 공지가 아니어도(SNS·커뮤니티 글) 된다. 확인은 신고로 한다
   const sourceUrl = optionalUrl(fd, "source_url");
   if (sourceUrl === false) errors.source_url = "https://로 시작하는 주소를 넣어 주세요";
@@ -177,6 +172,7 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
     ends_on: endsOn && endsOn !== startsOn ? (endsOn as string) : null,
     image_paths: imagePaths,
     starts_at: startsAt || null,
+    month_only: monthOnly,
     place_id: placeId,
     place_text: placeId ? null : placeText || null,
     place_url: placeId ? null : (placeUrl as string | null) || null,

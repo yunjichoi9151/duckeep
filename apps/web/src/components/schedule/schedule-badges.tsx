@@ -3,6 +3,7 @@
 // 일정 상태 배지 하나. 열리기 전: [오픈 D-3] · 진행 중: [마감 D-28] · 하루짜리 당일: [오늘] · 끝남: [종료]
 // "마감 D-n"이 이미 진행 중이라는 뜻이라 "진행 중"을 따로 붙이지 않는다. 모두 색 있는 바탕 글씨.
 // 마감 7일 이하면 빨간 계열, 마지막 날은 "오늘 마감". 판매 일정은 판매 기간이 있어도 [판매 D-n]·[오늘 판매 시작]·[판매 D+n].
+// 날짜가 월까지만 정해진 판매는 [3월 판매 예정] 등(D-day 없음).
 // 날마다 바뀌어서 브라우저에서 오늘 날짜로 계산한다.
 import { Badge } from "@otbon/react";
 import { scheduleLastDay, scheduleStatus } from "@duckeep/shared";
@@ -10,10 +11,23 @@ import { useSeoulToday } from "@/lib/use-seoul-today";
 
 const dayNum = (d: string) => Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)));
 
-export function ScheduleBadges({ startsOn, endsOn, kind }: { startsOn: string; endsOn: string | null; kind?: string | null; onImage?: boolean }) {
+export function ScheduleBadges({
+  startsOn,
+  endsOn,
+  kind,
+  monthOnly,
+}: {
+  startsOn: string;
+  endsOn: string | null;
+  kind?: string | null;
+  monthOnly?: boolean;
+  onImage?: boolean;
+}) {
   const today = useSeoulToday();
   if (!today) return null;
-  const status = scheduleStatus(startsOn, endsOn, today, kind);
+  const status = scheduleStatus(startsOn, endsOn, today, kind, monthOnly);
+  // 월까지만 정해진 판매: "3월 판매 예정" · "이번 달 판매 예정" · "판매일 미정"
+  if (monthOnly) return <Badge tone="accent">{status.label}</Badge>;
   if (status.state === "ended") return <Badge tone="neutral">{status.label}</Badge>;
   // 판매: 기간과 상관없이 판매 시작일 기준 글자 그대로
   if (kind === "release") return <Badge tone={status.state === "upcoming" ? "accent" : "success"}>{status.label}</Badge>;

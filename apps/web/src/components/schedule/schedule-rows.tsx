@@ -27,7 +27,7 @@ export function ScheduleRows({ items }: { items: ScheduleCard[] }) {
               )}
               <span className={styles.rowText}>
                 <span className={styles.rowBadges}>
-                  <ScheduleBadges startsOn={s.startsOn} endsOn={s.endsOn} kind={s.kind} />
+                  <ScheduleBadges startsOn={s.startsOn} endsOn={s.endsOn} kind={s.kind} monthOnly={s.monthOnly} />
                 </span>
                 <span className={styles.rowTitle}>{keepNumbers(s.title)}</span>
                 {/* 홈 포스터와 같은 규칙: 장소(진한 회색) / 기간(연한 회색) 두 줄 */}
@@ -41,7 +41,7 @@ export function ScheduleRows({ items }: { items: ScheduleCard[] }) {
                   <span className={styles.rowPeriod}>
                     <CalendarIcon />
                     <span>
-                      {formatPeriodTime(s.startsOn, s.endsOn, s.startsAt)}
+                      {formatPeriodTime(s.startsOn, s.endsOn, s.startsAt, s.monthOnly)}
                     </span>
                   </span>
                 </span>

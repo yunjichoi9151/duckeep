@@ -21,12 +21,14 @@ export default async function AdminSchedulesPage() {
     kindLabel: SCHEDULE_KIND_LABEL[s.kind],
     startsOn: s.starts_on,
     endsOn: s.ends_on,
+    monthOnly: s.month_only,
     place: s.placeName ?? s.place_text,
     tags: s.tags,
     thumbUrl: mediaUrl(s.image_paths?.[0]),
     hidden: s.status === "hidden",
     byMember: s.byMember,
-    past: scheduleLastDay(s.starts_on, s.ends_on, s.kind) < today,
+    // 날짜 미정(월만) 판매는 그달이 지나도 날짜가 정해질 때까지 지난 일정으로 치지 않는다
+    past: !s.month_only && scheduleLastDay(s.starts_on, s.ends_on, s.kind) < today,
   }));
 
   return (

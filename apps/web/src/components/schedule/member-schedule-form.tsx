@@ -18,6 +18,7 @@ import { FormNotice, FormSection } from "@/components/form/form-section";
 import { usePhotoUploads } from "@/components/form/use-photo-uploads";
 import { PhotoField } from "@/components/form/photo-field";
 import formStyles from "@/components/form/form.module.css";
+import { MonthPick } from "./month-pick";
 import { PerksField } from "@/components/admin/perks-field";
 import { PlaceField } from "./place-field";
 import { SparkleIcon } from "@/components/icons";
@@ -32,6 +33,8 @@ export type MemberScheduleValues = {
   starts_on: string;
   ends_on: string | null;
   starts_at: string | null;
+  /** 날짜가 월까지만 정해진 판매(starts_on은 그달 1일) */
+  month_only?: boolean;
   place_id: number | null;
   place_text: string | null;
   place_url: string | null;
@@ -72,6 +75,10 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
   const [tags, setTags] = useState<Set<string>>(new Set(schedule?.tags ?? initialTags ?? []));
   const photos = usePhotoUploads({ bucket: "media", ownerId, folder: (id) => `members/${id}`, max: 10, initial: schedule?.photos });
   const sale = kind === "release" || kind === "preorder";
+  // 판매 날짜가 아직 월까지만 정해졌으면 연·월만 고른다
+  const [monthOnly, setMonthOnly] = useState(!!schedule?.month_only);
+  const [month, setMonth] = useState<string | null>(schedule?.month_only ? schedule.starts_on.slice(0, 7) : null);
+  const byMonth = sale && monthOnly;
   // 판매는 온라인/매장을 고른다. 고칠 때 장소가 있으면 매장
   const [where, setWhere] = useState<"online" | "store">(schedule && (schedule.place_id || schedule.place_text) ? "store" : "online");
   const online = sale && where === "online";
@@ -218,36 +225,47 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
       </FormSection>
 
       <FormSection step={3} title={sale ? "언제, 어디서 사나요" : "언제, 어디서 하나요"} required>
-        <div className={formStyles.split}>
-          <DatePicker label={sale ? "판매 시작일" : "시작일"} name="starts_on" value={startsOn} onChange={pickStart} isInvalid={!!err("starts_on")} errorMessage={err("starts_on")} />
-          <DatePicker
-            label={sale ? "판매 마감일 (선택)" : "종료일"}
-            name="ends_on"
-            value={endsOn}
-            onChange={setEndsOn}
-            minValue={startsOn ?? undefined}
-            isInvalid={!!err("ends_on")}
-            errorMessage={err("ends_on")}
-          />
-        </div>
-        {/* 시작 시각(여는 시각·발매 시각). 하루 종일이면 비워 둔다 */}
-        <div className={formStyles.rowEnd}>
-          <TimePicker
-            label="시작 시각"
-            name="starts_at"
-            value={startsAt}
-            onChange={setStartsAt}
-            minuteStep={10}
-            isInvalid={!!err("starts_at")}
-            errorMessage={err("starts_at")}
-            className={formStyles.grow}
-          />
-          {startsAt ? (
-            <Button variant="ghost" size="sm" onPress={() => setStartsAt(null)}>
-              시각 지우기
-            </Button>
-          ) : null}
-        </div>
+        {sale ? (
+          <Checkbox isSelected={monthOnly} onChange={setMonthOnly}>
+            날짜 미정 (몇 월인지만 알아요)
+          </Checkbox>
+        ) : null}
+        {byMonth ? (
+          <MonthPick value={month} onChange={setMonth} error={err("month")} />
+        ) : (
+          <>
+            <div className={formStyles.split}>
+              <DatePicker label={sale ? "판매 시작일" : "시작일"} name="starts_on" value={startsOn} onChange={pickStart} isInvalid={!!err("starts_on")} errorMessage={err("starts_on")} />
+              <DatePicker
+                label={sale ? "판매 마감일 (선택)" : "종료일"}
+                name="ends_on"
+                value={endsOn}
+                onChange={setEndsOn}
+                minValue={startsOn ?? undefined}
+                isInvalid={!!err("ends_on")}
+                errorMessage={err("ends_on")}
+              />
+            </div>
+            {/* 시작 시각(여는 시각·발매 시각). 하루 종일이면 비워 둔다 */}
+            <div className={formStyles.rowEnd}>
+              <TimePicker
+                label="시작 시각"
+                name="starts_at"
+                value={startsAt}
+                onChange={setStartsAt}
+                minuteStep={10}
+                isInvalid={!!err("starts_at")}
+                errorMessage={err("starts_at")}
+                className={formStyles.grow}
+              />
+              {startsAt ? (
+                <Button variant="ghost" size="sm" onPress={() => setStartsAt(null)}>
+                  시각 지우기
+                </Button>
+              ) : null}
+            </div>
+          </>
+        )}
         {sale ? <input type="hidden" name="sale_where" value={where} /> : null}
         {sale ? (
           <SegmentedControl

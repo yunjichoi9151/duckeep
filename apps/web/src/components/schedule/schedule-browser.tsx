@@ -18,7 +18,8 @@ const WEEKDAY = ["일", "월", "화", "수", "목", "금", "토"];
 
 const dow = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay();
 const md = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8, 10))}일`;
-const openOn = (s: ScheduleCard, day: string) => s.startsOn <= day && scheduleLastDay(s.startsOn, s.endsOn, s.kind) >= day;
+// 날짜가 월까지만 정해진 판매는 날마다 나오지 않고, 그달 목록 위 "날짜 미정" 칸에 모인다
+const openOn = (s: ScheduleCard, day: string) => !s.monthOnly && s.startsOn <= day && scheduleLastDay(s.startsOn, s.endsOn, s.kind) >= day;
 
 const SCOPES = [
   { id: "all", label: "전체" },
@@ -51,7 +52,13 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
     .filter((s) => !onlyFavorites || !favorites.size || matchesFavorites(s.tags, favorites));
   const hasOn = (d: string) => filtered.some((s) => openOn(s, d));
   const list = filtered.filter((s) => openOn(s, day)).sort((a, b) => compareSchedules(a, b, today));
-  const past = filtered.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today, s.kind).state === "ended").sort((a, b) => compareSchedules(a, b, today));
+  const past = filtered.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today, s.kind, s.monthOnly).state === "ended").sort((a, b) => compareSchedules(a, b, today));
+  // 고른 날이 속한 달의 "날짜 미정" 판매. 이번 달을 볼 때는 지난달까지 날짜가 안 정해진 것도 함께(연기됐을 수 있다)
+  const pickedMonth = day.slice(0, 7);
+  const undated = filtered
+    .filter((s) => s.monthOnly)
+    .filter((s) => s.startsOn.slice(0, 7) === pickedMonth || (pickedMonth === today.slice(0, 7) && s.startsOn.slice(0, 7) < pickedMonth))
+    .sort((a, b) => a.startsOn.localeCompare(b.startsOn) || a.title.localeCompare(b.title, "ko"));
 
   const pick = (d: string) => {
     setPicked(d);
@@ -170,6 +177,17 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
           {days.map((d) => dayButton(d, false))}
         </div>
         {kinds.length > 1 || regions.length > 1 ? <div className={styles.mobileFilters}>{filters}</div> : null}
+
+        {undated.length ? (
+          <section aria-labelledby="undated-title" className={styles.dayList}>
+            <div className={styles.dayHead}>
+              <h3 id="undated-title" className={styles.dayTitle}>
+                {Number(pickedMonth.slice(5, 7))}월 · 날짜 미정<span className={styles.count}>{` 판매 ${undated.length}개`}</span>
+              </h3>
+            </div>
+            <ScheduleRows items={undated} />
+          </section>
+        ) : null}
 
         <section aria-labelledby="day-title" className={styles.dayList}>
           {/* 날짜 제목 줄 오른쪽: 전체 | 관심 작품(관심 작품이 있을 때만). 관심 작품 바꾸기는 내 정보에서 */}

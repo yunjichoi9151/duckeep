@@ -263,7 +263,8 @@ async function claim(userIds: string[], key: (userId: string) => string): Promis
 export async function runBriefing(now = new Date()): Promise<{ users: number; devices: number }> {
   const { today } = seoulNow(now);
   const d3 = addDays(today, 3);
-  const { data } = await baseQuery().or(`starts_on.eq.${today},ends_on.eq.${today},ends_on.eq.${d3}`);
+  // 날짜가 월까지만 정해진 판매(starts_on이 그달 1일)는 그날 여는 게 아니라서 브리핑에 넣지 않는다
+  const { data } = await baseQuery().eq("month_only", false).or(`starts_on.eq.${today},ends_on.eq.${today},ends_on.eq.${d3}`);
   const rows = (data ?? []) as unknown as Row[];
   const items: Item[] = [];
   for (const r of rows) {

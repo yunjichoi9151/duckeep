@@ -13,7 +13,7 @@ import { savedSchedules } from "@/lib/saved";
 import { useSeoulToday } from "@/lib/use-seoul-today";
 import { NightAlertSwitch, useNightAlertAsk } from "./night-alert";
 
-type Item = { id: number; href: string; title: string; kind: string; startsOn: string; endsOn: string | null; startsAt: string | null; location: string | null; note: string };
+type Item = { id: number; href: string; title: string; kind: string; startsOn: string; endsOn: string | null; startsAt: string | null; monthOnly?: boolean; location: string | null; note: string };
 
 export function ScheduleViewTracker({ id }: { id: number }) {
   useEffect(() => track({ kind: "view", scheduleId: id }), [id]);
@@ -28,7 +28,7 @@ export function ScheduleSaveButton({ item, withAlert: alertOn }: { item: Item; w
   const saved = savedSchedules.useHas(item.id);
   // 끝난 일정은 알릴 게 없으니 그냥 "저장하기"
   const today = useSeoulToday();
-  const ended = !!today && scheduleStatus(item.startsOn, item.endsOn, today, item.kind).state === "ended";
+  const ended = !!today && scheduleStatus(item.startsOn, item.endsOn, today, item.kind, item.monthOnly).state === "ended";
   const withAlert = alertOn && !ended;
   const { ready, userId } = useMember();
   const night = useNightAlertAsk();

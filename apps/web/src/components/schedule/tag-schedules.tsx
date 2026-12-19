@@ -11,8 +11,8 @@ export function TagSchedules({ schedules, name }: { schedules: ScheduleCard[]; n
   const today = useSeoulToday();
   if (!today) return null;
   const sorted = [...schedules].sort((a, b) => compareSchedules(a, b, today));
-  const live = sorted.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today, s.kind).state !== "ended");
-  const past = sorted.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today, s.kind).state === "ended");
+  const live = sorted.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today, s.kind, s.monthOnly).state !== "ended");
+  const past = sorted.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today, s.kind, s.monthOnly).state === "ended");
   return (
     <div className={styles.section} aria-label={`#${name} 일정`}>
       {live.length ? (

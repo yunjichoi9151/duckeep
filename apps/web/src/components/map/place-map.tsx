@@ -196,7 +196,7 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
         <ul className={styles.list}>
           {visible.map((p) => {
             const live = today
-              ? p.schedules.filter((sc) => scheduleStatus(sc.startsOn, sc.endsOn, today).state !== "ended").sort((a, b) => compareSchedules(a, b, today))
+              ? p.schedules.filter((sc) => scheduleStatus(sc.startsOn, sc.endsOn, today, sc.kind, sc.monthOnly).state !== "ended").sort((a, b) => compareSchedules(a, b, today))
               : [];
             const appUrl = p.naverUrl ?? p.googleUrl;
             return (
@@ -243,8 +243,8 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
                   <ul className={styles.posts} aria-label="이곳의 일정과 추천 글">
                     {live.map((sc) => (
                       <li key={`s${sc.id}`}>
-                        <Link href={sc.href} className={styles.postLink} title={formatPeriod(sc.startsOn, sc.endsOn)}>
-                          <Dday startsOn={sc.startsOn} endsOn={sc.endsOn} today={today!} />
+                        <Link href={sc.href} className={styles.postLink} title={formatPeriod(sc.startsOn, sc.endsOn, sc.monthOnly)}>
+                          <Dday startsOn={sc.startsOn} endsOn={sc.endsOn} kind={sc.kind} monthOnly={sc.monthOnly} today={today!} />
                           <span className={styles.postTitle}>{sc.title}</span>
                           <ChevronRightIcon />
                         </Link>
@@ -276,12 +276,15 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
   );
 }
 
-/** 일정 앞 작은 꼬리표: 진행 중이면 "마감 D-n"(채운 초록), 곧 열리면 "오픈 D-n"(연한 초록). 하루짜리 당일은 "오늘" */
-function Dday({ startsOn, endsOn, today }: { startsOn: string; endsOn: string | null; today: string }) {
+/** 일정 앞 작은 꼬리표: 진행 중이면 "마감 D-n"(채운 초록), 곧 열리면 "오픈 D-n"(연한 초록). 하루짜리 당일은 "오늘".
+ *  판매는 일정 화면과 같은 글자("판매 D-n" · "오늘 판매 시작" · "3월 판매 예정" 등) */
+function Dday({ startsOn, endsOn, kind, monthOnly, today }: { startsOn: string; endsOn: string | null; kind: string; monthOnly: boolean; today: string }) {
   const days = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
-  const st = scheduleStatus(startsOn, endsOn, today).state;
+  const status = scheduleStatus(startsOn, endsOn, today, kind, monthOnly);
+  const st = status.state;
   let text: string;
-  if (st === "upcoming") text = `오픈 D-${days(today, startsOn)}`;
+  if (monthOnly || kind === "release" || kind === "preorder") text = status.label;
+  else if (st === "upcoming") text = `오픈 D-${days(today, startsOn)}`;
   else if (!endsOn || endsOn === startsOn) text = "오늘";
   else {
     const left = days(today, endsOn);

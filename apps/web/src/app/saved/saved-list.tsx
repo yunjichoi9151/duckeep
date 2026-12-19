@@ -31,6 +31,7 @@ export function SavedList({ cards }: { cards: ScheduleCard[] }) {
           startsOn: s.startsOn,
           endsOn: s.endsOn,
           startsAt: null,
+          monthOnly: false,
           place: null,
           placeText: null,
           region: null,

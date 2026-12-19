@@ -24,7 +24,7 @@ export default async function MePage() {
   const [{ data: mine }, { data: myBrags }] = await Promise.all([
     supabase
       .from("schedules")
-      .select("id, title, starts_on, ends_on, status, moderated_at, image_paths")
+      .select("id, title, starts_on, ends_on, month_only, status, moderated_at, image_paths")
       .eq("author_id", viewer.id)
       .order("starts_on", { ascending: false })
       .limit(100),
@@ -43,7 +43,7 @@ export default async function MePage() {
     id: s.id,
     href: s.status === "published" ? `/schedule/${s.id}` : `/schedule/${s.id}/edit`,
     title: s.title,
-    period: formatPeriod(s.starts_on, s.ends_on),
+    period: formatPeriod(s.starts_on, s.ends_on, s.month_only),
     thumbUrl: s.image_paths?.[0] ? (mediaUrl(thumbPathOf(s.image_paths[0])) ?? mediaUrl(s.image_paths[0])) : null,
     state: s.moderated_at ? "hidden" : s.status !== "published" ? "private" : null,
   }));

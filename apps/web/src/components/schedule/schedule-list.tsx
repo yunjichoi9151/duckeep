@@ -30,13 +30,13 @@ export function ScheduleList({ items, label }: { items: ScheduleCard[]; label: s
             }
             title={keepNumbers(s.title)}
             description={[
-              `${SCHEDULE_KIND_LABEL[s.kind]} · ${formatPeriodTime(s.startsOn, s.endsOn, s.startsAt)}`,
+              `${SCHEDULE_KIND_LABEL[s.kind]} · ${formatPeriodTime(s.startsOn, s.endsOn, s.startsAt, s.monthOnly)}`,
               [where, ...s.tags.filter((t) => t.kind !== "brand").map((t) => `#${t.name}`)].filter(Boolean).join(" · "),
             ]
               .filter(Boolean)
               .join("\n")}
             descriptionLines={2}
-            end={<ScheduleBadges startsOn={s.startsOn} endsOn={s.endsOn} kind={s.kind} />}
+            end={<ScheduleBadges startsOn={s.startsOn} endsOn={s.endsOn} kind={s.kind} monthOnly={s.monthOnly} />}
           />
         );
       })}
