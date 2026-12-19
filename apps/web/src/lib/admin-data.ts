@@ -426,3 +426,57 @@ export async function countRecentClientErrors(): Promise<number> {
   const { data } = await supabase.from("client_errors").select("fingerprint").gte("last_at", new Date(Date.now() - 86400_000).toISOString());
   return new Set((data ?? []).map((r) => r.fingerprint)).size;
 }
+
+/** 관리 화면의 회원 목록: 활동명·스레드·가입일·마지막 로그인·로그인 방법·올린 것 수·정지 여부 */
+export type AdminMember = {
+  id: string;
+  nickname: string;
+  threads: string | null;
+  joinedAt: string;
+  lastSignInAt: string | null;
+  login: string | null;
+  schedules: number;
+  brags: number;
+  notes: number;
+  banned: boolean;
+  operator: boolean;
+  avatarPath: string | null;
+};
+
+export async function listMembers(): Promise<AdminMember[]> {
+  const admin = createAdminClient();
+  const [{ data: profiles }, users, { data: sch }, { data: brg }, { data: nts }] = await Promise.all([
+    admin.from("profiles").select("id, nickname, threads_handle, created_at, banned_at, is_operator, avatar_path").order("created_at", { ascending: false }).limit(1000),
+    admin.auth.admin.listUsers({ perPage: 1000 }),
+    admin.from("schedules").select("author_id").not("author_id", "is", null).limit(10000),
+    admin.from("brags").select("author_id").limit(10000),
+    admin.from("schedule_notes").select("author_id").limit(10000),
+  ]);
+  const count = (rows: { author_id: string | null }[] | null) => {
+    const m = new Map<string, number>();
+    for (const r of rows ?? []) if (r.author_id) m.set(r.author_id, (m.get(r.author_id) ?? 0) + 1);
+    return m;
+  };
+  const s = count(sch);
+  const b = count(brg);
+  const n = count(nts);
+  const auth = new Map((users.data?.users ?? []).map((u) => [u.id, u]));
+  return (profiles ?? []).map((p) => {
+    const u = auth.get(p.id);
+    const login = (u?.app_metadata as { login?: string } | undefined)?.login ?? null;
+    return {
+      id: p.id,
+      nickname: p.nickname,
+      threads: p.threads_handle,
+      joinedAt: p.created_at,
+      lastSignInAt: u?.last_sign_in_at ?? null,
+      login,
+      schedules: s.get(p.id) ?? 0,
+      brags: b.get(p.id) ?? 0,
+      notes: n.get(p.id) ?? 0,
+      banned: !!p.banned_at,
+      operator: p.is_operator,
+      avatarPath: p.avatar_path,
+    };
+  });
+}

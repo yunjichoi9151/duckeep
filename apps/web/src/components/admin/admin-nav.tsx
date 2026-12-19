@@ -36,6 +36,7 @@ const GROUPS: { id: string; title: string; icon: ReactNode; items: Item[] }[] = 
     title: "회원",
     icon: <Icon d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 20c1-3.5 3.7-5.5 7-5.5s6 2 7 5.5" />,
     items: [
+      { id: "members", label: "회원 목록", href: "/admin/members" },
       { id: "reports", label: "신고", href: "/admin/reports", count: "reports" },
       { id: "threads", label: "스레드 인증", href: "/admin/threads", count: "threads" },
       { id: "inquiries", label: "문의", href: "/admin/inquiries", count: "inquiries" },
