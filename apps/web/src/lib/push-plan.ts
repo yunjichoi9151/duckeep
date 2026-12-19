@@ -195,8 +195,24 @@ async function markFresh(userId: string, items: Item[], extraKey?: string): Prom
 }
 
 /** 줄 목록: 3개까지, 나머지는 "외 n개" */
+// 알림 한 줄: "[배지] 시각 제목". 배지는 그날 무슨 일인지(일정 종류마다 말이 다르다), 시각은 시작하는 날에만 붙인다.
+// 알림함은 [배지]를 칩으로 그리고, 기기 알림에는 글자 그대로 보인다.
+type Moment = "start" | "end" | "d3";
+const BADGE: Record<string, Record<Moment, string>> = {
+  event: { start: "오픈", end: "마지막 날", d3: "마감 D-3" },
+  release: { start: "발매", end: "판매 마감", d3: "판매 마감 D-3" },
+  preorder: { start: "예약 오픈", end: "예약 마감", d3: "예약 마감 D-3" },
+};
+function lineOf(r: Pick<Row, "kind" | "title" | "starts_at" | "starts_on" | "ends_on">, moment: Moment): string {
+  const words = BADGE[r.kind] ?? BADGE.event;
+  // 하루짜리 행사는 "오픈" 대신 "오늘"
+  const badge = moment === "start" && (r.kind === "event" || r.kind === "other") && isOneDay(r as Row) ? "오늘" : words[moment];
+  const time = moment === "start" && r.starts_at ? `${shortTime(r.starts_at)} ` : "";
+  return `[${badge}] ${time}${r.title}`;
+}
+
 function lines(list: string[]): string[] {
-  const shown = list.slice(0, 3).map((l) => `· ${l}`);
+  const shown = list.slice(0, 3).map((l) => (l.startsWith("[") ? l : `· ${l}`));
   if (list.length > 3) shown.push(`외 ${list.length - 3}개`);
   return shown;
 }
@@ -224,16 +240,13 @@ export async function runBriefing(now = new Date()): Promise<{ users: number; de
   const items: Item[] = [];
   for (const r of rows) {
     const base = { id: r.id, title: r.title, names: tagNames(r) };
-    if (isOneDay(r)) {
-      // 시각이 있는 일정을 먼저(시각 순)
-      if (r.starts_on === today)
-        items.push({ ...base, label: r.starts_at ? `${shortTime(r.starts_at)} ${r.title}` : `오늘 ${r.title}`, sortKey: `0${r.starts_at ?? "99"}` });
-    } else if (r.starts_on === today) {
-      items.push({ ...base, label: `오픈 ${r.title}`, sortKey: `1${r.title}` });
-    } else if (r.ends_on === today) {
-      items.push({ ...base, label: `마지막 날 ${r.title}`, sortKey: `2${r.title}`, savedOnly: true });
-    } else if (r.ends_on === d3) {
-      items.push({ ...base, label: `3일 뒤 마감 ${r.title}`, sortKey: `3${r.title}`, savedOnly: true });
+    // 순서: 오늘 시작하는 것(시각 순, 시각 없는 건 뒤) → 오늘 끝나는 것 → 3일 뒤 끝나는 것
+    if (r.starts_on === today) {
+      items.push({ ...base, label: lineOf(r, "start"), sortKey: `0${r.starts_at ?? "99"}${r.title}` });
+    } else if (!isOneDay(r) && r.ends_on === today) {
+      items.push({ ...base, label: lineOf(r, "end"), sortKey: `1${r.title}`, savedOnly: true });
+    } else if (!isOneDay(r) && r.ends_on === d3) {
+      items.push({ ...base, label: lineOf(r, "d3"), sortKey: `2${r.title}`, savedOnly: true });
     }
   }
   items.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
@@ -259,7 +272,7 @@ export async function runBriefing(now = new Date()): Promise<{ users: number; de
   for (const [userId, { today: mine, fresh, seen }] of plan) {
     if (!claimed.has(userId)) continue;
     if (seen.length) await markFresh(userId, seen);
-    const body = [...lines(mine.map((i) => i.label)), ...(fresh.length ? [`새 일정 ${fresh.length}개`, ...lines(fresh.map((i) => i.title))] : [])];
+    const body = [...lines(mine.map((i) => i.label)), ...lines(fresh.map((i) => `[새 일정] ${i.title}`))];
     const only = mine.length + fresh.length === 1 ? (mine[0] ?? fresh[0]) : null;
     const payload: PushPayload = {
       title: mine.length ? `오늘의 덕질 일정 ${mine.length}개` : `관심 작품 새 일정 ${fresh.length}개`,
@@ -291,7 +304,7 @@ export async function runSoon(now = new Date()): Promise<{ users: number; device
   }
   const items = rows
     .filter((r) => isTimed(r) && isDomestic(r) && r.starts_at)
-    .map((r) => ({ id: r.id, day: r.starts_on, title: r.title, label: shortTime(r.starts_at!), sortKey: r.starts_at!, names: tagNames(r) }));
+    .map((r) => ({ id: r.id, day: r.starts_on, kind: r.kind, title: r.title, label: lineOf(r, "start"), sortKey: r.starts_at!, names: tagNames(r) }));
   if (items.length === 0) return { users: 0, devices: 0 };
 
   const a = await loadAudience();
@@ -307,8 +320,8 @@ export async function runSoon(now = new Date()): Promise<{ users: number; device
     for (const userId of fresh) {
       users++;
       devices += await deliver(userId, a.devices.get(userId) ?? [], {
-        title: "10분 뒤 시작해요",
-        body: `${item.title} · ${item.label}`,
+        title: item.kind === "release" ? "10분 뒤 발매돼요" : item.kind === "preorder" ? "10분 뒤 예약이 열려요" : "10분 뒤 시작해요",
+        body: item.label,
         url: `/schedule/${item.id}`,
         tag: `soon-${item.id}`,
       });

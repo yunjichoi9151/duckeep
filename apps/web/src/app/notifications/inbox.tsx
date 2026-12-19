@@ -53,7 +53,7 @@ export function Inbox({ items }: { items: Item[] }) {
                       {ago(n.created_at)}
                     </time>
                   </span>
-                  {n.body ? <span className={styles.body}>{n.body}</span> : null}
+                  {n.body ? <NoteBody body={n.body} /> : null}
                 </span>
               </Link>
             </li>
@@ -75,4 +75,27 @@ function ago(iso: string): string {
   const d = Math.floor(h / 24);
   if (d < 7) return `${d}일 전`;
   return new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date(iso));
+}
+
+/** 알림 본문. "[발매] 10:00 제목" 줄은 앞의 [ ]를 칩으로 그린다(예전 알림처럼 [ ]가 없으면 글자 그대로) */
+function NoteBody({ body }: { body: string }) {
+  return (
+    <span className={styles.body}>
+      {body.split("\n").map((line, i) => {
+        const m = /^\[([^\]]{1,12})\]\s*(.*)$/.exec(line);
+        return (
+          <span key={i} className={styles.line}>
+            {m ? (
+              <>
+                <span className={styles.badge}>{m[1]}</span>
+                <span>{m[2]}</span>
+              </>
+            ) : (
+              line
+            )}
+          </span>
+        );
+      })}
+    </span>
+  );
 }

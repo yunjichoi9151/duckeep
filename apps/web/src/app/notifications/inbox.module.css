@@ -99,8 +99,34 @@
 }
 
 .body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 2px;
   color: var(--ob-color-fg-secondary);
   font-size: var(--ob-type-body-sm-font-size);
   line-height: var(--ob-type-body-sm-line-height);
-  white-space: pre-line;
+}
+
+/* 한 줄: [칩] 시각 제목 */
+.line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.badge {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: var(--ob-radius-4, 4px);
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-accent);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.unread .badge {
+  background: var(--ob-color-bg-canvas);
 }
