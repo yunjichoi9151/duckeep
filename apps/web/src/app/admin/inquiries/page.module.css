@@ -86,3 +86,18 @@
   font-size: var(--ob-type-body-sm-font-size);
   cursor: pointer;
 }
+
+.shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ob-space-xs);
+}
+
+.shot {
+  display: block;
+  width: 96px;
+  height: 96px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
+}

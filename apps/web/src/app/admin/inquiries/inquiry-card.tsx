@@ -9,7 +9,7 @@ import styles from "./page.module.css";
 
 const KIND_LABEL: Record<string, string> = { fix: "정보 수정", bug: "오류", remove: "내려 주세요", suggest: "제안", other: "기타" };
 
-export function InquiryCard({ inquiry, receivedAt }: { inquiry: Tables<"inquiries">; receivedAt: string }) {
+export function InquiryCard({ inquiry, receivedAt, imageUrls = [] }: { inquiry: Tables<"inquiries">; receivedAt: string; imageUrls?: string[] }) {
   const [pending, start] = useTransition();
   const [confirming, setConfirming] = useState(false);
   const isNew = inquiry.status === "new";
@@ -44,6 +44,16 @@ export function InquiryCard({ inquiry, receivedAt }: { inquiry: Tables<"inquirie
       ) : null}
       {inquiry.reply_to ? <p className={styles.meta}>답장 받을 곳: {inquiry.reply_to}</p> : null}
       {inquiry.device ? <p className={styles.meta}>기기: {inquiry.device}</p> : null}
+      {imageUrls.length ? (
+        <div className={styles.shots}>
+          {imageUrls.map((url) => (
+            <a key={url} href={url} target="_blank" rel="noreferrer">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={url} alt="문의에 붙인 화면 사진" className={styles.shot} />
+            </a>
+          ))}
+        </div>
+      ) : null}
       <div className={styles.actions}>
         {isNew ? (
           <Button size="sm" variant="secondary" isPending={pending} onPress={() => run(() => setInquiryStatus(inquiry.id, "done"), "처리함으로 바꿨어요")}>

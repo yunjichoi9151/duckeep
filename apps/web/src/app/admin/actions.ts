@@ -21,6 +21,7 @@ import {
 import { downloadImage, fetchLinkPreview, safeFetch } from "@/lib/link-preview";
 import { CONTENT_TAG } from "@/lib/supabase/public";
 import { createOperatorClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { parsePerks } from "@/lib/perks";
 
 type Supabase = Awaited<ReturnType<typeof createOperatorClient>>;
@@ -835,8 +836,12 @@ export async function deleteClientError(fingerprint: string) {
 export async function deleteInquiry(id: number) {
   await requireAdmin();
   const supabase = await createOperatorClient();
+  const { data: before } = await supabase.from("inquiries").select("image_paths").eq("id", id).maybeSingle();
   const { error } = await supabase.from("inquiries").delete().eq("id", id);
   if (error) throw new Error("삭제하지 못했어요");
+  // 붙어 있던 화면 사진도 지운다(회원 폴더라 비밀 키로)
+  const shots = (before?.image_paths ?? []).filter((p) => p.startsWith("members/"));
+  if (shots.length) await createAdminClient().storage.from("media").remove(shots);
   refresh();
 }
 

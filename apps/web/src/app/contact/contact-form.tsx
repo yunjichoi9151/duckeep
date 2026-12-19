@@ -4,7 +4,10 @@
 // 보던 화면은 ?page=로 받고, 없으면 바로 전에 보던 덕킵 화면(같은 사이트에서 왔을 때)을 쓴다.
 // "사이트가 이상해요"를 고르면 기기·브라우저·화면 크기를 함께 보낸다(재현용, 보내기 전에 화면에 보여 준다).
 import { useState, useSyncExternalStore } from "react";
-import { Button, Select, TextArea, TextField } from "@otbon/react";
+import Link from "next/link";
+import { Button, Select, TextArea, TextField, toast } from "@otbon/react";
+import { PhotoField } from "@/components/form/photo-field";
+import { usePhotoUploads } from "@/components/form/use-photo-uploads";
 import { FormStatus } from "@/components/form/form-status";
 import { useFormAction } from "@/components/form/use-form-action";
 import formStyles from "@/components/form/form.module.css";
@@ -33,7 +36,7 @@ function referrerPath(): string | null {
   }
 }
 
-export function ContactForm({ pagePath: givenPath, kind: initialKind }: { pagePath: string | null; kind: string }) {
+export function ContactForm({ pagePath: givenPath, kind: initialKind, ownerId }: { pagePath: string | null; kind: string; ownerId: string | null }) {
   const { state, pending, onSubmit, onInput, err } = useFormAction(sendInquiry);
   const [kind, setKind] = useState(initialKind);
   const pagePath = useSyncExternalStore(noSubscribe, () => givenPath ?? referrerPath(), () => givenPath);
@@ -67,6 +70,7 @@ export function ContactForm({ pagePath: givenPath, kind: initialKind }: { pagePa
           <p className={formStyles.help}>함께 보내는 기기 정보: {device}</p>
         </>
       ) : null}
+      {kind === "bug" ? ownerId ? <Screenshots ownerId={ownerId} /> : <p className={formStyles.help}>로그인하면 화면 사진(스크린샷)도 붙일 수 있어요. <Link href="/login?next=/contact%3Fkind%3Dbug">로그인</Link></p> : null}
       <TextArea
         label="내용"
         name="message"
@@ -96,5 +100,30 @@ export function ContactForm({ pagePath: givenPath, kind: initialKind }: { pagePa
         보내기
       </Button>
     </form>
+  );
+}
+
+/** 오류 문의 사진(스크린샷) 3장까지. 로그인한 회원만 내 폴더에 올린다 */
+function Screenshots({ ownerId }: { ownerId: string }) {
+  const photos = usePhotoUploads({ bucket: "media", ownerId, folder: (id) => `members/${id}`, max: 3 });
+  return (
+    <>
+      <input type="hidden" name="image_paths" value={JSON.stringify(photos.paths)} />
+      <PhotoField
+        label="화면 사진 (선택, 3장까지)"
+        items={photos.photos}
+        onSelect={async (files) => {
+          try {
+            await photos.upload(files);
+          } catch (e) {
+            toast.show({ message: (e as Error).message, icon: "error" });
+          }
+        }}
+        onRemove={photos.remove}
+        onMove={photos.move}
+        maxCount={3}
+        coverBadge={false}
+      />
+    </>
   );
 }

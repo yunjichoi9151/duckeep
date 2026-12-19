@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Skeleton } from "@otbon/react";
 import { PageShell } from "@/components/page-shell";
+import { getViewer } from "@/lib/member";
 import { ContactForm } from "./contact-form";
 import styles from "./page.module.css";
 
@@ -30,5 +31,8 @@ async function FormWithParams({ searchParams }: { searchParams: SearchParams }) 
   const { page, kind } = await searchParams;
   const pagePath = typeof page === "string" && page.startsWith("/") && !page.startsWith("//") ? page.slice(0, 200) : null;
   const safeKind = ["fix", "bug", "remove", "suggest", "other"].includes(kind ?? "") ? (kind as string) : pagePath ? "fix" : "other";
-  return <ContactForm pagePath={pagePath} kind={safeKind} />;
+  // 로그인한 회원은 오류 문의에 사진(스크린샷)을 붙일 수 있다
+  const viewer = await getViewer();
+  const ownerId = viewer?.profile && !viewer.profile.banned ? viewer.id : null;
+  return <ContactForm pagePath={pagePath} kind={safeKind} ownerId={ownerId} />;
 }

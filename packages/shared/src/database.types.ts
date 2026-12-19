@@ -331,6 +331,7 @@ export type Database = {
         Row: {
           created_at: string
           device: string | null
+          image_paths: string[]
           id: number
           kind: string
           message: string
@@ -342,6 +343,7 @@ export type Database = {
         Insert: {
           created_at?: string
           device?: string | null
+          image_paths?: string[]
           id?: never
           kind?: string
           message: string
@@ -352,6 +354,7 @@ export type Database = {
         Update: {
           created_at?: string
           device?: string | null
+          image_paths?: string[]
           id?: never
           kind?: string
           message?: string

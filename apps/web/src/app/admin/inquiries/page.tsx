@@ -3,6 +3,7 @@ import { EmptyState } from "@otbon/react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { requireAdmin } from "@/lib/admin";
 import { listInquiries } from "@/lib/admin-data";
+import { mediaUrl } from "@/lib/supabase/public";
 import { InquiryCard } from "./inquiry-card";
 import styles from "./page.module.css";
 
@@ -21,7 +22,7 @@ export default async function InquiriesPage() {
       {inquiries.length ? (
         <ul className={styles.list}>
           {inquiries.map((q) => (
-            <InquiryCard key={q.id} inquiry={q} receivedAt={dateFormat.format(new Date(q.created_at))} />
+            <InquiryCard key={q.id} inquiry={q} receivedAt={dateFormat.format(new Date(q.created_at))} imageUrls={(q.image_paths ?? []).flatMap((p) => mediaUrl(p) ?? [])} />
           ))}
         </ul>
       ) : (

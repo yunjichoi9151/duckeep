@@ -4,6 +4,7 @@
 import type { ActionState } from "@/lib/admin-form-types";
 import { createPublicClient } from "@/lib/supabase/public";
 import { notifyOperators } from "@/lib/operator-notify";
+import { getViewer } from "@/lib/member";
 
 const KINDS = ["fix", "bug", "remove", "suggest", "other"] as const;
 const KIND_TITLE: Record<string, string> = { fix: "정보 수정", bug: "오류", remove: "내려 주세요·권리 침해", suggest: "제안", other: "기타" };
@@ -30,10 +31,24 @@ export async function sendInquiry(_prev: ActionState, fd: FormData): Promise<Act
   const page = get("page_path", 200);
   // 오류 문의일 때만 기기·브라우저·화면 크기를 남긴다(재현용)
   const device = kind === "bug" ? get("device", 300) : "";
+  // 오류 문의 사진: 로그인한 회원의 자기 폴더 사진만, 3장까지
+  let imagePaths: string[] = [];
+  if (kind === "bug") {
+    try {
+      const raw: unknown = JSON.parse(get("image_paths", 2000) || "[]");
+      if (Array.isArray(raw) && raw.length) {
+        const viewer = await getViewer();
+        const mine = viewer?.profile ? `members/${viewer.id}/` : null;
+        imagePaths = mine ? raw.filter((p): p is string => typeof p === "string" && p.startsWith(mine) && p.length <= 200).slice(0, 3) : [];
+      }
+    } catch {
+      imagePaths = [];
+    }
+  }
 
   const { error } = await createPublicClient()
     .from("inquiries")
-    .insert({ kind, message, reply_to: replyTo || null, device: device || null, page_path: page.startsWith("/") && !page.startsWith("//") ? page : null });
+    .insert({ kind, message, reply_to: replyTo || null, device: device || null, image_paths: imagePaths, page_path: page.startsWith("/") && !page.startsWith("//") ? page : null });
   if (error) {
     return {
       ok: false,
