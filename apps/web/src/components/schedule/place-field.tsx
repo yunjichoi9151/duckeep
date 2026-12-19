@@ -1,7 +1,7 @@
 "use client";
 
 // 일정 올리기의 장소. 위의 [목록에서 고르기 · 지도 링크로 추가 · 이름만 적기] 중 하나로 정한다:
-//   목록에서 고르기(이미 있는 장소) → 없으면 "새 장소 추가": 네이버지도에서 장소를 찾아 공유 링크를 붙여 넣으면
+//   목록에서 고르기(이미 있는 장소) → 없으면 "지도 링크로 추가": 네이버지도·구글맵에서 장소를 찾아 공유 링크를 붙여 넣으면
 //   이름·주소를 불러와 보여 주고, 일정을 저장할 때 장소도 함께 더한다(지도에도 바로 보인다).
 //   링크가 없으면 "이름만 적기"(운영자가 나중에 지도에 올린다).
 // 이름만 있는 장소(포스터로 채우기에서 찾은 이름, 예전에 이름만 적은 일정)는 바로 "새 장소 추가"를 펼쳐
@@ -118,32 +118,43 @@ export function PlaceField({
               <li>
                 {suggest ? (
                   <>
-                    <b>{suggest}</b> 장소를 네이버지도에서 찾아요
+                    <b>{suggest}</b> 장소를 지도에서 찾아요
                   </>
                 ) : (
-                  "네이버지도에서 장소를 찾아요"
+                  "지도 앱에서 장소를 찾아요 (국내는 네이버지도, 해외는 구글맵이 편해요)"
                 )}
-                <Button
-                  href={suggest ? `https://map.naver.com/p/search/${encodeURIComponent(suggest)}` : "https://map.naver.com"}
-                  isExternal
-                  variant="secondary"
-                  size="sm"
-                  iconEnd={<ExternalIcon />}
-                >
-                  {suggest ? "네이버지도에서 찾기" : "네이버지도 열기"}
-                </Button>
+                <span className={styles.mapButtons}>
+                  <Button
+                    href={suggest ? `https://map.naver.com/p/search/${encodeURIComponent(suggest)}` : "https://map.naver.com"}
+                    isExternal
+                    variant="secondary"
+                    size="sm"
+                    iconEnd={<ExternalIcon />}
+                  >
+                    네이버지도
+                  </Button>
+                  <Button
+                    href={suggest ? `https://www.google.com/maps/search/${encodeURIComponent(suggest)}` : "https://www.google.com/maps"}
+                    isExternal
+                    variant="secondary"
+                    size="sm"
+                    iconEnd={<ExternalIcon />}
+                  >
+                    구글맵
+                  </Button>
+                </span>
               </li>
               <li>장소의 ‘공유 → 링크 복사’를 눌러 아래에 붙여 넣어요</li>
             </ol>
             <div className={formStyles.rowTop}>
               <TextField
-                label="네이버지도 링크"
+                label="지도 링크"
                 isLabelHidden
                 type="url"
                 inputMode="url"
                 value={link}
                 onChange={setLink}
-                placeholder="https://naver.me/…"
+                placeholder="https://naver.me/… 또는 https://maps.app.goo.gl/…"
                 isInvalid={!!message || !!error}
                 errorMessage={message ?? error}
                 className={formStyles.grow}

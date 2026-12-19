@@ -69,3 +69,11 @@
 .foundText span {
   color: var(--ob-color-fg-secondary);
 }
+
+/* 지도 열기 버튼 두 개: 설명 아래 줄에 */
+.mapButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}

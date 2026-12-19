@@ -13,6 +13,7 @@ import { CONTENT_TAG } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { lookupNaverPlace } from "@/lib/naver-place";
+import { isGoogleMapsUrl, lookupGooglePlace } from "@/lib/google-place";
 import { parsePerks } from "@/lib/perks";
 import { AiUnavailable, pauseAi } from "@/lib/ai-status";
 import { posterReadEnabled, readPoster, type PosterGuess } from "@/lib/poster-read";
@@ -31,20 +32,42 @@ function changed() {
   refresh();
 }
 
-/** 일정 올리기의 "새 장소 추가": 네이버지도 링크로 이름·주소를 불러와 보여 준다(저장은 일정을 저장할 때) */
+/** 일정 올리기의 "새 장소 추가": 네이버지도·구글맵 링크로 이름·주소를 불러와 보여 준다(저장은 일정을 저장할 때) */
 export async function previewNaverPlace(url: string): Promise<{ ok: true; name: string; address: string } | { ok: false; message: string }> {
   const viewer = await activeMember();
   if (viewer.profile?.banned) return { ok: false, message: "이용이 정지된 계정이에요" };
+  if (isGoogleMapsUrl(url)) {
+    const g = await lookupGooglePlace(url);
+    if (!g) return { ok: false, message: "장소를 불러오지 못했어요. 구글맵에서 장소를 연 뒤 ‘공유 → 링크 복사’ 주소인지 확인해 주세요" };
+    return { ok: true, name: g.name, address: g.address };
+  }
   const place = await lookupNaverPlace(url);
-  if (!place) return { ok: false, message: "장소를 불러오지 못했어요. 네이버지도의 ‘공유 → 링크 복사’ 주소인지 확인해 주세요" };
+  if (!place) return { ok: false, message: "장소를 불러오지 못했어요. 네이버지도·구글맵의 ‘공유 → 링크 복사’ 주소인지 확인해 주세요" };
   return { ok: true, name: place.name, address: place.address };
 }
 
-/** 네이버지도 링크의 장소를 찾거나 새로 넣고 그 id를 돌려준다. 같은 플레이스·같은 이름이 이미 있으면 그걸 쓴다 */
+/** 지도 링크(네이버지도·구글맵)의 장소를 찾거나 새로 넣고 그 id를 돌려준다. 같은 장소·같은 이름이 이미 있으면 그걸 쓴다 */
 async function placeFromNaverLink(url: string, userId: string): Promise<number | null> {
+  const admin = createAdminClient();
+  if (isGoogleMapsUrl(url)) {
+    const g = await lookupGooglePlace(url);
+    if (!g) return null;
+    const { data: same } = await admin
+      .from("places")
+      .select("id")
+      .or(`google_url.eq.${JSON.stringify(g.googleUrl)},name.eq.${JSON.stringify(g.name)}`)
+      .limit(1)
+      .maybeSingle();
+    if (same) return same.id;
+    const { data, error } = await admin
+      .from("places")
+      .insert({ name: g.name, address: g.address, lat: g.lat, lng: g.lng, country: g.country, google_url: g.googleUrl, created_by: userId })
+      .select("id")
+      .single();
+    return error || !data ? null : data.id;
+  }
   const place = await lookupNaverPlace(url);
   if (!place) return null;
-  const admin = createAdminClient();
   const { data: same } = await admin
     .from("places")
     .select("id")
@@ -90,7 +113,7 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   const newPlaceUrl = text(fd, "new_place_url", 500);
   if (!placeId && newPlaceUrl) {
     placeId = await placeFromNaverLink(newPlaceUrl, viewer.id);
-    if (!placeId) errors.place_id = "장소를 불러오지 못했어요. 링크를 다시 확인하거나 이름만 적어 주세요";
+    if (!placeId) errors.place_id = "장소를 불러오지 못했어요. 지도 링크를 다시 확인하거나 이름만 적어 주세요";
   }
   const placeText = text(fd, "place_text", 200);
   if (placeText.length > 100) errors.place_text = "100자까지 쓸 수 있어요";
