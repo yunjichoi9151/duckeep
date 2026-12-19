@@ -1,6 +1,6 @@
 "use client";
 
-// 일정 올리기의 장소. 세 가지 방법:
+// 일정 올리기의 장소. 위의 [목록에서 고르기 · 지도 링크로 추가 · 이름만 적기] 중 하나로 정한다:
 //   목록에서 고르기(이미 있는 장소) → 없으면 "새 장소 추가": 네이버지도에서 장소를 찾아 공유 링크를 붙여 넣으면
 //   이름·주소를 불러와 보여 주고, 일정을 저장할 때 장소도 함께 더한다(지도에도 바로 보인다).
 //   링크가 없으면 "이름만 적기"(운영자가 나중에 지도에 올린다).
@@ -8,9 +8,9 @@
 // 그 이름으로 네이버지도를 찾게 한다. 이름만 적고 넘어가면 지도에 정확한 장소가 안 남기 때문이다.
 // 링크를 안 붙이고 저장해도 그 이름은 그대로 남는다(숨은 칸).
 import { useState } from "react";
-import { Button, Select, TextButton, TextField } from "@otbon/react";
+import { Button, SegmentedControl, Select, TextButton, TextField } from "@otbon/react";
 import { previewNaverPlace } from "@/app/schedule/actions";
-import { ExternalIcon, MapPinIcon, PlusIcon } from "@/components/icons";
+import { ExternalIcon, MapPinIcon } from "@/components/icons";
 import formStyles from "@/components/form/form.module.css";
 import styles from "./place-field.module.css";
 
@@ -54,29 +54,50 @@ export function PlaceField({
     }
   }
 
+  // 정하는 방법 고르기: 해외 매장·여러 매장처럼 지도에 없는 곳은 "이름만 적기"
+  const tabs = (
+    <>
+      <span className={formStyles.fieldLabel}>장소</span>
+      <SegmentedControl
+      label="장소 정하는 방법"
+      items={[
+        { id: "list", label: "목록에서 고르기" },
+        { id: "add", label: "지도 링크로 추가" },
+        { id: "text", label: "이름만 적기" },
+      ]}
+      value={mode}
+      onChange={(v) => setMode(v as Mode)}
+      size="sm"
+      isFitContent
+    />
+    </>
+  );
+
   if (mode === "text") {
     return (
       <div className={formStyles.field}>
+        {tabs}
         {defaultUrl ? <input type="hidden" name="place_url" value={defaultUrl} /> : null}
-        <TextField label="장소 이름" name="place_text" defaultValue={defaultText ?? ""} placeholder="예: ○○카페 홍대점" maxLength={100} isInvalid={!!error} errorMessage={error} />
-        <span>
-          <TextButton size="sm" onPress={() => setMode("add")}>
-            네이버지도 링크로 추가하기
-          </TextButton>
-        </span>
+        <TextField
+          label="장소 이름"
+          isLabelHidden
+          name="place_text"
+          defaultValue={defaultText ?? ""}
+          placeholder="예: ○○ 카마쿠라점, 전국 ○○ 매장"
+          maxLength={100}
+          isInvalid={!!error}
+          errorMessage={error}
+          autoFocus={!defaultText}
+        />
       </div>
     );
   }
 
   if (mode === "add") {
     return (
+      <div className={formStyles.field}>
+        {tabs}
       <div className={styles.add}>
-        <div className={styles.addHead}>
-          <span className={formStyles.fieldLabel}>새 장소 추가</span>
-          <TextButton size="sm" variant="neutral" onPress={() => setMode("list")}>
-            목록에서 고르기
-          </TextButton>
-        </div>
         {found ? (
           <div className={styles.found}>
             <MapPinIcon />
@@ -133,19 +154,17 @@ export function PlaceField({
             </div>
           </>
         )}
-        <span>
-          <TextButton size="sm" variant="neutral" onPress={() => setMode("text")}>
-            링크 없이 이름만 적기
-          </TextButton>
-        </span>
+      </div>
       </div>
     );
   }
 
   return (
     <div className={formStyles.field}>
+      {tabs}
       <Select
         label="장소"
+        isLabelHidden
         name="place_id"
         options={options}
         value={placeId}
@@ -155,11 +174,6 @@ export function PlaceField({
         isInvalid={!!error}
         errorMessage={error}
       />
-      <span>
-        <TextButton size="sm" iconStart={<PlusIcon />} onPress={() => setMode("add")}>
-          목록에 없는 장소 추가
-        </TextButton>
-      </span>
     </div>
   );
 }
