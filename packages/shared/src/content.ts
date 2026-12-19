@@ -121,6 +121,19 @@ export function formatDay(date: string | null | undefined, withYear = false): st
   return withYear ? `${y}년 ${md}` : md;
 }
 
+/** 지금 서울의 연도("2026") */
+export function seoulYear(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric" }).format(now);
+}
+
+/**
+ * 날짜 표시: 올해면 "12월 17일", 다른 해면 "2027년 1월 12일".
+ * 사이트가 오래되면 지난 일정·내년 일정이 섞이므로, 올해가 아닌 날짜에만 연도를 붙인다.
+ */
+export function formatDate(date: string, year = seoulYear()): string {
+  return formatDay(date, date.slice(0, 4) !== year) ?? date;
+}
+
 /** 시각(ISO) → 서울 기준 날짜 "2026-12-10" */
 export function toSeoulDate(iso: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date(iso));
@@ -356,25 +369,40 @@ export function scheduleStatus(startsOn: string, endsOn: string | null, today: s
   return status;
 }
 
-/** "12월 17일 ~ 2월 15일", 하루짜리는 "12월 17일", 월까지만 정해진 일정은 "2027년 3월 중" */
-export function formatPeriod(startsOn: string, endsOn: string | null, monthOnly?: boolean): string {
-  if (monthOnly) return `${monthName(startsOn)} 중`;
-  const a = formatDay(startsOn) ?? startsOn;
+/** 월까지만 정해진 일정의 달: 올해면 "3월", 다른 해면 "2027년 3월" */
+function monthOf(startsOn: string, year: string): string {
+  return startsOn.slice(0, 4) === year ? `${Number(startsOn.slice(5, 7))}월` : monthName(startsOn);
+}
+
+/** 기간 끝: 시작과 같은 해면 연도를 다시 쓰지 않고, 해가 바뀌면 붙인다("12월 18일 ~ 2027년 1월 12일") */
+function periodEnd(startsOn: string, endsOn: string, year: string): string {
+  const startYear = startsOn.slice(0, 4);
+  const endYear = endsOn.slice(0, 4);
+  return formatDay(endsOn, endYear !== startYear || (endYear !== year && startYear !== year)) ?? endsOn;
+}
+
+/**
+ * "12월 17일 ~ 2월 15일", 하루짜리는 "12월 17일", 월까지만 정해진 일정은 "3월 중".
+ * 올해가 아닌 날짜에는 연도를 붙인다("2025년 12월 1일 ~ 12월 20일", "12월 18일 ~ 2027년 1월 12일")
+ */
+export function formatPeriod(startsOn: string, endsOn: string | null, monthOnly?: boolean, year = seoulYear()): string {
+  if (monthOnly) return `${monthOf(startsOn, year)} 중`;
+  const a = formatDate(startsOn, year);
   if (!endsOn || endsOn === startsOn) return a;
-  return `${a} ~ ${formatDay(endsOn) ?? endsOn}`;
+  return `${a} ~ ${periodEnd(startsOn, endsOn, year)}`;
 }
 
 /**
  * 기간 + 시작 시각. 시각은 첫날에 붙인다(끝나는 날 시각처럼 보이지 않게).
  * "12월 19일 10:00 ~ 1월 17일", 하루짜리는 "12월 19일 10:00"
  */
-export function formatPeriodTime(startsOn: string, endsOn: string | null, startsAt: string | null, monthOnly?: boolean): string {
-  if (monthOnly) return `${monthName(startsOn)} 중 · 날짜 미정`;
+export function formatPeriodTime(startsOn: string, endsOn: string | null, startsAt: string | null, monthOnly?: boolean, year = seoulYear()): string {
+  if (monthOnly) return `${monthOf(startsOn, year)} 중 · 날짜 미정`;
   const time = startsAt ? startsAt.slice(0, 5) : null;
-  const a = formatDay(startsOn) ?? startsOn;
+  const a = formatDate(startsOn, year);
   const first = time ? `${a} ${time}` : a;
   if (!endsOn || endsOn === startsOn) return first;
-  return `${first} ~ ${formatDay(endsOn) ?? endsOn}`;
+  return `${first} ~ ${periodEnd(startsOn, endsOn, year)}`;
 }
 
 /** 일정 정렬: 진행 중(끝나는 날이 가까운 순) → 곧 시작(시작이 가까운 순) → 지난 일정(최근 순) */
