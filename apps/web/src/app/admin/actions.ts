@@ -655,8 +655,8 @@ export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Pr
   const visible = text(fd, "status", 20) !== "hidden";
   const last = (endsOn as string | null) ?? (startsOn as string);
 
-  // 중복 확인: 기간이 겹치고, 같은 장소이거나 같은 최애 태그가 붙은 일정
-  if (fd.get("confirm_duplicate") == null) {
+  // 중복 확인(새로 올릴 때만): 기간이 겹치고, 같은 장소이거나 같은 최애 태그가 붙은 일정
+  if (!id && fd.get("confirm_duplicate") == null) {
     const { data: near } = await supabase
       .from("schedules")
       .select("id, title, starts_on, ends_on, place_id, schedule_tags(tags(name))")

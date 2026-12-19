@@ -190,7 +190,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
             <span className={formStyles.readingDot} aria-hidden="true" />
             포스터를 읽고 있어요
           </p>
-        ) : posterFill && !aiOff && photos.paths.length ? (
+        ) : posterFill && !aiOff && !schedule && photos.paths.length ? (
           <span>
             <TextButton size="sm" iconStart={<SparkleIcon />} onPress={() => readPoster(photos.paths[0])}>
               대표 사진으로 빈 칸 채우기
@@ -248,6 +248,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
             </Button>
           ) : null}
         </div>
+        {sale ? <input type="hidden" name="sale_where" value={where} /> : null}
         {sale ? (
           <SegmentedControl
             label="어디서 파나요"

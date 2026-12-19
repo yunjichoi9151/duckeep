@@ -32,7 +32,7 @@ const SCHEMA = {
     place: { type: "string", description: "장소 이름(건물·매장·층). 온라인이면 빈 문자열" },
     address: { type: "string", description: "포스터에 주소가 적혀 있으면 그대로, 없으면 빈 문자열" },
     works: { type: "array", items: { type: "string" }, description: "포스터에 나온 작품·캐릭터 이름. 한국 팬이 쓰는 한국어 정식 이름으로(예: Haikyu!! → 하이큐!!)" },
-    perks: { type: "string", description: "특전 조건과 받는 것을 한 줄로. 없으면 빈 문자열" },
+    perks: { type: "string", description: "특전(구매·입장하면 덤으로 주는 증정품·노벨티·특전 카드 등)만, 조건과 받는 것을 한 줄로. 파는 상품 자체, 구매 수량 제한, 결제·입장·예약 방법, 판매 장소 안내는 특전이 아니니 넣지 말고(그런 안내는 note에), 특전이 없으면 빈 문자열" },
     note: { type: "string", description: "예약 필수·입장 방법 같은 중요한 안내 한 줄. 없으면 빈 문자열" },
   },
   required: ["is_schedule", "title", "kind", "starts_on", "ends_on", "starts_at", "place", "address", "works", "perks", "note"],

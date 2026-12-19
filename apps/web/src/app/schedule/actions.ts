@@ -93,6 +93,9 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   }
   const placeText = text(fd, "place_text", 200);
   if (placeText.length > 100) errors.place_text = "100자까지 쓸 수 있어요";
+  // 판매에서 매장을 골랐으면 장소(목록·지도 링크·이름 중 하나)가 있어야 한다. 비우면 온라인으로 저장돼 버린다
+  if (text(fd, "sale_where", 10) === "store" && !placeId && !placeText && !errors.place_id)
+    errors.place_text = "파는 매장을 골라 주세요. 해외 매장처럼 목록에 없으면 이름만 적어도 돼요";
   const placeUrl = optionalUrl(fd, "place_url");
   if (placeUrl === false) errors.place_url = "https://로 시작하는 지도 주소를 넣어 주세요";
   const note = text(fd, "note", 400);
@@ -121,7 +124,8 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   if (Object.keys(errors).length) return { ok: false, errors, message: "입력한 내용을 확인해 주세요" };
 
   const last = (endsOn as string | null) ?? (startsOn as string);
-  if (fd.get("confirm_duplicate") == null) {
+  // 비슷한 일정 확인은 새로 올릴 때만(고칠 때는 이미 올릴 때 확인했다)
+  if (!id && fd.get("confirm_duplicate") == null) {
     const { data: near } = await supabase
       .from("schedules")
       .select("id, title, starts_on, ends_on, place_id, schedule_tags(tags(name))")
