@@ -1,0 +1,208 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--ob-space-xs);
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.total {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 36px;
+  font-variant-numeric: tabular-nums;
+}
+
+.heroSub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ob-space-xs);
+  color: var(--ob-color-fg-secondary);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.delta {
+  padding: 1px 7px;
+  border-radius: var(--ob-radius-full);
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.delta.down {
+  background: var(--ob-color-bg-subtle);
+  color: var(--ob-color-fg-secondary);
+}
+
+.deltaSub {
+  font-weight: 500;
+}
+
+/* 그래프: 왼쪽 눈금 | 막대 영역, 아래 날짜 */
+.plot {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  grid-template-rows: 180px auto;
+  column-gap: 8px;
+  margin-top: var(--ob-space-xs);
+}
+
+.yAxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin: -7px 0;
+  color: var(--ob-color-fg-tertiary);
+  font-size: 11px;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.area {
+  position: relative;
+  min-width: 0;
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.grid span {
+  height: 1px;
+  background: var(--ob-color-border-subtle);
+}
+
+.bars {
+  position: relative;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  align-items: stretch;
+}
+
+/* 한 날짜 칸 전체가 올리기 영역(막대보다 넓게) */
+.col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.bar {
+  width: 100%;
+  max-width: 28px;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--ob-color-bg-accent);
+  transition:
+    height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.15s,
+    opacity 0.15s;
+}
+
+.on .bar {
+  background: var(--ob-color-bg-accent-strong, var(--ob-color-bg-accent));
+}
+
+.dim .bar {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+}
+
+.xAxis {
+  grid-column: 2;
+  display: flex;
+  margin-top: 6px;
+  color: var(--ob-color-fg-tertiary);
+  font-size: 11px;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.xAxis span {
+  flex: 1;
+  min-width: 0;
+  overflow: visible;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 막대 위 말풍선 */
+.tip {
+  position: absolute;
+  top: 0;
+  transform: translate(-50%, calc(-100% - 6px));
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 10px;
+  border-radius: var(--ob-radius-8, 8px);
+  background: var(--ob-color-fg-default);
+  color: var(--ob-color-bg-canvas);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tip[data-edge="start"] {
+  transform: translate(-12px, calc(-100% - 6px));
+}
+
+.tip[data-edge="end"] {
+  transform: translate(calc(-100% + 12px), calc(-100% - 6px));
+}
+
+.tipDate {
+  opacity: 0.75;
+}
+
+.tipValue b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  margin: 0;
+  color: var(--ob-color-fg-tertiary);
+  font-size: 13px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -70,28 +70,6 @@
   height: 16px;
 }
 
-/* 최근 7일 숫자: 이름 위, 숫자 아래로 세 칸 */
-.numbers {
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--ob-space-sm);
-}
-
-.numbers dt {
-  color: var(--ob-color-fg-secondary);
-  font-size: 13px;
-  line-height: 18px;
-}
-
-.numbers dd {
-  margin: 2px 0 0;
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 28px;
-  font-variant-numeric: tabular-nums;
-}
-
 /* 목록 줄: 이름 · 숫자 · › */
 .rows {
   list-style: none;

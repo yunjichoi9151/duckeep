@@ -8,6 +8,7 @@ import { AI_FAIL_LABEL, getAiAlert, getAiCredit } from "@/lib/ai-status";
 import { resumeAiAction } from "./actions";
 import { countNewInquiries, getStats, getTodo } from "@/lib/admin-data";
 import { createOperatorClient } from "@/lib/supabase/server";
+import { TrendChart } from "@/components/admin/trend-chart";
 import styles from "./dashboard.module.css";
 
 export const metadata: Metadata = { title: "관리", robots: { index: false, follow: false } };
@@ -16,13 +17,13 @@ export const metadata: Metadata = { title: "관리", robots: { index: false, fol
 export const instant = false;
 
 // 대시보드: 들어오자마자 "지금 할 일"이 보이게 한다.
-//   알림(AI 멈춤·크레딧) → 할 일(있는 것만) → 최근 7일 숫자 한 줄 → 찾았는데 없던 검색어(있을 때만)
-//   그래프·많이 본 게시물은 통계 화면에서 본다.
+//   알림(AI 멈춤·크레딧) → 할 일(있는 것만) → 이용 추이(지표·기간을 고르는 막대 그래프) → 찾았는데 없던 검색어(있을 때만)
+//   많이 본 게시물·유입 경로는 통계 화면에서 본다.
 export default async function AdminHome() {
   await requireAdmin();
   const supabase = await createOperatorClient();
-  const [week, newInquiries, reports, claims, todo, aiAlert, aiCredit] = await Promise.all([
-    getStats(7),
+  const [stats, newInquiries, reports, claims, todo, aiAlert, aiCredit] = await Promise.all([
+    getStats(60),
     countNewInquiries(),
     supabase.from("reports").select("id", { count: "exact", head: true }).is("resolved_at", null),
     supabase.from("threads_claims").select("user_id", { count: "exact", head: true }).not("requested_at", "is", null).is("rejected_at", null),
@@ -42,11 +43,6 @@ export default async function AdminHome() {
     },
   ].filter((t) => t.count > 0);
 
-  const numbers = [
-    { label: "방문", value: week.totals.visit },
-    { label: "게시물 조회", value: week.totals.view },
-    { label: "링크 클릭", value: week.totals.click },
-  ];
 
   return (
     <AdminShell
@@ -113,24 +109,17 @@ export default async function AdminHome() {
         )}
       </section>
 
-      <section className={styles.card} aria-labelledby="week-title">
+      <section className={styles.card} aria-labelledby="trend-title">
         <div className={styles.cardHead}>
-          <h2 id="week-title" className={styles.cardTitle}>
-            최근 7일
+          <h2 id="trend-title" className={styles.cardTitle}>
+            이용 추이
           </h2>
           <Link href="/admin/stats" className={styles.more}>
             통계 <ChevronRightIcon />
           </Link>
         </div>
-        <dl className={styles.numbers}>
-          {numbers.map((n) => (
-            <div key={n.label}>
-              <dt>{n.label}</dt>
-              <dd>{n.value.toLocaleString("ko-KR")}</dd>
-            </div>
-          ))}
-        </dl>
-        {!week.recording ? <p className={styles.cardSub}>이 서버는 방문을 기록하지 않아요. 운영 사이트 기록만 쌓여요.</p> : null}
+        <TrendChart days={stats.daily} />
+        {!stats.recording ? <p className={styles.cardSub}>이 서버는 방문을 기록하지 않아요. 운영 사이트 기록만 쌓여요.</p> : null}
       </section>
 
       {todo.zeroSearches.length ? (

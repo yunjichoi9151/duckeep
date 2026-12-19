@@ -196,7 +196,7 @@ export type Stats = {
   /** 처음 본 화면 */
   landings: { page: string; count: number }[];
   /** 날짜별(서울 기준) 방문·조회. 오래된 날부터 */
-  daily: { date: string; visits: number; views: number }[];
+  daily: { date: string; visits: number; views: number; clicks: number }[];
   posts: { id: number; title: string; label: string; views: number; clicks: number }[];
   items: { id: number; title: string; postTitle: string; clicks: number }[];
   places: { id: number; name: string; routes: number }[];
@@ -237,6 +237,7 @@ export async function getStats(days = 30): Promise<Stats> {
   for (const [k, n] of Object.entries(raw.totals ?? {})) if (k in totals) totals[k as keyof typeof totals] = n;
   const dailyVisits = g.dailyVisits ?? {};
   const dailyViews = g.dailyViews ?? {};
+  const dailyClicks = g.dailyClicks ?? {};
   const postViews = idMap(raw.ids?.postViews);
   const postClicks = idMap(raw.ids?.postClicks);
   const itemClicks = idMap(raw.ids?.itemClicks);
@@ -248,7 +249,7 @@ export async function getStats(days = 30): Promise<Stats> {
   const daily: Stats["daily"] = [];
   for (let i = days - 1; i >= 0; i--) {
     const date = seoulDay.format(new Date(now - i * 86400000));
-    daily.push({ date, visits: dailyVisits[date] ?? 0, views: dailyViews[date] ?? 0 });
+    daily.push({ date, visits: dailyVisits[date] ?? 0, views: dailyViews[date] ?? 0, clicks: dailyClicks[date] ?? 0 });
   }
 
   const postIds = [...new Set([...postViews.keys(), ...postClicks.keys()])];
