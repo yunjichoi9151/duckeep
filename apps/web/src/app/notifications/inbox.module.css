@@ -43,15 +43,7 @@
   text-decoration: none;
 }
 
-.item:hover {
-  background: var(--ob-color-bg-subtle);
-}
-
 .unread {
-  background: var(--ob-color-bg-accent-subtle);
-}
-
-.unread:hover {
   background: var(--ob-color-bg-accent-subtle);
 }
 
@@ -87,9 +79,16 @@
 }
 
 .title {
+  color: inherit;
   font-size: var(--ob-type-label-lg-font-size);
   font-weight: var(--ob-font-weight-bold);
   line-height: 22px;
+  text-decoration: none;
+}
+
+.title:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .time {
@@ -146,4 +145,68 @@
 
 .unread .badge {
   background: var(--ob-color-bg-canvas);
+}
+
+/* 일정 한 줄(누르면 그 일정으로): 위는 [시각][배지] 제목, 아래는 받은 이유 */
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0 calc(-1 * var(--ob-space-xs));
+  padding: 3px var(--ob-space-xs);
+  border-radius: var(--ob-radius-4, 4px);
+  color: inherit;
+  text-decoration: none;
+}
+
+a.row:hover {
+  background: var(--ob-color-bg-accent-subtle);
+}
+
+.unread a.row:hover {
+  background: var(--ob-color-bg-canvas);
+}
+
+.reason {
+  padding-left: 1px;
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-caption-font-size);
+  line-height: 16px;
+}
+
+/* 지워지거나 숨겨진 일정: 흐리게, 제목에 줄 */
+.gone .lineText {
+  color: var(--ob-color-fg-tertiary);
+  text-decoration: line-through;
+}
+
+.gone .time24,
+.gone .badge {
+  opacity: 0.5;
+}
+
+.more {
+  align-self: flex-start;
+  color: var(--ob-color-fg-accent);
+  font-size: var(--ob-type-caption-font-size);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.more:hover {
+  text-decoration: underline;
+}
+
+/* 예전 알림(줄 정보 없이 글자만 남은 것) */
+.legacy {
+  color: inherit;
+  text-decoration: none;
+}
+
+.tabEmpty {
+  margin: 0;
+  padding: var(--ob-space-xl) 0;
+  color: var(--ob-color-fg-tertiary);
+  font-size: var(--ob-type-body-sm-font-size);
+  text-align: center;
 }

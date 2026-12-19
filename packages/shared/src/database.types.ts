@@ -557,6 +557,8 @@ export type Database = {
           body: string
           created_at: string
           id: number
+          kind: string
+          lines: Json
           read_at: string | null
           title: string
           url: string
@@ -567,6 +569,8 @@ export type Database = {
           body?: string
           created_at?: string
           id?: never
+          kind?: string
+          lines?: Json
           read_at?: string | null
           title: string
           url?: string
@@ -576,6 +580,8 @@ export type Database = {
           body?: string
           created_at?: string
           id?: never
+          kind?: string
+          lines?: Json
           read_at?: string | null
           title?: string
           url?: string

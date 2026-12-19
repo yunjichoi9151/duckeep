@@ -14,6 +14,7 @@ import { sendPush, type PushTarget } from "@/lib/push";
 import type { PushPayload } from "@/lib/push-config";
 import { addDays } from "@duckeep/shared";
 import { nightAlertTime } from "@/lib/night-alert";
+import type { NoteKind, NoteLine } from "@/lib/notification-lines";
 
 type Row = {
   id: number;
@@ -31,6 +32,9 @@ type Item = {
   id: number;
   title: string;
   label: string;
+  /** 알림함 줄에 쓰는 시각·배지 */
+  time?: string | null;
+  badge?: string | null;
   sortKey: string;
   names: string[];
   /** 저장한 사람에게만 보낸다(관심 작품만으로는 받지 않음) */
@@ -143,15 +147,35 @@ function favoriteNames(a: Audience, userId: string, item: Pick<Item, "names">): 
   return fav ? [...new Set(item.names.filter((n) => fav.has(n)))] : [];
 }
 
-/** 알림함에 남기고, 켜 둔 기기가 있으면 푸시도 보낸다. 보낸 기기 수를 돌려준다 */
-async function deliver(userId: string, targets: PushTarget[], payload: PushPayload): Promise<number> {
+/** 알림함에 남기고(종류·일정 줄 함께), 켜 둔 기기가 있으면 푸시도 보낸다. 보낸 기기 수를 돌려준다 */
+async function deliver(userId: string, targets: PushTarget[], payload: PushPayload, kind: NoteKind, noteLines: NoteLine[]): Promise<number> {
   await createAdminClient()
     .from("notifications")
-    .insert({ user_id: userId, title: payload.title.slice(0, 100), body: payload.body.slice(0, 1000), url: payload.url ?? "/" });
+    .insert({
+      user_id: userId,
+      title: payload.title.slice(0, 100),
+      body: payload.body.slice(0, 1000),
+      url: payload.url ?? "/",
+      kind,
+      lines: noteLines.slice(0, 30),
+    });
   return targets.length ? sendPush(targets, payload) : 0;
 }
 
 const pref = (a: Audience, userId: string, key: keyof Prefs) => a.settings.get(userId)?.[key] !== false;
+
+/** 알림함 한 줄: 이 회원이 왜 받는지(저장했는지, 어느 관심 작품인지)까지 담는다 */
+function noteLine(a: Audience, userId: string, item: Item, badge?: string): NoteLine {
+  const saved = !!a.saved.get(userId)?.has(item.id);
+  return {
+    id: item.id,
+    time: item.time ?? null,
+    badge: badge ?? item.badge ?? null,
+    title: item.title,
+    saved,
+    works: saved ? [] : favoriteNames(a, userId, item),
+  };
+}
 
 /** 새 일정을 찾는 범위: 최근 하루 반 사이에 공개됐고 아직 끝나지 않은 일정 */
 const FRESH_WINDOW_MS = 36 * 60 * 60 * 1000;
@@ -203,12 +227,16 @@ const BADGE: Record<string, Record<Moment, string>> = {
   release: { start: "판매 시작", end: "판매 마감", d3: "판매 마감 D-3" },
   preorder: { start: "판매 시작", end: "판매 마감", d3: "판매 마감 D-3" },
 };
-function lineOf(r: Pick<Row, "kind" | "title" | "starts_at" | "starts_on" | "ends_on">, moment: Moment): string {
+function partsOf(r: Pick<Row, "kind" | "title" | "starts_at" | "starts_on" | "ends_on">, moment: Moment): { time: string | null; badge: string } {
   const words = BADGE[r.kind] ?? BADGE.event;
   // 하루짜리 행사는 "오픈" 대신 "오늘"
   const badge = moment === "start" && (r.kind === "event" || r.kind === "other") && isOneDay(r as Row) ? "오늘" : words[moment];
-  const time = moment === "start" && r.starts_at ? `${shortTime(r.starts_at)} ` : "";
-  return `${time}[${badge}] ${r.title}`;
+  const time = moment === "start" && r.starts_at ? shortTime(r.starts_at) : null;
+  return { time, badge };
+}
+function lineOf(r: Pick<Row, "kind" | "title" | "starts_at" | "starts_on" | "ends_on">, moment: Moment): string {
+  const { time, badge } = partsOf(r, moment);
+  return `${time ? `${time} ` : ""}[${badge}] ${r.title}`;
 }
 
 function lines(list: string[]): string[] {
@@ -242,11 +270,11 @@ export async function runBriefing(now = new Date()): Promise<{ users: number; de
     const base = { id: r.id, title: r.title, names: tagNames(r) };
     // 순서: 오늘 시작하는 것(시각 순, 시각 없는 건 뒤) → 오늘 끝나는 것 → 3일 뒤 끝나는 것
     if (r.starts_on === today) {
-      items.push({ ...base, label: lineOf(r, "start"), sortKey: `0${r.starts_at ?? "99"}${r.title}` });
+      items.push({ ...base, ...partsOf(r, "start"), label: lineOf(r, "start"), sortKey: `0${r.starts_at ?? "99"}${r.title}` });
     } else if (!isOneDay(r) && r.ends_on === today) {
-      items.push({ ...base, label: lineOf(r, "end"), sortKey: `1${r.title}`, savedOnly: true });
+      items.push({ ...base, ...partsOf(r, "end"), label: lineOf(r, "end"), sortKey: `1${r.title}`, savedOnly: true });
     } else if (!isOneDay(r) && r.ends_on === d3) {
-      items.push({ ...base, label: lineOf(r, "d3"), sortKey: `2${r.title}`, savedOnly: true });
+      items.push({ ...base, ...partsOf(r, "d3"), label: lineOf(r, "d3"), sortKey: `2${r.title}`, savedOnly: true });
     }
   }
   items.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
@@ -280,7 +308,8 @@ export async function runBriefing(now = new Date()): Promise<{ users: number; de
       url: only ? `/schedule/${only.id}` : "/schedule",
       tag: `briefing-${today}`,
     };
-    devices += await deliver(userId, a.devices.get(userId) ?? [], payload);
+    const noteLines = [...mine.map((i) => noteLine(a, userId, i)), ...fresh.map((i) => noteLine(a, userId, i, "새 일정"))];
+    devices += await deliver(userId, a.devices.get(userId) ?? [], payload, "briefing", noteLines);
   }
   return { users: claimed.size, devices };
 }
@@ -304,7 +333,7 @@ export async function runSoon(now = new Date()): Promise<{ users: number; device
   }
   const items = rows
     .filter((r) => isTimed(r) && isDomestic(r) && r.starts_at)
-    .map((r) => ({ id: r.id, day: r.starts_on, kind: r.kind, title: r.title, label: lineOf(r, "start"), sortKey: r.starts_at!, names: tagNames(r) }));
+    .map((r) => ({ id: r.id, day: r.starts_on, kind: r.kind, title: r.title, ...partsOf(r, "start"), label: lineOf(r, "start"), sortKey: r.starts_at!, names: tagNames(r) }));
   if (items.length === 0) return { users: 0, devices: 0 };
 
   const a = await loadAudience();
@@ -324,7 +353,7 @@ export async function runSoon(now = new Date()): Promise<{ users: number; device
         body: item.label,
         url: `/schedule/${item.id}`,
         tag: `soon-${item.id}`,
-      });
+      }, "soon", [noteLine(a, userId, item)]);
     }
   }
   return { users, devices };
@@ -366,7 +395,7 @@ export async function runFresh(now = new Date()): Promise<{ users: number; devic
       body: lines(mine.map((i) => i.title)).join("\n"),
       url: mine.length === 1 ? `/schedule/${mine[0].id}` : "/schedule",
       tag: `fresh-${now.getTime()}`,
-    });
+    }, "fresh", mine.map((i) => noteLine(a, userId, i, "새 일정")));
   }
   return { users, devices };
 }

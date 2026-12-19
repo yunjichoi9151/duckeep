@@ -14,7 +14,7 @@ export async function notifyOperators(payload: PushPayload): Promise<void> {
     if (!ids.length) return;
     await admin
       .from("notifications")
-      .insert(ids.map((user_id) => ({ user_id, title: payload.title.slice(0, 100), body: payload.body.slice(0, 1000), url: payload.url ?? "/" })));
+      .insert(ids.map((user_id) => ({ user_id, title: payload.title.slice(0, 100), body: payload.body.slice(0, 1000), url: payload.url ?? "/", kind: "operator" })));
     const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth").in("user_id", ids);
     await sendPush(subs ?? [], payload);
   } catch (e) {
