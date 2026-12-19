@@ -29,8 +29,9 @@ export default async function AdminPlacesPage() {
             const notes = [
               p.byMember ? "회원이 추가" : null,
               PLACE_KIND_LABEL[p.kind],
+              p.is_permanent ? "상설" : null,
               p.lat == null ? "좌표 없음" : null,
-              p.saved_to_list ? null : "지도 앱 목록 미저장",
+              p.is_permanent && !p.saved_to_list ? "지도 앱 목록 미저장" : null,
               p.usedBy || p.schedulesBy
                 ? [p.usedBy ? `게시물 ${p.usedBy}곳` : null, p.schedulesBy ? `일정 ${p.schedulesBy}개` : null].filter(Boolean).join(" · ")
                 : "아직 안 씀",

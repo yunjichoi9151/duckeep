@@ -155,21 +155,22 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
 
       {showMap ? (
         <div className={styles.map} ref={mapRef}>
-          {/* 내 지도 앱에 목록째 저장: 지도 위 왼쪽 위. 목록마다 따로 저장돼 있어서 누르면 목록을 고른다 */}
+          {/* 내 지도 앱에 상설 매장 목록째 저장: 지도 위 왼쪽 위. 목록마다 따로 저장돼 있어서 누르면 목록을 고른다.
+              목록에는 상설 매장만 있다(행사 장소는 각 장소의 지도 링크로 연다) */}
           {saveable.length ? (
             <div className={styles.saveOnMap}>
               {saveable.length === 1 ? (
                 <Button href={saveable[0].url} isExternal size="sm" variant="primary" iconStart={<BookmarkIcon />}>
-                  {appName}에 목록 저장
+                  {appName}에 상설 매장 저장
                 </Button>
               ) : (
                 <Menu
-                  label={`${appName}에 저장할 목록`}
-                  title={`${appName}에 목록 저장`}
+                  label={`${appName}에 저장할 상설 매장 목록`}
+                  title={`${appName}에 상설 매장 저장`}
                   placement="bottom start"
                   trigger={
                     <Button size="sm" variant="primary" iconStart={<BookmarkIcon />}>
-                      {appName}에 목록 저장
+                      {appName}에 상설 매장 저장
                     </Button>
                   }
                   items={saveable.map((l) => ({ id: String(l.id), label: l.name, icon: <ExternalIcon /> }))}

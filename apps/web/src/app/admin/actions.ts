@@ -508,7 +508,9 @@ export async function savePlace(_prev: ActionState, fd: FormData): Promise<Actio
 
   if (Object.keys(errors).length) return { ok: false, errors, message: "입력한 내용을 확인해 주세요" };
 
-  const listId = Number(text(fd, "map_list_id", 20)) || null;
+  // 지도 앱(네이버지도·구글맵) 목록에는 상설 매장만 담는다. 행사 장소는 시작·끝마다 넣고 빼기 어려워서 목록에 두지 않는다
+  const permanent = fd.get("is_permanent") != null;
+  const listId = permanent ? Number(text(fd, "map_list_id", 20)) || null : null;
   const values: TablesInsert<"places"> = {
     name,
     address: text(fd, "address", 200),
@@ -519,8 +521,8 @@ export async function savePlace(_prev: ActionState, fd: FormData): Promise<Actio
     lat: lat as number | null,
     lng: lng as number | null,
     map_list_id: listId,
-    saved_to_list: fd.get("saved_to_list") != null,
-    is_permanent: fd.get("is_permanent") != null,
+    saved_to_list: permanent && fd.get("saved_to_list") != null,
+    is_permanent: permanent,
   };
 
   if (id) {

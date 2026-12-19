@@ -34,6 +34,8 @@ type Props = { place?: Tables<"places">; lists: Tables<"map_lists">[]; /** 게�
 export function PlaceForm({ place, lists, returnPost }: Props) {
   const { state, pending, onSubmit, onInput, err } = useFormAction(savePlace);
   const [country, setCountry] = useState(place?.country ?? "KR");
+  // 지도 앱 목록은 상설 매장만(행사 장소는 시작·끝마다 관리하기 어려워서 목록에 두지 않는다)
+  const [permanent, setPermanent] = useState(place?.is_permanent ?? false);
   const isDomestic = country === "KR";
   const [googleUrl, setGoogleUrl] = useState(place?.google_url ?? "");
   const [naverUrl, setNaverUrl] = useState(place?.naver_url ?? "");
@@ -101,7 +103,7 @@ export function PlaceForm({ place, lists, returnPost }: Props) {
           errorMessage={err("country")}
         />
       </div>
-      <Checkbox name="is_permanent" defaultSelected={place?.is_permanent ?? false}>
+      <Checkbox name="is_permanent" isSelected={permanent} onChange={setPermanent}>
         상설 매장이에요 (늘 열려 있는 곳)
       </Checkbox>
       <div className={formStyles.rowEnd}>
@@ -179,18 +181,20 @@ export function PlaceForm({ place, lists, returnPost }: Props) {
         <p className={formStyles.help}>좌표가 있어야 지도에 핀이 생겨요. 구글맵 핀의 “37.5, 126.9”를 위도 칸에 붙여 넣어도 돼요.</p>
       </fieldset>
 
-      <fieldset className={formStyles.box}>
-        <legend className={formStyles.label}>지도 목록</legend>
-        <Select
-          label="어느 목록에 넣을까요"
-          name="map_list_id"
-          options={[{ value: "", label: "목록 없음" }, ...lists.map((l) => ({ value: String(l.id), label: l.name }))]}
-          defaultValue={place?.map_list_id != null ? String(place.map_list_id) : ""}
-        />
-        <Checkbox name="saved_to_list" defaultSelected={place?.saved_to_list ?? false}>
-          구글맵·네이버지도 목록에도 저장했어요
-        </Checkbox>
-      </fieldset>
+      {permanent ? (
+        <fieldset className={formStyles.box}>
+          <legend className={formStyles.label}>지도 앱 목록 (상설 매장)</legend>
+          <Select
+            label="어느 목록에 넣을까요"
+            name="map_list_id"
+            options={[{ value: "", label: "목록 없음" }, ...lists.map((l) => ({ value: String(l.id), label: l.name }))]}
+            defaultValue={place?.map_list_id != null ? String(place.map_list_id) : ""}
+          />
+          <Checkbox name="saved_to_list" defaultSelected={place?.saved_to_list ?? false}>
+            구글맵·네이버지도 목록에도 저장했어요
+          </Checkbox>
+        </fieldset>
+      ) : null}
 
       <FormStatus state={state} />
       <Button type="submit" size="lg" isFullWidth isPending={pending}>
