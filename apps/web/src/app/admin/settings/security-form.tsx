@@ -178,7 +178,9 @@ function TotpBox() {
   return (
     <div className={formStyles.box}>
       <span className={formStyles.label}>인증 앱 (2단계 인증)</span>
-      {factor === undefined ? null : factor ? (
+      {factor === undefined ? (
+        <span className={styles.meta}>확인하는 중…</span>
+      ) : factor ? (
         <div className={styles.status}>
           <span className={styles.on}>등록됨</span>
           <span className={styles.meta}>{new Date(factor.createdAt).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })}에 등록 · 로그인할 때 6자리 코드를 물어봐요</span>

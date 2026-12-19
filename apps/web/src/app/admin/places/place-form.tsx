@@ -180,7 +180,7 @@ export function PlaceForm({ place, lists, returnPost }: Props) {
       </fieldset>
 
       <fieldset className={formStyles.box}>
-        <legend className={formStyles.label}>저장 목록</legend>
+        <legend className={formStyles.label}>지도 목록</legend>
         <Select
           label="어느 목록에 넣을까요"
           name="map_list_id"

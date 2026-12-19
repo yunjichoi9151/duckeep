@@ -18,6 +18,7 @@ export const instant = false;
 
 // 대시보드: 들어오자마자 "지금 할 일"이 보이게 한다.
 //   알림(AI 멈춤·크레딧) → 할 일(있는 것만) → 이용 추이(지표·기간을 고르는 막대 그래프) → 찾았는데 없던 검색어(있을 때만)
+//   넓은 화면에서는 할 일을 오른쪽에 둔다
 //   많이 본 게시물·유입 경로는 통계 화면에서 본다.
 export default async function AdminHome() {
   await requireAdmin();
@@ -47,13 +48,17 @@ export default async function AdminHome() {
   return (
     <AdminShell
       title="대시보드"
+      width="wide"
       end={
         <>
-          <Button href="/admin/schedules/new" variant="outline" size="sm" iconStart={<PlusIcon />}>
+          {/* 좁은 화면에서는 자주 쓰는 '일정'만(게시물은 게시물 화면에서) */}
+          <span className={styles.hideSm}>
+            <Button href="/admin/posts/new" variant="outline" size="sm" iconStart={<PlusIcon />}>
+              게시물
+            </Button>
+          </span>
+          <Button href="/admin/schedules/new" size="sm" iconStart={<PlusIcon />}>
             일정
-          </Button>
-          <Button href="/admin/posts/new" size="sm" iconStart={<PlusIcon />}>
-            게시물
           </Button>
         </>
       }
@@ -88,58 +93,64 @@ export default async function AdminHome() {
         </div>
       ) : null}
 
-      <section className={styles.card} aria-labelledby="todo-title">
-        <h2 id="todo-title" className={styles.cardTitle}>
-          할 일
-        </h2>
-        {tasks.length ? (
-          <ul className={styles.rows}>
-            {tasks.map((t) => (
-              <li key={t.label}>
-                <Link href={t.href} className={styles.row}>
-                  <span className={styles.rowLabel}>{t.label}</span>
-                  <span className={styles.countOn}>{t.count}</span>
-                  <ChevronRightIcon />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className={styles.empty}>지금 처리할 일이 없어요</p>
-        )}
-      </section>
-
-      <section className={styles.card} aria-labelledby="trend-title">
-        <div className={styles.cardHead}>
-          <h2 id="trend-title" className={styles.cardTitle}>
-            이용 추이
-          </h2>
-          <Link href="/admin/stats" className={styles.more}>
-            통계 <ChevronRightIcon />
-          </Link>
+      {/* 넓은 화면: 왼쪽 이용 추이, 오른쪽 할 일·없던 검색어 */}
+      <div className={styles.layout}>
+        <div className={styles.main}>
+          <section className={styles.card} aria-labelledby="trend-title">
+            <div className={styles.cardHead}>
+              <h2 id="trend-title" className={styles.cardTitle}>
+                이용 추이
+              </h2>
+              <Link href="/admin/stats" className={styles.more}>
+                통계 <ChevronRightIcon />
+              </Link>
+            </div>
+            <TrendChart days={stats.daily} />
+            {!stats.recording ? <p className={styles.cardSub}>이 서버는 방문을 기록하지 않아요. 운영 사이트 기록만 쌓여요.</p> : null}
+          </section>
+          {todo.zeroSearches.length ? (
+            <section className={styles.card} aria-labelledby="zero-title">
+              <div>
+                <h2 id="zero-title" className={styles.cardTitle}>
+                  찾았는데 없던 검색어
+                </h2>
+                <p className={styles.cardSub}>최근 30일</p>
+              </div>
+              <ol className={styles.rows}>
+                {todo.zeroSearches.map((s) => (
+                  <li key={s.query} className={styles.row}>
+                    <span className={styles.rowLabel}>{s.query}</span>
+                    <span className={styles.count}>{s.count}번</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
         </div>
-        <TrendChart days={stats.daily} />
-        {!stats.recording ? <p className={styles.cardSub}>이 서버는 방문을 기록하지 않아요. 운영 사이트 기록만 쌓여요.</p> : null}
-      </section>
-
-      {todo.zeroSearches.length ? (
-        <section className={styles.card} aria-labelledby="zero-title">
-          <div>
-            <h2 id="zero-title" className={styles.cardTitle}>
-              찾았는데 없던 검색어
+        <div className={styles.side}>
+          <section className={styles.card} aria-labelledby="todo-title">
+            <h2 id="todo-title" className={styles.cardTitle}>
+              할 일
             </h2>
-            <p className={styles.cardSub}>최근 30일</p>
-          </div>
-          <ol className={styles.rows}>
-            {todo.zeroSearches.map((s) => (
-              <li key={s.query} className={styles.row}>
-                <span className={styles.rowLabel}>{s.query}</span>
-                <span className={styles.count}>{s.count}번</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-      ) : null}
+            {tasks.length ? (
+              <ul className={styles.rows}>
+                {tasks.map((t) => (
+                  <li key={t.label}>
+                    <Link href={t.href} className={styles.row}>
+                      <span className={styles.rowLabel}>{t.label}</span>
+                      <span className={styles.countOn}>{t.count}</span>
+                      <ChevronRightIcon />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className={styles.empty}>지금 처리할 일이 없어요</p>
+            )}
+          </section>
+
+        </div>
+      </div>
     </AdminShell>
   );
 }

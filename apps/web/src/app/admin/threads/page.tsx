@@ -40,8 +40,7 @@ export default async function AdminThreadsPage() {
   return (
     <AdminShell title="스레드 인증" back={{ href: "/admin", label: "대시보드" }}>
       <p className={styles.note}>
-        회원이 계정 설정에서 코드를 받아, 그 스레드 계정으로 덕킵 스레드에 DM을 보내요. 스레드 DM에서 <b>보낸 계정이 요청한 아이디와 같고 코드가 맞는지</b> 보고
-        붙이기를 눌러요. 붙이면 그 회원은 활동명 대신 &lsquo;@아이디 ✓&rsquo;로 보여요. 스레드 아이디는 인스타 아이디를 따라 바뀌니, 바뀌면 다시 요청하게 해요.
+        DM으로 받은 코드를 보고, <b>보낸 계정이 요청한 아이디와 같고 코드가 맞으면</b> 붙여요. 붙이면 그 회원은 &lsquo;@아이디 ✓&rsquo;로 보여요.
       </p>
       <section className={styles.section} aria-labelledby="threads-claims">
         <h2 id="threads-claims" className={styles.sectionTitle}>

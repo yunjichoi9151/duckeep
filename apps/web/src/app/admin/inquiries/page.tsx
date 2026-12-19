@@ -17,7 +17,7 @@ export default async function InquiriesPage() {
 
   return (
     <AdminShell title="문의" back={{ href: "/admin", label: "대시보드" }}>
-      <p className={styles.note}>방문자가 사이트 바닥글의 “문의하기”로 보낸 문의예요. 1년이 지나면 자동으로 지워져요.</p>
+      <p className={styles.note}>바닥글의 “문의하기”로 받은 문의예요. 1년이 지나면 지워져요.</p>
       {inquiries.length ? (
         <ul className={styles.list}>
           {inquiries.map((q) => (

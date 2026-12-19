@@ -20,12 +20,6 @@ export default async function SettingsPage() {
 
   return (
     <AdminShell title="설정" back={{ href: "/admin", label: "대시보드" }}>
-      <section className={styles.section} aria-labelledby="security-title" id="security">
-        <h2 id="security-title" className={styles.sectionTitle}>
-          로그인 보안
-        </h2>
-        <SecurityForm />
-      </section>
       <section className={styles.section} aria-labelledby="profile-title">
         <h2 id="profile-title" className={styles.sectionTitle}>
           홈 프로필
@@ -60,6 +54,12 @@ export default async function SettingsPage() {
           올렸다가 저장하지 않은 사진처럼 어디에도 쓰이지 않는 사진을 지워요. 올린 지 1시간이 안 된 사진은 그대로 둬요.
         </p>
         <CleanMedia />
+      </section>
+      <section className={styles.section} aria-labelledby="security-title" id="security">
+        <h2 id="security-title" className={styles.sectionTitle}>
+          로그인 보안
+        </h2>
+        <SecurityForm />
       </section>
     </AdminShell>
   );

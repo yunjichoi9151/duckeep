@@ -106,6 +106,7 @@
   font-size: 12px;
   font-weight: 500;
   text-align: left;
+  white-space: nowrap;
 }
 
 .table th:first-child,
@@ -216,7 +217,68 @@
     display: none;
   }
 
+  /* 좁은 화면: 제목 칸이 남는 폭을 다 쓰고, 제목은 두 줄까지 */
   .table td:first-child {
-    width: auto;
+    width: 100%;
+  }
+
+  .titleText {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+
+  /* 일정 표: 제목만 두 줄로 자르고 그 아래 기간을 늘 보인다 */
+  .titleText:has(.titleLine) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .titleLine {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .rowTags.hideSm {
+    display: none;
+  }
+
+  .thumb {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* 일정 표에서 같이 쓰는 것 */
+.rowTags {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ob-color-fg-tertiary);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.clip {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.showSm {
+  display: none;
+}
+
+@media (max-width: 719px) {
+  .rowTags.showSm {
+    display: block;
   }
 }

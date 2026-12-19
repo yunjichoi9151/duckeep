@@ -18,6 +18,7 @@ export function PeriodPicker({ days }: { days: number }) {
       items={ITEMS}
       value={String(days)}
       size="sm"
+      isFitContent
       onChange={(v) => router.replace(v === "30" ? "/admin/stats" : `/admin/stats?days=${v}`, { scroll: false })}
     />
   );
