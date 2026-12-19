@@ -2,13 +2,15 @@
 
 // 일정 페이지: 주간 날짜 줄(넓은 화면은 월 달력) → 종류·관심 작품 → 고른 날 열려 있는 일정.
 // 날짜를 고르면 그날 열려 있는 일정(진행 중 포함)을 보여 준다. 처음엔 오늘. 지난 일정은 맨 아래에서 따로 연다.
+// 고른 날 목록은 세 묶음: 새로 열려요(그날 시작) · 곧 끝나요(7일 안에 끝남) · 계속 진행 중(접어 둔다).
+// 몇 주씩 이어지는 행사가 매일 같은 자리에 쌓여 스크롤이 길어지던 것을, 그날 달라진 것만 먼저 보이게 했다.
 import { useState } from "react";
 import { Button, EmptyState, IconButton, SegmentedControl, Select } from "@otbon/react";
 import { addDays, compareSchedules, scheduleKindGroup, scheduleLastDay, scheduleStatus, SCHEDULE_KIND_LABEL, weekOf, type ScheduleKind } from "@duckeep/shared";
 import type { ScheduleCard } from "@/lib/content";
 import { favoriteTags } from "@/lib/saved";
 import { useSeoulToday } from "@/lib/use-seoul-today";
-import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
+import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import { TextFilter } from "@/components/text-filter";
 import { matchesFavorites } from "./match";
 import { ScheduleRows } from "./schedule-rows";
@@ -20,6 +22,10 @@ const dow = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay();
 const md = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8, 10))}일`;
 // 날짜가 월까지만 정해진 판매는 날마다 나오지 않고, 그달 목록 위 "날짜 미정" 칸에 모인다
 const openOn = (s: ScheduleCard, day: string) => !s.monthOnly && s.startsOn <= day && scheduleLastDay(s.startsOn, s.endsOn, s.kind) >= day;
+
+/** 이 날수 안에 끝나면 "곧 끝나요"(마감 배지가 빨개지는 기준과 같다) */
+const ENDING_DAYS = 7;
+const dayDiff = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
 
 const SCOPES = [
   { id: "all", label: "전체" },
@@ -35,6 +41,7 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [region, setRegion] = useState<string>("all");
   const [showPast, setShowPast] = useState(false);
+  const [showOngoing, setShowOngoing] = useState(false);
 
   if (!today) return null;
   const day = picked ?? today;
@@ -52,6 +59,14 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
     .filter((s) => !onlyFavorites || !favorites.size || matchesFavorites(s.tags, favorites));
   const hasOn = (d: string) => filtered.some((s) => openOn(s, d));
   const list = filtered.filter((s) => openOn(s, day)).sort((a, b) => compareSchedules(a, b, today));
+  // 고른 날 기준 묶음. 마감일 없는 판매는 끝나는 날이 없어서 "곧 끝나요"에 넣지 않는다
+  const opening = list.filter((s) => s.startsOn === day);
+  const ending = list.filter(
+    (s) => s.startsOn !== day && !((s.kind === "release" || s.kind === "preorder") && !s.endsOn) && dayDiff(day, scheduleLastDay(s.startsOn, s.endsOn, s.kind)) <= ENDING_DAYS,
+  );
+  const ongoing = list.filter((s) => !opening.includes(s) && !ending.includes(s));
+  // 새로 열리는 것도 곧 끝나는 것도 없으면 진행 중을 펼쳐 둔다(접힌 줄 하나만 남지 않게)
+  const ongoingOpen = showOngoing || (!opening.length && !ending.length);
   const past = filtered.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today, s.kind, s.monthOnly).state === "ended").sort((a, b) => compareSchedules(a, b, today));
   // 고른 날이 속한 달의 "날짜 미정" 판매. 이번 달을 볼 때는 지난달까지 날짜가 안 정해진 것도 함께(연기됐을 수 있다)
   const pickedMonth = day.slice(0, 7);
@@ -195,7 +210,7 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
               </h3>
               {scopeFilter}
             </div>
-            <ScheduleRows items={undated} />
+            <ScheduleRows items={undated} compact />
           </section>
         ) : null}
 
@@ -209,7 +224,39 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
             {undated.length ? null : scopeFilter}
           </div>
           {list.length ? (
-            <ScheduleRows items={list} />
+            <>
+              {opening.length ? (
+                <div className={styles.group}>
+                  <h4 className={styles.groupTitle}>
+                    {day === today ? "오늘" : "이날"} 새로 열려요<span>{opening.length}개</span>
+                  </h4>
+                  <ScheduleRows items={opening} compact />
+                </div>
+              ) : null}
+              {ending.length ? (
+                <div className={styles.group}>
+                  <h4 className={styles.groupTitle}>
+                    곧 끝나요<span>{ending.length}개</span>
+                  </h4>
+                  <ScheduleRows items={ending} compact />
+                </div>
+              ) : null}
+              {ongoing.length ? (
+                <div className={styles.group}>
+                  {ongoingOpen && !showOngoing ? (
+                    <h4 className={styles.groupTitle}>
+                      계속 진행 중<span>{ongoing.length}개</span>
+                    </h4>
+                  ) : (
+                    <button type="button" className={styles.groupToggle} aria-expanded={showOngoing} onClick={() => setShowOngoing((v) => !v)}>
+                      <span>계속 진행 중 {ongoing.length}개</span>
+                      <ChevronDownIcon />
+                    </button>
+                  )}
+                  {ongoingOpen ? <ScheduleRows items={ongoing} compact /> : null}
+                </div>
+              ) : null}
+            </>
           ) : (
             <EmptyState title="이 날은 열려 있는 일정이 없어요" description="다른 날짜를 골라 보거나, 아는 일정을 올려 주세요." />
           )}
@@ -220,7 +267,7 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
             {showPast ? "지난 일정 접기" : `지난 일정 보기 (${past.length})`}
           </Button>
         </div>
-        {showPast && past.length ? <ScheduleRows items={past} /> : null}
+        {showPast && past.length ? <ScheduleRows items={past} compact /> : null}
       </div>
     </div>
   );

@@ -289,6 +289,84 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* 촘촘한 줄(일정 페이지): 포스터 56×72, 제목 15px, 장소·기간 한 줄 */
+.compact .row {
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.compact .rowPhoto,
+.compact .rowPhotoEmpty {
+  width: 56px;
+  height: 72px;
+  border-radius: var(--ob-radius-8, 8px);
+  font-size: 20px;
+}
+
+.compact .rowText {
+  gap: 3px;
+}
+
+.compact .rowTitle {
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.rowWhere {
+  color: var(--ob-color-fg-secondary);
+}
+
+/* 고른 날 목록의 묶음(새로 열려요 · 곧 끝나요 · 계속 진행 중) */
+.group {
+  margin-top: var(--ob-space-xs);
+}
+
+.group + .group {
+  margin-top: var(--ob-space-lg);
+}
+
+.groupTitle {
+  margin: 0;
+  padding: var(--ob-space-xs) 0;
+  font-size: var(--ob-type-label-md-font-size);
+  font-weight: var(--ob-font-weight-bold);
+  color: var(--ob-color-fg-default);
+}
+
+.groupTitle span {
+  margin-left: 4px;
+  font-weight: var(--ob-font-weight-medium);
+  color: var(--ob-color-fg-tertiary);
+}
+
+/* "계속 진행 중 n개" 펼치기: 연한 초록 줄 */
+.groupToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: var(--ob-space-xs);
+  padding: 10px var(--ob-space-md);
+  border: 0;
+  border-radius: var(--ob-radius-10);
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-accent);
+  font: inherit;
+  font-size: var(--ob-type-label-md-font-size);
+  font-weight: var(--ob-font-weight-semibold);
+  cursor: pointer;
+}
+
+.groupToggle svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.15s;
+}
+
+.groupToggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
 .pastToggle {
   display: flex;
   justify-content: center;
@@ -352,6 +430,16 @@
   .rowTitle {
     font-size: var(--ob-type-title-md-font-size);
     line-height: 25px;
+  }
+  .compact .rowPhoto,
+  .compact .rowPhotoEmpty {
+    width: 64px;
+    height: 84px;
+  }
+
+  .compact .rowTitle {
+    font-size: 16px;
+    line-height: 22px;
   }
 }
 

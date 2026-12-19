@@ -1,6 +1,7 @@
 "use client";
 
 // 일정 목록 줄: 포스터(72×96) · 상태 배지 · 제목(16/22) · 핀+장소 / 달력+기간(각 한 줄)
+// compact(일정 페이지): 포스터를 작게(56×72), 장소·기간을 한 줄로 — 한 화면에 더 많이 보이게
 import Link from "next/link";
 import { formatPeriodTime } from "@duckeep/shared";
 import type { ScheduleCard } from "@/lib/content";
@@ -9,9 +10,9 @@ import { CalendarIcon, MapPinIcon } from "@/components/icons";
 import { ScheduleBadges } from "./schedule-badges";
 import styles from "./schedule-browser.module.css";
 
-export function ScheduleRows({ items }: { items: ScheduleCard[] }) {
+export function ScheduleRows({ items, compact = false }: { items: ScheduleCard[]; compact?: boolean }) {
   return (
-    <ul className={styles.rows}>
+    <ul className={`${styles.rows} ${compact ? styles.compact : ""}`}>
       {items.map((s) => {
         const where = s.place ? s.place.name : (s.placeText ?? (s.kind === "release" || s.kind === "preorder" ? "온라인" : null));
         return (
@@ -30,7 +31,15 @@ export function ScheduleRows({ items }: { items: ScheduleCard[] }) {
                   <ScheduleBadges startsOn={s.startsOn} endsOn={s.endsOn} kind={s.kind} monthOnly={s.monthOnly} />
                 </span>
                 <span className={styles.rowTitle}>{keepNumbers(s.title)}</span>
-                {/* 홈 포스터와 같은 규칙: 장소(진한 회색) / 기간(연한 회색) 두 줄 */}
+                {compact ? (
+                  <span className={styles.rowPeriod}>
+                    <span>
+                      {where ? <span className={styles.rowWhere}>{where} · </span> : null}
+                      {formatPeriodTime(s.startsOn, s.endsOn, s.startsAt, s.monthOnly)}
+                    </span>
+                  </span>
+                ) : (
+                /* 홈 포스터와 같은 규칙: 장소(진한 회색) / 기간(연한 회색) 두 줄 */
                 <span className={styles.rowMetaBlock}>
                   {where ? (
                     <span className={styles.rowPlace}>
@@ -45,6 +54,7 @@ export function ScheduleRows({ items }: { items: ScheduleCard[] }) {
                     </span>
                   </span>
                 </span>
+                )}
               </span>
             </Link>
           </li>
