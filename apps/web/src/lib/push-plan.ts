@@ -426,8 +426,8 @@ export async function runReactions(now = new Date()): Promise<{ users: number }>
   const bragIds = [...new Set((likes ?? []).map((l) => l.target_id))];
   const [{ data: schedules }, { data: brags }] = await Promise.all([
     scheduleIds.length
-      ? admin.from("schedules").select("id, title, author_id").in("id", scheduleIds).eq("status", "published").is("moderated_at", null).not("author_id", "is", null)
-      : Promise.resolve({ data: [] as { id: number; title: string; author_id: string | null }[] }),
+      ? admin.from("schedules").select("id, title, author_id, reporter_handle").in("id", scheduleIds).eq("status", "published").is("moderated_at", null)
+      : Promise.resolve({ data: [] as { id: number; title: string; author_id: string | null; reporter_handle: string | null }[] }),
     bragIds.length
       ? admin.from("brags").select("id, name_ko, body, kind, author_id").in("id", bragIds).eq("status", "published").is("moderated_at", null)
       : Promise.resolve({ data: [] as { id: number; name_ko: string | null; body: string; kind: string; author_id: string }[] }),
@@ -443,10 +443,16 @@ export async function runReactions(now = new Date()): Promise<{ users: number }>
     byAuthor.set(author, mine);
   };
   const scheduleById = new Map((schedules ?? []).map((s) => [s.id, s]));
+  // 제보받아 올린 일정의 저장 깃털은 그 아이디로 인증한 제보자에게 간다(아직 인증한 회원이 없으면 아무에게도 알리지 않는다)
+  const handles = [...new Set((schedules ?? []).flatMap((s) => (s.reporter_handle ? [s.reporter_handle] : [])))];
+  const { data: reporters } = handles.length ? await admin.from("profiles").select("id, threads_handle").in("threads_handle", handles) : { data: [] };
+  const reporterOf = new Map((reporters ?? []).map((p) => [p.threads_handle, p.id]));
   for (const s of saves ?? []) {
     const sc = scheduleById.get(Number(s.ref));
-    if (!sc?.author_id || sc.author_id === s.user_id) continue;
-    add(sc.author_id, `s${sc.id}`, `${sc.title} · 저장`, `/schedule/${sc.id}`);
+    if (!sc) continue;
+    const owner = sc.reporter_handle ? reporterOf.get(sc.reporter_handle) : sc.author_id;
+    if (!owner || owner === s.user_id) continue;
+    add(owner, `s${sc.id}`, `${sc.title} · 저장`, `/schedule/${sc.id}`);
   }
   const bragById = new Map((brags ?? []).map((b) => [b.id, b]));
   for (const l of likes ?? []) {

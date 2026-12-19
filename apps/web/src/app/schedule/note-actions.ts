@@ -2,7 +2,7 @@
 
 // 일정의 실시간 소식·다녀온 후기. 읽기는 누구나(가려지지 않은 것), 남기기·지우기는 로그인한 회원.
 // 횟수·사진 경로·공개된 일정인지는 DB가 한 번 더 막는다(실시간 소식은 같은 일정에 10분에 한 번, 하루 30개).
-import { featherLevel } from "@duckeep/shared";
+import { levelStepOf } from "@duckeep/shared";
 import { avatarUrl } from "@/lib/avatar";
 import { bragPhotoUrl } from "@/lib/brag";
 import { getViewer } from "@/lib/member";
@@ -20,9 +20,9 @@ async function toNotes(rows: Row[]): Promise<ScheduleNote[]> {
   const ids = [...new Set(rows.map((r) => r.author_id))];
   const { data: authors } = await supabase.from("profiles").select("id, nickname, threads_handle, avatar_path").in("id", ids);
   const byId = new Map((authors ?? []).map((a) => [a.id, a]));
-  // 글쓴이 깃털 단계(이름 앞 작은 오리)
+  // 글쓴이 깃털 단계(운영자는 운영자 오리)
   const { data: counts } = await supabase.rpc("member_feather_counts", { p_users: ids });
-  const steps = new Map((counts ?? []).map((c) => [c.user_id, featherLevel(c.feathers).step]));
+  const steps = new Map((counts ?? []).map((c) => [c.user_id, levelStepOf(c.feathers, c.operator)]));
   return rows.map((r) => {
     const a = byId.get(r.author_id);
     return {

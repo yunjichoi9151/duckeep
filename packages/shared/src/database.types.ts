@@ -971,6 +971,7 @@ export type Database = {
           perks: Json
           place_id: number | null
           place_text: string | null
+          reporter_handle: string | null
           place_url: string | null
           post_id: number | null
           published_at: string | null
@@ -997,6 +998,7 @@ export type Database = {
           perks?: Json
           place_id?: number | null
           place_text?: string | null
+          reporter_handle?: string | null
           place_url?: string | null
           post_id?: number | null
           published_at?: string | null
@@ -1022,6 +1024,7 @@ export type Database = {
           perks?: Json
           place_id?: number | null
           place_text?: string | null
+          reporter_handle?: string | null
           place_url?: string | null
           post_id?: number | null
           published_at?: string | null
@@ -1227,7 +1230,7 @@ export type Database = {
         }[]
       }
       member_feathers: { Args: { p_user: string }; Returns: number }
-      member_feather_counts: { Args: { p_users: string[] }; Returns: { feathers: number; user_id: string }[] }
+      member_feather_counts: { Args: { p_users: string[] }; Returns: { feathers: number; operator: boolean; user_id: string }[] }
       next_publish_at: { Args: Record<PropertyKey, never>; Returns: string }
       search_posts: {
         Args: { q: string }

@@ -39,6 +39,8 @@ export type MemberScheduleValues = {
   place_text: string | null;
   place_url: string | null;
   source_url: string | null;
+  /** 제보자 스레드 아이디(운영자 계정만 적는다) */
+  reporter_handle?: string | null;
   buy_url: string | null;
   note: string;
   perks: unknown;
@@ -59,11 +61,13 @@ type Props = {
   ownerId: string;
   /** 포스터로 채우기(AI)를 쓸 수 있는지(서버에 키가 있을 때) */
   posterFill?: boolean;
+  /** 운영자 계정이면 제보자 칸을 보인다 */
+  reporter?: boolean;
 };
 
 const squash = (v: string) => v.toLowerCase().replace(/[\s·.,!?()\-_/:「」『』\[\]]/g, "");
 
-export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, ownerId, posterFill = false }: Props) {
+export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, ownerId, posterFill = false, reporter = false }: Props) {
   const { state, pending, onSubmit, onInput, err } = useFormAction(
     saveMemberSchedule as (prev: MemberScheduleState, fd: FormData) => Promise<MemberScheduleState>,
   );
@@ -334,6 +338,17 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
           isInvalid={!!err("source_url")}
           errorMessage={err("source_url")}
         />
+        {reporter ? (
+          // 운영자 계정만: 제보받아 올린 일정이면 제보자 스레드 아이디. 그 아이디로 인증한 회원에게 깃털이 가고 상세에 이름이 걸린다
+          <TextField
+            label="제보자 스레드 아이디"
+            name="reporter_handle"
+            defaultValue={schedule?.reporter_handle ?? ""}
+            placeholder="예: 아이디 또는 프로필 주소"
+            isInvalid={!!err("reporter_handle")}
+            errorMessage={err("reporter_handle")}
+          />
+        ) : null}
       </FormSection>
 
       {/* 선택 칸은 접어 둔다(닫혀 있어도 칸은 그대로 함께 저장된다) */}

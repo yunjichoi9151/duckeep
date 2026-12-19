@@ -2,7 +2,7 @@
 // 표가 아직 없거나 읽기에 실패하면 빈 목록을 돌려준다(화면에서 자랑 칸이 사라질 뿐).
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { featherLevel, type TagKind } from "@duckeep/shared";
+import { levelStepOf, type TagKind } from "@duckeep/shared";
 import { CONTENT_TAG, createPublicClient } from "@/lib/supabase/public";
 import { avatarUrl } from "./avatar";
 import { byHot, type RankedBrag } from "./brag-rank";
@@ -88,7 +88,7 @@ async function toCards(rows: Row[]): Promise<BragDetail[]> {
     : { data: [] };
   const byId = new Map((authors ?? []).map((a) => [a.id, a]));
   const { data: counts } = ids.length ? await createPublicClient().rpc("member_feather_counts", { p_users: ids }) : { data: [] };
-  const steps = new Map((counts ?? []).map((c) => [c.user_id, featherLevel(c.feathers).step]));
+  const steps = new Map((counts ?? []).map((c) => [c.user_id, levelStepOf(c.feathers, c.operator)]));
   return rows.map((r) => ({
     id: r.id,
     href: r.kind === "pick" ? `/recommend/${r.id}` : `/goods/${r.id}`,

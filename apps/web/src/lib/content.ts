@@ -2,7 +2,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { avatarUrl } from "./avatar";
-import { addDays, featherLevel, formatPrice, parsePostKey, postPath, regionOf, scheduleLastDay, thumbPathOf, toSeoulDate, type ScheduleKind, type TagKind } from "@duckeep/shared";
+import { addDays, formatPrice, levelStepOf, parsePostKey, postPath, regionOf, scheduleLastDay, thumbPathOf, toSeoulDate, type ScheduleKind, type TagKind } from "@duckeep/shared";
 import { parsePerks, type Perk } from "@/lib/perks";
 import { selectPost, toPostDetail, type PostDetail } from "@/lib/post";
 import { CONTENT_TAG, createPublicClient, mediaUrl } from "@/lib/supabase/public";
@@ -482,6 +482,9 @@ export type ScheduleCard = {
   thumbUrl: string | null;
 };
 
+/** 일정 상세의 올린 사람·제보자(덕킵 회원) */
+export type ScheduleAuthor = { id: string; nickname: string; threads: string | null; avatar: string | null; levelStep: number };
+
 export type ScheduleDetail = ScheduleCard & {
   note: string;
   /** 특전 단계(조건 → 받는 것)와 참고(중복 수령 불가 등) */
@@ -497,7 +500,9 @@ export type ScheduleDetail = ScheduleCard & {
   /** 등록된 장소가 없을 때 회원이 글로 적은 장소 */
   placeText: string | null;
   /** 회원이 올린 일정이면 그 회원(운영자가 올린 일정은 null). threads는 운영자가 확인한 스레드 아이디 */
-  author: { id: string; nickname: string; threads: string | null; avatar: string | null; levelStep: number } | null;
+  author: ScheduleAuthor | null;
+  /** 제보자: 운영자가 제보받아 올린 일정에서, 그 스레드 아이디로 인증한 회원이 있을 때만 */
+  reporter: ScheduleAuthor | null;
 };
 
 const SCHEDULE_COLUMNS =
@@ -570,7 +575,7 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
   const { data } = await createPublicClient()
     .from("schedules")
     .select(
-      "id, kind, title, starts_on, ends_on, starts_at, month_only, note, perks, perk_note, source_url, buy_url, place_text, author_id, image_paths, places(id, name, country, naver_url, google_url, address, lat, lng), schedule_tags(tags(name, kind, work:work_id(name))), posts(number, slug, title, cover_path, cover_thumb_path, card_paths, series(slug))",
+      "id, kind, title, starts_on, ends_on, starts_at, month_only, note, perks, perk_note, source_url, buy_url, place_text, author_id, reporter_handle, image_paths, places(id, name, country, naver_url, google_url, address, lat, lng), schedule_tags(tags(name, kind, work:work_id(name))), posts(number, slug, title, cover_path, cover_thumb_path, card_paths, series(slug))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -583,18 +588,26 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
     buy_url: string | null;
     place_text: string | null;
     author_id: string | null;
+    reporter_handle: string | null;
     places: (ScheduleRow["places"] & { address: string; lat: number | null; lng: number | null }) | null;
     posts: { number: number | null; slug: string | null; title: string; cover_path: string | null; cover_thumb_path: string | null; card_paths: string[] | null; series: { slug: string } | null } | null;
   };
   const card = toScheduleCard(row);
   const own = row.image_paths ?? [];
   const imageUrls = (own.length ? own : (row.posts?.card_paths ?? [])).flatMap((p) => mediaUrl(p) ?? []);
-  // 활동명은 profiles에 있다(운영자는 profiles가 없어서 null)
-  const { data: author } = row.author_id
-    ? await createPublicClient().from("profiles").select("nickname, threads_handle, avatar_path").eq("id", row.author_id).maybeSingle()
-    : { data: null };
-  // 올린 사람의 깃털 단계(알·아기 오리…). 일정 화면은 한 시간 캐시라 조금 늦게 바뀔 수 있다
-  const { data: feathers } = author && row.author_id ? await createPublicClient().rpc("member_feathers", { p_user: row.author_id }) : { data: 0 };
+  // 활동명은 profiles에 있다(운영자는 profiles가 없어서 null).
+  // 제보자 아이디가 있으면 그 아이디로 스레드 인증한 회원을 찾는다(아직 인증한 회원이 없으면 보이지 않는다)
+  const pub = createPublicClient();
+  const [{ data: author }, { data: reporter }] = await Promise.all([
+    row.author_id ? pub.from("profiles").select("id, nickname, threads_handle, avatar_path").eq("id", row.author_id).maybeSingle() : Promise.resolve({ data: null }),
+    row.reporter_handle ? pub.from("profiles").select("id, nickname, threads_handle, avatar_path").eq("threads_handle", row.reporter_handle).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  // 올린 사람·제보자의 깃털 단계(알·아기 오리…, 운영자는 운영자 오리). 일정 화면은 한 시간 캐시라 조금 늦게 바뀔 수 있다
+  const people = [author?.id, reporter?.id].filter((v): v is string => !!v);
+  const { data: counts } = people.length ? await pub.rpc("member_feather_counts", { p_users: people }) : { data: [] };
+  const stepOf = new Map((counts ?? []).map((c) => [c.user_id, levelStepOf(c.feathers, c.operator)]));
+  const toPerson = (p: { id: string; nickname: string; threads_handle: string | null; avatar_path: string | null } | null): ScheduleAuthor | null =>
+    p ? { id: p.id, nickname: p.nickname, threads: p.threads_handle, avatar: avatarUrl(p.avatar_path), levelStep: stepOf.get(p.id) ?? 1 } : null;
   return {
     ...card,
     note: row.note,
@@ -607,10 +620,8 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
     coverUrl: imageUrls[0] ?? mediaUrl(row.posts?.cover_path),
     imageUrls,
     placeText: row.place_text,
-    author:
-      author && row.author_id
-        ? { id: row.author_id, nickname: author.nickname, threads: author.threads_handle, avatar: avatarUrl(author.avatar_path), levelStep: featherLevel(feathers ?? 0).step }
-        : null,
+    author: toPerson(author),
+    reporter: toPerson(reporter),
   };
 }
 

@@ -8,6 +8,8 @@ import { redirect } from "next/navigation";
 import { linkProblem, SAVABLE_SCHEDULE_KINDS, toSeoulDate } from "@duckeep/shared";
 import { oneOf, optionalUrl, scheduleDates, text, type ActionState } from "@/lib/admin-form";
 import { getViewer } from "@/lib/member";
+import { isOperatorMember } from "@/lib/operator";
+import { normalizeThreadsHandle } from "@/lib/threads";
 import { REPORT_REASONS, type ReportReason } from "@/lib/report-reasons";
 import { CONTENT_TAG } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
@@ -122,6 +124,11 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   else if (title.length > 100) errors.title = "100자까지 쓸 수 있어요";
   // 날짜(판매에서 "날짜 미정"을 고르면 그달 1일, 마감일·시각 없음)
   const { startsOn, endsOn, startsAt, monthOnly } = scheduleDates(fd, kind, errors);
+  // 제보자 스레드 아이디: 운영자 계정만 적는다(DB도 운영자 계정이 아니면 막는다)
+  const operator = await isOperatorMember(viewer.id);
+  const reporterRaw = operator ? text(fd, "reporter_handle", 200) : "";
+  const reporterHandle = reporterRaw ? normalizeThreadsHandle(reporterRaw) : null;
+  if (reporterRaw && !reporterHandle) errors.reporter_handle = "스레드 아이디나 프로필 주소를 넣어 주세요";
   // 출처 링크는 선택: 공식 공지가 아니어도(SNS·커뮤니티 글) 된다. 확인은 신고로 한다
   const sourceUrl = optionalUrl(fd, "source_url");
   if (sourceUrl === false) errors.source_url = "https://로 시작하는 주소를 넣어 주세요";
@@ -220,6 +227,7 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
     perk_note: perkNote,
     status: visible ? ("published" as const) : ("draft" as const),
     published_at: visible ? new Date().toISOString() : null,
+    ...(operator ? { reporter_handle: reporterHandle } : {}),
   };
 
   let scheduleId = id;

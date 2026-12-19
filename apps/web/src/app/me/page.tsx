@@ -36,7 +36,9 @@ export default async function MePage() {
       .limit(120),
   ]);
   // 깃털: 내 글에 다른 회원이 보낸 저장·좋아요(가려진 글·운영자 계정은 0)
-  const { data: feathers } = await supabase.rpc("member_feathers", { p_user: viewer.id });
+  const { data: counts } = await supabase.rpc("member_feather_counts", { p_users: [viewer.id] });
+  const feathers = counts?.[0]?.feathers ?? 0;
+  const operator = counts?.[0]?.operator ?? false;
 
   const schedules: MySchedule[] = (mine ?? []).map((s) => ({
     id: s.id,
@@ -68,7 +70,8 @@ export default async function MePage() {
           threadsHandle={threadsHandle}
           avatarUrl={viewer.profile.avatarUrl}
           posts={schedules.length + brags.length + picks.length}
-          feathers={feathers ?? 0}
+          feathers={feathers}
+          operator={operator}
           owner
           days={days}
           corner={<IconButton href="/me/settings" icon={<SettingsIcon />} accessibilityLabel="계정 설정" variant="ghost" />}

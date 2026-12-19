@@ -52,7 +52,9 @@ export default async function MemberPage({ params }: { params: Promise<Params> }
       .limit(120),
   ]);
   // 깃털: 내 글에 다른 회원이 보낸 저장·좋아요(가려진 글·운영자 계정은 0)
-  const { data: feathers } = await supabase.rpc("member_feathers", { p_user: member.id });
+  const { data: counts } = await supabase.rpc("member_feather_counts", { p_users: [member.id] });
+  const feathers = counts?.[0]?.feathers ?? 0;
+  const operator = counts?.[0]?.operator ?? false;
 
   const schedules: MySchedule[] = (rows ?? []).map((s) => ({
     id: s.id,
@@ -83,7 +85,8 @@ export default async function MemberPage({ params }: { params: Promise<Params> }
           threadsHandle={member.threads_handle}
           avatarUrl={avatarUrl(member.avatar_path)}
           posts={schedules.length + brags.length + picks.length}
-          feathers={feathers ?? 0}
+          feathers={feathers}
+          operator={operator}
           days={daysSince(member.created_at)}
         />
         <div className={styles.main}>

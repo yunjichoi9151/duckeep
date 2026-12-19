@@ -23,6 +23,14 @@ export const FEATHER_LEVELS = [
   { min: 1500, name: "황금 오리" },
 ] as const;
 
+/** 운영자 계정은 단계 밖의 '운영자 오리'로 보인다(깃털은 그대로 쌓이지만 단계로 표시하지 않는다) */
+export const OPERATOR_LEVEL = { step: 7, name: "운영자 오리" } as const;
+
+/** 깃털 수와 운영자 여부 → 그림 단계(1~6, 운영자는 7) */
+export function levelStepOf(feathers: number, operator = false): number {
+  return operator ? OPERATOR_LEVEL.step : featherLevel(feathers).step;
+}
+
 /** 깃털 수 → 지금 단계(1~6)·이름, 다음 단계 이름과 남은 깃털, 이번 단계 안에서 채운 비율(0~1) */
 export function featherLevel(feathers: number): { name: string; step: number; next: string | null; left: number | null; progress: number } {
   let i = 0;

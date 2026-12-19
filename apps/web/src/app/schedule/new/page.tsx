@@ -5,6 +5,7 @@ import { FormPageHead } from "@/components/form/form-section";
 import { MemberScheduleForm } from "@/components/schedule/member-schedule-form";
 import { getFandomTags, getPublicPlaces } from "@/lib/content";
 import { requireMember } from "@/lib/member";
+import { isOperatorMember } from "@/lib/operator";
 import styles from "@/app/me/page.module.css";
 
 export const metadata: Metadata = { title: "일정 올리기", robots: { index: false, follow: false } };
@@ -25,7 +26,7 @@ export default async function NewSchedulePage({ searchParams }: { searchParams: 
             이용이 정지된 계정이라 일정을 올릴 수 없어요.
           </p>
         ) : (
-          <MemberScheduleForm places={places} fandomTags={fandomTags} initialTags={initialTags} ownerId={viewer.id} posterFill={await posterReadEnabled()} />
+          <MemberScheduleForm places={places} fandomTags={fandomTags} initialTags={initialTags} ownerId={viewer.id} posterFill={await posterReadEnabled()} reporter={await isOperatorMember(viewer.id)} />
         )}
       </div>
     </PageShell>

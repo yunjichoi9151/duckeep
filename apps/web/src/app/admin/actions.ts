@@ -2,6 +2,7 @@
 
 // 관리자 화면의 저장·삭제. 모든 동작은 먼저 운영자인지 확인하고(DB의 RLS도 한 번 더 막는다),
 // 저장한 뒤에는 방문자 화면 캐시(CONTENT_TAG)를 새로 고친다.
+import { normalizeThreadsHandle } from "@/lib/threads";
 import { randomUUID } from "node:crypto";
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
@@ -639,6 +640,9 @@ export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Pr
   const { startsOn, endsOn, startsAt, monthOnly } = scheduleDates(fd, kind, errors);
   const sourceUrl = optionalUrl(fd, "source_url");
   if (sourceUrl === false) errors.source_url = "https://로 시작하는 주소를 넣어 주세요";
+  const reporterRaw = text(fd, "reporter_handle", 200);
+  const reporterHandle = reporterRaw ? normalizeThreadsHandle(reporterRaw) : null;
+  if (reporterRaw && !reporterHandle) errors.reporter_handle = "스레드 아이디나 프로필 주소를 넣어 주세요";
   const buyUrl = optionalUrl(fd, "buy_url");
   if (buyUrl === false) errors.buy_url = "https://로 시작하는 주소를 넣어 주세요";
   const note = text(fd, "note", 400);
@@ -686,6 +690,7 @@ export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Pr
     place_id: placeId,
     post_id: postId,
     source_url: sourceUrl || null,
+    reporter_handle: reporterHandle,
     buy_url: buyUrl || null,
     note,
     perk_note: perkNote,

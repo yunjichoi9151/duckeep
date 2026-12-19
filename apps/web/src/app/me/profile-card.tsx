@@ -4,7 +4,7 @@
 // 이름은 하나만: 스레드를 인증했으면 "아이디 ✓", 아니면 활동명. 스레드 프로필은 이름이 아니라 아래 버튼으로 연다.
 import type { ReactNode } from "react";
 import { Avatar, Button } from "@otbon/react";
-import { FEATHER_DAILY_POST_CAP, FEATHER_LEVELS, FEATHER_RULES, featherLevel } from "@duckeep/shared";
+import { FEATHER_DAILY_POST_CAP, FEATHER_LEVELS, FEATHER_RULES, OPERATOR_LEVEL, featherLevel } from "@duckeep/shared";
 import { DuckFace, DuckLevel } from "@/components/feather/duck-level";
 import { ExternalIcon, VerifiedIcon } from "@/components/icons";
 import { threadsProfileUrl } from "@/lib/threads";
@@ -17,6 +17,7 @@ export function ProfileCard({
   avatarUrl,
   posts,
   feathers,
+  operator = false,
   days,
   owner = false,
   corner,
@@ -28,6 +29,8 @@ export function ProfileCard({
   avatarUrl: string | null;
   posts: number;
   feathers: number;
+  /** 운영자 계정이면 단계 대신 운영자 오리 */
+  operator?: boolean;
   days: number;
   /** 내 정보면 다음 단계까지 남은 깃털을 보여 준다 */
   owner?: boolean;
@@ -36,6 +39,7 @@ export function ProfileCard({
   children?: ReactNode;
 }) {
   const level = featherLevel(feathers);
+  const step = operator ? OPERATOR_LEVEL.step : level.step;
   return (
     <aside className={styles.profile} aria-label={label}>
       {corner ? <span className={styles.settings}>{corner}</span> : null}
@@ -45,7 +49,7 @@ export function ProfileCard({
         <span className={styles.avatarWrap}>
           <Avatar name={nickname} src={avatarUrl ?? undefined} size="xl" isDecorative />
           <span className={styles.levelBadge}>
-            <DuckFace step={level.step} size={28} />
+            <DuckFace step={step} size={28} />
           </span>
         </span>
         <h1 className={styles.name}>
@@ -65,20 +69,26 @@ export function ProfileCard({
         ) : null}
       </div>
 
-      {/* 깃털 단계: 지금 단계의 오리 전신 · 단계 이름 · 다음 단계까지 막대 */}
+      {/* 깃털 단계: 지금 단계의 오리 전신 · 단계 이름 · 다음 단계까지 막대. 운영자는 단계 밖의 운영자 오리 */}
       <div className={styles.levelCard}>
         <span className={styles.levelDuck}>
-          <DuckLevel step={level.step} size={84} decorative />
+          <DuckLevel step={step} size={84} decorative />
         </span>
         <span className={styles.levelText}>
           <span className={styles.levelStep}>
-            Lv.{level.step} · 깃털 {feathers.toLocaleString("ko-KR")}
+            {operator ? "운영자" : `Lv.${level.step}`} · 깃털 {feathers.toLocaleString("ko-KR")}
           </span>
-          <b className={styles.levelName}>{level.name}</b>
-          <span className={styles.levelBar} role="progressbar" aria-label="다음 단계까지" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level.progress * 100)}>
-            <span style={{ width: `${Math.max(4, level.progress * 100)}%` }} />
-          </span>
-          <span className={styles.levelNext}>{level.next ? `${level.next}까지 깃털 ${level.left}개` : "가장 높은 단계예요"}</span>
+          <b className={styles.levelName}>{operator ? OPERATOR_LEVEL.name : level.name}</b>
+          {operator ? (
+            <span className={styles.levelNext}>덕킵을 꾸려 가는 오리예요</span>
+          ) : (
+            <>
+              <span className={styles.levelBar} role="progressbar" aria-label="다음 단계까지" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level.progress * 100)}>
+                <span style={{ width: `${Math.max(4, level.progress * 100)}%` }} />
+              </span>
+              <span className={styles.levelNext}>{level.next ? `${level.next}까지 깃털 ${level.left}개` : "가장 높은 단계예요"}</span>
+            </>
+          )}
         </span>
       </div>
       {owner ? (
@@ -90,7 +100,7 @@ export function ProfileCard({
           {/* 오리가 자라는 6단계: 지난 단계는 또렷하게, 아직인 단계는 흐리게 */}
           <ol className={styles.ladder}>
             {FEATHER_LEVELS.map((l, i) => (
-              <li key={l.name} title={`${l.name} · 깃털 ${l.min.toLocaleString("ko-KR")}개부터`} aria-label={`${l.name}, 깃털 ${l.min}개부터`} data-reached={i < level.step ? "" : undefined} aria-current={i + 1 === level.step ? "step" : undefined}>
+              <li key={l.name} title={`${l.name} · 깃털 ${l.min.toLocaleString("ko-KR")}개부터`} aria-label={`${l.name}, 깃털 ${l.min}개부터`} data-reached={operator || i < level.step ? "" : undefined} aria-current={!operator && i + 1 === level.step ? "step" : undefined}>
                 <DuckLevel step={i + 1} size={40} decorative />
                 <small aria-hidden="true">{l.min.toLocaleString("ko-KR")}</small>
               </li>

@@ -6,6 +6,7 @@ import { MemberScheduleForm } from "@/components/schedule/member-schedule-form";
 import { DeleteMemberSchedule } from "@/components/schedule/delete-member-schedule";
 import { getFandomTags, getPublicPlaces } from "@/lib/content";
 import { requireMember } from "@/lib/member";
+import { isOperatorMember } from "@/lib/operator";
 import { createClient } from "@/lib/supabase/server";
 import { mediaUrl } from "@/lib/supabase/public";
 import styles from "@/app/me/page.module.css";
@@ -19,15 +20,16 @@ export default async function EditMemberSchedulePage({ params }: { params: Promi
   if (!Number.isInteger(id) || id <= 0) notFound();
   const viewer = await requireMember(`/schedule/${id}/edit`);
   const supabase = await createClient();
-  const [{ data: s }, places, fandomTags] = await Promise.all([
+  const [{ data: s }, places, fandomTags, operator] = await Promise.all([
     supabase
       .from("schedules")
-      .select("id, kind, title, starts_on, ends_on, starts_at, month_only, place_id, place_text, place_url, source_url, buy_url, note, perks, perk_note, status, moderated_at, image_paths, schedule_tags(tags(name))")
+      .select("id, kind, title, starts_on, ends_on, starts_at, month_only, place_id, place_text, place_url, source_url, reporter_handle, buy_url, note, perks, perk_note, status, moderated_at, image_paths, schedule_tags(tags(name))")
       .eq("id", id)
       .eq("author_id", viewer.id)
       .maybeSingle(),
     getPublicPlaces(),
     getFandomTags(),
+    isOperatorMember(viewer.id),
   ]);
   if (!s) notFound();
 
@@ -49,6 +51,7 @@ export default async function EditMemberSchedulePage({ params }: { params: Promi
             ownerId={viewer.id}
             places={places}
             fandomTags={fandomTags}
+            reporter={operator}
           />
         )}
         <div>

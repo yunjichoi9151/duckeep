@@ -164,6 +164,15 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
         isInvalid={!!err("source_url")}
         errorMessage={err("source_url")}
       />
+      {/* 제보받아 올린 일정이면 제보자 스레드 아이디. 그 아이디로 인증한 회원에게 깃털이 가고 상세에 이름이 걸린다 */}
+      <TextField
+        label="제보자 스레드 아이디 (선택)"
+        name="reporter_handle"
+        defaultValue={schedule?.reporter_handle ?? ""}
+        placeholder="예: 아이디 또는 프로필 주소"
+        isInvalid={!!err("reporter_handle")}
+        errorMessage={err("reporter_handle")}
+      />
       <PerksField name="perks" defaultPerks={parsePerks(schedule?.perks)} />
       <TextField
         label="특전 참고 (선택)"

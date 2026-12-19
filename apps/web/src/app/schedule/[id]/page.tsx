@@ -56,6 +56,7 @@ export default function ScheduleDetailPage({ params }: { params: Promise<Params>
 async function ScheduleDetail({ params }: { params: Promise<Params> }) {
   const [s, all] = await Promise.all([getSchedule(Number((await params).id)), getSchedules()]);
   if (!s) notFound();
+  const credit = s.reporter ?? s.author; // 제보자가 있으면 제보자, 없으면 올린 회원
   const online = !s.place && !s.placeText && (s.kind === "release" || s.kind === "preorder");
   const location = s.place ? [s.place.name, s.place.address].filter(Boolean).join(", ") : null;
   const saveItem = {
@@ -101,11 +102,12 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
                 <ScheduleOwnerActions id={s.id} authorId={s.author?.id ?? null} title={s.title} path={s.href} />
               </span>
             </div>
-            {/* 회원이 올린 일정만 올린 사람을 밝힌다(운영자가 정리한 일정은 따로 적지 않는다). 믿을지 판단하도록 제목 바로 아래 */}
-            {s.author ? (
+            {/* 회원이 올린 일정만 올린 사람을 밝힌다(운영자가 정리한 일정은 따로 적지 않는다). 믿을지 판단하도록 제목 바로 아래.
+                운영자가 제보받아 올린 일정은 제보자(그 스레드 아이디로 인증한 회원)를 대신 밝힌다 */}
+            {credit ? (
               <p className={styles.byline}>
-                <AuthorName nickname={s.author.nickname} threads={s.author.threads} avatar={s.author.avatar} userId={s.author.id} levelStep={s.author.levelStep} />
-                <span>님이 알려 준 일정</span>
+                <AuthorName nickname={credit.nickname} threads={credit.threads} avatar={credit.avatar} userId={credit.id} levelStep={credit.levelStep} />
+                <span>{s.reporter ? "님이 제보해 준 일정" : "님이 알려 준 일정"}</span>
               </p>
             ) : null}
           </header>
