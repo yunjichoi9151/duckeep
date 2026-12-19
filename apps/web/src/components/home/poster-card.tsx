@@ -56,8 +56,8 @@ function shortPeriod(startsOn: string, endsOn: string | null): string {
   return !endsOn || endsOn === startsOn ? d(startsOn) : `${d(startsOn)} ~ ${d(endsOn)}`;
 }
 
-function placeName(s: { kind: string; place?: { name: string } | null }): string | null {
-  return s.place?.name ?? (s.kind === "release" || s.kind === "preorder" ? "온라인" : null);
+function placeName(s: { kind: string; place?: { name: string } | null; placeText?: string | null }): string | null {
+  return s.place?.name ?? s.placeText ?? (s.kind === "release" || s.kind === "preorder" ? "온라인" : null);
 }
 
 /** 사진 위 저장 아이콘: 저장 전은 흰 선, 저장하면 초록으로 채워진다 */

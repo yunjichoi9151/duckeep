@@ -13,7 +13,7 @@ export function ScheduleRows({ items }: { items: ScheduleCard[] }) {
   return (
     <ul className={styles.rows}>
       {items.map((s) => {
-        const where = s.place ? s.place.name : s.kind === "release" || s.kind === "preorder" ? "온라인" : null;
+        const where = s.place ? s.place.name : (s.placeText ?? (s.kind === "release" || s.kind === "preorder" ? "온라인" : null));
         return (
           <li key={s.id}>
             <Link href={s.href} className={styles.row}>

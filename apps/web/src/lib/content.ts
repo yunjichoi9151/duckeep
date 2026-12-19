@@ -464,6 +464,8 @@ export type ScheduleCard = {
   endsOn: string | null;
   startsAt: string | null;
   place: { id: number; name: string; country: string; naverUrl: string | null; googleUrl: string | null } | null;
+  /** 장소 목록에 없이 이름만 적은 장소(예: "전국 ○○ 매장") */
+  placeText: string | null;
   /** 거르기용 지역("서울 마포구", "부산", "수원시", "온라인"). 장소를 글로만 적었으면 null */
   region: string | null;
   tags: ScheduleTag[];
@@ -489,7 +491,7 @@ export type ScheduleDetail = ScheduleCard & {
 };
 
 const SCHEDULE_COLUMNS =
-  "id, kind, title, starts_on, ends_on, starts_at, places(id, name, country, address, naver_url, google_url), schedule_tags(tags(name, kind, work:work_id(name))), image_paths, posts(cover_path, cover_thumb_path)";
+  "id, kind, title, starts_on, ends_on, starts_at, place_text, places(id, name, country, address, naver_url, google_url), schedule_tags(tags(name, kind, work:work_id(name))), image_paths, posts(cover_path, cover_thumb_path)";
 
 type ScheduleRow = {
   id: number;
@@ -498,6 +500,7 @@ type ScheduleRow = {
   starts_on: string;
   ends_on: string | null;
   starts_at: string | null;
+  place_text?: string | null;
   places: { id: number; name: string; country: string; address: string; naver_url: string | null; google_url: string | null } | null;
   schedule_tags: { tags: { name: string; kind: TagKind; work: { name: string } | null } | null }[];
   image_paths: string[];
@@ -516,7 +519,8 @@ function toScheduleCard(r: ScheduleRow): ScheduleCard {
     place: r.places
       ? { id: r.places.id, name: r.places.name, country: r.places.country, naverUrl: r.places.naver_url, googleUrl: r.places.google_url }
       : null,
-    region: r.places ? regionOf(r.places.address, r.places.country) : r.kind === "release" || r.kind === "preorder" ? "온라인" : null,
+    placeText: r.place_text ?? null,
+    region: r.places ? regionOf(r.places.address, r.places.country) : !r.place_text && (r.kind === "release" || r.kind === "preorder") ? "온라인" : null,
     tags: r.schedule_tags.flatMap((st) => (st.tags ? [{ name: st.tags.name, kind: st.tags.kind, work: st.tags.work?.name ?? null }] : [])),
     // 일정에 넣은 첫 이미지가 대표. 없으면 연결된 게시물의 대표 사진
     thumbUrl: r.image_paths?.[0]

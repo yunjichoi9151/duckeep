@@ -13,7 +13,7 @@ export function ScheduleList({ items, label }: { items: ScheduleCard[]; label: s
   return (
     <List aria-label={label}>
       {items.map((s) => {
-        const where = s.place ? s.place.name : s.kind === "release" || s.kind === "preorder" ? "온라인" : null;
+        const where = s.place ? s.place.name : (s.placeText ?? (s.kind === "release" || s.kind === "preorder" ? "온라인" : null));
         return (
           <ListItem
             key={s.id}

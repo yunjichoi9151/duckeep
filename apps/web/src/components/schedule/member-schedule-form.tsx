@@ -8,7 +8,7 @@
 // 구매처 링크는 넣을 수 있지만 내 수익이 되는 제휴 링크는 받지 않는다.
 import Link from "next/link";
 import { useState } from "react";
-import { Button, Checkbox, DatePicker, Select, TextArea, TextButton, TextField, TimePicker, toast } from "@otbon/react";
+import { Button, Checkbox, DatePicker, SegmentedControl, Select, TextArea, TextButton, TextField, TimePicker, toast } from "@otbon/react";
 import { SCHEDULE_KIND_LABEL, SCHEDULE_KINDS, scheduleKindGroup, type ScheduleKind } from "@duckeep/shared";
 import { fillFromPoster, saveMemberSchedule, type MemberScheduleState } from "@/app/schedule/actions";
 import { FormStatus } from "@/components/form/form-status";
@@ -71,7 +71,10 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
   const [kind, setKind] = useState<string>(schedule?.kind ? scheduleKindGroup(schedule.kind as ScheduleKind) : "event");
   const [tags, setTags] = useState<Set<string>>(new Set(schedule?.tags ?? initialTags ?? []));
   const photos = usePhotoUploads({ bucket: "media", ownerId, folder: (id) => `members/${id}`, max: 10, initial: schedule?.photos });
-  const online = kind === "release" || kind === "preorder";
+  const sale = kind === "release" || kind === "preorder";
+  // 판매는 온라인/매장을 고른다. 고칠 때 장소가 있으면 매장
+  const [where, setWhere] = useState<"online" | "store">(schedule && (schedule.place_id || schedule.place_text) ? "store" : "online");
+  const online = sale && where === "online";
   const [title, setTitle] = useState(schedule?.title ?? "");
   const [note, setNote] = useState(schedule?.note ?? "");
   const [perkNote, setPerkNote] = useState(schedule?.perk_note ?? "");
@@ -115,7 +118,9 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
         filled.push("날짜");
       }
       if (g.startsAt && !startsAt) setStartsAt(g.startsAt);
-      if (g.kind !== "release" && !placeSeed.id && !placeSeed.text && (res.placeId || g.place)) {
+      if (!placeSeed.id && !placeSeed.text && (res.placeId || g.place)) {
+        // 판매 포스터에 매장이 적혀 있으면 매장 판매로
+        if (g.kind === "release") setWhere("store");
         setPlaceSeed({ n: placeSeed.n + 1, id: res.placeId, text: res.placeId ? null : g.place });
         filled.push("장소");
       }
@@ -154,8 +159,8 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
   const pickStart = (v: string | null) => {
     setStartsOn(v);
     // 행사는 종료일을 시작일로 채워 두고, 판매는 비워 둔다(마감일이 없으면 시작 후 7일만 보인다)
-    if (v && !online && (!endsOn || endsOn < v)) setEndsOn(v);
-    else if (v && online && endsOn && endsOn < v) setEndsOn(null);
+    if (v && !sale && (!endsOn || endsOn < v)) setEndsOn(v);
+    else if (v && sale && endsOn && endsOn < v) setEndsOn(null);
   };
 
   // 고칠 때 선택 칸에 이미 값이 있으면 "더 알려 주기"를 펼쳐 둔다
@@ -212,11 +217,11 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
         <Select label="종류" name="kind" options={KIND_OPTIONS} value={kind} onChange={(v) => v && setKind(v)} />
       </FormSection>
 
-      <FormSection step={3} title={online ? "언제, 어디서 사나요" : "언제, 어디서 하나요"} required>
+      <FormSection step={3} title={sale ? "언제, 어디서 사나요" : "언제, 어디서 하나요"} required>
         <div className={formStyles.split}>
-          <DatePicker label={online ? "판매 시작일" : "시작일"} name="starts_on" value={startsOn} onChange={pickStart} isInvalid={!!err("starts_on")} errorMessage={err("starts_on")} />
+          <DatePicker label={sale ? "판매 시작일" : "시작일"} name="starts_on" value={startsOn} onChange={pickStart} isInvalid={!!err("starts_on")} errorMessage={err("starts_on")} />
           <DatePicker
-            label={online ? "판매 마감일 (선택)" : "종료일"}
+            label={sale ? "판매 마감일 (선택)" : "종료일"}
             name="ends_on"
             value={endsOn}
             onChange={setEndsOn}
@@ -243,6 +248,19 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
             </Button>
           ) : null}
         </div>
+        {sale ? (
+          <SegmentedControl
+            label="어디서 파나요"
+            items={[
+              { id: "online", label: "온라인" },
+              { id: "store", label: "매장" },
+            ]}
+            value={where}
+            onChange={(v) => setWhere(v as "online" | "store")}
+            size="sm"
+            isFitContent
+          />
+        ) : null}
         {online ? (
           <TextField
             label="구매처 주소"
@@ -276,12 +294,12 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
       <details className={formStyles.more} open={hasExtra}>
         <summary>
           <span className={formStyles.moreTitle}>더 알려 주기</span>
-          <span className={formStyles.moreHint}>{online ? "" : "예매·구매처 · "}특전 · 메모</span>
+          <span className={formStyles.moreHint}>{online ? "" : sale ? "온라인 구매처 · " : "예매·구매처 · "}특전 · 메모</span>
         </summary>
         <div className={formStyles.moreBody}>
           {online ? null : (
             <TextField
-              label="예매·구매처 주소"
+              label={sale ? "온라인 구매처 주소" : "예매·구매처 주소"}
               name="buy_url"
               type="url"
               inputMode="url"

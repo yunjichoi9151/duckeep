@@ -32,7 +32,7 @@ export async function generateStaticParams(): Promise<Params[]> {
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const s = await getSchedule(Number((await params).id));
   if (!s) return {};
-  const where = s.place?.name ?? (s.kind === "release" || s.kind === "preorder" ? "온라인" : "");
+  const where = s.place?.name ?? s.placeText ?? (s.kind === "release" || s.kind === "preorder" ? "온라인" : "");
   return {
     title: s.title,
     description: `${SCHEDULE_KIND_LABEL[s.kind]} · ${formatPeriod(s.startsOn, s.endsOn)}${where ? ` · ${where}` : ""}. ${s.note}`.slice(0, 150),
@@ -55,7 +55,7 @@ export default function ScheduleDetailPage({ params }: { params: Promise<Params>
 async function ScheduleDetail({ params }: { params: Promise<Params> }) {
   const [s, all] = await Promise.all([getSchedule(Number((await params).id)), getSchedules()]);
   if (!s) notFound();
-  const online = !s.place && (s.kind === "release" || s.kind === "preorder");
+  const online = !s.place && !s.placeText && (s.kind === "release" || s.kind === "preorder");
   const location = s.place ? [s.place.name, s.place.address].filter(Boolean).join(", ") : null;
   const saveItem = {
     id: s.id,
