@@ -41,10 +41,14 @@ export function ProfileCard({
       {corner ? <span className={styles.settings}>{corner}</span> : null}
       <div className={styles.cover} aria-hidden="true" />
       <div className={styles.who}>
-        <Avatar name={nickname} src={avatarUrl ?? undefined} size="xl" isDecorative />
-        {/* 이름 왼쪽에 깃털 단계 얼굴(다른 화면의 글쓴이 표시와 같은 자리) */}
+        {/* 프로필 사진 오른쪽 아래에 깃털 단계 얼굴 배지(글쓴이 표시와 같은 자리) */}
+        <span className={styles.avatarWrap}>
+          <Avatar name={nickname} src={avatarUrl ?? undefined} size="xl" isDecorative />
+          <span className={styles.levelBadge}>
+            <DuckFace step={level.step} size={28} />
+          </span>
+        </span>
         <h1 className={styles.name}>
-          <DuckFace step={level.step} size={22} />
           {threadsHandle ? (
             <span className={styles.verified} aria-label={`@${threadsHandle} (스레드 인증됨)`}>
               @{threadsHandle}

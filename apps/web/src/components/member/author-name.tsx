@@ -3,7 +3,7 @@
 //   활동명에는 @를 쓸 수 없고 인증된 아이디는 남이 활동명으로 쓸 수 없어, 둘이 겹쳐 보이지 않는다.
 // userId를 넘기면 이름을 누를 때 그 회원의 덕킵 프로필(/members/아이디)로 간다. 스레드 프로필은 그 화면에서 따로 연다.
 // avatar를 넘기면 이름 앞에 프로필 사진(없으면 첫 글자)을 둔다.
-// levelStep을 넘기면 이름 바로 왼쪽에 깃털 단계 얼굴 아이콘을 하나 둔다(사진 위에 겹치지 않는다).
+// levelStep을 넘기면 프로필 사진 오른쪽 아래에 깃털 단계 얼굴 배지를 작게 겹친다. 사진 칸이 없는 곳(avatar 생략)에서는 단계를 보이지 않는다.
 import Link from "next/link";
 import { DuckFace } from "@/components/feather/duck-level";
 import styles from "./author-name.module.css";
@@ -23,23 +23,29 @@ export function AuthorName({
   /** 프로필 사진 주소. undefined면 사진 칸을 두지 않는다 */
   avatar?: string | null;
   avatarSize?: number;
-  /** 깃털 단계(1~6). 이름 바로 왼쪽에 동그란 오리 얼굴 */
+  /** 깃털 단계(1~6). 사진 오른쪽 아래 작은 오리 얼굴 배지(사진 칸이 있을 때만) */
   levelStep?: number;
 }) {
   const shown = threads ? `@${threads}` : nickname;
   return (
     <span className={styles.author}>
       {avatar !== undefined ? (
-        avatar ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={avatar} alt="" className={styles.avatar} style={{ width: avatarSize, height: avatarSize }} />
-        ) : (
-          <span className={styles.avatar} style={{ width: avatarSize, height: avatarSize, fontSize: Math.round(avatarSize * 0.45) }} aria-hidden="true">
-            {(threads ?? nickname).slice(0, 1).toUpperCase()}
-          </span>
-        )
+        <span className={styles.avatarWrap}>
+          {avatar ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={avatar} alt="" className={styles.avatar} style={{ width: avatarSize, height: avatarSize }} />
+          ) : (
+            <span className={styles.avatar} style={{ width: avatarSize, height: avatarSize, fontSize: Math.round(avatarSize * 0.45) }} aria-hidden="true">
+              {(threads ?? nickname).slice(0, 1).toUpperCase()}
+            </span>
+          )}
+          {levelStep ? (
+            <span className={styles.levelBadge}>
+              <DuckFace step={levelStep} size={Math.max(12, Math.round(avatarSize * 0.55))} />
+            </span>
+          ) : null}
+        </span>
       ) : null}
-      {levelStep ? <DuckFace step={levelStep} size={18} /> : null}
       {(() => {
         const label = (
           <>

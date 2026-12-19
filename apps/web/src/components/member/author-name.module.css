@@ -41,6 +41,23 @@
   font-weight: var(--ob-type-label-sm-font-weight);
 }
 
+/* 프로필 사진 + 오른쪽 아래 깃털 단계 배지 */
+.avatarWrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  margin-right: 4px;
+}
+
+.levelBadge {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--ob-color-bg-canvas);
+  line-height: 0;
+}
+
 .avatar {
   flex: none;
   border-radius: 50%;
