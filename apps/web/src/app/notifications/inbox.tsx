@@ -77,22 +77,47 @@ function ago(iso: string): string {
   return new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date(iso));
 }
 
-/** 알림 본문. "[발매] 10:00 제목" 줄은 앞의 [ ]를 칩으로 그린다(예전 알림처럼 [ ]가 없으면 글자 그대로) */
+// 알림 한 줄 읽기: "14:00 [발매] 제목". 예전 알림("· 00:41 제목", "· 오픈 제목", "제목 · 14:15")도 같은 모양으로 맞춰 그린다.
+const LEGACY = ["3일 뒤 마감", "마지막 날", "오픈", "오늘"];
+function parseLine(raw: string): { time: string | null; badge: string | null; text: string } {
+  let text = raw.replace(/^·\s*/, "");
+  let time: string | null = null;
+  let badge: string | null = null;
+  const lead = /^(\d{1,2}:\d{2})\s+/.exec(text);
+  if (lead) {
+    time = lead[1];
+    text = text.slice(lead[0].length);
+  }
+  const b = /^\[([^\]]{1,12})\]\s*/.exec(text);
+  if (b) {
+    badge = b[1];
+    text = text.slice(b[0].length);
+  } else {
+    const word = LEGACY.find((w) => text.startsWith(`${w} `));
+    if (word) {
+      badge = word;
+      text = text.slice(word.length + 1);
+    }
+  }
+  const tail = /\s·\s(\d{1,2}:\d{2})$/.exec(text);
+  if (!time && tail) {
+    time = tail[1];
+    text = text.slice(0, tail.index);
+  }
+  return { time, badge, text };
+}
+
+/** 알림 본문. 줄마다 [시각(초록 칩)] [배지] 제목 */
 function NoteBody({ body }: { body: string }) {
   return (
     <span className={styles.body}>
-      {body.split("\n").map((line, i) => {
-        const m = /^\[([^\]]{1,12})\]\s*(.*)$/.exec(line);
+      {body.split("\n").map((raw, i) => {
+        const { time, badge, text } = parseLine(raw);
         return (
           <span key={i} className={styles.line}>
-            {m ? (
-              <>
-                <span className={styles.badge}>{m[1]}</span>
-                <span>{m[2]}</span>
-              </>
-            ) : (
-              line
-            )}
+            {time ? <span className={styles.time24}>{time}</span> : null}
+            {badge ? <span className={styles.badge}>{badge}</span> : null}
+            <span className={styles.lineText}>{text}</span>
           </span>
         );
       })}

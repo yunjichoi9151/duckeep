@@ -195,7 +195,7 @@ async function markFresh(userId: string, items: Item[], extraKey?: string): Prom
 }
 
 /** 줄 목록: 3개까지, 나머지는 "외 n개" */
-// 알림 한 줄: "[배지] 시각 제목". 배지는 그날 무슨 일인지(일정 종류마다 말이 다르다), 시각은 시작하는 날에만 붙인다.
+// 알림 한 줄: "시각 [배지] 제목". 배지는 그날 무슨 일인지(일정 종류마다 말이 다르다), 시각은 시작하는 날에만 붙인다.
 // 알림함은 [배지]를 칩으로 그리고, 기기 알림에는 글자 그대로 보인다.
 type Moment = "start" | "end" | "d3";
 const BADGE: Record<string, Record<Moment, string>> = {
@@ -208,11 +208,11 @@ function lineOf(r: Pick<Row, "kind" | "title" | "starts_at" | "starts_on" | "end
   // 하루짜리 행사는 "오픈" 대신 "오늘"
   const badge = moment === "start" && (r.kind === "event" || r.kind === "other") && isOneDay(r as Row) ? "오늘" : words[moment];
   const time = moment === "start" && r.starts_at ? `${shortTime(r.starts_at)} ` : "";
-  return `[${badge}] ${time}${r.title}`;
+  return `${time}[${badge}] ${r.title}`;
 }
 
 function lines(list: string[]): string[] {
-  const shown = list.slice(0, 3).map((l) => (l.startsWith("[") ? l : `· ${l}`));
+  const shown = list.slice(0, 3).map((l) => (/^(\d{2}:\d{2} )?\[/.test(l) ? l : `· ${l}`));
   if (list.length > 3) shown.push(`외 ${list.length - 3}개`);
   return shown;
 }
