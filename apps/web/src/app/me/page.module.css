@@ -91,7 +91,7 @@
   display: flex;
   align-items: center;
   gap: var(--ob-space-sm);
-  padding: var(--ob-space-sm) var(--ob-space-md) var(--ob-space-sm) var(--ob-space-sm);
+  padding: 10px var(--ob-space-md) 10px 10px;
   border-radius: var(--ob-radius-16, 16px);
   background: var(--ob-color-bg-accent-subtle);
 }
@@ -100,8 +100,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 92px;
-  height: 92px;
+  width: 64px;
+  height: 64px;
   filter: drop-shadow(0 4px 6px rgb(60 120 70 / 18%));
 }
 
@@ -195,12 +195,12 @@
 .levelCard .levelHelp {
   position: absolute;
   /* 카드 모서리에서 위·오른쪽을 같은 간격으로 띄운다(도움말 아이콘의 흔한 자리) */
-  top: 10px;
-  right: 10px;
-  width: 20px;
-  height: 20px;
-  min-width: 20px;
-  min-height: 20px;
+  top: 8px;
+  right: 8px;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
   padding: 0;
   border-radius: 50%;
   background: var(--ob-color-bg-canvas);

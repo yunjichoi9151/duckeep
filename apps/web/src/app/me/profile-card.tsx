@@ -72,7 +72,7 @@ export function ProfileCard({
       {/* 깃털 단계: 지금 단계의 오리 전신 · 단계 이름 · 다음 단계까지 막대. 운영자는 단계 밖의 운영자 오리 */}
       <div className={styles.levelCard}>
         <span className={styles.levelDuck}>
-          <DuckLevel step={step} size={84} decorative />
+          <DuckLevel step={step} size={60} decorative />
         </span>
         <span className={styles.levelText}>
           {/* 깃털 수는 아래 숫자 칸에만. 운영자는 이름(운영자 오리)이 곧 단계라 윗줄을 두지 않는다 */}
