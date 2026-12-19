@@ -5,6 +5,7 @@ import { safeNextPath } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
 import { BellIcon, BookmarkIcon, PhotoIcon } from "@/components/icons";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
+import { cookies } from "next/headers";
 import { LoginButtons } from "./login-buttons";
 import styles from "./page.module.css";
 import { PUSH_ENABLED } from "@/lib/push-config";
@@ -39,6 +40,8 @@ export default function LoginPage({ searchParams }: { searchParams: Promise<{ ne
 
 async function LoginBody({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
   const { next, error } = await searchParams;
+  // 지난번에 이 기기에서 쓴 로그인(lib/social-login.ts가 남긴 쿠키). 다른 서비스로 들어와 계정이 하나 더 생기는 일을 줄인다
+  const last = (await cookies()).get("duckeep_last_login")?.value;
   return (
     <>
       {/* 할 수 있는 것 세 가지: 아이콘 칸 + 한 줄(일정 화면 정보 줄과 같은 모양) */}
@@ -69,7 +72,7 @@ async function LoginBody({ searchParams }: { searchParams: Promise<{ next?: stri
           {ERRORS[error]}
         </p>
       ) : null}
-      <LoginButtons next={safeNextPath(next, "/me")} />
+      <LoginButtons next={safeNextPath(next, "/me")} last={last === "kakao" || last === "naver" ? last : null} />
       {/* 약관 동의는 처음 로그인한 뒤 가입 마무리 화면에서 받는다(그곳에 약관 링크가 있다). 여기선 안심 문구 한 줄만 */}
       <p className={styles.help}>사이트에는 직접 정한 활동명만 보여요. 카카오·네이버 이름이나 사진은 쓰지 않아요.</p>
     </>

@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import { LOGIN_PROVIDERS, THREADS_PROVIDER } from "@/lib/login-config";
 import styles from "./page.module.css";
 
-export function LoginButtons({ next }: { next: string }) {
+export function LoginButtons({ next, last }: { next: string; last: "kakao" | "naver" | null }) {
   const [pending, setPending] = useState<string | null>(null);
 
   async function signIn(provider: string) {
@@ -40,6 +40,7 @@ export function LoginButtons({ next }: { next: string }) {
             />
           </svg>
           {pending === "kakao" ? "카카오로 이동 중…" : "카카오로 시작하기"}
+          {last === "kakao" ? <span className={styles.lastBadge}>지난번 로그인</span> : null}
         </a>
       ) : null}
       {LOGIN_PROVIDERS.naver ? (
@@ -53,6 +54,7 @@ export function LoginButtons({ next }: { next: string }) {
             <path fill="currentColor" d="M13.56 10.7 6.17 0H0v20h6.44V9.3L13.83 20H20V0h-6.44v10.7Z" />
           </svg>
           {pending === "naver" ? "네이버로 이동 중…" : "네이버로 시작하기"}
+          {last === "naver" ? <span className={styles.lastBadge}>지난번 로그인</span> : null}
         </a>
       ) : null}
       {LOGIN_PROVIDERS.threads ? (

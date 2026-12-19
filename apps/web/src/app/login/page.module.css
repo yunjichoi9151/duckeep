@@ -70,6 +70,23 @@
   font-size: var(--ob-type-label-md-font-size);
   font-weight: var(--ob-type-label-md-font-weight);
   cursor: pointer;
+  position: relative;
+}
+
+/* 지난번에 이 기기에서 쓴 로그인: 버튼 오른쪽 위에 걸친 작은 말풍선(버튼 가운데 글자는 그대로) */
+.lastBadge {
+  position: absolute;
+  top: -9px;
+  right: 12px;
+  padding: 2px 8px;
+  border-radius: var(--ob-radius-full);
+  border: var(--ob-border-width-1) solid var(--ob-color-border-accent, var(--ob-color-bg-accent));
+  background: var(--ob-color-bg-canvas);
+  color: var(--ob-color-fg-accent);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  white-space: nowrap;
 }
 
 .kakao {

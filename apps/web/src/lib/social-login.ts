@@ -21,6 +21,9 @@ import { createClient } from "@/lib/supabase/server";
 
 export type SocialProvider = "kakao" | "naver";
 
+/** 이 기기에서 지난번에 쓴 로그인 서비스(kakao·naver). 로그인 화면 표시용 */
+export const LAST_LOGIN_COOKIE = "duckeep_last_login";
+
 type ProviderSpec = {
   enabled: () => boolean;
   clientId: () => string | undefined;
@@ -173,5 +176,8 @@ export async function finishSocialLogin(provider: SocialProvider, request: NextR
   const { error: verifyError } = await supabase.auth.verifyOtp({ type: "magiclink", token_hash: tokenHash });
   if (verifyError) return fail();
 
-  return NextResponse.redirect(await afterSocialLogin(origin, next));
+  const res = NextResponse.redirect(await afterSocialLogin(origin, next));
+  // 다음에 로그인 화면에서 "지난번 로그인"을 표시하려고 이 기기에 서비스 이름만 남긴다(회원 정보는 없다)
+  res.cookies.set(LAST_LOGIN_COOKIE, provider, { path: "/", sameSite: "lax", secure: origin.startsWith("https://"), maxAge: 400 * 24 * 60 * 60 });
+  return res;
 }
