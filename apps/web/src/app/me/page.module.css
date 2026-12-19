@@ -30,6 +30,8 @@
   z-index: 1;
   top: var(--ob-space-xs);
   right: var(--ob-space-xs);
+  display: flex;
+  gap: 2px;
   color: var(--ob-color-fg-default);
 }
 
@@ -85,6 +87,7 @@
 
 /* 깃털 단계 카드: 연한 초록 바탕 위에 오리 전신이 그대로 선다 + 단계 + 막대 */
 .levelCard {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--ob-space-sm);
@@ -112,6 +115,9 @@
 }
 
 .levelStep {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   color: var(--ob-color-fg-accent);
   font-size: 12px;
   font-weight: var(--ob-font-weight-semibold);
@@ -185,23 +191,33 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 깃털 모으는 법(내 정보만): 접어 둔다 */
+/* 단계 카드 오른쪽 ? 단추: 작은 흰 동그라미(옷본 IconButton 크기·배경을 덮으려고 두 단계 선택자) */
+.levelCard .levelHelp {
+  position: absolute;
+  top: 22px; /* 첫 줄(운영자·깃털)과 가운데를 맞춘다 */
+  right: 12px;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--ob-color-bg-canvas);
+  color: var(--ob-color-fg-accent);
+  font-size: 12px;
+}
+
+/* 깃털 모으는 법 말풍선 */
 .featherHelp {
+  width: min(320px, calc(100vw - 32px));
   font-size: 13px;
 }
 
-.featherHelp summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--ob-color-fg-accent);
-  font-weight: var(--ob-font-weight-semibold);
-  cursor: pointer;
-  list-style: none;
-}
-
-.featherHelp summary::-webkit-details-marker {
-  display: none;
+.featherHelp p {
+  margin: var(--ob-space-xs) 0 0;
+  color: var(--ob-color-fg-tertiary);
+  font-size: 12px;
+  line-height: 17px;
 }
 
 /* 깃털 규칙 묶음: 연한 초록 상자, 줄마다 얇은 구분선, 숫자는 초록 칩 */
@@ -260,13 +276,6 @@
   line-height: 18px;
   text-align: center;
   font-variant-numeric: tabular-nums;
-}
-
-.featherHelp p {
-  margin: var(--ob-space-xs) 0 0;
-  color: var(--ob-color-fg-tertiary);
-  font-size: 12px;
-  line-height: 17px;
 }
 
 /* 숫자 세 칸: 이름(위, 작게) · 숫자(아래, 크게) */
@@ -417,4 +426,11 @@
   width: 18px;
   height: 18px;
   color: var(--ob-color-fg-accent);
+}
+
+/* 깃털 숫자 칸 이름 앞 작은 깃털 */
+.stats dt svg {
+  margin-right: 2px;
+  color: var(--ob-color-fg-accent);
+  vertical-align: -2px;
 }

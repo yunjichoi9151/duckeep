@@ -1,12 +1,12 @@
-// 프로필 카드(왼쪽): 표지 · 프로필 사진 · 이름 · 깃털 단계 · 스레드 프로필 버튼 · 숫자 세 칸 · 아래 칸(children).
-// 깃털(lib: packages/shared/feathers)은 내 글에 다른 회원이 보낸 저장·좋아요 수. 내 정보에서는 다음 단계까지 남은 수도 보여 준다.
+// 프로필 카드(왼쪽): 표지(오른쪽 위 스레드 아이콘·설정) · 프로필 사진 · 이름 · 깃털 단계(? 로 모으는 법) · 숫자 세 칸 · 아래 칸(children).
+// 깃털(lib: packages/shared/feathers)은 글을 올리고 반응을 받으면 쌓인다.
 // 내 정보(/me)와 다른 회원 프로필(/members/아이디)이 함께 쓴다.
-// 이름은 하나만: 스레드를 인증했으면 "아이디 ✓", 아니면 활동명. 스레드 프로필은 이름이 아니라 아래 버튼으로 연다.
+// 이름은 하나만: 스레드를 인증했으면 "아이디 ✓", 아니면 활동명. 스레드 프로필은 오른쪽 위 스레드 아이콘으로 연다.
 import type { ReactNode } from "react";
-import { Avatar, Button } from "@otbon/react";
+import { Avatar, IconButton, Popover } from "@otbon/react";
 import { FEATHER_DAILY_POST_CAP, FEATHER_LEVELS, FEATHER_RULES, OPERATOR_LEVEL, featherLevel } from "@duckeep/shared";
 import { DuckFace, DuckLevel } from "@/components/feather/duck-level";
-import { ExternalIcon, VerifiedIcon } from "@/components/icons";
+import { FeatherIcon, QuestionIcon, ThreadsIcon, VerifiedIcon } from "@/components/icons";
 import { threadsProfileUrl } from "@/lib/threads";
 import styles from "./page.module.css";
 
@@ -19,7 +19,6 @@ export function ProfileCard({
   feathers,
   operator = false,
   days,
-  owner = false,
   corner,
   children,
 }: {
@@ -32,8 +31,6 @@ export function ProfileCard({
   /** 운영자 계정이면 단계 대신 운영자 오리 */
   operator?: boolean;
   days: number;
-  /** 내 정보면 다음 단계까지 남은 깃털을 보여 준다 */
-  owner?: boolean;
   /** 오른쪽 위(내 정보: 계정 설정 톱니) */
   corner?: ReactNode;
   children?: ReactNode;
@@ -42,7 +39,15 @@ export function ProfileCard({
   const step = operator ? OPERATOR_LEVEL.step : level.step;
   return (
     <aside className={styles.profile} aria-label={label}>
-      {corner ? <span className={styles.settings}>{corner}</span> : null}
+      {/* 오른쪽 위: 스레드 프로필(인증 회원) · 계정 설정(내 정보) */}
+      {threadsHandle || corner ? (
+        <span className={styles.settings}>
+          {threadsHandle ? (
+            <IconButton href={threadsProfileUrl(threadsHandle)} isExternal icon={<ThreadsIcon />} accessibilityLabel="스레드 프로필 열기" variant="ghost" />
+          ) : null}
+          {corner}
+        </span>
+      ) : null}
       <div className={styles.cover} aria-hidden="true" />
       <div className={styles.who}>
         {/* 프로필 사진 오른쪽 아래에 깃털 단계 얼굴 배지(글쓴이 표시와 같은 자리) */}
@@ -62,11 +67,6 @@ export function ProfileCard({
             nickname
           )}
         </h1>
-        {threadsHandle ? (
-          <Button href={threadsProfileUrl(threadsHandle)} isExternal variant="outline" size="sm" iconEnd={<ExternalIcon />}>
-            스레드 프로필
-          </Button>
-        ) : null}
       </div>
 
       {/* 깃털 단계: 지금 단계의 오리 전신 · 단계 이름 · 다음 단계까지 막대. 운영자는 단계 밖의 운영자 오리 */}
@@ -76,7 +76,7 @@ export function ProfileCard({
         </span>
         <span className={styles.levelText}>
           <span className={styles.levelStep}>
-            {operator ? "운영자" : `Lv.${level.step}`} · 깃털 {feathers.toLocaleString("ko-KR")}
+            {operator ? "운영자" : `Lv.${level.step}`} · <FeatherIcon /> 깃털 {feathers.toLocaleString("ko-KR")}
           </span>
           <b className={styles.levelName}>{operator ? OPERATOR_LEVEL.name : level.name}</b>
           {operator ? (
@@ -90,13 +90,13 @@ export function ProfileCard({
             </>
           )}
         </span>
-      </div>
-      {owner ? (
-        <details className={styles.featherHelp}>
-          <summary>
-            <FeatherIcon />
-            깃털 모으는 법
-          </summary>
+        {/* 오른쪽 위 ? : 누르면 깃털 모으는 법(단계 사다리 · 규칙) */}
+        <Popover
+          trigger={<IconButton icon={<QuestionIcon />} accessibilityLabel="깃털 모으는 법" variant="ghost" size="sm" className={styles.levelHelp} />}
+          title="깃털 모으는 법"
+          placement="bottom end"
+          className={styles.featherHelp}
+        >
           {/* 오리가 자라는 6단계: 지난 단계는 또렷하게, 아직인 단계는 흐리게 */}
           <ol className={styles.ladder}>
             {FEATHER_LEVELS.map((l, i) => (
@@ -127,8 +127,8 @@ export function ProfileCard({
             </section>
           ))}
           <p>가려지거나 지운 글로 받은 깃털은 빠져요.</p>
-        </details>
-      ) : null}
+        </Popover>
+      </div>
 
       <dl className={styles.stats}>
         <div>
@@ -136,7 +136,10 @@ export function ProfileCard({
           <dd>{posts}</dd>
         </div>
         <div>
-          <dt>깃털</dt>
+          <dt>
+            <FeatherIcon />
+            깃털
+          </dt>
           <dd>{feathers}</dd>
         </div>
         <div>
@@ -147,17 +150,6 @@ export function ProfileCard({
 
       {children}
     </aside>
-  );
-}
-
-/** 깃털 모양(선) */
-function FeatherIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
-      <path d="M16 8 2 22" />
-      <path d="M17.5 15H9" />
-    </svg>
   );
 }
 

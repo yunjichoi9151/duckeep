@@ -32,3 +32,8 @@
 - 현상: Tag 기본 바탕이 회색, 고른 Tag가 검정(진한 중립색), SegmentedControl 바탕도 회색이다. 덕킵 홈의 직접 만든 칩(연한 브랜드색 바탕, 고르면 진한 브랜드색)과 화면마다 달라 보였다. 회색 바탕은 '못 누름'처럼 읽힌다는 피드백도 있었다.
 - 덕킵 대응: globals.css에서 `--ob-tag-color-bg`·`--ob-tag-color-bg-selected`·`--ob-tag-color-fg-selected`와 `--ob-segmented-control-color-track`·`--ob-segmented-control-color-fg-selected`를 브랜드색 계열로 덮어씀.
 - 옷본 검토거리: 선택 가능한 Tag의 기본 선택색을 브랜드(accent)로 둘지, 테마 토큰 하나로 바꿀 수 있게 할지.
+
+## IconButton 크기·배경 덮어쓰기 (2026-12-20)
+- 현상: IconButton에 className으로 준 배경·크기(background, width/height)가 옷본 기본 스타일에 밀려 적용되지 않는다.
+- 덕킵 대응: 프로필 단계 카드의 작은 ? 단추를 `.levelCard .levelHelp`처럼 선택자를 두 단계로 올려 덮어씀(20px 흰 원).
+- 옷본 검토거리: 더 작은 크기(xs)나, className이 기본 스타일을 이기는 구조.

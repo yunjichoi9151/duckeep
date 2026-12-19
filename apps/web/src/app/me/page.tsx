@@ -72,7 +72,6 @@ export default async function MePage() {
           posts={schedules.length + brags.length + picks.length}
           feathers={feathers}
           operator={operator}
-          owner
           days={days}
           corner={<IconButton href="/me/settings" icon={<SettingsIcon />} accessibilityLabel="계정 설정" variant="ghost" />}
         >
