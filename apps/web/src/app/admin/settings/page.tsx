@@ -6,6 +6,7 @@ import { getAiCredit } from "@/lib/ai-status";
 import { AiCreditForm } from "./ai-credit-form";
 import { CleanMedia } from "./clean-media";
 import { ProfileForm } from "./profile-form";
+import { SecurityForm } from "./security-form";
 import { SeriesForm } from "./series-form";
 import styles from "../posts/[id]/page.module.css";
 
@@ -19,6 +20,12 @@ export default async function SettingsPage() {
 
   return (
     <AdminShell title="설정" back={{ href: "/admin", label: "대시보드" }}>
+      <section className={styles.section} aria-labelledby="security-title" id="security">
+        <h2 id="security-title" className={styles.sectionTitle}>
+          로그인 보안
+        </h2>
+        <SecurityForm />
+      </section>
       <section className={styles.section} aria-labelledby="profile-title">
         <h2 id="profile-title" className={styles.sectionTitle}>
           홈 프로필

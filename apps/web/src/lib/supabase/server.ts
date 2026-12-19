@@ -46,11 +46,26 @@ async function connect(cookieName?: string) {
   );
 }
 
-/** 운영자로 로그인했으면 그 사용자 id와 이메일, 아니면 null. 토큰 서명을 검증한 값이다. */
-export async function getAdmin(): Promise<{ id: string; email: string | null } | null> {
+/**
+ * 관리자 로그인 상태. 토큰 서명을 검증한 값이다.
+ *   admin: 운영자 로그인 완료 / mfa: 운영자이고 비밀번호·메일로는 들어왔지만 인증 앱 코드 확인이 남음 / null: 아님
+ * 인증 앱을 등록한 계정은 코드 확인(aal2)까지 해야 운영자로 본다(DB의 is_admin()도 같은 규칙).
+ */
+export async function getAdminState(): Promise<{ state: "admin"; id: string; email: string | null } | { state: "mfa" } | null> {
   const supabase = await createOperatorClient();
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
   if (!claims?.sub || !isAdminClaims(claims)) return null;
-  return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : null };
+  if (claims.aal !== "aal2") {
+    // 코드 확인 전이면 인증 앱을 등록했는지 본다(등록 안 했으면 지금처럼 통과)
+    const { data: factors } = await supabase.auth.mfa.listFactors();
+    if (factors?.totp.some((f) => f.status === "verified")) return { state: "mfa" };
+  }
+  return { state: "admin", id: claims.sub, email: typeof claims.email === "string" ? claims.email : null };
+}
+
+/** 운영자로 로그인했으면 그 사용자 id와 이메일, 아니면 null(인증 앱 코드 확인 전이면 null) */
+export async function getAdmin(): Promise<{ id: string; email: string | null } | null> {
+  const s = await getAdminState();
+  return s?.state === "admin" ? { id: s.id, email: s.email } : null;
 }
