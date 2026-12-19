@@ -77,7 +77,7 @@ export function MembersTable({ members }: { members: AdminMember[] }) {
                 <td>
                   <Link href={`/members/${m.id}`} target="_blank" className={styles.title}>
                     <span className={styles.titleText}>
-                      <span className={styles.titleLine}>{m.threads ? `@${m.threads} ✓` : m.nickname}</span>
+                      <span className={styles.titleLine}>{m.threads ? `${m.threads} ✓` : m.nickname}</span>
                       {m.threads ? <span className={styles.rowTags}>활동명 {m.nickname}</span> : null}
                       <span className={`${styles.rowTags} ${styles.showSm}`}>가입 {fmt(m.joinedAt)} · 일정 {m.schedules} · 자랑 {m.brags}</span>
                     </span>

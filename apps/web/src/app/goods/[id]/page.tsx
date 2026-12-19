@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const b = await getBrag(Number((await params).id));
   if (!b) return {};
   return {
-    title: `${b.authorThreads ? `@${b.authorThreads}` : (b.author ?? "회원")} 님의 굿즈 자랑`,
+    title: `${b.authorThreads ?? b.author ?? "회원"} 님의 굿즈 자랑`,
     description: b.body.slice(0, 120) || "덕킵 굿즈 자랑",
     alternates: { canonical: b.href },
     openGraph: { images: [b.photoUrls[0]] },

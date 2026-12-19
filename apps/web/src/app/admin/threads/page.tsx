@@ -31,7 +31,7 @@ export default async function AdminThreadsPage() {
   const claimIds = (claims ?? []).map((c) => c.user_id);
   const { data: claimers } = claimIds.length ? await supabase.from("profiles").select("id, nickname").in("id", claimIds) : { data: [] };
   const nickOf = new Map((claimers ?? []).map((p) => [p.id, p.nickname]));
-  // 인증 아이디와 같은 글자를 활동명으로 쓰는 다른 회원(인증 전부터 쓰던 사람). 화면에는 "@아이디 ✓"와 "아이디"로 갈려 보이지만 헷갈릴 수 있어 표시한다
+  // 인증 아이디와 같은 글자를 활동명으로 쓰는 다른 회원(인증 전부터 쓰던 사람). 화면에는 "아이디 ✓"와 체크 없는 "아이디"로 갈려 보이지만 헷갈릴 수 있어 표시한다
   const handles = [...(verified ?? []).map((v) => v.threads_handle!), ...(claims ?? []).map((c) => c.handle)];
   const { data: lookalikes } = handles.length ? await supabase.from("profiles").select("id, nickname").in("nickname", handles) : { data: [] };
   const lookalikeOf = (handle: string, selfId: string) => (lookalikes ?? []).find((p) => p.nickname.toLowerCase() === handle && p.id !== selfId);
@@ -40,7 +40,7 @@ export default async function AdminThreadsPage() {
   return (
     <AdminShell title="스레드 인증" back={{ href: "/admin", label: "대시보드" }}>
       <p className={styles.note}>
-        DM으로 받은 코드를 보고, <b>보낸 계정이 요청한 아이디와 같고 코드가 맞으면</b> 붙여요. 붙이면 그 회원은 &lsquo;@아이디 ✓&rsquo;로 보여요.
+        DM으로 받은 코드를 보고, <b>보낸 계정이 요청한 아이디와 같고 코드가 맞으면</b> 붙여요. 붙이면 그 회원은 &lsquo;아이디 ✓&rsquo;로 보여요.
       </p>
       <section className={styles.section} aria-labelledby="threads-claims">
         <h2 id="threads-claims" className={styles.sectionTitle}>

@@ -3,7 +3,7 @@
 // 스레드 아이디 인증(선택).
 //   1) 내 스레드 아이디를 넣고 "코드 받기" → 일회용 코드(DK-XXXXXX)가 생긴다
 //   2) 그 스레드 계정으로 덕킵 스레드 계정에 코드를 DM 보낸다
-//   3) 운영자가 DM을 확인하고 붙인다 → 내가 올린 일정·자랑에 "@아이디 ✓"와 스레드 프로필 링크가 붙는다. 언제든 뗄 수 있다.
+//   3) 운영자가 DM을 확인하고 붙인다 → 내가 올린 일정·자랑에 "아이디 ✓"와 스레드 프로필 링크가 붙는다. 언제든 뗄 수 있다.
 import { useState } from "react";
 import { Badge, Button, TextButton, TextField, toast } from "@otbon/react";
 import { CopyIcon, ExternalIcon } from "@/components/icons";
@@ -26,7 +26,7 @@ export function ThreadsVerify({ verified, claim, official }: { verified: string 
           @{claim.handle} 인증이 확인되지 않았어요. DM으로 코드를 보냈는지 확인하고 다시 요청해 주세요.
         </p>
       ) : (
-        <p className={styles.help}>인증하면 내가 올린 일정·자랑에 &lsquo;@아이디 ✓&rsquo;와 스레드 프로필 링크가 붙어요.</p>
+        <p className={styles.help}>인증하면 내가 올린 일정·자랑에 &lsquo;아이디 ✓&rsquo;와 스레드 프로필 링크가 붙어요.</p>
       )}
       <RequestForm defaultHandle={claim?.handle ?? ""} />
     </div>

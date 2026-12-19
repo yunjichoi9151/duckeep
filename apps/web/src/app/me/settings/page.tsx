@@ -34,7 +34,7 @@ export default async function SettingsPage() {
           <AvatarField nickname={viewer.profile.nickname} src={viewer.profile.avatarUrl} />
         </section>
 
-        {/* 스레드를 인증하면 "@아이디"로만 활동한다. 활동명은 인증이 풀릴 때를 위해 남겨 두고 여기서는 숨긴다 */}
+        {/* 스레드를 인증하면 "아이디 ✓"로만 활동한다. 활동명은 인증이 풀릴 때를 위해 남겨 두고 여기서는 숨긴다 */}
         {viewer.profile.threadsHandle ? null : (
           <section className={styles.section} aria-labelledby="set-name">
             <h2 id="set-name" className={styles.sectionTitle}>

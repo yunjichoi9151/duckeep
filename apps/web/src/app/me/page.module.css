@@ -72,7 +72,6 @@
   right: -2px;
   bottom: -2px;
   border-radius: 50%;
-  box-shadow: 0 0 0 2.5px var(--ob-color-bg-canvas);
   line-height: 0;
 }
 
@@ -363,7 +362,7 @@
   gap: var(--ob-space-sm);
 }
 
-/* 인증한 회원은 이름 자리에 "@아이디 ✓"(스레드 프로필은 아래 버튼) */
+/* 인증한 회원은 이름 자리에 "아이디 ✓"(스레드 프로필은 아래 버튼) */
 .verified {
   display: inline-flex;
   align-items: center;

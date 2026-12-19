@@ -1,7 +1,7 @@
 // 프로필 카드(왼쪽): 표지 · 프로필 사진 · 이름 · 깃털 단계 · 스레드 프로필 버튼 · 숫자 세 칸 · 아래 칸(children).
 // 깃털(lib: packages/shared/feathers)은 내 글에 다른 회원이 보낸 저장·좋아요 수. 내 정보에서는 다음 단계까지 남은 수도 보여 준다.
 // 내 정보(/me)와 다른 회원 프로필(/members/아이디)이 함께 쓴다.
-// 이름은 하나만: 스레드를 인증했으면 "@아이디 ✓", 아니면 활동명. 스레드 프로필은 이름이 아니라 아래 버튼으로 연다.
+// 이름은 하나만: 스레드를 인증했으면 "아이디 ✓", 아니면 활동명. 스레드 프로필은 이름이 아니라 아래 버튼으로 연다.
 import type { ReactNode } from "react";
 import { Avatar, Button } from "@otbon/react";
 import { FEATHER_DAILY_POST_CAP, FEATHER_LEVELS, FEATHER_RULES, featherLevel } from "@duckeep/shared";
@@ -50,8 +50,8 @@ export function ProfileCard({
         </span>
         <h1 className={styles.name}>
           {threadsHandle ? (
-            <span className={styles.verified} aria-label={`@${threadsHandle} (스레드 인증됨)`}>
-              @{threadsHandle}
+            <span className={styles.verified} aria-label={`${threadsHandle} (스레드 인증됨)`}>
+              {threadsHandle}
               <VerifiedIcon />
             </span>
           ) : (

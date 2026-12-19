@@ -26,7 +26,7 @@ async function getMember(id: string) {
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const m = await getMember((await params).id);
-  const name = m ? (m.threads_handle ? `@${m.threads_handle}` : m.nickname) : "회원";
+  const name = m ? (m.threads_handle ?? m.nickname) : "회원";
   return { title: `${name} 님의 프로필`, robots: { index: false, follow: false } };
 }
 
@@ -72,7 +72,7 @@ export default async function MemberPage({ params }: { params: Promise<Params> }
   });
   const brags = (bragRows ?? []).filter((b) => b.kind !== "pick").map(toBrag);
   const picks = (bragRows ?? []).filter((b) => b.kind === "pick").map(toBrag);
-  const name = member.threads_handle ? `@${member.threads_handle}` : member.nickname;
+  const name = member.threads_handle ?? member.nickname;
 
   return (
     <PageShell width="wide">
