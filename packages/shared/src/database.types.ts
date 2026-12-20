@@ -955,6 +955,41 @@ export type Database = {
           },
         ]
       }
+      schedule_revisions: {
+        Row: {
+          before: Json
+          created_at: string
+          editor_id: string | null
+          id: number
+          reviewed_at: string | null
+          schedule_id: number
+        }
+        Insert: {
+          before: Json
+          created_at?: string
+          editor_id?: string | null
+          id?: never
+          reviewed_at?: string | null
+          schedule_id: number
+        }
+        Update: {
+          before?: Json
+          created_at?: string
+          editor_id?: string | null
+          id?: never
+          reviewed_at?: string | null
+          schedule_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "schedule_revisions_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "schedules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       schedule_reporters: {
         Row: { created_at: string; handle: string; schedule_id: number }
         Insert: { created_at?: string; handle: string; schedule_id: number }

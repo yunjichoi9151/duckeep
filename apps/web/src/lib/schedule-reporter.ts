@@ -20,3 +20,20 @@ export async function reportedScheduleIds(handle: string): Promise<number[]> {
   const { data } = await createAdminClient().from("schedule_reporters").select("schedule_id").eq("handle", handle.toLowerCase()).limit(500);
   return (data ?? []).map((r) => r.schedule_id);
 }
+
+/**
+ * 이 일정을 제보한 회원인지(스레드 인증한 아이디가 제보자 아이디와 같은지). 제보자는 고칠 수만 있고 지우거나 숨길 수는 없다.
+ * 고치면 고치기 전 내용이 schedule_revisions에 남고 운영자 할 일에 뜬다.
+ */
+export async function isScheduleReporter(threadsHandle: string | null | undefined, scheduleId: number): Promise<boolean> {
+  if (!threadsHandle) return false;
+  const handle = await getScheduleReporter(scheduleId);
+  return !!handle && handle === threadsHandle.toLowerCase();
+}
+
+/** 제보자가 고치기 전 내용을 남긴다 */
+export async function saveRevision(scheduleId: number, editorId: string, before: Record<string, unknown>): Promise<void> {
+  await createAdminClient()
+    .from("schedule_revisions")
+    .insert({ schedule_id: scheduleId, editor_id: editorId, before: before as never });
+}

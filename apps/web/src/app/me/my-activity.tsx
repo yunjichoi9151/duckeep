@@ -84,7 +84,7 @@ export function MyActivity({
             <h3 id="reported-title" className={styles.reportedTitle}>
               제보한 일정<span>{reported.length}개</span>
             </h3>
-            <p className={styles.reportedHelp}>스레드로 제보해 주신 일정이에요. 고치거나 지우려면 문의하기로 알려 주세요.</p>
+            <p className={styles.reportedHelp}>스레드로 제보해 주신 일정이에요. 일정 화면의 ⋯에서 수정할 수 있어요. 지우려면 문의하기로 알려 주세요.</p>
             {scheduleGrid(reported)}
           </section>
         ) : null}

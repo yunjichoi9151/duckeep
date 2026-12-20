@@ -1,11 +1,11 @@
 "use client";
 
 // 일정 제목 옆 "⋯": 내가 올린 일정이면 수정하기·삭제하기, 아니면 신고(서버와 DB가 한 번 더 확인한다).
-// 운영자가 정리한 일정(올린 회원 없음)은 신고만 있다.
-import { useState } from "react";
+// 운영자가 정리한 일정(올린 회원 없음)은 신고만 있다. 스레드로 이 일정을 제보한 회원에게는 수정하기만 보인다.
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Dialog, IconButton, Menu, toast } from "@otbon/react";
-import { deleteMemberSchedule } from "@/app/schedule/actions";
+import { canEditAsReporter, deleteMemberSchedule } from "@/app/schedule/actions";
 import { MoreIcon } from "@/components/icons";
 import { ReportButton } from "@/components/member/report-button";
 import { useMember } from "@/components/member/use-member";
@@ -14,7 +14,29 @@ export function ScheduleOwnerActions({ id, authorId, title, path }: { id: number
   const { userId } = useMember();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  if (!authorId || userId !== authorId) return <ReportButton kind="schedule" id={id} path={path} asMenu />;
+  const isOwner = !!authorId && userId === authorId;
+  const [reporter, setReporter] = useState<{ id: number; ok: boolean } | null>(null);
+  useEffect(() => {
+    if (!userId || isOwner) return;
+    let live = true;
+    canEditAsReporter(id)
+      .then((ok) => live && setReporter({ id, ok }))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [id, userId, isOwner]);
+  if (!isOwner && reporter?.id === id && reporter.ok)
+    return (
+      <Menu
+        label="더 보기"
+        placement="bottom end"
+        trigger={<IconButton icon={<MoreIcon />} accessibilityLabel="더 보기" variant="ghost" />}
+        items={[{ id: "edit", label: "수정하기" }]}
+        onAction={() => router.push(`/schedule/${id}/edit`)}
+      />
+    );
+  if (!isOwner) return <ReportButton kind="schedule" id={id} path={path} asMenu />;
   return (
     <>
       <Menu

@@ -25,7 +25,7 @@ export default async function AdminHome() {
   const supabase = await createOperatorClient();
   // 날짜가 월까지만 정해진 판매 중 그달이 지난 것(연기됐거나 날짜가 나왔는지 확인할 일정)
   const thisMonth = `${new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date()).slice(0, 7)}-01`;
-  const [stats, newInquiries, reports, claims, todo, aiAlert, aiCredit, recentErrors, undated] = await Promise.all([
+  const [stats, newInquiries, reports, claims, todo, aiAlert, aiCredit, recentErrors, undated, revisions] = await Promise.all([
     getStats(60),
     countNewInquiries(),
     supabase.from("reports").select("id", { count: "exact", head: true }).is("resolved_at", null),
@@ -35,12 +35,14 @@ export default async function AdminHome() {
     getAiCredit(),
     countRecentClientErrors(),
     supabase.from("schedules").select("id").eq("month_only", true).eq("status", "published").lt("starts_on", thisMonth).order("starts_on").limit(50),
+    supabase.from("schedule_revisions").select("id", { count: "exact", head: true }).is("reviewed_at", null),
   ]);
 
   const tasks = [
     { label: "처리 안 한 신고", count: reports.count ?? 0, href: "/admin/reports" },
     { label: "스레드 인증 요청", count: claims.count ?? 0, href: "/admin/threads" },
     { label: "새 문의", count: newInquiries, href: "/admin/inquiries" },
+    { label: "제보자가 고친 일정", count: revisions.count ?? 0, href: "/admin/revisions" },
     { label: "최근 24시간 화면 오류", count: recentErrors, href: "/admin/errors" },
     {
       label: "판매 날짜 확인이 필요한 일정",

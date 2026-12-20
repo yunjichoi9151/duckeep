@@ -64,11 +64,13 @@ type Props = {
   posterFill?: boolean;
   /** 운영자 계정이면 제보자 칸을 보인다 */
   reporter?: boolean;
+  /** 제보자가 고치는 중: 공개 설정은 바꿀 수 없다 */
+  reporterEdit?: boolean;
 };
 
 const squash = (v: string) => v.toLowerCase().replace(/[\s·.,!?()\-_/:「」『』\[\]]/g, "");
 
-export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, ownerId, posterFill = false, reporter = false }: Props) {
+export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, ownerId, posterFill = false, reporter = false, reporterEdit = false }: Props) {
   const { state, pending, onSubmit, onInput, err } = useFormAction(
     saveMemberSchedule as (prev: MemberScheduleState, fd: FormData) => Promise<MemberScheduleState>,
   );
@@ -187,7 +189,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
   };
 
   // 고칠 때 선택 칸에 이미 값이 있으면 "더 알려 주기"를 펼쳐 둔다
-  const hasExtra = extraOpen ?? !!(schedule && (schedule.buy_url || schedule.note || schedule.perk_note || parsePerks(schedule.perks).length || schedule.status !== "published"));
+  const hasExtra = extraOpen ?? !!(schedule && (schedule.buy_url || schedule.note || schedule.perk_note || parsePerks(schedule.perks).length || (schedule.status !== "published" && !reporterEdit)));
   return (
     <form
       className={formStyles.sections}
@@ -382,6 +384,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
             isInvalid={!!err("note")}
             errorMessage={err("note")}
           />
+          {reporterEdit ? null : (
           <Select
             label="공개"
             name="status"
@@ -391,6 +394,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
             ]}
             defaultValue={schedule && schedule.status !== "published" ? "hidden" : "published"}
           />
+          )}
         </div>
       </details>
 

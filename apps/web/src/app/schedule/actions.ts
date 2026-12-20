@@ -10,7 +10,7 @@ import { linkProblem, SAVABLE_SCHEDULE_KINDS, toSeoulDate } from "@duckeep/share
 import { oneOf, optionalUrl, scheduleDates, text, type ActionState } from "@/lib/admin-form";
 import { getViewer } from "@/lib/member";
 import { isOperatorMember } from "@/lib/operator";
-import { setScheduleReporter } from "@/lib/schedule-reporter";
+import { isScheduleReporter, saveRevision, setScheduleReporter } from "@/lib/schedule-reporter";
 import { normalizeThreadsHandle } from "@/lib/threads";
 import { REPORT_REASONS, type ReportReason } from "@/lib/report-reasons";
 import { CONTENT_TAG } from "@/lib/supabase/public";
@@ -179,15 +179,15 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   }
   if (!tagNames.length) errors.tags = "작품을 하나 이상 골라 주세요";
   // 사진: 브라우저가 media 버킷의 members/회원 id/ 에 올린 경로만 받는다(DB도 한 번 더 막는다)
-  let imagePaths: string[] = [];
+  // (제보자가 고칠 때는 일정에 원래 있던 사진도 그대로 받는다: 아래에서 다시 거른다)
+  let rawImagePaths: string[] = [];
   try {
     const raw: unknown = JSON.parse(text(fd, "image_paths", 4000) || "[]");
-    imagePaths = Array.isArray(raw)
-      ? raw.filter((p): p is string => typeof p === "string" && p.startsWith(`members/${viewer.id}/`) && p.length <= 200).slice(0, 10)
-      : [];
+    rawImagePaths = Array.isArray(raw) ? raw.filter((p): p is string => typeof p === "string" && p.startsWith("members/") && p.length <= 200).slice(0, 10) : [];
   } catch {
-    imagePaths = [];
+    rawImagePaths = [];
   }
+  const imagePaths = rawImagePaths.filter((p) => p.startsWith(`members/${viewer.id}/`));
   if (Object.keys(errors).length) return { ok: false, errors, message: "입력한 내용을 확인해 주세요" };
 
   const last = (endsOn as string | null) ?? (startsOn as string);
@@ -241,7 +241,11 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
       .eq("id", id)
       .eq("author_id", viewer.id)
       .maybeSingle();
-    if (!before) return { ok: false, message: "고칠 수 있는 일정이 아니에요" };
+    if (!before) {
+      // 내 일정이 아니면: 이 일정을 스레드로 제보한 회원인지 본다(고치기만 된다)
+      if (await isScheduleReporter(viewer.profile?.threadsHandle, id)) return saveAsReporter(id, viewer.id, values, rawImagePaths, tagNames);
+      return { ok: false, message: "고칠 수 있는 일정이 아니에요" };
+    }
     if (before.moderated_at) return { ok: false, message: "신고로 가려진 일정은 고칠 수 없어요. 문의하기로 알려 주세요" };
     if (before.status === "published" && visible) values.published_at = before.published_at;
     const { error } = await supabase.from("schedules").update(values).eq("id", id);
@@ -270,6 +274,71 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
 
   changed();
   redirect(visible ? `/schedule/${scheduleId}` : "/me");
+}
+
+/**
+ * 제보자가 운영자가 올린 일정을 고친다(관리 권한으로 쓴다: 일정 주인이 아니라서 DB 규칙으로는 못 고친다).
+ * - 공개·숨김, 제보자 칸은 못 바꾼다. 지울 수도 없다
+ * - 고치기 전 내용을 schedule_revisions에 남겨 운영자가 확인하거나 되돌린다
+ * - 새로 올린 사진은 일정 주인 폴더로 옮겨 둔다(주인이 나중에 고칠 때 사진 경로 규칙에 걸리지 않게). 뺀 사진은 되돌릴 때를 위해 지우지 않는다
+ */
+async function saveAsReporter(
+  id: number,
+  editorId: string,
+  values: Record<string, unknown> & { image_paths: string[] },
+  rawImagePaths: string[],
+  tagNames: string[],
+): Promise<MemberScheduleState> {
+  const admin = createAdminClient();
+  const { data: before } = await admin
+    .from("schedules")
+    .select("kind, title, starts_on, ends_on, starts_at, month_only, place_id, place_text, place_url, source_url, buy_url, note, perks, perk_note, image_paths, status, published_at, moderated_at, author_id, schedule_tags(tags(name))")
+    .eq("id", id)
+    .maybeSingle();
+  if (!before) return { ok: false, message: "고칠 수 있는 일정이 아니에요" };
+  if (before.moderated_at) return { ok: false, message: "신고로 가려진 일정은 고칠 수 없어요. 문의하기로 알려 주세요" };
+
+  // 사진: 원래 있던 것은 그대로, 내가 새로 올린 것은 일정 주인 폴더로 복사
+  const owner = before.author_id;
+  const kept = new Set(before.image_paths ?? []);
+  const images: string[] = [];
+  for (const p of rawImagePaths) {
+    if (kept.has(p)) images.push(p);
+    else if (p.startsWith(`members/${editorId}/`)) {
+      if (!owner) images.push(p);
+      else {
+        const to = `members/${owner}/${p.split("/").pop()}`;
+        const { error } = await admin.storage.from("media").copy(p, to);
+        if (!error) images.push(to);
+      }
+    }
+  }
+
+  const { schedule_tags, status, published_at, moderated_at, author_id, ...snapshot } = before;
+  void moderated_at;
+  void author_id;
+  await saveRevision(id, editorId, { ...snapshot, tags: schedule_tags.flatMap((st) => (st.tags ? [st.tags.name] : [])) });
+
+  const { error } = await admin
+    .from("schedules")
+    .update({ ...values, image_paths: images, status, published_at })
+    .eq("id", id);
+  if (error) return { ok: false, message: "저장하지 못했어요. 잠시 후 다시 시도해 주세요" };
+
+  const { data: tags } = await admin.from("tags").select("id").in("name", tagNames).in("kind", ["work", "character"]);
+  await admin.from("schedule_tags").delete().eq("schedule_id", id);
+  const ids = (tags ?? []).map((t) => t.id);
+  if (ids.length) await admin.from("schedule_tags").insert(ids.map((tag_id) => ({ schedule_id: id, tag_id })));
+
+  changed();
+  redirect(`/schedule/${id}`);
+}
+
+/** 일정 화면 "⋯"에서: 이 일정을 내가 제보했는지(수정하기를 보여 줄지) */
+export async function canEditAsReporter(id: number): Promise<boolean> {
+  const viewer = await getViewer();
+  if (!viewer?.profile || viewer.profile.banned) return false;
+  return isScheduleReporter(viewer.profile.threadsHandle, id);
 }
 
 export async function deleteMemberSchedule(id: number) {
