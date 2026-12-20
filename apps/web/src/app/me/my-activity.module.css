@@ -113,3 +113,76 @@
   font-weight: var(--ob-font-weight-bold);
   line-height: 21px;
 }
+
+/* 소식·후기(내 정보만): 한 줄 안내 + 글 목록(종류·날짜 / 내용 두 줄 / 일정 이름) */
+.notesHelp {
+  margin: var(--ob-space-lg) 0 var(--ob-space-xs);
+  color: var(--ob-color-fg-tertiary);
+  font-size: 13px;
+}
+
+.noteList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.noteList > li + li {
+  border-top: 1px solid var(--ob-color-border-subtle);
+}
+
+.noteRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--ob-space-md) 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.noteTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.noteKind {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-accent);
+  font-size: 12px;
+  font-weight: var(--ob-font-weight-semibold);
+  line-height: 20px;
+}
+
+.noteDate {
+  color: var(--ob-color-fg-tertiary);
+  font-size: 12px;
+}
+
+.noteHidden {
+  color: var(--ob-color-fg-danger);
+  font-size: 12px;
+}
+
+.noteBody {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.noteSchedule {
+  overflow: hidden;
+  color: var(--ob-color-fg-secondary);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.noteRow:hover .noteSchedule {
+  text-decoration: underline;
+}

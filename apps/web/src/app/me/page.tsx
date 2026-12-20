@@ -9,7 +9,7 @@ import { requireMember } from "@/lib/member";
 import { MyWorks } from "@/components/member/my-works";
 import { mediaUrl } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
-import { MyActivity, type MyBrag, type MySchedule } from "./my-activity";
+import { MyActivity, type MyBrag, type MyNote, type MySchedule } from "./my-activity";
 import { daysSince, ProfileCard } from "./profile-card";
 import styles from "./page.module.css";
 
@@ -21,7 +21,7 @@ export const instant = false;
 export default async function MePage() {
   const [viewer, fandomTags] = await Promise.all([requireMember("/me"), getFandomTags()]);
   const supabase = await createClient();
-  const [{ data: mine }, { data: myBrags }, { count: noteCount }] = await Promise.all([
+  const [{ data: mine }, { data: myBrags }, { data: myNotes, count: noteCount }] = await Promise.all([
     supabase
       .from("schedules")
       .select("id, title, starts_on, ends_on, month_only, status, moderated_at, image_paths")
@@ -34,8 +34,13 @@ export default async function MePage() {
       .eq("author_id", viewer.id)
       .order("created_at", { ascending: false })
       .limit(120),
-    // 실시간 소식·후기도 올린 글로 센다(깃털을 받는 활동이 숫자에 다 보이게)
-    supabase.from("schedule_notes").select("id", { count: "exact", head: true }).eq("author_id", viewer.id).is("moderated_at", null),
+    // 내가 쓴 실시간 소식·후기(내 정보에서만 모아 본다. 올린 글 수에도 센다)
+    supabase
+      .from("schedule_notes")
+      .select("id, kind, body, created_at, moderated_at, schedule_id, schedules(title)", { count: "exact" })
+      .eq("author_id", viewer.id)
+      .order("created_at", { ascending: false })
+      .limit(100),
   ]);
   // 깃털: 내 글에 다른 회원이 보낸 저장·좋아요(가려진 글·운영자 계정은 0)
   const { data: counts } = await supabase.rpc("member_feather_counts", { p_users: [viewer.id] });
@@ -60,6 +65,15 @@ export default async function MePage() {
   });
   const brags = (myBrags ?? []).filter((b) => b.kind !== "pick").map(toBrag);
   const picks = (myBrags ?? []).filter((b) => b.kind === "pick").map(toBrag);
+  const notes: MyNote[] = (myNotes ?? []).map((n) => ({
+    id: n.id,
+    href: `/schedule/${n.schedule_id}`,
+    kind: n.kind === "review" ? "review" : "live",
+    body: n.body,
+    scheduleTitle: n.schedules?.title ?? null,
+    date: new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date(n.created_at)),
+    hidden: !!n.moderated_at,
+  }));
   const days = daysSince(viewer.profile.createdAt);
   const { nickname, threadsHandle, banned } = viewer.profile;
 
@@ -71,7 +85,7 @@ export default async function MePage() {
           nickname={nickname}
           threadsHandle={threadsHandle}
           avatarUrl={viewer.profile.avatarUrl}
-          posts={schedules.length + brags.length + picks.length + (noteCount ?? 0)}
+          posts={schedules.length + brags.length + picks.length + (noteCount ?? notes.length)}
           feathers={feathers}
           operator={operator}
           days={days}
@@ -86,7 +100,7 @@ export default async function MePage() {
               이용이 정지된 계정이에요. 글 올리기·좋아요·신고를 쓸 수 없어요. 문의하기로 알려 주세요.
             </p>
           ) : null}
-          <MyActivity schedules={schedules} brags={brags} picks={picks} canPost={!banned} />
+          <MyActivity schedules={schedules} brags={brags} picks={picks} notes={notes} noteCount={noteCount ?? notes.length} canPost={!banned} />
         </div>
       </div>
     </PageShell>
