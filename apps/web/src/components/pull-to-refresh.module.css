@@ -1,0 +1,31 @@
+.wrap {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) - 40px);
+  left: 50%;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ob-color-bg-canvas, #fff);
+  color: var(--ob-color-fg-accent);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 14%);
+  pointer-events: none;
+}
+
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation-duration: 2s;
+  }
+}
