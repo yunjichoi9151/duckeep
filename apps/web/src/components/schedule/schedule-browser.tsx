@@ -34,10 +34,12 @@ const SCOPES = [
   { id: "fav", label: "관심 작품" },
 ] as const;
 
-// 보는 방식: 날짜별(고른 날 열려 있는 일정) | 새로 올라온(공개된 순서, 끝난 일정 빼고). 주소 ?view=new로도 연다
+// 보는 방식: 날짜별(고른 날 열려 있는 일정) | 새로 올라온(공개된 순서, 끝난 일정 빼고) | 마감 임박(끝나는 날이 가까운 순).
+// 주소 ?view=new · ?view=ending으로도 연다
 const VIEWS = [
   { id: "date", label: "날짜별" },
   { id: "new", label: "새로 올라온" },
+  { id: "ending", label: "마감 임박" },
 ] as const;
 type View = (typeof VIEWS)[number]["id"];
 /** "새로 올라온"에 보여 줄 최대 개수 */
@@ -48,11 +50,12 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const view: View = params.get("view") === "new" ? "new" : "date";
+  const asked = params.get("view");
+  const view: View = asked === "new" || asked === "ending" ? asked : "date";
   const setView = (v: View) => {
     const next = new URLSearchParams(params.toString());
-    if (v === "new") next.set("view", "new");
-    else next.delete("view");
+    if (v === "date") next.delete("view");
+    else next.set("view", v);
     const q = next.toString();
     router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
   };
@@ -109,11 +112,28 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
     if (g && g.day === d) g.items.push(s);
     else freshGroups.push({ day: d, items: [s] });
   }
+  // 마감 임박: 지금 열려 있고(시작 전 포함) 끝나는 날이 정해진 일정을 끝나는 날 순으로, 남은 날로 묶는다(오늘 · 내일 · D-n).
+  // 마감일 없는 판매·날짜 미정은 뺀다. 30일 안에 끝나는 것까지
+  const endingSoon = filtered
+    .filter((s) => !s.monthOnly && !((s.kind === "release" || s.kind === "preorder") && !s.endsOn))
+    .filter((s) => scheduleStatus(s.startsOn, s.endsOn, today, s.kind, s.monthOnly).state !== "ended")
+    .map((s) => ({ s, last: scheduleLastDay(s.startsOn, s.endsOn, s.kind) }))
+    .filter((x) => x.last >= today && dayDiff(today, x.last) <= 30)
+    .sort((a, b) => a.last.localeCompare(b.last) || compareSchedules(a.s, b.s, today));
+  const endingGroups: { left: number; items: ScheduleCard[] }[] = [];
+  for (const x of endingSoon) {
+    const left = dayDiff(today, x.last);
+    const g = endingGroups[endingGroups.length - 1];
+    if (g && g.left === left) g.items.push(x.s);
+    else endingGroups.push({ left, items: [x.s] });
+  }
+  const endingLabel = (left: number) => (left === 0 ? "오늘 마감" : left === 1 ? "내일 마감" : `D-${left} · ${md(addDays(today, left))} 마감`);
+
   const uploadedLabel = (d: string) => (d === today ? "오늘 올라왔어요" : d === addDays(today, -1) ? "어제 올라왔어요" : `${md(d)} (${WEEKDAY[dow(d)]}) 올라왔어요`);
 
   const pick = (d: string) => {
-    // 새로 올라온을 보다가 (넓은 화면 달력에서) 날짜를 누르면 그날 일정으로
-    if (view === "new") setView("date");
+    // 새로 올라온·마감 임박을 보다가 (넓은 화면 달력에서) 날짜를 누르면 그날 일정으로
+    if (view !== "date") setView("date");
     setPicked(d);
     setMonth(d.slice(0, 7));
   };
@@ -280,7 +300,32 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
 
       <div className={styles.content}>
         {viewSwitch}
-        {view === "new" ? (
+        {view === "ending" ? (
+          <>
+            {hasFilters ? <div className={styles.mobileFilters}>{chipFilters}</div> : null}
+            <section aria-labelledby="ending-title" className={styles.dayList}>
+              <div className={styles.dayHead}>
+                <h3 id="ending-title" className={styles.dayTitle}>
+                  곧 끝나는 일정<span className={styles.count}>{endingSoon.length ? ` ${endingSoon.length}개` : ""}</span>
+                </h3>
+                {scopeFilter}
+              </div>
+              {endingGroups.length ? (
+                endingGroups.map((g) => (
+                  <div key={g.left} className={styles.group}>
+                    <h4 className={styles.groupTitle}>
+                      {endingLabel(g.left)}
+                      <span>{g.items.length}개</span>
+                    </h4>
+                    <ScheduleRows items={g.items} compact />
+                  </div>
+                ))
+              ) : (
+                <EmptyState title="30일 안에 끝나는 일정이 없어요" description="고른 조건을 바꿔 보거나, 아는 일정을 올려 주세요." />
+              )}
+            </section>
+          </>
+        ) : view === "new" ? (
           <>
             {hasFilters ? <div className={styles.mobileFilters}>{chipFilters}</div> : null}
             <section aria-labelledby="fresh-title" className={styles.dayList}>
