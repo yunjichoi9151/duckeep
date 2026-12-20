@@ -16,6 +16,7 @@ import { MEMBERS_ENABLED } from "@/lib/login-config";
 import { FavoritePicker, type FandomTag } from "@/components/schedule/favorite-picker";
 import { useDragScroll } from "@/lib/use-drag-scroll";
 import { PosterRail } from "./poster-rail";
+import { FreshRail } from "./fresh-rail";
 import styles from "./home.module.css";
 
 const ALL = "@all";
@@ -91,6 +92,8 @@ export function HomeSchedules({ schedules, fandomTags, renderDay }: { schedules:
             : undefined
         }
       />
+      {/* 작품을 골랐으면 그 작품의 새 일정만. 더 보기는 일정 화면의 '새로 올라온' 탭(전체) */}
+      <FreshRail schedules={shown} renderDay={renderDay} />
     </>
   );
 }
