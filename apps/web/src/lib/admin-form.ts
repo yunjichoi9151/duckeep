@@ -47,6 +47,8 @@ export function scheduleDates(
   const monthOnly = (kind === "release" || kind === "preorder") && text(fd, "month_only", 2) === "1";
   if (monthOnly) {
     const m = /^(\d{4})-(\d{2})$/.exec(text(fd, "month", 10));
+    // "2027-00": 몇 월인지 모르고 연도만 안다 → 그해 1월 1일 ~ 12월 31일
+    if (m && m[2] === "00") return { startsOn: `${m[1]}-01-01`, endsOn: `${m[1]}-12-31`, startsAt: null, monthOnly: true };
     const month = m && Number(m[2]) >= 1 && Number(m[2]) <= 12 ? `${m[1]}-${m[2]}` : null;
     if (!month) errors.month = "몇 년 몇 월인지 골라 주세요";
     return { startsOn: month ? `${month}-01` : null, endsOn: null, startsAt: null, monthOnly: true };

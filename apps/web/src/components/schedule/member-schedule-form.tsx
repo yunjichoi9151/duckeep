@@ -90,7 +90,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
   const savedKind = anime ? animeFormat : kind;
   // 판매 날짜가 아직 월까지만 정해졌으면 연·월만 고른다
   const [monthOnly, setMonthOnly] = useState(!!schedule?.month_only);
-  const [month, setMonth] = useState<string | null>(schedule?.month_only ? schedule.starts_on.slice(0, 7) : null);
+  const [month, setMonth] = useState<string | null>(schedule?.month_only ? (schedule.ends_on ? `${schedule.starts_on.slice(0, 4)}-00` : schedule.starts_on.slice(0, 7)) : null);
   const byMonth = sale && monthOnly;
   // 판매는 온라인/매장을 고른다. 고칠 때 장소가 있으면 매장
   const [where, setWhere] = useState<"online" | "store">(schedule && (schedule.place_id || schedule.place_text) ? "store" : "online");
@@ -259,7 +259,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
       <FormSection step={3} title={sale ? "언제, 어디서 사나요" : movie ? "언제, 어디서 개봉하나요" : tv ? "언제 방송하나요" : "언제, 어디서 하나요"} required>
         {sale ? (
           <Checkbox isSelected={monthOnly} onChange={setMonthOnly}>
-            날짜 미정 (몇 월인지만 알아요)
+            날짜 미정 (몇 월이나 몇 년인지만 알아요)
           </Checkbox>
         ) : null}
         {byMonth ? (

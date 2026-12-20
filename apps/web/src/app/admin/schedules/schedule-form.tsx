@@ -36,7 +36,7 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
   const tv = anime && animeFormat === "anime_tv";
   // 판매 날짜가 아직 월까지만 정해졌으면 연·월만 고른다
   const [monthOnly, setMonthOnly] = useState(!!schedule?.month_only);
-  const [month, setMonth] = useState<string | null>(schedule?.month_only ? schedule.starts_on.slice(0, 7) : null);
+  const [month, setMonth] = useState<string | null>(schedule?.month_only ? (schedule.ends_on ? `${schedule.starts_on.slice(0, 4)}-00` : schedule.starts_on.slice(0, 7)) : null);
   const byMonth = online && monthOnly;
 
   const placeOptions = options.places.map((p) => ({ value: String(p.id), label: p.country === "KR" ? p.name : `${p.name} (${p.country})` }));
@@ -83,7 +83,7 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
       <CardsField name="image_paths" defaultPaths={schedule?.image_paths ?? []} />
       {online ? (
         <Checkbox isSelected={monthOnly} onChange={setMonthOnly}>
-          날짜 미정 (몇 월인지만 알아요)
+          날짜 미정 (몇 월이나 몇 년인지만 알아요)
         </Checkbox>
       ) : null}
       {byMonth ? (

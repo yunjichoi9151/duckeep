@@ -1,12 +1,13 @@
 "use client";
 
-// 날짜가 아직 월까지만 정해진 판매 일정의 연·월 고르기("2027년 3월 판매 예정").
+// 날짜가 아직 월까지만(또는 연도까지만) 정해진 판매 일정의 연·월 고르기("2027년 3월 판매 예정", "2027년 판매 예정").
 // 고른 값은 name="month"("2027-03")로, 월까지만이라는 표시는 name="month_only"로 보낸다. 서버가 그달 1일로 저장한다.
 import { Select } from "@otbon/react";
 import { useSeoulToday } from "@/lib/use-seoul-today";
 import formStyles from "@/components/form/form.module.css";
 
-const MONTHS = Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1).padStart(2, "0"), label: `${i + 1}월` }));
+// "00"은 몇 월인지 모를 때(연도만 정해짐)
+const MONTHS = [{ value: "00", label: "월 미정" }, ...Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1).padStart(2, "0"), label: `${i + 1}월` }))];
 
 export function MonthPick({ value, onChange, error }: { value: string | null; onChange: (v: string | null) => void; error?: string }) {
   const today = useSeoulToday();

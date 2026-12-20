@@ -348,9 +348,16 @@ export function monthName(startsOn: string): string {
   return `${startsOn.slice(0, 4)}년 ${Number(startsOn.slice(5, 7))}월`;
 }
 
-/** 일정의 마지막 날(하루짜리는 시작일, 종료일 없는 발매는 발매일 + 7일, 월까지만 정해진 일정은 그달 마지막 날) */
+/**
+ * 연도까지만 정해진 판매 일정("2027년 판매 예정"): month_only이면서 1월 1일 ~ 12월 31일로 저장한다.
+ */
+export function isYearOnly(startsOn: string, endsOn: string | null, monthOnly?: boolean): boolean {
+  return !!monthOnly && !!endsOn && startsOn.slice(5) === "01-01" && endsOn === `${startsOn.slice(0, 4)}-12-31`;
+}
+
+/** 일정의 마지막 날(하루짜리는 시작일, 종료일 없는 발매는 발매일 + 7일, 월까지만 정해진 일정은 그달 마지막 날, 연도만 정해진 일정은 그해 마지막 날) */
 export function scheduleLastDay(startsOn: string, endsOn: string | null, kind?: string | null, monthOnly?: boolean): string {
-  if (monthOnly) return endOfMonth(startsOn);
+  if (monthOnly) return endsOn ?? endOfMonth(startsOn);
   if (isOpenRelease(kind, endsOn)) return addDays(startsOn, RELEASE_OPEN_DAYS);
   if (isOpenAnime(kind, endsOn)) return addDays(startsOn, ANIME_OPEN_DAYS);
   return endsOn ?? startsOn;
@@ -369,6 +376,13 @@ export function overlaps(startsOn: string, endsOn: string | null, from: string, 
 export function scheduleStatus(startsOn: string, endsOn: string | null, today: string, kind?: string | null, monthOnly?: boolean): PeriodStatus {
   // 월까지만 정해진 판매: 그달 전 "3월 판매 예정"(해가 다르면 "2027년 3월 예정"), 그달 안 "이번 달 판매 예정",
   // 그달이 지나면 "판매일 미정". 날짜가 정해질 때까지 끝난 일정으로 치지 않는다(연기됐을 수 있다)
+  if (monthOnly && isYearOnly(startsOn, endsOn, monthOnly)) {
+    const y = startsOn.slice(0, 4);
+    const now = today.slice(0, 4);
+    if (y > now) return { label: `${y}년 판매 예정`, state: "upcoming" };
+    if (y === now) return { label: "올해 판매 예정", state: "upcoming" };
+    return { label: "판매일 미정", state: "upcoming" };
+  }
   if (monthOnly) {
     const month = startsOn.slice(0, 7);
     const now = today.slice(0, 7);
@@ -418,7 +432,7 @@ function periodEnd(startsOn: string, endsOn: string, year?: string | null): stri
  * 올해가 아닌 날짜에는 연도를 붙인다("2025년 12월 1일 ~ 12월 20일", "12월 18일 ~ 2027년 1월 12일")
  */
 export function formatPeriod(startsOn: string, endsOn: string | null, monthOnly?: boolean, year?: string | null): string {
-  if (monthOnly) return `${monthOf(startsOn, year)} 중`;
+  if (monthOnly) return isYearOnly(startsOn, endsOn, true) ? `${startsOn.slice(0, 4)}년 중` : `${monthOf(startsOn, year)} 중`;
   const a = formatDate(startsOn, year);
   if (!endsOn || endsOn === startsOn) return a;
   return `${a} ~ ${periodEnd(startsOn, endsOn, year)}`;
@@ -429,7 +443,7 @@ export function formatPeriod(startsOn: string, endsOn: string | null, monthOnly?
  * "12월 19일 10:00 ~ 1월 17일", 하루짜리는 "12월 19일 10:00"
  */
 export function formatPeriodTime(startsOn: string, endsOn: string | null, startsAt: string | null, monthOnly?: boolean, year?: string | null): string {
-  if (monthOnly) return `${monthOf(startsOn, year)} 중 · 날짜 미정`;
+  if (monthOnly) return `${isYearOnly(startsOn, endsOn, true) ? `${startsOn.slice(0, 4)}년` : monthOf(startsOn, year)} 중 · 날짜 미정`;
   const time = startsAt ? startsAt.slice(0, 5) : null;
   const a = formatDate(startsOn, year);
   const first = time ? `${a} ${time}` : a;

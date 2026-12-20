@@ -93,11 +93,15 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
   // 새로 열리는 것도 곧 끝나는 것도 없으면 진행 중을 펼쳐 둔다(접힌 줄 하나만 남지 않게)
   const ongoingOpen = showOngoing || (!opening.length && !ending.length);
   const past = filtered.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today, s.kind, s.monthOnly).state === "ended").sort((a, b) => compareSchedules(a, b, today));
-  // 고른 날이 속한 달의 "날짜 미정" 판매. 이번 달을 볼 때는 지난달까지 날짜가 안 정해진 것도 함께(연기됐을 수 있다)
+  // 고른 날이 속한 달의 "날짜 미정" 판매(연도만 정해진 것은 그해 어느 달이든). 이번 달을 볼 때는 지난달까지 날짜가 안 정해진 것도 함께(연기됐을 수 있다)
   const pickedMonth = day.slice(0, 7);
   const undated = filtered
     .filter((s) => s.monthOnly)
-    .filter((s) => s.startsOn.slice(0, 7) === pickedMonth || (pickedMonth === today.slice(0, 7) && s.startsOn.slice(0, 7) < pickedMonth))
+    .filter((s) => {
+      const from = s.startsOn.slice(0, 7);
+      const to = scheduleLastDay(s.startsOn, s.endsOn, s.kind, true).slice(0, 7);
+      return (from <= pickedMonth && to >= pickedMonth) || (pickedMonth === today.slice(0, 7) && to < pickedMonth);
+    })
     .sort((a, b) => a.startsOn.localeCompare(b.startsOn) || a.title.localeCompare(b.title, "ko"));
 
   // 새로 올라온: 아직 안 끝난 일정을 공개된 순서로, 올라온 날로 묶는다(오늘 · 어제 · 12월 18일)

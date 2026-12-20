@@ -23,7 +23,7 @@ export const instant = false;
 export default async function AdminHome() {
   await requireAdmin();
   const supabase = await createOperatorClient();
-  // 날짜가 월까지만 정해진 판매 중 그달이 지난 것(연기됐거나 날짜가 나왔는지 확인할 일정)
+  // 날짜가 월(또는 연도)까지만 정해진 판매 중 그 기간이 지난 것(연기됐거나 날짜가 나왔는지 확인할 일정)
   const thisMonth = `${new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date()).slice(0, 7)}-01`;
   const [stats, newInquiries, reports, claims, todo, aiAlert, aiCredit, recentErrors, undated, revisions] = await Promise.all([
     getStats(60),
@@ -34,7 +34,8 @@ export default async function AdminHome() {
     getAiAlert(),
     getAiCredit(),
     countRecentClientErrors(),
-    supabase.from("schedules").select("id").eq("month_only", true).eq("status", "published").lt("starts_on", thisMonth).order("starts_on").limit(50),
+    // 연도만 정해진 것(1월 1일 ~ 12월 31일)은 그해가 지나야 확인할 일정
+    supabase.from("schedules").select("id").eq("month_only", true).eq("status", "published").lt("starts_on", thisMonth).or(`ends_on.is.null,ends_on.lt.${thisMonth}`).order("starts_on").limit(50),
     supabase.from("schedule_revisions").select("id", { count: "exact", head: true }).is("reviewed_at", null),
   ]);
 
