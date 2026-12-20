@@ -20,6 +20,7 @@ export function PosterRail({
   more = { href: "/schedule", label: "전체 일정" },
   emptyText,
   emptyAction,
+  renderDay,
 }: {
   schedules: ScheduleCard[];
   more?: { href: string; label: string };
@@ -27,8 +28,10 @@ export function PosterRail({
   emptyText?: string;
   /** 빈 상태 아래 버튼(예: 일정 올리기) */
   emptyAction?: { href: string; label: string };
+  /** 서버가 화면을 그린 날. 브라우저가 오늘을 알기 전 첫 화면에 쓴다(없으면 첫 화면에는 그리지 않는다) */
+  renderDay?: string;
 }) {
-  const today = useSeoulToday();
+  const today = useSeoulToday() ?? renderDay ?? null;
   const favorites = new Set(favoriteTags.useList().map((f) => f.id));
   if (!today) return null;
 

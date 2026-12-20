@@ -4,7 +4,7 @@ import { HomeSchedules } from "@/components/home/home-schedules";
 import { PopularBrags } from "@/components/home/popular-brags";
 import { LatestPicks } from "@/components/home/latest-picks";
 import { getPickCards, getPopularBrags } from "@/lib/brag";
-import { getFandomTags, getLatestPosts, getSchedules } from "@/lib/content";
+import { getFandomTags, getLatestPosts, getRenderDay, getSchedules } from "@/lib/content";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
 import { PUSH_ENABLED } from "@/lib/push-config";
 import { NotificationNudge } from "@/components/home/notification-nudge";
@@ -14,7 +14,7 @@ import styles from "@/components/home/home.module.css";
 // 작품 칩(아래 일정을 거른다) → 이번 주 덕질 일정 → (회색 띠) → 지금 뜨는 굿즈 자랑 | 덕후들의 추천템
 // 좁은 화면은 한 줄로 쌓고, 넓은 화면은 자랑·추천을 두 칸으로 나란히 둔다.
 export default async function HomePage() {
-  const [latest, picks, schedules, brags, fandom] = await Promise.all([getLatestPosts(3), getPickCards(3), getSchedules(), getPopularBrags(3), getFandomTags()]);
+  const [latest, picks, schedules, brags, fandom, renderDay] = await Promise.all([getLatestPosts(3), getPickCards(3), getSchedules(), getPopularBrags(3), getFandomTags(), getRenderDay()]);
   // 운영자 글과 회원 추천템을 최신순으로 섞어 3개
   const posts = [...latest, ...picks].sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "")).slice(0, 3);
 
@@ -23,7 +23,7 @@ export default async function HomePage() {
       {/* 안내가 없을 때 빈 칸이 생기지 않게 감싸지 않는다(본문 칸 사이 간격이 한 번 더 들어감) */}
       {PUSH_ENABLED ? <NotificationNudge /> : null}
 
-      <HomeSchedules schedules={schedules} fandomTags={fandom} />
+      <HomeSchedules schedules={schedules} fandomTags={fandom} renderDay={renderDay} />
 
       <div className={styles.band} aria-hidden="true" />
 

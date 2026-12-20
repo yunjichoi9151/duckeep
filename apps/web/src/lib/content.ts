@@ -658,3 +658,15 @@ export async function getPublicPlaces(): Promise<{ id: number; name: string; cou
   const { data } = await createPublicClient().from("places").select("id, name, country").order("name").limit(500);
   return data ?? [];
 }
+
+/**
+ * 화면을 미리 그린 날(서울). 브라우저가 오늘 날짜를 알기 전 첫 화면에 쓴다.
+ * 없으면 첫 화면은 끝난 일정까지 세었다가(132개) 브라우저에서 다시 세어 숫자가 바뀌어 보인다(131개).
+ * 자정 무렵 미리 그린 화면이면 하루 어긋날 수 있지만, 브라우저가 곧바로 오늘 날짜로 고친다.
+ */
+export async function getRenderDay(): Promise<string> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife("hours");
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
+}

@@ -20,15 +20,16 @@ import styles from "./home.module.css";
 
 const ALL = "@all";
 
-export function HomeSchedules({ schedules, fandomTags }: { schedules: ScheduleCard[]; fandomTags: FandomTag[] }) {
-  const today = useSeoulToday();
+export function HomeSchedules({ schedules, fandomTags, renderDay }: { schedules: ScheduleCard[]; fandomTags: FandomTag[]; renderDay: string }) {
+  // 브라우저가 오늘 날짜를 알기 전(첫 화면)에는 서버가 그린 날로 센다. 숫자·목록이 그렸다가 바뀌어 보이지 않게
+  const today = useSeoulToday() ?? renderDay;
   const favorites = new Set(favoriteTags.useList().map((f) => f.id));
   const [work, setWork] = useState<string>(ALL);
   const rowRef = useRef<HTMLUListElement>(null);
   useDragScroll(rowRef);
 
   const inWork = (s: ScheduleCard, w: string) => s.tags.some((t) => t.name === w || t.work === w);
-  const live = today ? schedules.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today, s.kind, s.monthOnly).state !== "ended") : schedules;
+  const live = schedules.filter((s) => scheduleStatus(s.startsOn, s.endsOn, today, s.kind, s.monthOnly).state !== "ended");
   const works = fandomTags.filter((t) => t.kind === "work").map((t) => t.name);
   const count = (w: string) => live.filter((s) => inWork(s, w)).length;
   const ordered = [...works].sort(
@@ -81,6 +82,7 @@ export function HomeSchedules({ schedules, fandomTags }: { schedules: ScheduleCa
       </div>
       <PosterRail
         schedules={shown}
+        renderDay={renderDay}
         more={selected === ALL ? { href: "/schedule", label: "전체 일정" } : { href: `/tag/${encodeURIComponent(selected)}`, label: `${selected} 모아보기` }}
         emptyText={selected === ALL ? undefined : `${selected}의 다가오는 일정이 아직 없어요`}
         emptyAction={
