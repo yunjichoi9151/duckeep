@@ -282,7 +282,7 @@ export async function saveItem(_prev: ActionState, fd: FormData): Promise<Action
   else if (title.length > 80) errors.title = "80자까지 쓸 수 있어요";
 
   const url = kind === "place" ? null : optionalUrl(fd, "url");
-  if (url === false) errors.url = "https://로 시작하는 주소를 넣어 주세요";
+  if (url === false) errors.url = "주소를 확인해 주세요 (예: www.○○.com/…)";
   if (kind === "link" && !url) errors.url = "링크 주소를 넣어 주세요";
 
   const price = optionalInt(fd, "price");
@@ -436,7 +436,7 @@ export async function saveProfile(_prev: ActionState, fd: FormData): Promise<Act
     const url = optionalUrl(fd, `link_url_${i}`);
     if (!label && !url) continue;
     if (!label) errors[`link_label_${i}`] = "버튼 이름을 넣어 주세요";
-    if (!url) errors[`link_url_${i}`] = "https://로 시작하는 주소를 넣어 주세요";
+    if (!url) errors[`link_url_${i}`] = "주소를 확인해 주세요 (예: www.○○.com/…)";
     if (label && url) links.push({ label, url });
   }
   if (Object.keys(errors).length) return { ok: false, errors, message: "입력한 내용을 확인해 주세요" };
@@ -495,9 +495,9 @@ export async function savePlace(_prev: ActionState, fd: FormData): Promise<Actio
   else if (name.length > 60) errors.name = "60자까지 쓸 수 있어요";
 
   const naverUrl = optionalUrl(fd, "naver_url");
-  if (naverUrl === false) errors.naver_url = "https://로 시작하는 주소를 넣어 주세요";
+  if (naverUrl === false) errors.naver_url = "주소를 확인해 주세요 (예: www.○○.com/…)";
   const googleUrl = optionalUrl(fd, "google_url");
-  if (googleUrl === false) errors.google_url = "https://로 시작하는 주소를 넣어 주세요";
+  if (googleUrl === false) errors.google_url = "주소를 확인해 주세요 (예: www.○○.com/…)";
 
   const lat = optionalCoord(fd, "lat", 90);
   const lng = optionalCoord(fd, "lng", 180);
@@ -599,9 +599,9 @@ export async function saveMapList(_prev: ActionState, fd: FormData): Promise<Act
   if (!name) errors.name = "목록 이름을 넣어 주세요";
   else if (name.length > 30) errors.name = "30자까지 쓸 수 있어요";
   const googleUrl = optionalUrl(fd, "google_url");
-  if (googleUrl === false) errors.google_url = "https://로 시작하는 주소를 넣어 주세요";
+  if (googleUrl === false) errors.google_url = "주소를 확인해 주세요 (예: www.○○.com/…)";
   const naverUrl = optionalUrl(fd, "naver_url");
-  if (naverUrl === false) errors.naver_url = "https://로 시작하는 주소를 넣어 주세요";
+  if (naverUrl === false) errors.naver_url = "주소를 확인해 주세요 (예: www.○○.com/…)";
   const sortOrder = optionalInt(fd, "sort_order");
   if (Object.keys(errors).length) return { ok: false, errors };
 
@@ -640,12 +640,12 @@ export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Pr
   // 날짜(판매에서 "날짜 미정"을 고르면 그달 1일, 마감일·시각 없음)
   const { startsOn, endsOn, startsAt, monthOnly } = scheduleDates(fd, kind, errors);
   const sourceUrl = optionalUrl(fd, "source_url");
-  if (sourceUrl === false) errors.source_url = "https://로 시작하는 주소를 넣어 주세요";
+  if (sourceUrl === false) errors.source_url = "주소를 확인해 주세요 (예: www.○○.com/…)";
   const reporterRaw = text(fd, "reporter_handle", 200);
   const reporterHandle = reporterRaw ? normalizeThreadsHandle(reporterRaw) : null;
   if (reporterRaw && !reporterHandle) errors.reporter_handle = "스레드 아이디나 프로필 주소를 넣어 주세요";
   const buyUrl = optionalUrl(fd, "buy_url");
-  if (buyUrl === false) errors.buy_url = "https://로 시작하는 주소를 넣어 주세요";
+  if (buyUrl === false) errors.buy_url = "주소를 확인해 주세요 (예: www.○○.com/…)";
   const note = text(fd, "note", 400);
   if (note.length > 300) errors.note = "300자까지 쓸 수 있어요";
   const perkNote = text(fd, "perk_note", 400);

@@ -135,10 +135,10 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   if (reporterRaw && !reporterHandle) errors.reporter_handle = "스레드 아이디나 프로필 주소를 넣어 주세요";
   // 출처 링크는 선택: 공식 공지가 아니어도(SNS·커뮤니티 글) 된다. 확인은 신고로 한다
   const sourceUrl = optionalUrl(fd, "source_url");
-  if (sourceUrl === false) errors.source_url = "https://로 시작하는 주소를 넣어 주세요";
+  if (sourceUrl === false) errors.source_url = "주소를 확인해 주세요 (예: www.○○.com/…)";
   // 구매처(신상품 판매 페이지 등)는 넣을 수 있다. 제휴(수수료) 링크·단축 주소는 받지 않는다(lib: linkProblem)
   const buyUrl = optionalUrl(fd, "buy_url");
-  if (buyUrl === false) errors.buy_url = "https://로 시작하는 주소를 넣어 주세요";
+  if (buyUrl === false) errors.buy_url = "주소를 확인해 주세요 (예: www.○○.com/…)";
   else if (buyUrl && linkProblem(buyUrl)) errors.buy_url = linkProblem(buyUrl)!;
   let placeId = Number(text(fd, "place_id", 20)) || null;
   // 목록에 없는 장소: 네이버지도 링크로 새로 더한다

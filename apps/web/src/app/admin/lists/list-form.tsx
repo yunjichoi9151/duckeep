@@ -37,7 +37,7 @@ export function MapListForm({ list, onCreated }: Props) {
       <TextField
         label="구글맵 목록 공유 링크"
         name="google_url"
-        type="url"
+        type="text"
         inputMode="url"
         defaultValue={list?.google_url ?? ""}
         placeholder="https://maps.app.goo.gl/…"
@@ -47,7 +47,7 @@ export function MapListForm({ list, onCreated }: Props) {
       <TextField
         label="네이버지도 폴더 공유 링크"
         name="naver_url"
-        type="url"
+        type="text"
         inputMode="url"
         defaultValue={list?.naver_url ?? ""}
         placeholder="https://naver.me/…"

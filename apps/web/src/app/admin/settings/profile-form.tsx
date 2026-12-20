@@ -37,7 +37,7 @@ export function ProfileForm({ profile }: { profile: Tables<"site_profile"> | nul
             <TextField
               label={`버튼 ${i + 1} 주소`}
               name={`link_url_${i}`}
-              type="url"
+              type="text"
               inputMode="url"
               defaultValue={links[i]?.url ?? ""}
               placeholder="https://"

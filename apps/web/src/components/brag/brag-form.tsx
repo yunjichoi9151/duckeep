@@ -95,7 +95,7 @@ export function BragForm({
   const buyLink = (
     <TextField
       label="구매처 링크"
-      type="url"
+      type="text"
       inputMode="url"
       value={linkUrl}
       onChange={setLinkUrl}

@@ -124,7 +124,7 @@ export function PlaceForm({ place, lists, returnPost }: Props) {
             <TextField
               label="네이버지도 공유 링크"
               name="naver_url"
-              type="url"
+              type="text"
               inputMode="url"
               value={naverUrl}
               onChange={setNaverUrl}
@@ -137,7 +137,7 @@ export function PlaceForm({ place, lists, returnPost }: Props) {
             <TextField
               label="구글맵 공유 링크"
               name="google_url"
-              type="url"
+              type="text"
               inputMode="url"
               value={googleUrl}
               onChange={setGoogleUrl}

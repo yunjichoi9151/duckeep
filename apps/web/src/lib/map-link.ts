@@ -11,3 +11,22 @@ export function extractMapLink(text: string): string {
 }
 
 export const isUrl = (text: string) => /^https?:\/\//i.test(text.trim());
+
+/**
+ * 사람이 적은 주소를 http(s) 주소로 맞춘다. "web.everland.com/…"처럼 앞의 https://를 빼고 적어도 받는다.
+ * 공유로 복사한 글처럼 앞뒤에 다른 글이 붙어 있으면 그 안의 주소만 쓴다. 주소로 볼 수 없으면 null.
+ */
+export function normalizeWebUrl(raw: string): string | null {
+  let v = raw.trim();
+  if (!v) return null;
+  const found = v.match(/https?:\/\/[^\s<>"')\]]+/i);
+  if (found) v = found[0];
+  // 스킴 없이 적은 도메인(점이 있고 빈칸이 없음): https:// 를 붙인다(www.는 붙이지 않는다 — web.everland.com처럼 다른 주소가 된다)
+  else if (/^[^\s/:]+\.[a-z]{2,}([/:?#]\S*)?$/i.test(v)) v = `https://${v.replace(/^\/+/, "")}`;
+  try {
+    const u = new URL(v);
+    return u.protocol === "http:" || u.protocol === "https:" ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}

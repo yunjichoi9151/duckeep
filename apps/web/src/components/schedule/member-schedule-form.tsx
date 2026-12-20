@@ -306,7 +306,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
           <TextField
             label="구매처 주소"
             name="buy_url"
-            type="url"
+            type="text"
             inputMode="url"
             defaultValue={schedule?.buy_url ?? ""}
             placeholder="https://… 판매·예약 페이지"
@@ -322,7 +322,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
         <TextField
           label="출처 링크"
           name="source_url"
-          type="url"
+          type="text"
           inputMode="url"
           defaultValue={schedule?.source_url ?? ""}
           placeholder="https://… 공지나 글 주소"
@@ -353,7 +353,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
             <TextField
               label={sale ? "온라인 구매처 주소" : "예매·구매처 주소"}
               name="buy_url"
-              type="url"
+              type="text"
               inputMode="url"
               defaultValue={schedule?.buy_url ?? ""}
               placeholder="https://… 예매·판매 페이지"

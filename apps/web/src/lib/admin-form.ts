@@ -1,5 +1,6 @@
 // 관리자 폼 값 읽기·검사 도우미. 서버 동작(actions)에서만 쓴다.
 import "server-only";
+import { normalizeWebUrl } from "./map-link";
 
 export type { ActionState } from "./admin-form-types";
 
@@ -12,16 +13,11 @@ export function optionalText(fd: FormData, name: string, max = 2000): string | n
   return text(fd, name, max) || null;
 }
 
-/** http(s) 주소만 받는다. 비어 있으면 null, 형식이 틀리면 false */
+/** http(s) 주소만 받는다(https:// 없이 적은 "web.everland.com"도 받아 붙여 준다). 비어 있으면 null, 형식이 틀리면 false */
 export function optionalUrl(fd: FormData, name: string): string | null | false {
   const v = text(fd, name, 2000);
   if (!v) return null;
-  try {
-    const u = new URL(v);
-    return u.protocol === "http:" || u.protocol === "https:" ? u.toString() : false;
-  } catch {
-    return false;
-  }
+  return normalizeWebUrl(v) ?? false;
 }
 
 export function optionalInt(fd: FormData, name: string): number | null | false {

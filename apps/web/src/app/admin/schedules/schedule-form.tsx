@@ -138,7 +138,7 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
       <TextField
         label={online ? "구매처 주소" : "구매처 주소 (선택)"}
         name="buy_url"
-        type="url"
+        type="text"
         inputMode="url"
         defaultValue={schedule?.buy_url ?? ""}
         placeholder="https://…"
@@ -148,7 +148,7 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
       <TextField
         label="공식 공지 주소 (선택)"
         name="source_url"
-        type="url"
+        type="text"
         inputMode="url"
         defaultValue={schedule?.source_url ?? ""}
         placeholder="https://…"

@@ -135,7 +135,7 @@ export function ItemForm({
             <TextField
               label={kind === "product" ? "판매 페이지 주소" : "링크 주소"}
               name="url"
-              type="url"
+              type="text"
               inputMode="url"
               value={url}
               onChange={changeUrl}

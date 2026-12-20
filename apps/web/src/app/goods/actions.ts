@@ -2,6 +2,7 @@
 
 // 자랑글·추천템 올리기·고치기·지우기. 사진은 브라우저가 먼저 brags 버킷의 자기 폴더에 올리고, 여기서는 경로만 받는다.
 // DB가 한 번 더 막는다: 자기 폴더 사진만, 하루 30개, 가려진 글은 다시 공개 불가.
+import { normalizeWebUrl } from "@/lib/map-link";
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { linkProblem } from "@duckeep/shared";
@@ -41,13 +42,12 @@ async function prepare(input: BragInput, viewerId: string, before?: Item[]) {
   const link = (input.linkUrl ?? "").trim();
   let linkUrl: string | null = null;
   if (link) {
-    try {
-      const u = new URL(link);
-      if (u.protocol !== "https:" || link.length > 500) throw new Error();
-      linkUrl = u.toString();
-    } catch {
-      return { ok: false, message: "링크는 https://로 시작하는 주소를 넣어 주세요" } as Fail;
+    // "web.○○.com"처럼 https:// 없이 적어도 붙여서 받는다
+    const normalized = normalizeWebUrl(link);
+    if (!normalized || !normalized.startsWith("https:") || normalized.length > 500) {
+      return { ok: false, message: "링크 주소를 확인해 주세요 (예: www.○○.com/…)" } as Fail;
     }
+    linkUrl = normalized;
     const problem = linkProblem(linkUrl);
     if (problem) return { ok: false, message: problem } as Fail;
   }
