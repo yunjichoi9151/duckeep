@@ -301,3 +301,11 @@ export const FeatherIcon = () => (
     <path d="M17.5 15H9" />
   </Svg>
 );
+
+/** 자물쇠(나만 보이는 것) */
+export const LockIcon = () => (
+  <Svg>
+    <rect x="5" y="11" width="14" height="10" rx="2" />
+    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+  </Svg>
+);

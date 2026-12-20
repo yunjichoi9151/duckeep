@@ -37,7 +37,7 @@ export default async function MePage() {
     // 내가 쓴 실시간 소식·후기(내 정보에서만 모아 본다. 올린 글 수에도 센다)
     supabase
       .from("schedule_notes")
-      .select("id, kind, body, created_at, moderated_at, schedule_id, schedules(title)", { count: "exact" })
+      .select("id, kind, body, created_at, moderated_at, photo_paths, schedule_id, schedules(title, image_paths)", { count: "exact" })
       .eq("author_id", viewer.id)
       .order("created_at", { ascending: false })
       .limit(100),
@@ -70,7 +70,12 @@ export default async function MePage() {
     href: `/schedule/${n.schedule_id}`,
     kind: n.kind === "review" ? "review" : "live",
     body: n.body,
+    scheduleId: n.schedule_id,
     scheduleTitle: n.schedules?.title ?? null,
+    scheduleThumb: n.schedules?.image_paths?.[0] ? (mediaUrl(thumbPathOf(n.schedules.image_paths[0])) ?? mediaUrl(n.schedules.image_paths[0])) : null,
+    photoUrl: n.photo_paths[0] ? bragPhotoUrl(n.photo_paths[0]) : null,
+    photoCount: n.photo_paths.length,
+    time: new Intl.DateTimeFormat("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" }).format(new Date(n.created_at)),
     date: new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date(n.created_at)),
     hidden: !!n.moderated_at,
   }));

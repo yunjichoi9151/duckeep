@@ -6,12 +6,26 @@
 // 다른 회원 프로필: 공개된 글만 받고, 올리기 링크·안내 문구 없이 보여 준다.
 import Link from "next/link";
 import { EmptyState, TabPanel, Tabs, TextButton } from "@otbon/react";
-import { CalendarIcon, PlusIcon } from "@/components/icons";
+import { CalendarIcon, LockIcon, PlusIcon } from "@/components/icons";
 import { keepNumbers } from "@/lib/text";
 import styles from "./my-activity.module.css";
 
 export type MySchedule = { id: number; href: string; title: string; period: string; thumbUrl: string | null; state: "hidden" | "private" | null };
-export type MyNote = { id: number; href: string; kind: "live" | "review"; body: string; scheduleTitle: string | null; date: string; hidden: boolean };
+export type MyNote = {
+  id: number;
+  href: string;
+  kind: "live" | "review";
+  body: string;
+  scheduleId: number;
+  scheduleTitle: string | null;
+  scheduleThumb: string | null;
+  /** 글의 첫 사진과 사진 수 */
+  photoUrl: string | null;
+  photoCount: number;
+  date: string;
+  time: string;
+  hidden: boolean;
+};
 export type MyBrag = { id: number; href: string; photoUrl: string; name: string | null; priceText: string | null; hidden: boolean };
 
 const STATE_LABEL = { hidden: "신고로 가려짐", private: "비공개" } as const;
@@ -97,23 +111,58 @@ export function MyActivity({
       </TabPanel>
       {notes ? (
         <TabPanel id="notes">
-          <p className={styles.notesHelp}>내가 남긴 실시간 소식과 후기예요. 내 정보에서만 보여요.</p>
+          <p className={styles.notesHelp}>
+            <span className={styles.notesPrivate}>
+              <LockIcon />
+              나만 보여요
+            </span>
+            내가 남긴 실시간 소식과 후기를 일정별로 모았어요
+          </p>
           {notes.length ? (
-            <ul className={styles.noteList}>
-              {notes.map((n) => (
-                <li key={n.id}>
-                  <Link href={n.href} className={styles.noteRow}>
-                    <span className={styles.noteTop}>
-                      <span className={styles.noteKind}>{n.kind === "review" ? "후기" : "실시간 소식"}</span>
-                      <span className={styles.noteDate}>{n.date}</span>
-                      {n.hidden ? <span className={styles.noteHidden}>{STATE_LABEL.hidden}</span> : null}
-                    </span>
-                    <span className={styles.noteBody}>{n.body || "사진만 올린 글"}</span>
-                    <span className={styles.noteSchedule}>{n.scheduleTitle ? keepNumbers(n.scheduleTitle) : "내려간 일정"}</span>
+            // 일정마다 한 묶음(포스터·일정 이름은 한 번만), 그 아래 글을 최신순으로. 글에 사진이 있으면 오른쪽에 작게
+            <div className={styles.noteGroups}>
+              {groupBySchedule(notes).map((g) => (
+                <section key={g.scheduleId} className={styles.noteGroup}>
+                  <Link href={g.href} className={styles.noteGroupHead}>
+                    {g.thumb ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={g.thumb} alt="" loading="lazy" className={styles.noteGroupThumb} />
+                    ) : (
+                      <span className={styles.noteGroupThumb} aria-hidden="true">
+                        <CalendarIcon />
+                      </span>
+                    )}
+                    <span className={styles.noteGroupTitle}>{g.title ? keepNumbers(g.title) : "내려간 일정"}</span>
+                    <span className={styles.noteGroupCount}>{g.items.length}개</span>
                   </Link>
-                </li>
+                  <ul className={styles.noteList}>
+                    {g.items.map((n) => (
+                      <li key={n.id}>
+                        <Link href={n.href} className={styles.noteRow}>
+                          <span className={styles.noteText}>
+                            <span className={styles.noteTop}>
+                              <span className={`${styles.noteKind} ${n.kind === "review" ? styles.noteKindReview : ""}`}>{n.kind === "review" ? "후기" : "실시간 소식"}</span>
+                              <span className={styles.noteDate}>
+                                {n.date} {n.time}
+                              </span>
+                              {n.hidden ? <span className={styles.noteHidden}>{STATE_LABEL.hidden}</span> : null}
+                            </span>
+                            {n.body ? <span className={styles.noteBody}>{n.body}</span> : <span className={styles.noteBodyEmpty}>사진 {n.photoCount}장</span>}
+                          </span>
+                          {n.photoUrl ? (
+                            <span className={styles.notePhoto}>
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={n.photoUrl} alt="" loading="lazy" />
+                              {n.photoCount > 1 ? <span className={styles.notePhotoCount}>+{n.photoCount - 1}</span> : null}
+                            </span>
+                          ) : null}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               ))}
-            </ul>
+            </div>
           ) : (
             <EmptyState title="아직 남긴 소식·후기가 없어요" description="일정 화면 아래에서 지금 상황이나 다녀온 후기를 남길 수 있어요." />
           )}
@@ -121,6 +170,17 @@ export function MyActivity({
       ) : null}
     </Tabs>
   );
+}
+
+/** 소식·후기를 일정별로 묶는다(가장 최근 글이 있는 일정이 위로, 묶음 안은 최신순) */
+function groupBySchedule(notes: MyNote[]) {
+  const groups = new Map<number, { scheduleId: number; href: string; title: string | null; thumb: string | null; items: MyNote[] }>();
+  for (const n of notes) {
+    const g = groups.get(n.scheduleId) ?? { scheduleId: n.scheduleId, href: n.href, title: n.scheduleTitle, thumb: n.scheduleThumb, items: [] };
+    g.items.push(n);
+    groups.set(n.scheduleId, g);
+  }
+  return [...groups.values()];
 }
 
 function PhotoGrid({ items, withName = false }: { items: MyBrag[]; withName?: boolean }) {
