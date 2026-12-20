@@ -1,0 +1,61 @@
+# 매일 새벽 DB 백업(Supabase 무료 플랜은 자동 백업이 없다).
+# 저장소가 공개라 백업 파일(회원 정보 포함)은 반드시 암호를 걸어 올린다. 받은 사람도 암호 없이는 못 연다.
+# 필요한 저장소 Secrets(Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL    Supabase 대시보드 Connect → Session pooler 연결 주소(비밀번호 포함)
+#   BACKUP_PASSPHRASE  백업 파일 암호(길고 무작위로, 따로 안전하게 보관)
+# 되살리기: 실행 기록의 Artifacts에서 받은 뒤
+#   openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in duckeep-db.tar.gz.enc -out duckeep-db.tar.gz -pass env:BACKUP_PASSPHRASE
+#   tar xzf duckeep-db.tar.gz  →  roles.sql · schema.sql · data.sql
+# 사진 파일(Storage)은 DB에 들어 있지 않아 이 백업에 없다.
+name: DB 백업
+
+on:
+  schedule:
+    - cron: "30 18 * * *" # 한국 시간 새벽 3시 30분
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: 덤프
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$DB_URL" || { echo "SUPABASE_DB_URL 시크릿이 없어요"; exit 1; }
+          mkdir backup
+          supabase db dump --db-url "$DB_URL" -f backup/roles.sql --role-only
+          supabase db dump --db-url "$DB_URL" -f backup/schema.sql
+          supabase db dump --db-url "$DB_URL" -f backup/data.sql --use-copy --data-only
+          ls -la backup
+
+      - name: 암호 걸기
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          test -n "$BACKUP_PASSPHRASE" || { echo "BACKUP_PASSPHRASE 시크릿이 없어요"; exit 1; }
+          tar czf duckeep-db.tar.gz -C backup .
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in duckeep-db.tar.gz -out duckeep-db.tar.gz.enc -pass env:BACKUP_PASSPHRASE
+          rm -rf backup duckeep-db.tar.gz
+
+      - name: 올리기(30일 보관)
+        uses: actions/upload-artifact@v4
+        with:
+          name: duckeep-db-${{ github.run_number }}
+          path: duckeep-db.tar.gz.enc
+          retention-days: 30
+          if-no-files-found: error
