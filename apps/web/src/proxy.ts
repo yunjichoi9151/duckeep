@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { updateSession } from "@/lib/supabase/proxy";
+import { refreshIfExpiring, updateSession } from "@/lib/supabase/proxy";
 
 // 로그인을 쓰는 곳: 관리자 화면, 회원 화면(내 정보·가입 마무리·일정 올리기·고치기·자랑하기).
-// 이 경로에서만 로그인 토큰을 새로 고친다(아래 matcher는 점검 모드 때문에 모든 화면을 거친다).
+// 이 경로에서는 늘 로그인 토큰을 확인·갱신하고, 그 밖의 화면은 토큰이 곧 끝날 때만 갱신한다.
 const SESSION_PATHS = [/^\/admin(\/|$)/, /^\/me(\/|$)/, /^\/welcome$/, /^\/schedule\/new$/, /^\/schedule\/[^/]+\/edit$/, /^\/goods\/new$/, /^\/goods\/[^/]+\/edit$/, /^\/recommend\/new$/, /^\/recommend\/[^/]+\/edit$/];
 
 // 점검 모드(MAINTENANCE_MODE=1)에도 열려 있어야 하는 곳: 관리자 화면·로그인, 서버 작업(API·알림 cron), 점검 화면 자신
@@ -20,7 +20,8 @@ export async function proxy(request: NextRequest) {
   }
 
   if (SESSION_PATHS.some((r) => r.test(pathname))) return updateSession(request);
-  return NextResponse.next();
+  // 그 밖의 화면·API: 로그인 토큰이 곧 끝날 때만 여기서 새로 고친다(서버 컴포넌트에서 고치면 새 토큰이 버려져 로그인이 끊긴다)
+  return refreshIfExpiring(request);
 }
 
 export const config = {

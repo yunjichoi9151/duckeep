@@ -52,3 +52,61 @@ export async function updateSession(request: NextRequest) {
 
   return response;
 }
+
+/**
+ * 로그인 토큰이 곧(1분 안) 끝나거나 이미 끝났는지 쿠키만 보고 판단한다(서버에 묻지 않는다).
+ * 쿠키는 "base64-" + base64url(JSON) 이고, 길면 이름.0 · 이름.1 … 로 나뉘어 있다.
+ */
+function expiresSoon(request: NextRequest, name: string): boolean {
+  const parts = request.cookies
+    .getAll()
+    .filter((c) => c.name === name || c.name.startsWith(`${name}.`))
+    .sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
+  if (!parts.length) return false;
+  try {
+    let raw = parts.map((c) => c.value).join("");
+    if (raw.startsWith("base64-")) raw = atob(raw.slice(7).replace(/-/g, "+").replace(/_/g, "/"));
+    const session = JSON.parse(raw) as { access_token?: string; expires_at?: number };
+    let exp = session.expires_at;
+    if (!exp && session.access_token) {
+      const payload = session.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      exp = (JSON.parse(atob(payload)) as { exp?: number }).exp;
+    }
+    return !exp || exp * 1000 - Date.now() < 60_000;
+  } catch {
+    // 읽을 수 없는 쿠키면 Supabase에 맡겨 정리한다
+    return true;
+  }
+}
+
+/**
+ * 관리자·회원 화면이 아닌 곳(홈·일정·/api 등)에서도, 로그인 토큰이 곧 끝나면 여기서 미리 새로 고쳐 쿠키에 써 준다.
+ * 서버 컴포넌트는 쿠키를 쓸 수 없어서, 거기서 토큰이 새로 고쳐지면 새 토큰이 저장되지 않고 버려진다.
+ * 그러면 브라우저에 남은 옛 토큰이 이미 쓰인 토큰이 되어 다음 갱신 때 Supabase가 로그인 전체를 끊는다(갑자기 로그아웃).
+ * 토큰이 넉넉하면 아무것도 하지 않는다(대부분의 요청).
+ */
+export async function refreshIfExpiring(request: NextRequest): Promise<NextResponse> {
+  const memberCookie = `sb-${new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).hostname.split(".")[0]}-auth-token`;
+  const names = [memberCookie, ADMIN_AUTH_COOKIE].filter((n) => expiresSoon(request, n));
+  let response = NextResponse.next({ request });
+  for (const name of names) {
+    const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+      cookieOptions: { name },
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet, headers) {
+          cookiesToSet.forEach(({ name: n, value }) => request.cookies.set(n, value));
+          const prev = response;
+          response = NextResponse.next({ request });
+          prev.cookies.getAll().forEach((c) => response.cookies.set(c));
+          cookiesToSet.forEach(({ name: n, value, options }) => response.cookies.set(n, value, options));
+          Object.entries(headers).forEach(([key, value]) => response.headers.set(key, value));
+        },
+      },
+    });
+    await supabase.auth.getClaims();
+  }
+  return response;
+}
