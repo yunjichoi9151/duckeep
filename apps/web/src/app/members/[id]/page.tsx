@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { Skeleton } from "@otbon/react";
 import { formatPeriod, thumbPathOf } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
 import { avatarUrl } from "@/lib/avatar";
@@ -13,8 +15,6 @@ import styles from "@/app/me/page.module.css";
 // 다른 회원의 프로필. 글쓴이 이름을 누르면 온다.
 // 내 정보와 같은 모양(왼쪽 프로필 카드 | 오른쪽 일정·굿즈 자랑·추천템 탭)이고, 공개된 글만 보인다.
 // 관심 작품과 실시간 소식·후기는 보이지 않는다(취향·동선이 한곳에 모여 드러나지 않게). 검색에는 올리지 않는다.
-export const instant = false;
-
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type Params = { id: string };
@@ -31,7 +31,18 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return { title: `${name} 님의 프로필`, robots: { index: false, follow: false } };
 }
 
-export default async function MemberPage({ params }: { params: Promise<Params> }) {
+// 화면 틀은 바로 보여 주고(누르자마자 이동), 내용은 받아 오는 대로 채운다
+export default function MemberPage({ params }: { params: Promise<Params> }) {
+  return (
+    <PageShell width="wide">
+      <Suspense fallback={<Skeleton lines={6} />}>
+        <MemberContent params={params} />
+      </Suspense>
+    </PageShell>
+  );
+}
+
+async function MemberContent({ params }: { params: Promise<Params> }) {
   const member = await getMember((await params).id);
   if (!member) notFound();
   const supabase = createPublicClient();
@@ -97,7 +108,6 @@ export default async function MemberPage({ params }: { params: Promise<Params> }
   const name = member.threads_handle ?? member.nickname;
 
   return (
-    <PageShell width="wide">
       <div className={styles.layout}>
         <ProfileCard
           label={`${name} 님의 프로필`}
@@ -114,6 +124,5 @@ export default async function MemberPage({ params }: { params: Promise<Params> }
           <MyActivity schedules={schedules} reported={reported} brags={brags} picks={picks} canPost={false} owner={false} />
         </div>
       </div>
-    </PageShell>
   );
 }
