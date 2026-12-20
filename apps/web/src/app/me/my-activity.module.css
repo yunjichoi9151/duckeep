@@ -307,3 +307,30 @@
   font-size: 12px;
   line-height: 16px;
 }
+
+/* 제보한 일정: 올린 일정 아래 묶음 */
+.reported {
+  margin-top: var(--ob-space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-sm);
+}
+
+.reportedTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: var(--ob-font-weight-semibold);
+}
+
+.reportedTitle span {
+  margin-left: 6px;
+  color: var(--ob-color-fg-accent);
+  font-size: 15px;
+}
+
+.reportedHelp {
+  margin: 0 0 var(--ob-space-xs);
+  color: var(--ob-color-fg-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}

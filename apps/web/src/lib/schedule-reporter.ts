@@ -14,3 +14,9 @@ export async function setScheduleReporter(scheduleId: number, handle: string | n
   if (handle) await admin.from("schedule_reporters").upsert({ schedule_id: scheduleId, handle });
   else await admin.from("schedule_reporters").delete().eq("schedule_id", scheduleId);
 }
+
+/** 이 스레드 아이디로 제보된 일정 번호들(인증한 회원 본인의 내 정보에서만 쓴다) */
+export async function reportedScheduleIds(handle: string): Promise<number[]> {
+  const { data } = await createAdminClient().from("schedule_reporters").select("schedule_id").eq("handle", handle.toLowerCase()).limit(500);
+  return (data ?? []).map((r) => r.schedule_id);
+}

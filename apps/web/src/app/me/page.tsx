@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { reportedScheduleIds } from "@/lib/schedule-reporter";
 import { IconButton } from "@otbon/react";
 import { formatPeriod, seoulYear, thumbPathOf } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
@@ -42,6 +43,18 @@ export default async function MePage() {
       .order("created_at", { ascending: false })
       .limit(100),
   ]);
+  // 내 스레드 아이디로 제보해 운영자가 올려 준 일정(인증한 회원만). 수정·삭제는 못 하고 모아 보기만 한다.
+  // 누가 제보했는지는 공개하지 않으므로 다른 사람이 보는 프로필에는 보이지 않는다
+  const reportedIds = viewer.profile.threadsHandle ? await reportedScheduleIds(viewer.profile.threadsHandle) : [];
+  const { data: reportedRows } = reportedIds.length
+    ? await supabase
+        .from("schedules")
+        .select("id, title, starts_on, ends_on, month_only, image_paths")
+        .in("id", reportedIds)
+        .eq("status", "published")
+        .is("moderated_at", null)
+        .order("starts_on", { ascending: false })
+    : { data: [] };
   // 깃털: 내 글에 다른 회원이 보낸 저장·좋아요(가려진 글·운영자 계정은 0)
   const { data: counts } = await supabase.rpc("member_feather_counts", { p_users: [viewer.id] });
   const feathers = counts?.[0]?.feathers ?? 0;
@@ -54,6 +67,14 @@ export default async function MePage() {
     period: formatPeriod(s.starts_on, s.ends_on, s.month_only, seoulYear()),
     thumbUrl: s.image_paths?.[0] ? (mediaUrl(thumbPathOf(s.image_paths[0])) ?? mediaUrl(s.image_paths[0])) : null,
     state: s.moderated_at ? "hidden" : s.status !== "published" ? "private" : null,
+  }));
+  const reported: MySchedule[] = (reportedRows ?? []).map((s) => ({
+    id: s.id,
+    href: `/schedule/${s.id}`,
+    title: s.title,
+    period: formatPeriod(s.starts_on, s.ends_on, s.month_only, seoulYear()),
+    thumbUrl: s.image_paths?.[0] ? (mediaUrl(thumbPathOf(s.image_paths[0])) ?? mediaUrl(s.image_paths[0])) : null,
+    state: null,
   }));
   const toBrag = (b: NonNullable<typeof myBrags>[number]): MyBrag => ({
     id: b.id,
@@ -105,7 +126,7 @@ export default async function MePage() {
               이용이 정지된 계정이에요. 글 올리기·좋아요·신고를 쓸 수 없어요. 문의하기로 알려 주세요.
             </p>
           ) : null}
-          <MyActivity schedules={schedules} brags={brags} picks={picks} notes={notes} noteCount={noteCount ?? notes.length} canPost={!banned} />
+          <MyActivity schedules={schedules} reported={reported} brags={brags} picks={picks} notes={notes} noteCount={noteCount ?? notes.length} canPost={!banned} />
         </div>
       </div>
     </PageShell>

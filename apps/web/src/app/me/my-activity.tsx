@@ -32,6 +32,7 @@ const STATE_LABEL = { hidden: "신고로 가려짐", private: "비공개" } as c
 
 export function MyActivity({
   schedules,
+  reported = [],
   brags,
   picks,
   notes,
@@ -40,6 +41,8 @@ export function MyActivity({
   owner = true,
 }: {
   schedules: MySchedule[];
+  /** 내 스레드 아이디로 제보해 운영자가 올린 일정(내 정보에서만. 수정·삭제는 못 한다) */
+  reported?: MySchedule[];
   brags: MyBrag[];
   picks: MyBrag[];
   /** 내 정보에서만 넘긴다(없으면 탭을 두지 않는다) */
@@ -61,7 +64,7 @@ export function MyActivity({
   return (
     <Tabs
       items={[
-        { id: "schedules", label: "일정", count: schedules.length },
+        { id: "schedules", label: "일정", count: schedules.length + reported.length },
         { id: "brags", label: "굿즈 자랑", count: brags.length },
         { id: "picks", label: "추천템", count: picks.length },
         ...(notes ? [{ id: "notes", label: "소식", count: noteCount ?? notes.length }] : []),
@@ -72,30 +75,19 @@ export function MyActivity({
       <TabPanel id="schedules">
         {head("/schedule/new", "일정 올리기")}
         {schedules.length ? (
-          <ul className={styles.posterGrid}>
-            {schedules.map((s) => (
-              <li key={s.id}>
-                <Link href={s.href} className={styles.card}>
-                  <span className={styles.poster}>
-                    {s.thumbUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={s.thumbUrl} alt="" loading="lazy" />
-                    ) : (
-                      <span className={styles.noPhoto} aria-hidden="true">
-                        <CalendarIcon />
-                      </span>
-                    )}
-                    {s.state ? <span className={styles.state}>{STATE_LABEL[s.state]}</span> : null}
-                  </span>
-                  <span className={styles.title}>{keepNumbers(s.title)}</span>
-                  <span className={styles.meta}>{s.period}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
+          scheduleGrid(schedules)
+        ) : reported.length ? null : (
           <EmptyState title="아직 올린 일정이 없어요" description={owner ? "생일카페·팝업·콜라보 일정을 알고 있다면 올려 주세요." : undefined} />
         )}
+        {reported.length ? (
+          <section className={styles.reported} aria-labelledby="reported-title">
+            <h3 id="reported-title" className={styles.reportedTitle}>
+              제보한 일정<span>{reported.length}개</span>
+            </h3>
+            <p className={styles.reportedHelp}>스레드로 제보해 주신 일정이에요. 고치거나 지우려면 문의하기로 알려 주세요.</p>
+            {scheduleGrid(reported)}
+          </section>
+        ) : null}
       </TabPanel>
       <TabPanel id="brags">
         {head("/goods/new", "자랑하기")}
@@ -169,6 +161,33 @@ export function MyActivity({
         </TabPanel>
       ) : null}
     </Tabs>
+  );
+}
+
+/** 일정 포스터 카드 격자(올린 일정 · 제보한 일정) */
+function scheduleGrid(items: MySchedule[]) {
+  return (
+    <ul className={styles.posterGrid}>
+      {items.map((s) => (
+        <li key={s.id}>
+          <Link href={s.href} className={styles.card}>
+            <span className={styles.poster}>
+              {s.thumbUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={s.thumbUrl} alt="" loading="lazy" />
+              ) : (
+                <span className={styles.noPhoto} aria-hidden="true">
+                  <CalendarIcon />
+                </span>
+              )}
+              {s.state ? <span className={styles.state}>{STATE_LABEL[s.state]}</span> : null}
+            </span>
+            <span className={styles.title}>{keepNumbers(s.title)}</span>
+            <span className={styles.meta}>{s.period}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
