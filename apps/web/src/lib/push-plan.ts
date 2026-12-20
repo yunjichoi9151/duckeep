@@ -4,6 +4,7 @@
 //     - 기간이 긴 일정: 저장한 일정은 오픈 날·마감 3일 전·마감 날, 관심 작품이기만 하면 오픈 날만
 //     - 밤사이(22시~) 새로 공개된 관심 작품 일정도 "새 일정"으로 같이 넣는다
 //   soon(5분마다): 시작 시각이 있는 하루짜리·발매·예약 판매 일정이 10~15분 뒤에 시작하면 일정마다 한 통(티켓팅·선착순). 밤(22시~9시)에는 저장하며 "알림 받기"를 고른 일정만(lib/night-alert.ts)
+//   fresh(5분마다) 안에서 먼저: 날짜 미정이던 일정의 날짜가 정해지면(schedule_date_set) 그 일정을 저장한 회원에게 일정마다 한 통. 밤에는 아침까지 미룬다
 //   fresh(5분마다): 관심 작품에 새 일정이 공개되면 회원별로 묶어 한 통. 보낸 뒤 30분은 쉬고 쌓인 것을 다음에 묶는다.
 //     밤 10시~아침 9시 5분에는 보내지 않는다(아침 브리핑이 대신 알린다)
 // 받는 사람: 회원 중 그 일정을 저장했거나, 일정의 태그(작품이면 작품, 캐릭터면 캐릭터·속한 작품)를 관심 작품으로 고른 사람.
@@ -12,7 +13,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPush, type PushTarget } from "@/lib/push";
 import type { PushPayload } from "@/lib/push-config";
-import { addDays } from "@duckeep/shared";
+import { addDays, formatPeriodTime } from "@duckeep/shared";
 import { nightAlertTime } from "@/lib/night-alert";
 import type { NoteKind, NoteLine } from "@/lib/notification-lines";
 
@@ -377,17 +378,54 @@ export async function runSoon(now = new Date()): Promise<{ users: number; device
 }
 
 /** 새 일정 알림. 5분마다 불려서, 최근 공개된 관심 작품 일정 중 아직 안 알린 것을 회원별로 한 통에 묶는다 */
+/**
+ * 날짜가 정해진 일정 알림: 날짜 미정(월·연도만)이던 일정이 정확한 날짜로 바뀌면(DB 트리거가 schedule_date_set에 남긴다)
+ * 그 일정을 저장한 회원에게 일정마다 한 통. 관심 작품만 고른 사람에게는 보내지 않는다(그 일정을 기다린다고 표시한 사람만).
+ * 같은 날짜로는 한 번만(push_log date:<id>:<시작일>). 보낸 기록은 지운다.
+ */
+async function runDateSet(): Promise<{ users: number; devices: number }> {
+  const admin = createAdminClient();
+  const { data: queue } = await admin.from("schedule_date_set").select("schedule_id").limit(50);
+  if (!queue?.length) return { users: 0, devices: 0 };
+  const ids = queue.map((q) => q.schedule_id);
+  const { data } = await baseQuery().in("id", ids).eq("month_only", false);
+  const rows = (data ?? []) as unknown as Row[];
+  const a = rows.length ? await loadAudience() : null;
+  let users = 0;
+  let devices = 0;
+  for (const r of rows) {
+    const savers = [...(a?.saved.entries() ?? [])].filter(([, set]) => set.has(r.id)).map(([u]) => u);
+    const fresh = await claim(savers, () => `date:${r.id}:${r.starts_on}`);
+    const when = formatPeriodTime(r.starts_on, r.ends_on, r.starts_at, false, seoulNow().today.slice(0, 4));
+    const sale = r.kind === "release" || r.kind === "preorder";
+    for (const userId of fresh) {
+      users++;
+      devices += await deliver(
+        userId,
+        a!.devices.get(userId) ?? [],
+        { title: sale ? "판매일이 정해졌어요" : "날짜가 정해졌어요", body: `${r.title}\n${when}`, url: `/schedule/${r.id}`, tag: `date-${r.id}` },
+        "other",
+        [{ id: r.id, time: r.starts_at ? shortTime(r.starts_at) : null, badge: "날짜 확정", title: r.title, saved: true, works: [] }],
+      );
+    }
+  }
+  // 알린 것(또는 더는 날짜 미정에서 바뀐 게 아닌 것)은 지운다
+  await admin.from("schedule_date_set").delete().in("schedule_id", ids);
+  return { users, devices };
+}
+
 export async function runFresh(now = new Date()): Promise<{ users: number; devices: number }> {
   const { today, minutes } = seoulNow(now);
   // 밤 10시~아침 9시 5분은 쉰다. 9시 브리핑이 밤사이 일정을 먼저 묶어 보내게 5분 늦게 시작한다
   if (minutes >= 22 * 60 || minutes < 9 * 60 + 5) return { users: 0, devices: 0 };
+  const dated = await runDateSet();
   const items = await loadFresh(now, today);
-  if (items.length === 0) return { users: 0, devices: 0 };
+  if (items.length === 0) return dated;
 
   const a = await loadAudience();
   const candidates = [...a.devices.keys()].filter((u) => pref(a, u, "fresh") && a.favorites.get(u)?.size);
   const left = await unsentFresh(candidates, items);
-  if (left.size === 0) return { users: 0, devices: 0 };
+  if (left.size === 0) return dated;
 
   // 30분 안에 새 일정 알림을 받은 사람은 이번엔 건너뛴다(쌓였다가 다음에 한 통으로)
   const { data: recent } = await createAdminClient()
@@ -398,8 +436,8 @@ export async function runFresh(now = new Date()): Promise<{ users: number; devic
     .gte("sent_at", new Date(now.getTime() - FRESH_COOLDOWN_MS).toISOString());
   const resting = new Set((recent ?? []).map((r) => r.user_id));
 
-  let users = 0;
-  let devices = 0;
+  let users = dated.users;
+  let devices = dated.devices;
   for (const [userId, list] of left) {
     if (resting.has(userId)) continue;
     const mine = list.filter((i) => favoriteNames(a, userId, i).length > 0).sort((x, y) => y.sortKey.localeCompare(x.sortKey));

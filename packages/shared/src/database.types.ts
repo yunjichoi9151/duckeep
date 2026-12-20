@@ -961,6 +961,12 @@ export type Database = {
         Update: { created_at?: string; handle?: string }
         Relationships: []
       }
+      schedule_date_set: {
+        Row: { schedule_id: number; set_at: string }
+        Insert: { schedule_id: number; set_at?: string }
+        Update: { schedule_id?: number; set_at?: string }
+        Relationships: []
+      }
       schedule_revisions: {
         Row: {
           before: Json
