@@ -181,3 +181,11 @@ body:has([data-install-banner]) footer[data-site-footer] {
 .ob-Avatar-image {
   opacity: 1;
 }
+
+/* 메뉴·선택 목록의 누름·고른 줄 바탕을 회색 대신 연한 초록으로 */
+.ob-Menu-popover,
+.ob-Menu-sheetMenu,
+.ob-Select-popover {
+  --ob-color-state-hover: color-mix(in srgb, var(--ob-color-bg-accent) 8%, transparent);
+  --ob-color-state-pressed: color-mix(in srgb, var(--ob-color-bg-accent) 14%, transparent);
+}

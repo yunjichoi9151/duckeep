@@ -5,12 +5,14 @@
 // 고른 날 목록은 세 묶음: 새로 열려요(그날 시작) · 곧 끝나요(7일 안에 끝남) · 계속 진행 중(접어 둔다).
 // 몇 주씩 이어지는 행사가 매일 같은 자리에 쌓여 스크롤이 길어지던 것을, 그날 달라진 것만 먼저 보이게 했다.
 import { useState } from "react";
-import { Button, EmptyState, IconButton, SegmentedControl, Select } from "@otbon/react";
-import { addDays, compareSchedules, scheduleKindGroup, scheduleLastDay, scheduleStatus, SCHEDULE_KIND_LABEL, weekOf, type ScheduleKind } from "@duckeep/shared";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Button as AriaButton } from "react-aria-components";
+import { Button, EmptyState, IconButton, Menu, SegmentedControl, Select } from "@otbon/react";
+import { addDays, compareSchedules, scheduleKindGroup, scheduleLastDay, scheduleStatus, SCHEDULE_KIND_LABEL, toSeoulDate, weekOf, type ScheduleKind } from "@duckeep/shared";
 import type { ScheduleCard } from "@/lib/content";
 import { favoriteTags } from "@/lib/saved";
 import { useSeoulToday } from "@/lib/use-seoul-today";
-import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
+import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, MapPinIcon } from "@/components/icons";
 import { TextFilter } from "@/components/text-filter";
 import { matchesFavorites } from "./match";
 import { ScheduleRows } from "./schedule-rows";
@@ -32,8 +34,28 @@ const SCOPES = [
   { id: "fav", label: "관심 작품" },
 ] as const;
 
+// 보는 방식: 날짜별(고른 날 열려 있는 일정) | 새로 올라온(공개된 순서, 끝난 일정 빼고). 주소 ?view=new로도 연다
+const VIEWS = [
+  { id: "date", label: "날짜별" },
+  { id: "new", label: "새로 올라온" },
+] as const;
+type View = (typeof VIEWS)[number]["id"];
+/** "새로 올라온"에 보여 줄 최대 개수 */
+const NEW_LIMIT = 60;
+
 export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
   const today = useSeoulToday();
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const view: View = params.get("view") === "new" ? "new" : "date";
+  const setView = (v: View) => {
+    const next = new URLSearchParams(params.toString());
+    if (v === "new") next.set("view", "new");
+    else next.delete("view");
+    const q = next.toString();
+    router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
+  };
   const favorites = new Set(favoriteTags.useList().map((f) => f.id));
   const [picked, setPicked] = useState<string | null>(null);
   const [month, setMonth] = useState<string | null>(null);
@@ -75,7 +97,23 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
     .filter((s) => s.startsOn.slice(0, 7) === pickedMonth || (pickedMonth === today.slice(0, 7) && s.startsOn.slice(0, 7) < pickedMonth))
     .sort((a, b) => a.startsOn.localeCompare(b.startsOn) || a.title.localeCompare(b.title, "ko"));
 
+  // 새로 올라온: 아직 안 끝난 일정을 공개된 순서로, 올라온 날로 묶는다(오늘 · 어제 · 12월 18일)
+  const fresh = filtered
+    .filter((s) => s.publishedAt && scheduleStatus(s.startsOn, s.endsOn, today, s.kind, s.monthOnly).state !== "ended")
+    .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""))
+    .slice(0, NEW_LIMIT);
+  const freshGroups: { day: string; items: ScheduleCard[] }[] = [];
+  for (const s of fresh) {
+    const d = toSeoulDate(s.publishedAt!);
+    const g = freshGroups[freshGroups.length - 1];
+    if (g && g.day === d) g.items.push(s);
+    else freshGroups.push({ day: d, items: [s] });
+  }
+  const uploadedLabel = (d: string) => (d === today ? "오늘 올라왔어요" : d === addDays(today, -1) ? "어제 올라왔어요" : `${md(d)} (${WEEKDAY[dow(d)]}) 올라왔어요`);
+
   const pick = (d: string) => {
+    // 새로 올라온을 보다가 (넓은 화면 달력에서) 날짜를 누르면 그날 일정으로
+    if (view === "new") setView("date");
     setPicked(d);
     setMonth(d.slice(0, 7));
   };
@@ -159,6 +197,59 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
     </>
   );
 
+  // 폰: 한 줄 칩. 맨 앞 "지역" 칩을 누르면 지역 목록(바텀시트), 그 뒤로 종류 칩(전체·행사·판매·애니·기타)
+  const regionMenuItems = [
+    { id: "main", items: [{ id: "all", label: "모든 지역" }, ...(regions.includes("온라인") ? [{ id: "온라인", label: regionLabel("온라인") }] : [])] },
+    ...(seoul.length ? [{ id: "seoul", title: "서울", items: seoul.map((r) => ({ id: r, label: regionLabel(r) })) }] : []),
+    ...(others.length ? [{ id: "others", title: seoul.length ? "그 밖 지역" : "지역", items: others.map((r) => ({ id: r, label: regionLabel(r) })) }] : []),
+  ];
+  const chipFilters = (
+    <div className={styles.chipBar} role="group" aria-label="일정 거르기">
+      {regions.length > 1 ? (
+        <Menu
+          label="지역"
+          title="지역"
+          items={regionMenuItems}
+          selectionMode="single"
+          selectedKeys={[region]}
+          onSelectionChange={(keys) => setRegion([...keys][0] ?? "all")}
+          trigger={
+            <AriaButton className={`${styles.chip} ${styles.regionChip} ${region !== "all" ? styles.chipOn : ""}`}>
+              <MapPinIcon />
+              {region === "all" ? "지역" : region}
+              <ChevronDownIcon />
+            </AriaButton>
+          }
+        />
+      ) : null}
+      {kinds.length > 1 ? (
+        <>
+          {regions.length > 1 ? <span className={styles.chipDivider} aria-hidden="true" /> : null}
+          {kindItems.map((k) => (
+            <button
+              key={k.id}
+              type="button"
+              className={`${styles.chip} ${kind === k.id ? styles.chipOn : ""}`}
+              aria-pressed={kind === k.id}
+              onClick={() => setKind(k.id as ScheduleKind | "all")}
+            >
+              {k.label}
+            </button>
+          ))}
+        </>
+      ) : null}
+    </div>
+  );
+  const viewSwitch = (
+    <div className={styles.viewSwitch} role="radiogroup" aria-label="보는 방식">
+      {VIEWS.map((v) => (
+        <button key={v.id} type="button" role="radio" aria-checked={view === v.id} className={styles.viewOption} onClick={() => setView(v.id)}>
+          {v.label}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <div className={styles.layout}>
       <aside className={styles.aside}>
@@ -188,6 +279,34 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
       </aside>
 
       <div className={styles.content}>
+        {viewSwitch}
+        {view === "new" ? (
+          <>
+            {hasFilters ? <div className={styles.mobileFilters}>{chipFilters}</div> : null}
+            <section aria-labelledby="fresh-title" className={styles.dayList}>
+              <div className={styles.dayHead}>
+                <h3 id="fresh-title" className={styles.dayTitle}>
+                  새로 올라온 일정<span className={styles.count}>{fresh.length ? (fresh.length >= NEW_LIMIT ? ` 최근 ${NEW_LIMIT}개` : ` ${fresh.length}개`) : ""}</span>
+                </h3>
+                {scopeFilter}
+              </div>
+              {freshGroups.length ? (
+                freshGroups.map((g) => (
+                  <div key={g.day} className={styles.group}>
+                    <h4 className={styles.groupTitle}>
+                      {uploadedLabel(g.day)}
+                      <span>{g.items.length}개</span>
+                    </h4>
+                    <ScheduleRows items={g.items} compact />
+                  </div>
+                ))
+              ) : (
+                <EmptyState title="새로 올라온 일정이 없어요" description="고른 조건을 바꿔 보거나, 아는 일정을 올려 주세요." />
+              )}
+            </section>
+          </>
+        ) : (
+          <>
         <div className={styles.weekHead}>
           <h2 className={styles.weekTitle}>
             {md(week.start)} – {week.start.slice(5, 7) === week.end.slice(5, 7) ? `${Number(week.end.slice(8, 10))}일` : md(week.end)}
@@ -200,7 +319,7 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
         <div className={styles.week} role="group" aria-label="날짜 고르기">
           {days.map((d) => dayButton(d, false))}
         </div>
-        {hasFilters ? <div className={styles.mobileFilters}>{filters(false)}</div> : null}
+        {hasFilters ? <div className={styles.mobileFilters}>{chipFilters}</div> : null}
 
         {undated.length ? (
           <section aria-labelledby="undated-title" className={styles.dayList}>
@@ -268,6 +387,8 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
           </Button>
         </div>
         {showPast && past.length ? <ScheduleRows items={past} compact /> : null}
+          </>
+        )}
       </div>
     </div>
   );

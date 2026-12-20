@@ -147,9 +147,105 @@
   min-width: 0;
 }
 
-.mobileFilters .regionSelect {
-  flex: 1 1 112px;
-  min-width: 112px;
+/* 폰 거르기: 한 줄 칩(넘치면 옆으로 민다). 지역 칩 | 종류 칩 */
+.chipBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+
+.chipBar::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-default);
+  font: inherit;
+  font-size: 15px;
+  font-weight: var(--ob-font-weight-medium, 500);
+  cursor: pointer;
+  outline: none;
+}
+
+.chip[data-focus-visible],
+.chip:focus-visible {
+  box-shadow: 0 0 0 2px var(--ob-color-border-focus);
+}
+
+.chip svg {
+  width: 16px;
+  height: 16px;
+  color: var(--ob-color-fg-accent);
+}
+
+/* 고른 칩: 채운 초록 */
+.chipOn {
+  background: var(--ob-color-bg-accent);
+  color: var(--ob-color-fg-on-accent);
+}
+
+.chipOn svg {
+  color: inherit;
+}
+
+.regionChip {
+  padding: 0 10px 0 12px;
+}
+
+.chipDivider {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--ob-color-border-default);
+}
+
+/* 보는 방식: 날짜별 | 새로 올라온 (밑줄 탭) */
+.viewSwitch {
+  display: flex;
+  gap: 20px;
+  border-bottom: 1px solid var(--ob-color-border-subtle);
+}
+
+.viewOption {
+  position: relative;
+  padding: 8px 0 10px;
+  border: 0;
+  background: none;
+  color: var(--ob-color-fg-tertiary);
+  font: inherit;
+  font-size: 16px;
+  font-weight: var(--ob-font-weight-semibold, 600);
+  cursor: pointer;
+}
+
+.viewOption[aria-checked="true"] {
+  color: var(--ob-color-fg-default);
+}
+
+.viewOption[aria-checked="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ob-color-fg-accent);
 }
 
 .filterField {

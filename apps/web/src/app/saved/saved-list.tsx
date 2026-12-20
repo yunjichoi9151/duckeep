@@ -37,6 +37,7 @@ export function SavedList({ cards }: { cards: ScheduleCard[] }) {
           region: null,
           tags: [],
           thumbUrl: null,
+          publishedAt: null,
         },
     );
 

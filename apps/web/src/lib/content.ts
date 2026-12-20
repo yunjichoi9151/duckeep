@@ -480,6 +480,8 @@ export type ScheduleCard = {
   region: string | null;
   tags: ScheduleTag[];
   thumbUrl: string | null;
+  /** 공개된 때(ISO). "새로 올라온" 목록의 순서 */
+  publishedAt: string | null;
 };
 
 /** 일정 상세의 올린 사람·제보자(덕킵 회원) */
@@ -506,7 +508,7 @@ export type ScheduleDetail = ScheduleCard & {
 };
 
 const SCHEDULE_COLUMNS =
-  "id, kind, title, starts_on, ends_on, starts_at, month_only, place_text, places(id, name, country, address, naver_url, google_url), schedule_tags(tags(name, kind, work:work_id(name))), image_paths, posts(cover_path, cover_thumb_path)";
+  "id, kind, title, starts_on, ends_on, starts_at, month_only, place_text, published_at, created_at, places(id, name, country, address, naver_url, google_url), schedule_tags(tags(name, kind, work:work_id(name))), image_paths, posts(cover_path, cover_thumb_path)";
 
 type ScheduleRow = {
   id: number;
@@ -521,6 +523,8 @@ type ScheduleRow = {
   schedule_tags: { tags: { name: string; kind: TagKind; work: { name: string } | null } | null }[];
   image_paths: string[];
   posts: { cover_path: string | null; cover_thumb_path: string | null } | null;
+  published_at?: string | null;
+  created_at?: string | null;
 };
 
 function toScheduleCard(r: ScheduleRow): ScheduleCard {
@@ -543,6 +547,7 @@ function toScheduleCard(r: ScheduleRow): ScheduleCard {
     thumbUrl: r.image_paths?.[0]
       ? (mediaUrl(thumbPathOf(r.image_paths[0])) ?? mediaUrl(r.image_paths[0]))
       : (mediaUrl(r.posts?.cover_thumb_path) ?? mediaUrl(r.posts?.cover_path)),
+    publishedAt: r.published_at ?? r.created_at ?? null,
   };
 }
 
