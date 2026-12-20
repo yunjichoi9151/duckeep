@@ -8,6 +8,7 @@ import { avatarUrl } from "@/lib/avatar";
 import { PersonIcon } from "@/components/icons";
 import { browserClient, useMember } from "@/components/member/use-member";
 import { signOut } from "@/app/me/actions";
+import { clearDeviceSaves } from "@/components/member/account-sync";
 
 export function AccountMenu() {
   const router = useRouter();
@@ -53,6 +54,7 @@ export function AccountMenu() {
         if (id !== "logout") return router.push(String(id));
         // 이 기기의 로그인 정보를 지우고(화면 상태도 바로 바뀌게) 서버 쿠키도 지운 뒤 홈으로
         await browserClient().auth.signOut();
+        clearDeviceSaves();
         await signOut();
       }}
     />

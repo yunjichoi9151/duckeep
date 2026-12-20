@@ -2,7 +2,9 @@
 
 // 로그인한 회원의 찜·저장·최애를 계정(member_saves)과 맞춘다.
 // 1) 로그인하면 계정 목록과 이 기기 목록을 합친다(둘 중 하나에만 있어도 남긴다). 2) 그 뒤로 바뀐 것만 계정에 보낸다.
-// 로그아웃해도 이 기기 목록은 그대로 둔다. 화면에는 아무것도 그리지 않는다.
+// 단, 이 기기 목록이 다른 계정과 맞춰 둔 것이면(같은 기기에서 계정을 바꿔 로그인) 합치지 않고 이번 계정 목록으로 바꾼다.
+// 그러지 않으면 앞 계정의 저장이 뒤 계정으로 넘어가 섞인다. 로그인하지 않고 담아 둔 것(주인 없음)만 계정에 합친다.
+// 로그아웃하면 이 기기 목록을 비운다(계정에 남아 있으니 다시 로그인하면 돌아온다). 화면에는 아무것도 그리지 않는다.
 import { useEffect } from "react";
 import type { Json } from "@duckeep/shared";
 import type { LocalListItem } from "@/lib/local-list";
@@ -24,6 +26,32 @@ const LISTS: [Kind, AnyList][] = [
 
 const keyOf = (id: number | string) => String(id);
 
+/** 이 기기 목록을 마지막으로 맞춘 계정 */
+const OWNER_KEY = "duckeep:saves-owner";
+
+function readOwner(): string | null {
+  try {
+    return localStorage.getItem(OWNER_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeOwner(id: string | null) {
+  try {
+    if (id) localStorage.setItem(OWNER_KEY, id);
+    else localStorage.removeItem(OWNER_KEY);
+  } catch {
+    // 저장소를 못 쓰는 브라우저는 넘어간다
+  }
+}
+
+/** 로그아웃할 때: 이 기기의 찜·저장·최애를 비운다(다른 계정으로 로그인했을 때 섞이지 않게) */
+export function clearDeviceSaves() {
+  for (const [, list] of LISTS) list.replaceAll([] as never[]);
+  writeOwner(null);
+}
+
 export function AccountSync() {
   const { userId } = useMember();
 
@@ -36,10 +64,13 @@ export function AccountSync() {
     (async () => {
       const { data, error } = await supabase.from("member_saves").select("kind, ref, payload, created_at");
       if (error || !alive) return;
+      // 다른 계정과 맞춰 둔 목록이면 이 기기 쪽은 버리고 이번 계정 목록만 쓴다
+      const owner = readOwner();
+      const foreign = owner !== null && owner !== userId;
 
       for (const [kind, list] of LISTS) {
         const remote = (data ?? []).filter((r) => r.kind === kind);
-        const local = list.getAll();
+        const local = foreign ? [] : list.getAll();
         const localKeys = new Set(local.map((i) => keyOf(i.id)));
         const merged: LocalListItem[] = [...local];
         for (const r of remote) {
@@ -59,7 +90,9 @@ export function AccountSync() {
           );
         }
         if (!alive) return;
-        if (merged.length !== local.length) list.replaceAll(merged as never[]);
+        if (foreign || merged.length !== local.length) list.replaceAll(merged as never[]);
+
+        writeOwner(userId);
 
         // 이후 바뀐 것만 보낸다
         let known = new Map(list.getAll().map((i) => [keyOf(i.id), i]));
