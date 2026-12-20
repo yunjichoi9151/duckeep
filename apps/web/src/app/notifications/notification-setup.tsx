@@ -106,7 +106,7 @@ function InAppGuide({ env }: { env: BrowserEnv }) {
           <>
             <li>화면 위나 아래에 있는 ··· 또는 공유 버튼을 눌러요</li>
             <li>
-              <b>Safari로 열기</b>(또는 <b>외부 브라우저로 열기</b>)를 눌러요
+              <b>외부 브라우저에서 열기</b>(또는 <b>Safari로 열기</b>)를 눌러요
             </li>
             <li>Safari에서 이 화면이 다시 열리면, 안내를 따라 알림을 켜요</li>
           </>
@@ -139,6 +139,8 @@ function IosHomeScreenGuide({ env, loggedIn }: { env: BrowserEnv; loggedIn: bool
   }
   // iOS 17.2부터 홈 화면에 추가할 때 로그인 쿠키가 같이 넘어간다. 그보다 낮으면 홈 화면 덕킵에서 한 번 더 로그인한다
   const carriesLogin = env.iosVersion === null || env.iosVersion >= 17.2;
+  // iOS 26 Safari는 공유 버튼이 주소창의 ≡(또는 ⋯) 메뉴 안에 있다
+  const safariMenu = env.iosBrowser === "safari" && env.iosVersion !== null && env.iosVersion >= 26;
   const shareWhere = env.iosBrowser === "chrome" ? "주소창 오른쪽의 공유 버튼" : "화면 아래(또는 주소창 옆)의 공유 버튼";
   return (
     <section className={styles.card} aria-labelledby="ios-title">
@@ -165,13 +167,19 @@ function IosHomeScreenGuide({ env, loggedIn }: { env: BrowserEnv; loggedIn: bool
         ) : (
           <li className={styles.done}>로그인했어요 ✓</li>
         )}
-        <li>
-          {shareWhere}
-          <span className={styles.inlineIcon}>
-            <ShareIcon />
-          </span>
-          을 눌러요
-        </li>
+        {safariMenu ? (
+          <li>
+            주소창의 <b>≡</b>(또는 <b>⋯</b>) 버튼을 누르고 <b>공유</b>를 눌러요
+          </li>
+        ) : (
+          <li>
+            {shareWhere}
+            <span className={styles.inlineIcon}>
+              <ShareIcon />
+            </span>
+            을 눌러요
+          </li>
+        )}
         <li>
           목록에서 <b>홈 화면에 추가</b>를 눌러요. 안 보이면 아래로 내리거나 <b>더 보기</b>를 눌러요
         </li>

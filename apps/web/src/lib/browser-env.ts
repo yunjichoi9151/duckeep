@@ -70,13 +70,10 @@ export function readBrowserEnv(): BrowserEnv {
   const platform: Platform = ios ? "ios" : /Android/i.test(ua) ? "android" : "desktop";
   const iosMatch = ua.match(/OS (\d+)[._](\d+)/);
   const versionMatch = ua.match(/Version\/(\d+)\.(\d+)/);
-  const iosVersion = ios
-    ? iosMatch
-      ? Number(`${iosMatch[1]}.${iosMatch[2]}`)
-      : versionMatch
-        ? Number(`${versionMatch[1]}.${versionMatch[2]}`)
-        : null
-    : null;
+  // iOS 26부터 Safari는 기기 버전을 "OS 18_x"로 고정해 보내고, 실제 버전은 "Version/26.x"에 담는다. 둘 중 큰 값을 쓴다
+  const osVer = iosMatch ? Number(`${iosMatch[1]}.${iosMatch[2]}`) : null;
+  const safariVer = versionMatch ? Number(`${versionMatch[1]}.${versionMatch[2]}`) : null;
+  const iosVersion = ios ? (osVer === null && safariVer === null ? null : Math.max(osVer ?? 0, safariVer ?? 0)) : null;
   const pushSupported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
   return {
     platform,

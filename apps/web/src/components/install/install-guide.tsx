@@ -60,19 +60,26 @@ export function InstallGuide({ onDone }: { onDone?: () => void }) {
           <li>
             이 브라우저에서는 추가가 안 될 수 있어요. <b>Safari</b>에서 duckeep.com을 열어요
           </li>
-          <li>Safari 아래(또는 주소창 옆)의 공유 버튼을 눌러 <b>홈 화면에 추가</b>를 골라요</li>
+          <li>Safari의 공유 버튼(또는 주소창의 ≡ 메뉴 → 공유)을 눌러 <b>홈 화면에 추가</b>를 골라요</li>
         </ol>
       );
     }
     return (
       <ol className={styles.steps}>
-        <li>
-          {env.iosBrowser === "chrome" ? "주소창 오른쪽의" : "화면 아래(또는 주소창 옆)의"} 공유 버튼
-          <span className={styles.icon}>
-            <ShareIcon />
-          </span>
-          을 눌러요
-        </li>
+        {env.iosBrowser === "safari" && env.iosVersion !== null && env.iosVersion >= 26 ? (
+          // iOS 26 Safari는 공유 버튼이 바로 보이지 않고, 주소창의 ≡(또는 ⋯) 메뉴 안에 있다
+          <li>
+            주소창의 <b>≡</b>(또는 <b>⋯</b>) 버튼을 누르고 <b>공유</b>를 눌러요
+          </li>
+        ) : (
+          <li>
+            {env.iosBrowser === "chrome" ? "주소창 오른쪽의" : "화면 아래(또는 주소창 옆)의"} 공유 버튼
+            <span className={styles.icon}>
+              <ShareIcon />
+            </span>
+            을 눌러요
+          </li>
+        )}
         <li>
           목록에서 <b>홈 화면에 추가</b>를 눌러요. 안 보이면 아래로 내리거나 <b>더 보기</b>를 눌러요
         </li>
@@ -161,7 +168,7 @@ export function InAppSteps({ env }: { env: BrowserEnv }) {
               화면 위나 아래의 <b>⋯</b>(또는 공유 버튼)을 눌러요
             </li>
             <li>
-              <b>Safari로 열기</b>(또는 <b>외부 브라우저로 열기</b>)를 눌러요
+              <b>외부 브라우저에서 열기</b>(또는 <b>Safari로 열기</b>)를 눌러요
             </li>
           </>
         ) : (
