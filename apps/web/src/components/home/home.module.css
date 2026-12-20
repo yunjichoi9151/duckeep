@@ -236,7 +236,7 @@
   aspect-ratio: 3 / 4;
   border-radius: var(--ob-radius-12);
   overflow: hidden;
-  background: var(--ob-color-bg-subtle);
+  background: var(--ob-color-bg-accent-subtle);
   margin-bottom: 10px;
 }
 
@@ -274,8 +274,10 @@
   line-height: 21px;
   font-weight: var(--ob-font-weight-bold);
   letter-spacing: -0.3px;
+  /* 두 줄까지(앞부분이 같은 일정끼리도 구분되게). 한 줄짜리도 두 줄 높이를 잡아 카드 높이를 맞춘다 */
+  min-height: 42px;
   display: -webkit-box;
-  -webkit-line-clamp: 1;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -301,11 +303,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 섹션 사이 회색 띠(화면 끝까지) */
+/* 섹션 사이 연한 초록 띠(화면 끝까지) */
 .band {
   height: 8px;
   margin: 0 calc(var(--ob-layout-margin-mobile) * -1);
-  background: var(--ob-color-bg-subtle);
+  background: var(--ob-color-bg-accent-subtle);
 }
 
 .columns {
@@ -407,7 +409,7 @@
   height: 88px;
   border-radius: var(--ob-radius-12);
   object-fit: cover;
-  background: var(--ob-color-bg-subtle);
+  background: var(--ob-color-bg-accent-subtle);
 }
 
 .pickLabel {

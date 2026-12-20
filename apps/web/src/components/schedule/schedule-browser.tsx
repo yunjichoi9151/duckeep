@@ -141,7 +141,7 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
             items={kindItems}
             value={kind}
             onChange={(v) => setKind(v as ScheduleKind | "all")}
-            size={wide ? "sm" : "md"}
+            size="sm"
             isFitContent={!wide}
           />
         </div>

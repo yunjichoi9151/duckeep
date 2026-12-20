@@ -13,17 +13,20 @@ import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "알림", robots: { index: false, follow: false } };
 
-// 알림함: 받은 알림(아침 브리핑·10분 전·새 일정)을 최신순으로, 종류별 탭으로 나눠 본다. 오른쪽 위 톱니는 알림 설정.
+// 알림함: 받은 알림(아침 브리핑·10분 전·새 일정)을 최신순으로, 종류별 탭으로 나눠 본다. 오른쪽 위 톱니는 알림 설정(로그인했을 때만).
 // 로그인 전이면 알림 설정 화면과 같은 "로그인하면 알림을 켤 수 있어요" 안내를 보여 준다.
 export default function NotificationsPage() {
   return (
     <PageShell>
       <div className={styles.page}>
-        <div className={styles.headRow}>
-          <h1 className={styles.title}>알림</h1>
-          <IconButton href="/notifications/settings" icon={<SettingsIcon />} accessibilityLabel="알림 설정" variant="ghost" />
-        </div>
-        <Suspense fallback={<div className={styles.placeholder} aria-hidden="true" />}>
+        <Suspense
+          fallback={
+            <>
+              <Head loggedIn={false} />
+              <div className={styles.placeholder} aria-hidden="true" />
+            </>
+          }
+        >
           <Body />
         </Suspense>
       </div>
@@ -31,9 +34,25 @@ export default function NotificationsPage() {
   );
 }
 
+/** 제목 줄. 알림 설정 톱니는 로그인했을 때만(로그인 전에는 설정할 것이 없다) */
+function Head({ loggedIn }: { loggedIn: boolean }) {
+  return (
+    <div className={styles.headRow}>
+      <h1 className={styles.title}>알림</h1>
+      {loggedIn ? <IconButton href="/notifications/settings" icon={<SettingsIcon />} accessibilityLabel="알림 설정" variant="ghost" /> : null}
+    </div>
+  );
+}
+
 async function Body() {
   const viewer = await getViewer();
-  if (!viewer?.profile) return <NotificationSetup loggedIn={false} fandomTags={await getFandomTags()} />;
+  if (!viewer?.profile)
+    return (
+      <>
+        <Head loggedIn={false} />
+        <NotificationSetup loggedIn={false} fandomTags={await getFandomTags()} />
+      </>
+    );
   const supabase = await createClient();
   const { data } = await supabase
     .from("notifications")
@@ -47,5 +66,10 @@ async function Body() {
     ? await supabase.from("schedules").select("id, title").in("id", ids).eq("status", "published")
     : { data: [] };
   const titles = Object.fromEntries((alive ?? []).map((r) => [r.id, r.title]));
-  return <Inbox items={items} titles={titles} />;
+  return (
+    <>
+      <Head loggedIn />
+      <Inbox items={items} titles={titles} />
+    </>
+  );
 }

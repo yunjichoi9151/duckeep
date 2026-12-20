@@ -116,7 +116,7 @@ function Empty({ title, description, href, action }: { title: string; descriptio
   );
 }
 
-/** 제목 줄 오른쪽 "모두 지우기"(저장한 것이 있을 때만) */
+/** 목록 맨 아래 "모두 지우기"(저장한 것이 있을 때만, 한 번 더 묻는다) */
 export function ClearSaved() {
   const posts = useSavedPosts();
   const schedules = savedSchedules.useList();

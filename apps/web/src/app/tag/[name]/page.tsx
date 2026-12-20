@@ -8,6 +8,7 @@ import { PageShell } from "@/components/page-shell";
 import { PostGrid } from "@/components/post-grid";
 import { getPopularTagNames, getSchedules, getTagPosts, type TagPage } from "@/lib/content";
 import { TagSchedules } from "@/components/schedule/tag-schedules";
+import { FavoriteToggle } from "@/components/schedule/favorite-toggle";
 import { BragCardGrid } from "@/components/brag/brag-card";
 import { getBragsWithLikes } from "@/lib/brag";
 import styles from "./page.module.css";
@@ -66,7 +67,7 @@ async function TagContent({ params }: { params: Promise<Params> }) {
   ].filter((t) => t !== null);
   return (
     <>
-      {/* 머리: (분류 · 속한 작품) / 제목 + 오른쪽 즐겨찾기 . 같은 말은 검색에만 쓰고 보여 주지 않는다. 캐릭터 칩은 두지 않는다(작품 단위로만 본다).
+      {/* 머리: (분류 · 속한 작품) / 제목 + 오른쪽 관심 작품 단추. 같은 말은 검색에만 쓰고 보여 주지 않는다. 캐릭터 칩은 두지 않는다(작품 단위로만 본다).
           작품 링크를 칩으로 따로 두면 즐겨찾기 버튼과 모양이 겹쳐 보여서, 분류 줄 안의 글자 링크로 둔다 */}
       <div className={styles.head}>
         {data.kind !== "other" ? (
@@ -84,6 +85,8 @@ async function TagContent({ params }: { params: Promise<Params> }) {
         ) : null}
         <div className={styles.titleRow}>
           <h1 className={styles.title}>#{data.name}</h1>
+          {/* 작품(캐릭터면 속한 작품)을 관심 작품으로: 이 화면에서 바로 다음 행동으로 이어지게 */}
+          {fandom && (data.kind === "work" ? data.name : data.work) ? <FavoriteToggle name={(data.kind === "work" ? data.name : data.work)!} /> : null}
         </div>
       </div>
 
@@ -107,7 +110,12 @@ async function TagContent({ params }: { params: Promise<Params> }) {
           ) : null}
         </Tabs>
       ) : tabs[0]?.id === "schedules" ? (
-        <TagSchedules schedules={schedules} name={data.name} />
+        <>
+          <p className={styles.count}>
+            일정 <b>{schedules.length}</b>
+          </p>
+          <TagSchedules schedules={schedules} name={data.name} />
+        </>
       ) : tabs[0]?.id === "brags" ? (
         <BragCardGrid brags={brags} />
       ) : data.posts.length ? (

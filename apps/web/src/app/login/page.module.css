@@ -143,3 +143,15 @@
   font-size: var(--ob-type-body-sm-font-size);
   line-height: var(--ob-type-body-sm-line-height);
 }
+
+/* 로그인이 필요한 화면에서 왔을 때 이유 한 줄(연한 초록 띠) */
+.reason {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-accent);
+  font-size: 14px;
+  font-weight: var(--ob-font-weight-semibold);
+  line-height: 20px;
+}

@@ -14,7 +14,7 @@ import styles from "./schedule-notes.module.css";
 
 type Filter = "all" | "photos";
 
-export function ReviewBoard({ scheduleId }: { scheduleId: number }) {
+export function ReviewBoard({ scheduleId, title = "다녀온 후기" }: { scheduleId: number; title?: string }) {
   const { userId } = useMember();
   const [filter, setFilter] = useState<Filter>("all");
   const [items, setItems] = useState<ScheduleNote[]>([]);
@@ -105,7 +105,7 @@ export function ReviewBoard({ scheduleId }: { scheduleId: number }) {
         </div>
       ) : null}
 
-      <BottomSheet isOpen={!!opened} onOpenChange={(v) => !v && setOpened(null)} title="다녀온 후기" showClose>
+      <BottomSheet isOpen={!!opened} onOpenChange={(v) => !v && setOpened(null)} title={title} showClose>
         {opened ? <ReviewDetail note={opened} now={now} /> : null}
       </BottomSheet>
     </div>

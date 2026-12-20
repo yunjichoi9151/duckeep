@@ -24,3 +24,10 @@
   justify-content: space-between;
   gap: var(--ob-space-md);
 }
+
+/* 목록 맨 아래 모두 지우기 */
+.clearRow {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--ob-space-lg);
+}

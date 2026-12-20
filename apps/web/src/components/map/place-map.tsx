@@ -108,11 +108,41 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
     cardRefs.current.get(ids[0])?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
   };
 
+  // 내 지도 앱에 상설 매장 목록째 저장. 목록마다 따로 저장돼 있어서 여럿이면 누르면 목록을 고른다.
+  // 목록에는 상설 매장만 있다(행사 장소는 각 장소의 지도 링크로 연다). 넓은 화면은 지도 위 왼쪽 위, 좁은 화면은 지도 아래
+  const saveControl = saveable.length ? (
+    <>
+      {saveable.length === 1 ? (
+        <Button href={saveable[0].url} isExternal size="sm" variant="primary" iconStart={<BookmarkIcon />}>
+          {appName}에 상설 매장 저장
+        </Button>
+      ) : (
+        <Menu
+          label={`${appName}에 저장할 상설 매장 목록`}
+          title={`${appName}에 상설 매장 저장`}
+          placement="bottom start"
+          trigger={
+            <Button size="sm" variant="primary" iconStart={<BookmarkIcon />}>
+              {appName}에 상설 매장 저장
+            </Button>
+          }
+          items={saveable.map((l) => ({ id: String(l.id), label: l.name, icon: <ExternalIcon /> }))}
+          onAction={(key) => {
+            const l = saveable.find((x) => String(x.id) === key);
+            if (l) window.open(l.url, "_blank", "noopener,noreferrer");
+          }}
+        />
+      )}
+    </>
+  ) : null;
+
   return (
     <div className={styles.wrap}>
       {/* 좁은 화면: 머리·탭·칩 → 지도 → 목록. 넓은 화면: 왼쪽(머리·탭·칩 위, 목록 아래) + 오른쪽 지도(맨 위에 붙어 따라 내려옴) */}
       <div className={styles.sideTop}>
       {intro ? <div className={styles.intro}>{intro}</div> : null}
+      {/* 해외 장소가 아직 없으면 국내 하나뿐이라 탭을 두지 않는다 */}
+      {regionCount("abroad") > 0 || region === "abroad" ? (
       <Tabs
         accessibilityLabel="지역"
         items={[
@@ -127,6 +157,7 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
         }}
         className={styles.tabs}
       />
+      ) : null}
 
       {regionLists.length ? (
         <div className={styles.chips}>
@@ -155,33 +186,7 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
 
       {showMap ? (
         <div className={styles.map} ref={mapRef}>
-          {/* 내 지도 앱에 상설 매장 목록째 저장: 지도 위 왼쪽 위. 목록마다 따로 저장돼 있어서 누르면 목록을 고른다.
-              목록에는 상설 매장만 있다(행사 장소는 각 장소의 지도 링크로 연다) */}
-          {saveable.length ? (
-            <div className={styles.saveOnMap}>
-              {saveable.length === 1 ? (
-                <Button href={saveable[0].url} isExternal size="sm" variant="primary" iconStart={<BookmarkIcon />}>
-                  {appName}에 상설 매장 저장
-                </Button>
-              ) : (
-                <Menu
-                  label={`${appName}에 저장할 상설 매장 목록`}
-                  title={`${appName}에 상설 매장 저장`}
-                  placement="bottom start"
-                  trigger={
-                    <Button size="sm" variant="primary" iconStart={<BookmarkIcon />}>
-                      {appName}에 상설 매장 저장
-                    </Button>
-                  }
-                  items={saveable.map((l) => ({ id: String(l.id), label: l.name, icon: <ExternalIcon /> }))}
-                  onAction={(key) => {
-                    const l = saveable.find((x) => String(x.id) === key);
-                    if (l) window.open(l.url, "_blank", "noopener,noreferrer");
-                  }}
-                />
-              )}
-            </div>
-          ) : null}
+          {saveControl ? <div className={styles.saveOnMap}>{saveControl}</div> : null}
           {region === "kr" ? (
             <NaverPinMap pins={pins} selected={selected} hovered={hovered} focusKey={focusKey} onSelect={selectFromMap} />
           ) : (
@@ -191,6 +196,8 @@ export function PlaceMap({ places, lists, intro }: { places: MapPlace[]; lists: 
           )}
         </div>
       ) : null}
+      {/* 좁은 화면: 지도를 가리지 않게 저장 단추는 지도 바로 아래 */}
+      {showMap && saveControl ? <div className={styles.saveBelowMap}>{saveControl}</div> : null}
 
       <div className={styles.sideList}>
       {visible.length ? (
@@ -333,6 +340,7 @@ function PinMap({
     }
     map.fitBounds({ north: Math.max(...lats), south: Math.min(...lats), east: Math.max(...lngs), west: Math.min(...lngs) }, 40);
   }, [map, pins]);
+  const finePointer = typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches;
 
   return (
     <Map
@@ -340,7 +348,8 @@ function PinMap({
       // 해외 지도(구글)는 장소가 아직 없을 때 일본 전체가 보이게(덕질 여행지로 가장 많이 가는 곳)
       defaultCenter={{ lat: 36.2, lng: 138.25 }}
       defaultZoom={5}
-      gestureHandling="cooperative"
+      // 마우스가 있으면 휠로 바로 확대·축소, 손가락 화면은 두 손가락으로(한 손가락은 페이지 스크롤에 양보)
+      gestureHandling={finePointer ? "greedy" : "cooperative"}
       disableDefaultUI
       zoomControl
       clickableIcons={false}

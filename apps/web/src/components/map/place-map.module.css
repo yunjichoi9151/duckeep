@@ -8,7 +8,7 @@
   position: relative;
   border-radius: var(--ob-radius-16);
   overflow: hidden;
-  background: var(--ob-color-bg-subtle);
+  background: var(--ob-color-bg-accent-subtle);
   border: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
 }
 
@@ -171,7 +171,9 @@
 }
 
 /* 지도 위 왼쪽 위: 내 지도 앱에 목록째 저장 */
+/* 저장 단추: 좁은 화면은 지도 아래(지도를 가리지 않게), 넓은 화면은 지도 위 왼쪽 위 */
 .saveOnMap {
+  display: none;
   position: absolute;
   top: var(--ob-space-sm);
   left: var(--ob-space-sm);
@@ -182,6 +184,21 @@
 
 .saveOnMap > * {
   pointer-events: auto;
+}
+
+.saveBelowMap {
+  display: flex;
+  margin-top: calc(var(--ob-space-sm) * -1);
+}
+
+@media (min-width: 960px) {
+  .saveOnMap {
+    display: block;
+  }
+
+  .saveBelowMap {
+    display: none;
+  }
 }
 
 /* 지도 위에서 눈에 띄게: 채운 초록(primary) + 살짝 띄운다 */

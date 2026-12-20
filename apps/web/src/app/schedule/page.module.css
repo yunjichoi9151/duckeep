@@ -61,7 +61,16 @@
   width: 100%;
   height: auto;
   border-radius: var(--ob-radius-card);
-  background: var(--ob-color-bg-subtle);
+  background: var(--ob-color-bg-accent-subtle);
+}
+
+/* 좁은 화면: 포스터가 첫 화면을 다 차지하면 날짜·장소가 아래로 밀려서 높이를 화면의 절반쯤으로 줄인다.
+   잘리지 않게 전체를 보여 주고 남는 양옆은 연한 초록 */
+@media (max-width: 767px) {
+  .cover {
+    max-height: 48svh;
+    object-fit: contain;
+  }
 }
 
 .meta {

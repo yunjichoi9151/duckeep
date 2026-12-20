@@ -9,6 +9,7 @@ import { BragCardGrid } from "@/components/brag/brag-card";
 import { BragOwnerActions } from "@/components/brag/brag-owner-actions";
 import { GoodsFinder } from "@/components/brag/goods-finder";
 import { AuthorName } from "@/components/member/author-name";
+import { DuckFace } from "@/components/feather/duck-level";
 import { LikeButton } from "@/components/member/like-button";
 import { getBrag, getBragsWithLikes, PICK_CATEGORIES, type BragKind } from "@/lib/brag";
 import { byPopular } from "@/lib/brag-rank";
@@ -27,9 +28,17 @@ export async function BragDetailView({ id, kind }: { id: number; kind: BragKind 
   // 글쓴이 줄: 프로필 사진·이름·날짜, 오른쪽에 공유와 ⋯(내 글이면 고치기·지우기, 남의 글이면 신고)
   const byline = (
     <div className={styles.author}>
-      <Avatar name={b.author ?? "회원"} src={b.authorAvatar ?? undefined} size="md" isDecorative />
+      {/* 프로필 사진 오른쪽 아래에 깃털 단계 배지(일정 글쓴이 표시와 같은 자리) */}
+      <span className={styles.avatarWrap}>
+        <Avatar name={b.author ?? "회원"} src={b.authorAvatar ?? undefined} size="md" isDecorative />
+        {b.authorLevel ? (
+          <span className={styles.avatarBadge}>
+            <DuckFace step={b.authorLevel} size={18} />
+          </span>
+        ) : null}
+      </span>
       <span className={styles.authorText}>
-        <AuthorName nickname={b.author ?? "회원"} threads={b.authorThreads} userId={b.authorId} levelStep={b.authorLevel} />
+        <AuthorName nickname={b.author ?? "회원"} threads={b.authorThreads} userId={b.authorId} />
         <span className={styles.date}>{date}</span>
       </span>
       <span className={styles.authorTools}>

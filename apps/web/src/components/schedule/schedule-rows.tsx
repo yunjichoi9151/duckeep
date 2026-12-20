@@ -6,7 +6,7 @@ import Link from "next/link";
 import { formatPeriodTime } from "@duckeep/shared";
 import type { ScheduleCard } from "@/lib/content";
 import { keepNumbers } from "@/lib/text";
-import { CalendarIcon, MapPinIcon } from "@/components/icons";
+import { BagIcon, CalendarIcon, MapPinIcon } from "@/components/icons";
 import { ScheduleBadges } from "./schedule-badges";
 import { useSeoulToday } from "@/lib/use-seoul-today";
 import styles from "./schedule-browser.module.css";
@@ -26,7 +26,7 @@ export function ScheduleRows({ items, compact = false }: { items: ScheduleCard[]
                 <img src={s.thumbUrl} alt="" loading="lazy" className={styles.rowPhoto} />
               ) : (
                 <span className={styles.rowPhotoEmpty} aria-hidden="true">
-                  <CalendarIcon />
+                  {s.kind === "release" || s.kind === "preorder" ? <BagIcon /> : <CalendarIcon />}
                 </span>
               )}
               <span className={styles.rowText}>
@@ -35,11 +35,15 @@ export function ScheduleRows({ items, compact = false }: { items: ScheduleCard[]
                 </span>
                 <span className={styles.rowTitle}>{keepNumbers(s.title)}</span>
                 {compact ? (
-                  <span className={styles.rowPeriod}>
-                    <span>
-                      {where ? <span className={styles.rowWhere}>{where} · </span> : null}
-                      {formatPeriodTime(s.startsOn, s.endsOn, s.startsAt, s.monthOnly, year)}
-                    </span>
+                  // 한 줄: 장소가 길면 장소만 줄이고 날짜·시각은 끝까지 보인다
+                  <span className={`${styles.rowPeriod} ${styles.rowOneLine}`}>
+                    {where ? (
+                      <>
+                        <span className={styles.rowWhere}>{where}</span>
+                        <span aria-hidden="true">·</span>
+                      </>
+                    ) : null}
+                    <span className={styles.rowWhen}>{formatPeriodTime(s.startsOn, s.endsOn, s.startsAt, s.monthOnly, year)}</span>
                   </span>
                 ) : (
                 /* 홈 포스터와 같은 규칙: 장소(진한 회색) / 기간(연한 회색) 두 줄 */

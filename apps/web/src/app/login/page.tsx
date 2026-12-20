@@ -38,12 +38,25 @@ export default function LoginPage({ searchParams }: { searchParams: Promise<{ ne
   );
 }
 
+/** 로그인이 필요한 화면에서 넘어왔을 때 맨 위에 한 줄로 이유를 알린다(어디서 왔는지 next로 안다) */
+function reasonOf(next: string | undefined): string | null {
+  if (!next) return null;
+  if (next.startsWith("/schedule/new")) return "일정을 올리려면 로그인해 주세요.";
+  if (next.startsWith("/goods/new")) return "굿즈 자랑을 올리려면 로그인해 주세요.";
+  if (next.startsWith("/recommend/new")) return "추천템을 올리려면 로그인해 주세요.";
+  if (/^\/schedule\/\d+/.test(next)) return "후기와 소식을 남기려면 로그인해 주세요.";
+  if (next.startsWith("/notifications")) return "알림을 받으려면 로그인해 주세요.";
+  return null;
+}
+
 async function LoginBody({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
   const { next, error } = await searchParams;
+  const reason = reasonOf(next);
   // 지난번에 이 기기에서 쓴 로그인(lib/social-login.ts가 남긴 쿠키). 다른 서비스로 들어와 계정이 하나 더 생기는 일을 줄인다
   const last = (await cookies()).get("duckeep_last_login")?.value;
   return (
     <>
+      {reason ? <p className={styles.reason}>{reason}</p> : null}
       {/* 할 수 있는 것 세 가지: 아이콘 칸 + 한 줄(일정 화면 정보 줄과 같은 모양) */}
       <ul className={styles.points}>
         {PUSH_ENABLED ? (

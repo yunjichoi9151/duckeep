@@ -54,3 +54,15 @@
   font-size: var(--ob-type-label-sm-font-size);
   font-weight: var(--ob-type-label-sm-font-weight);
 }
+
+/* 묶음이 하나일 때 목록 위 개수("일정 11") */
+.count {
+  margin: var(--ob-space-md) 0 0;
+  color: var(--ob-color-fg-secondary);
+  font-size: 14px;
+  font-weight: var(--ob-font-weight-semibold);
+}
+
+.count b {
+  color: var(--ob-color-fg-accent);
+}

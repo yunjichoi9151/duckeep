@@ -22,7 +22,7 @@
   gap: var(--ob-space-md);
 }
 
-/* 안내 묶음: 연한 회색 바탕, 테두리 없음(다른 화면의 안내 상자와 같은 결) */
+/* 안내 묶음: 연한 초록 바탕, 테두리 없음 */
 .card {
   display: flex;
   flex-direction: column;
@@ -30,7 +30,7 @@
   gap: var(--ob-space-sm);
   padding: var(--ob-space-lg);
   border-radius: var(--ob-radius-card);
-  background: var(--ob-color-bg-subtle);
+  background: var(--ob-color-bg-accent-subtle);
 }
 
 .cardTitle {
@@ -154,7 +154,7 @@ ul.text {
   width: 100%;
   min-height: 220px;
   border-radius: var(--ob-radius-card);
-  background: var(--ob-color-bg-subtle);
+  background: var(--ob-color-bg-accent-subtle);
 }
 
 .headRow {

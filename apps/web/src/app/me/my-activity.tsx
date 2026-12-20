@@ -28,18 +28,15 @@ export function MyActivity({
   owner?: boolean;
 }) {
   const first = schedules.length ? "schedules" : brags.length ? "brags" : picks.length ? "picks" : "schedules";
-  const head = (title: string, count: number, href: string, action: string) => (
-    <div className={styles.head}>
-      <p className={styles.count}>
-        {title} <b>{count}</b>
-      </p>
-      {canPost ? (
+  // 개수는 탭에 이미 있어서 다시 쓰지 않는다. 내 화면이면 오른쪽에 올리기 단추만
+  const head = (href: string, action: string) =>
+    canPost ? (
+      <div className={styles.head}>
         <TextButton href={href} size="sm" iconStart={<PlusIcon />}>
           {action}
         </TextButton>
-      ) : null}
-    </div>
-  );
+      </div>
+    ) : null;
 
   return (
     <Tabs
@@ -52,7 +49,7 @@ export function MyActivity({
       accessibilityLabel={owner ? "내가 올린 것" : "올린 것"}
     >
       <TabPanel id="schedules">
-        {head("올린 일정", schedules.length, "/schedule/new", "일정 올리기")}
+        {head("/schedule/new", "일정 올리기")}
         {schedules.length ? (
           <ul className={styles.posterGrid}>
             {schedules.map((s) => (
@@ -80,11 +77,11 @@ export function MyActivity({
         )}
       </TabPanel>
       <TabPanel id="brags">
-        {head("굿즈 자랑", brags.length, "/goods/new", "자랑하기")}
+        {head("/goods/new", "자랑하기")}
         {brags.length ? <PhotoGrid items={brags} /> : <EmptyState title="아직 올린 자랑이 없어요" description={owner ? "장식장·최애 굿즈 사진을 올려 보세요." : undefined} />}
       </TabPanel>
       <TabPanel id="picks">
-        {head("추천템", picks.length, "/recommend/new", "추천템 올리기")}
+        {head("/recommend/new", "추천템 올리기")}
         {picks.length ? (
           <PhotoGrid items={picks} withName />
         ) : (

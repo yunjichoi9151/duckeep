@@ -362,7 +362,7 @@ export function overlaps(startsOn: string, endsOn: string | null, from: string, 
 
 /**
  * 일정 상태 표시. 하루짜리 일정은 그날만 "오늘".
- * 판매 일정은 판매 기간이 있든 없든 판매 시작일 기준으로 센다: "판매 D-n" → "오늘 판매 시작" → "판매 D+n".
+ * 판매 일정은 시작일 기준으로 "판매 D-n" → "오늘 판매 시작" → "판매 중"(마감이 있으면 화면 배지는 "마감 D-n").
  * 끝나는 날은 판매 마감일, 마감일이 없으면 시작일 + 7일(그 뒤는 "판매 시작함").
  */
 export function scheduleStatus(startsOn: string, endsOn: string | null, today: string, kind?: string | null, monthOnly?: boolean): PeriodStatus {
@@ -392,7 +392,8 @@ export function scheduleStatus(startsOn: string, endsOn: string | null, today: s
     if (status.state === "ended") return isOpenRelease(kind, endsOn) ? { label: "판매 시작함", state: "ended" } : status;
     const diff = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${startsOn}T00:00:00Z`)) / 86400000);
     if (diff < 0) return { label: `판매 D-${-diff}`, state: "upcoming" };
-    return { label: diff === 0 ? "오늘 판매 시작" : `판매 D+${diff}`, state: "ongoing" };
+    // 판매 중: 시작한 뒤로 지난 날(D+n)은 끝났다는 뜻으로 읽히기 쉬워 쓰지 않는다. 마감이 있으면 화면이 "마감 D-n"으로 보여 준다
+    return { label: diff === 0 ? "오늘 판매 시작" : "판매 중", state: "ongoing" };
   }
   const status = periodStatus(startsOn, scheduleLastDay(startsOn, endsOn), today)!;
   if (status.state === "ongoing" && !endsOn) return { label: "오늘", state: "ongoing" };

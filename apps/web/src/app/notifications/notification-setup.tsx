@@ -383,12 +383,14 @@ function PushPanel({ env, fandomTags }: { env: BrowserEnv; fandomTags: FandomTag
     }
   }
 
-  if (permission === "denied") return <DeniedGuide env={env} />;
-  if (status === "checking") return null;
+  // 알림이 막혀 있어도 아래 설정(관심 작품·알림 종류)은 보여 준다. 알림함에는 그대로 쌓이고, 허용하면 바로 이어진다
+  if (status === "checking" && permission !== "denied") return null;
 
   return (
     <div className={styles.panel}>
-      {status === "on" ? (
+      {permission === "denied" ? (
+        <DeniedGuide env={env} />
+      ) : status === "on" ? (
         <Banner tone="success" title="이 기기에서 알림을 받고 있어요" />
       ) : (
         <section className={styles.card}>

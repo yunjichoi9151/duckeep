@@ -1,9 +1,10 @@
 "use client";
 
-// 일정 화면 아래의 실시간 소식·다녀온 후기.
+// 일정 화면 아래의 실시간 소식·후기(행사는 다녀온 후기, 판매는 구매 후기, 애니는 관람 후기).
 // 실시간 소식: 열린 동안만 남긴다. 위에 "지금 상황"(최근 2시간 상태별 개수), 아래 오늘 소식 3개. 전체는 아래에서 올라오는 창.
 // 다녀온 후기: 시작한 뒤부터 남긴다. 최근 10개를 옆으로 넘기는 카드로, 전체는 /schedule/[id]/reviews.
 // 늘 새로 읽어야 하므로 캐시된 일정 화면과 따로, 화면이 열릴 때 서버에서 읽어 온다.
+import { reviewLabel } from "./review-label";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { BottomSheet, TextButton } from "@otbon/react";
@@ -24,7 +25,8 @@ function nowMs() {
   return Date.now();
 }
 
-export function ScheduleNotes({ scheduleId, startsOn, endsOn }: { scheduleId: number; startsOn: string; endsOn: string | null }) {
+export function ScheduleNotes({ scheduleId, startsOn, endsOn, kind }: { scheduleId: number; startsOn: string; endsOn: string | null; kind?: string | null }) {
+  const reviewTitle = reviewLabel(kind);
   const today = useSeoulToday();
   const { userId } = useMember();
   const [notes, setNotes] = useState<Notes | null>(null);
@@ -136,7 +138,7 @@ export function ScheduleNotes({ scheduleId, startsOn, endsOn }: { scheduleId: nu
       <section className={styles.section} aria-labelledby="review-title">
         <div className={styles.head}>
           <h2 id="review-title" className={styles.title}>
-            다녀온 후기
+            {reviewTitle}
           </h2>
           {reviewTotal ? <span className={styles.sub}>{reviewTotal}</span> : null}
           <span className={styles.headAction}>
@@ -180,7 +182,7 @@ export function ScheduleNotes({ scheduleId, startsOn, endsOn }: { scheduleId: nu
             후기 {reviewTotal}개 모두 보기
           </Link>
         ) : null}
-        <BottomSheet isOpen={!!opened} onOpenChange={(v) => !v && setOpened(null)} title="다녀온 후기" showClose>
+        <BottomSheet isOpen={!!opened} onOpenChange={(v) => !v && setOpened(null)} title={reviewTitle} showClose>
           {opened ? <ReviewDetail note={opened} now={now} /> : null}
         </BottomSheet>
       </section>

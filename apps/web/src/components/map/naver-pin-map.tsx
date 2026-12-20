@@ -93,8 +93,8 @@ export function NaverPinMap({ pins, selected, hovered = null, focusKey = 0, onSe
           zoom: 11,
           zoomControl: true,
           zoomControlOptions: { style: naver.maps.ZoomControlStyle.SMALL, position: naver.maps.Position.TOP_RIGHT },
-          // 휠은 페이지 스크롤에 양보(지도 확대는 버튼·두 손가락으로)
-          scrollWheel: false,
+          // 지도 위에서 마우스 휠을 굴리면 확대·축소(지도 밖에서는 페이지가 그대로 스크롤된다)
+          scrollWheel: true,
           scaleControl: false,
           mapDataControl: false,
         });

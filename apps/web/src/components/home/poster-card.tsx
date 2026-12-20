@@ -54,9 +54,9 @@ export function PosterCard({ s, favorites, inGrid = false }: { s: ScheduleCard; 
   );
 }
 
-/** "12.3 ~ 1.13", 하루짜리는 "12.3". 올해가 아닌 날짜는 "27.1.13"처럼 연도 두 자리를 붙인다 */
+/** "12.3 ~ 1.13", 하루짜리는 "12.3". 올해가 아닌 날짜는 "2027.1.13"처럼 연도를 붙인다(두 자리 연도는 날짜로 안 읽혀서) */
 function shortPeriod(startsOn: string, endsOn: string | null, year: string | undefined): string {
-  const d = (x: string) => `${!year || x.slice(0, 4) === year ? "" : `${x.slice(2, 4)}.`}${Number(x.slice(5, 7))}.${Number(x.slice(8, 10))}`;
+  const d = (x: string) => `${!year || x.slice(0, 4) === year ? "" : `${x.slice(0, 4)}.`}${Number(x.slice(5, 7))}.${Number(x.slice(8, 10))}`;
   return !endsOn || endsOn === startsOn ? d(startsOn) : `${d(startsOn)} ~ ${d(endsOn)}`;
 }
 

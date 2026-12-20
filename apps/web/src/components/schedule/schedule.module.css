@@ -5,7 +5,7 @@
   height: var(--ob-size-control-lg);
   border-radius: var(--ob-radius-thumbnail);
   object-fit: cover;
-  background: var(--ob-color-bg-subtle);
+  background: var(--ob-color-bg-accent-subtle);
 }
 
 .thumbEmpty {

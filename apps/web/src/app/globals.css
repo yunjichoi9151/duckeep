@@ -72,6 +72,9 @@ a {
   --ob-tag-color-fg-selected: var(--ob-color-fg-on-accent);
   --ob-segmented-control-color-track: var(--ob-color-bg-accent-subtle);
   --ob-segmented-control-color-fg-selected: var(--ob-color-fg-accent);
+  /* 회색 배지(종료 등)도 회색 대신 아주 연한 초록 바탕 + 흐린 글씨 */
+  --ob-badge-neutral-bg: color-mix(in srgb, var(--ob-color-bg-accent) 8%, white);
+  --ob-badge-neutral-fg: var(--ob-color-fg-secondary);
 }
 
 /* 앱 추가 카드(화면 아래에 떠 있음)가 떠 있을 때는 바닥글 아래에 그만큼 여백을 둬서, 마지막 줄·바닥글을 가리지 않게 한다

@@ -181,7 +181,7 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
             <ScheduleSaveButton item={saveItem} withAlert={PUSH_ENABLED} />
           </div>
 
-          <ScheduleNotes scheduleId={s.id} startsOn={s.startsOn} endsOn={s.endsOn} />
+          <ScheduleNotes scheduleId={s.id} startsOn={s.startsOn} endsOn={s.endsOn} kind={s.kind} />
         </div>
       </article>
       <RelatedSchedules currentId={s.id} tags={s.tags} schedules={all} />

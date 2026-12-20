@@ -14,9 +14,12 @@ export default async function SavedPage() {
     <PageShell width="wide">
       <div className={styles.headRow}>
         <h1 className={styles.title}>저장</h1>
-        <ClearSaved />
       </div>
       <SavedList cards={cards} />
+      {/* 모두 지우기는 드물게 쓰고 되돌릴 수 없어, 제목 옆이 아니라 목록 맨 아래에 둔다 */}
+      <div className={styles.clearRow}>
+        <ClearSaved />
+      </div>
     </PageShell>
   );
 }
