@@ -2,6 +2,7 @@
 
 // 회원이 일정을 올리고·고치고·지우고, 일정을 신고한다.
 // 로그인한 회원의 권한으로 저장하고, DB가 한 번 더 막는다(자기 일정만, 하루 10개, 신고로 가려진 일정은 다시 공개 불가).
+import { extractMapLink } from "@/lib/map-link";
 import { refresh, updateTag } from "next/cache";
 import { notifyOperators } from "@/lib/operator-notify";
 import { redirect } from "next/navigation";
@@ -41,8 +42,10 @@ function changed() {
  * 링크 대신 주소를 넣으면 주소로 위치를 찾고(byAddress), 이름은 회원이 적는다.
  */
 export async function previewNaverPlace(
-  url: string,
+  raw: string,
 ): Promise<{ ok: true; name: string; address: string; byAddress?: boolean } | { ok: false; message: string }> {
+  // 공유로 복사한 글이 통째로 와도 링크만 쓴다
+  const url = extractMapLink(raw).trim();
   const viewer = await activeMember();
   if (viewer.profile?.banned) return { ok: false, message: "이용이 정지된 계정이에요" };
   if (looksLikeAddress(url)) {
@@ -139,7 +142,7 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   else if (buyUrl && linkProblem(buyUrl)) errors.buy_url = linkProblem(buyUrl)!;
   let placeId = Number(text(fd, "place_id", 20)) || null;
   // 목록에 없는 장소: 네이버지도 링크로 새로 더한다
-  const newPlaceUrl = text(fd, "new_place_url", 500);
+  const newPlaceUrl = extractMapLink(text(fd, "new_place_url", 500));
   if (!placeId && newPlaceUrl) {
     placeId = await placeFromNaverLink(newPlaceUrl, viewer.id);
     if (!placeId) errors.place_id = "장소를 불러오지 못했어요. 지도 링크를 다시 확인하거나 이름만 적어 주세요";

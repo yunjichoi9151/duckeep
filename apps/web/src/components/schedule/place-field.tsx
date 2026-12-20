@@ -8,6 +8,8 @@
 // 이름만 있는 장소(포스터로 채우기에서 찾은 이름, 예전에 이름만 적은 일정)는 바로 "새 장소 추가"를 펼쳐
 // 그 이름으로 네이버지도를 찾게 한다. 이름만 적고 넘어가면 지도에 정확한 장소가 안 남기 때문이다.
 // 링크를 안 붙이고 저장해도 그 이름은 그대로 남는다(숨은 칸).
+import { extractMapLink, isUrl } from "@/lib/map-link";
+import { openNaverMap } from "@/lib/open-map-app";
 import { useState } from "react";
 import { Button, SegmentedControl, Select, TextButton, TextField } from "@otbon/react";
 import { previewNaverPlace } from "@/app/schedule/actions";
@@ -41,12 +43,14 @@ export function PlaceField({
   const [busy, setBusy] = useState(false);
   const options = places.map((p) => ({ value: String(p.id), label: p.country === "KR" ? p.name : `${p.name} (${p.country})` }));
 
-  async function load() {
+  async function load(value = link) {
+    const target = value.trim();
+    if (!target) return;
     setBusy(true);
     setMessage(null);
     try {
-      const res = await previewNaverPlace(link.trim());
-      if (res.ok) setFound({ url: link.trim(), name: res.name, address: res.address, byAddress: !!res.byAddress });
+      const res = await previewNaverPlace(target);
+      if (res.ok) setFound({ url: target, name: res.name, address: res.address, byAddress: !!res.byAddress });
       else setMessage(res.message);
     } catch {
       setMessage("장소를 불러오지 못했어요. 잠시 후 다시 해 주세요");
@@ -148,13 +152,7 @@ export function PlaceField({
                   "지도 앱에서 장소를 찾아요 (국내는 네이버지도, 해외는 구글맵이 편해요)"
                 )}
                 <span className={styles.mapButtons}>
-                  <Button
-                    href={suggest ? `https://map.naver.com/p/search/${encodeURIComponent(suggest)}` : "https://map.naver.com"}
-                    isExternal
-                    variant="secondary"
-                    size="sm"
-                    iconEnd={<ExternalIcon />}
-                  >
+                  <Button onPress={() => openNaverMap(suggest)} variant="secondary" size="sm" iconEnd={<ExternalIcon />}>
                     네이버지도
                   </Button>
                   <Button
@@ -175,13 +173,18 @@ export function PlaceField({
                 label="지도 링크 또는 주소"
                 isLabelHidden
                 value={link}
-                onChange={setLink}
+                onChange={(v) => {
+                  // 지도 앱 "공유"로 복사한 글([네이버지도] 이름·주소·링크)을 붙여 넣으면 링크만 남기고 바로 불러온다
+                  const next = extractMapLink(v);
+                  setLink(next);
+                  if (next !== v && isUrl(next)) void load(next);
+                }}
                 placeholder="https://naver.me/… 또는 서울 ○○구 ○○로 12"
                 isInvalid={!!message || !!error}
                 errorMessage={message ?? error}
                 className={formStyles.grow}
               />
-              <Button variant="secondary" isPending={busy} isDisabled={!link.trim()} onPress={load}>
+              <Button variant="secondary" isPending={busy} isDisabled={!link.trim()} onPress={() => load()}>
                 불러오기
               </Button>
             </div>
