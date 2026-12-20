@@ -82,3 +82,56 @@ a {
 body:has([data-install-banner]) footer[data-site-footer] {
   padding-bottom: calc(96px + env(safe-area-inset-bottom));
 }
+
+/* 날짜 입력(옷본 DatePicker): 칸 어디를 눌러도 달력이 열리게 한다.
+   옷본은 연·월·일 칸에 숫자를 직접 치는 방식이라, 폰에서는 칸을 누르면 숫자 자판이 뜨고 달력은 오른쪽 작은 아이콘으로만 열렸다.
+   달력 열기 버튼을 칸 전체로 넓혀 덮고(아이콘은 오른쪽 그대로), 키보드로는 여전히 칸마다 숫자를 칠 수 있다.
+   비어 있을 때 "연도. 월. 일." 대신 "날짜 고르기"를 보여 준다. docs/otbon-feedback.md */
+.ob-TextField-box:has(> .ob-DatePicker-trigger) {
+  position: relative;
+  /* 날짜 글자가 오른쪽 달력 아이콘 밑으로 들어가지 않게 */
+  padding-right: calc(var(--_padding) + var(--ob-size-control-sm));
+}
+
+.ob-TextField-box > .ob-DatePicker-trigger {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0 calc(var(--_padding) - var(--ob-space-xs)) 0 0;
+  justify-content: flex-end;
+  border-radius: inherit;
+}
+
+/* 칸 전체를 덮으므로 누름·올림 회색 바탕은 없애고, 칸 테두리만 초록으로 */
+.ob-TextField-box > .ob-DatePicker-trigger[data-hovered],
+.ob-TextField-box > .ob-DatePicker-trigger[data-pressed] {
+  background: transparent;
+}
+
+.ob-TextField-box:has(> .ob-DatePicker-trigger[data-hovered], > .ob-DatePicker-trigger[data-pressed], > .ob-DatePicker-trigger[aria-expanded="true"]) {
+  border-color: var(--ob-color-border-focus);
+}
+
+.ob-DatePicker-input:has(> .ob-DatePicker-segment[data-type="year"][data-placeholder]) {
+  visibility: hidden;
+}
+
+.ob-TextField-box:has(.ob-DatePicker-segment[data-type="year"][data-placeholder])::before {
+  content: "날짜 고르기";
+  position: absolute;
+  left: var(--_padding);
+  color: var(--ob-input-placeholder-fg, var(--ob-color-fg-tertiary));
+  font-size: var(--ob-input-value-type-font-size);
+  pointer-events: none;
+}
+
+/* 좁은 칸(시작일·종료일 나란히)에서도 "2026. 12. 24"가 아이콘에 닿지 않게: 칸 사이 여백을 줄이고 끝의 점은 뺀다 */
+.ob-TextField-box:has(> .ob-DatePicker-trigger) .ob-DatePicker-segment {
+  padding: 0 1px;
+}
+
+.ob-TextField-box:has(> .ob-DatePicker-trigger) .ob-DatePicker-segment[data-type="literal"]:last-child {
+  display: none;
+}

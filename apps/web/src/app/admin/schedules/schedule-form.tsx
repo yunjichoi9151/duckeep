@@ -3,7 +3,7 @@
 // 일정 올리기·고치기. 하루짜리는 끝날을 비운다. 장소가 없는 일정(발매·온라인 예약 판매)도 된다.
 // 같은 기간에 같은 장소·같은 최애 일정이 있으면 저장 전에 알려 준다.
 import { useState } from "react";
-import { Button, Checkbox, DatePicker, SegmentedControl, Select, TextArea, TextButton, TextField, TimePicker } from "@otbon/react";
+import { Button, Checkbox, DatePicker, SegmentedControl, Select, TextArea, TextButton, TextField } from "@otbon/react";
 import { ANIME_FORMAT_LABEL, SCHEDULE_KIND_LABEL, SCHEDULE_KINDS, scheduleKindGroup, type ScheduleKind } from "@duckeep/shared";
 import { saveSchedule, type ScheduleActionState } from "@/app/admin/actions";
 import { CardsField } from "@/components/admin/cards-field";
@@ -14,6 +14,7 @@ import { FormStatus } from "@/components/form/form-status";
 import { useFormAction } from "@/components/form/use-form-action";
 import type { AdminSchedule, getScheduleFormOptions } from "@/lib/admin-data";
 import formStyles from "@/components/form/form.module.css";
+import { TimeSelect } from "@/components/form/time-select";
 import { MonthPick } from "@/components/schedule/month-pick";
 
 type Options = Awaited<ReturnType<typeof getScheduleFormOptions>>;
@@ -103,23 +104,13 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
           </div>
           {/* 극장판 개봉은 시각이 없다 */}
           {movie ? null : (
-            <div className={formStyles.rowEnd}>
-              <TimePicker
-                label={tv ? "첫 방송 시각 (선택)" : "시작 시각 (선택)"}
-                name="starts_at"
-                value={startsAt}
-                onChange={setStartsAt}
-                minuteStep={10}
-                isInvalid={!!err("starts_at")}
-                errorMessage={err("starts_at")}
-                className={formStyles.grow}
-              />
-              {startsAt ? (
-                <Button variant="ghost" size="sm" onPress={() => setStartsAt(null)}>
-                  시각 지우기
-                </Button>
-              ) : null}
-            </div>
+            <TimeSelect
+              label={tv ? "첫 방송 시각 (선택)" : "시작 시각 (선택)"}
+              name="starts_at"
+              value={startsAt}
+              onChange={setStartsAt}
+              errorMessage={err("starts_at")}
+            />
           )}
         </>
       )}

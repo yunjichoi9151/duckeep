@@ -1,0 +1,28 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* 옷본 입력칸 이름표(.ob-Field-label)와 같은 값 */
+.label {
+  margin-bottom: var(--ob-input-label-gap);
+  font-size: var(--ob-input-label-type-font-size);
+  line-height: var(--ob-input-label-type-line-height);
+  letter-spacing: var(--ob-input-label-type-letter-spacing);
+  font-weight: var(--ob-input-label-type-font-weight);
+  color: var(--ob-input-label-fg);
+}
+
+/* 시(넓게) · 분(좁게) */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--ob-space-sm);
+}
+
+.error {
+  margin: 0;
+  color: var(--ob-color-fg-danger);
+  font-size: 13px;
+}

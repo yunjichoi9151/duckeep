@@ -8,7 +8,7 @@
 // 구매처 링크는 넣을 수 있지만 내 수익이 되는 제휴 링크는 받지 않는다.
 import Link from "next/link";
 import { useState } from "react";
-import { Button, Checkbox, DatePicker, SegmentedControl, Select, TextArea, TextButton, TextField, TimePicker, toast } from "@otbon/react";
+import { Button, Checkbox, DatePicker, SegmentedControl, Select, TextArea, TextButton, TextField, toast } from "@otbon/react";
 import { ANIME_FORMAT_LABEL, SCHEDULE_KIND_LABEL, SCHEDULE_KINDS, scheduleKindGroup, type ScheduleKind } from "@duckeep/shared";
 import { fillFromPoster, saveMemberSchedule, type MemberScheduleState } from "@/app/schedule/actions";
 import { FormStatus } from "@/components/form/form-status";
@@ -18,6 +18,7 @@ import { FormNotice, FormSection } from "@/components/form/form-section";
 import { usePhotoUploads } from "@/components/form/use-photo-uploads";
 import { PhotoField } from "@/components/form/photo-field";
 import formStyles from "@/components/form/form.module.css";
+import { TimeSelect } from "@/components/form/time-select";
 import { MonthPick } from "./month-pick";
 import { PerksField } from "@/components/admin/perks-field";
 import { PlaceField } from "./place-field";
@@ -277,23 +278,13 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
             </div>
             {/* 시작 시각(여는 시각·발매 시각·첫 방송 시각). 하루 종일이면 비워 둔다. 극장판 개봉은 시각이 없다 */}
             {movie ? null : (
-              <div className={formStyles.rowEnd}>
-                <TimePicker
-                  label={tv ? "첫 방송 시각" : "시작 시각"}
-                  name="starts_at"
-                  value={startsAt}
-                  onChange={setStartsAt}
-                  minuteStep={10}
-                  isInvalid={!!err("starts_at")}
-                  errorMessage={err("starts_at")}
-                  className={formStyles.grow}
-                />
-                {startsAt ? (
-                  <Button variant="ghost" size="sm" onPress={() => setStartsAt(null)}>
-                    시각 지우기
-                  </Button>
-                ) : null}
-              </div>
+              <TimeSelect
+                label={tv ? "첫 방송 시각" : "시작 시각"}
+                name="starts_at"
+                value={startsAt}
+                onChange={setStartsAt}
+                errorMessage={err("starts_at")}
+              />
             )}
           </>
         )}
