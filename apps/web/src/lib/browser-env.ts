@@ -108,12 +108,11 @@ export function readBrowserEnv(): BrowserEnv {
  * - 카카오톡: kakaotalk://web/openExternal (안드로이드·아이폰)
  * - 라인: ?openExternalBrowser=1 (안드로이드·아이폰)
  * - 그 밖의 안드로이드 앱: intent:// 로 크롬을 연다(크롬이 없으면 원래 주소로)
+ * - 그 밖의 아이폰 앱: 없음(앱이 막는다)
  */
 export function openExternalUrl(env: BrowserEnv, url: string): string | null {
-  // 아이폰 iOS 17부터: x-safari-https:// 로 Safari를 바로 연다(앱이 막으면 아무 일도 안 일어난다)
-  if (env.platform === "ios" && env.inApp && env.inApp !== "kakaotalk" && env.inApp !== "line" && (env.iosVersion ?? 0) >= 17) {
-    return `x-safari-${url}`;
-  }
+  // 아이폰의 스레드·인스타 같은 앱은 Safari로 바로 보내는 주소(x-safari-https://)를 막아 버튼을 눌러도 아무 일이 없다.
+  // 그래서 아이폰은 카카오톡·라인만 버튼을 주고, 나머지는 메뉴에서 옮기는 방법을 보여 준다
   if (env.inApp === "kakaotalk") return `kakaotalk://web/openExternal?url=${encodeURIComponent(url)}`;
   if (env.inApp === "line") {
     const u = new URL(url);

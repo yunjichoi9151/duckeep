@@ -67,7 +67,7 @@ export function InstallBanner() {
             } else setSheet(true);
           }}
         >
-          {env.inApp ? `${browser}로 열기` : "추가하기"}
+          {env.inApp ? (openExternalUrl(env, "https://duckeep.com/install") ? `${browser}로 열기` : "여는 방법") : "추가하기"}
         </Button>
         <IconButton icon={<CloseIcon />} accessibilityLabel="나중에" variant="ghost" size="sm" onPress={later} />
       </aside>
