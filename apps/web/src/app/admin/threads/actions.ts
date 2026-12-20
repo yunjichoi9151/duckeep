@@ -68,3 +68,24 @@ export async function rejectClaim(userId: string) {
   if (error) throw new Error("처리하지 못했어요");
   refresh();
 }
+
+/** 이름 공개를 허락한 제보자 아이디 넣기: 가입하지 않아도 일정에 "@아이디 님이 제보해 준 일정"으로 보인다 */
+export async function addReporterCredit(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const handle = normalizeThreadsHandle(text(fd, "handle", 100));
+  if (!handle) return { ok: false, errors: { handle: "스레드 아이디를 확인해 주세요(영문 소문자·숫자·. _)" } };
+  const supabase = await createOperatorClient();
+  const { error } = await supabase.from("reporter_credits").upsert({ handle }, { onConflict: "handle", ignoreDuplicates: true });
+  if (error) return { ok: false, message: "넣지 못했어요. 잠시 후 다시 시도해 주세요" };
+  updateTag(CONTENT_TAG);
+  refresh();
+  return { ok: true, message: `@${handle}의 이름을 일정에 보이게 했어요` };
+}
+
+export async function removeReporterCredit(handle: string) {
+  await requireAdmin();
+  const supabase = await createOperatorClient();
+  await supabase.from("reporter_credits").delete().eq("handle", handle);
+  updateTag(CONTENT_TAG);
+  refresh();
+}

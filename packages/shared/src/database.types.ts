@@ -955,6 +955,12 @@ export type Database = {
           },
         ]
       }
+      reporter_credits: {
+        Row: { created_at: string; handle: string }
+        Insert: { created_at?: string; handle: string }
+        Update: { created_at?: string; handle?: string }
+        Relationships: []
+      }
       schedule_revisions: {
         Row: {
           before: Json
@@ -1269,6 +1275,7 @@ export type Database = {
       }
       member_feathers: { Args: { p_user: string }; Returns: number }
       schedule_reporter_member: { Args: { p_schedule: number }; Returns: string }
+      schedule_reporter_public: { Args: { p_schedule: number }; Returns: string }
       member_feather_counts: { Args: { p_users: string[] }; Returns: { feathers: number; operator: boolean; user_id: string }[] }
       next_publish_at: { Args: Record<PropertyKey, never>; Returns: string }
       search_posts: {

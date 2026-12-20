@@ -505,6 +505,8 @@ export type ScheduleDetail = ScheduleCard & {
   author: ScheduleAuthor | null;
   /** 제보자: 운영자가 제보받아 올린 일정에서, 그 스레드 아이디로 인증한 회원이 있을 때만 */
   reporter: ScheduleAuthor | null;
+  /** 회원이 아니어도 이름 공개를 허락한 제보자(협업 계정)의 스레드 아이디. reporter가 있으면 null */
+  reporterHandle: string | null;
 };
 
 const SCHEDULE_COLUMNS =
@@ -603,6 +605,8 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
   // 제보자는 아이디를 공개하지 않고, 그 아이디로 스레드 인증한 회원이 있을 때만 회원 id를 받는다
   const pub = createPublicClient();
   const { data: reporterId } = await pub.rpc("schedule_reporter_member", { p_schedule: row.id });
+  // 인증한 회원이 없으면: 이름 공개를 허락한 제보자 아이디(허락 안 했으면 null)
+  const { data: reporterHandle } = reporterId ? { data: null } : await pub.rpc("schedule_reporter_public", { p_schedule: row.id });
   const [{ data: author }, { data: reporter }] = await Promise.all([
     row.author_id ? pub.from("profiles").select("id, nickname, threads_handle, avatar_path").eq("id", row.author_id).maybeSingle() : Promise.resolve({ data: null }),
     reporterId ? pub.from("profiles").select("id, nickname, threads_handle, avatar_path").eq("id", reporterId).maybeSingle() : Promise.resolve({ data: null }),
@@ -627,6 +631,7 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
     placeText: row.place_text,
     author: toPerson(author),
     reporter: toPerson(reporter),
+    reporterHandle: reporter ? null : (reporterHandle ?? null),
   };
 }
 

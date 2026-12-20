@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { EmptyState, List, ListItem } from "@otbon/react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { requireAdmin } from "@/lib/admin";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createOperatorClient } from "@/lib/supabase/server";
 import { threadsProfileUrl } from "@/lib/threads";
 import { ClaimActions } from "./claim-actions";
-import { ClearThreadsButton, ThreadsHandleForm } from "./threads-form";
+import { ClearThreadsButton, RemoveReporterCreditButton, ReporterCreditForm, ThreadsHandleForm } from "./threads-form";
 import styles from "../posts/[id]/page.module.css";
 
 export const metadata: Metadata = { title: "스레드 인증", robots: { index: false, follow: false } };
@@ -35,6 +36,13 @@ export default async function AdminThreadsPage() {
   const handles = [...(verified ?? []).map((v) => v.threads_handle!), ...(claims ?? []).map((c) => c.handle)];
   const { data: lookalikes } = handles.length ? await supabase.from("profiles").select("id, nickname").in("nickname", handles) : { data: [] };
   const lookalikeOf = (handle: string, selfId: string) => (lookalikes ?? []).find((p) => p.nickname.toLowerCase() === handle && p.id !== selfId);
+  // 이름 공개를 허락한 제보자(가입 안 해도 일정에 아이디가 보인다)와 각자 제보한 일정 수
+  const { data: credits } = await supabase.from("reporter_credits").select("handle, created_at").order("created_at", { ascending: false });
+  const creditCounts = new Map<string, number>();
+  if (credits?.length) {
+    const { data: rows } = await createAdminClient().from("schedule_reporters").select("handle").in("handle", credits.map((c) => c.handle));
+    (rows ?? []).forEach((r) => creditCounts.set(r.handle, (creditCounts.get(r.handle) ?? 0) + 1));
+  }
   const fmt = new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "short", day: "numeric", timeZone: "Asia/Seoul" });
 
   return (
@@ -66,6 +74,27 @@ export default async function AdminThreadsPage() {
           직접 붙이기
         </h2>
         <ThreadsHandleForm />
+      </section>
+      <section className={styles.section} aria-labelledby="threads-credits">
+        <h2 id="threads-credits" className={styles.sectionTitle}>
+          이름 공개를 허락한 제보자 {credits?.length ?? 0}명
+        </h2>
+        <p className={styles.note}>
+          협업 계정처럼 <b>이름을 밝혀도 된다고 허락받은</b> 제보자만 넣어요. 덕킵에 가입하지 않아도 일정에 &lsquo;@아이디 님이 제보해 준 일정&rsquo;으로 보이고, 누르면 스레드 프로필로 가요. 넣지 않은 제보자 아이디는 공개되지 않아요.
+        </p>
+        <ReporterCreditForm />
+        {credits?.length ? (
+          <List aria-label="이름 공개를 허락한 제보자">
+            {credits.map((c) => (
+              <ListItem
+                key={c.handle}
+                title={`@${c.handle}`}
+                description={`제보한 일정 ${creditCounts.get(c.handle) ?? 0}개 · ${fmt.format(new Date(c.created_at))} 허락`}
+                end={<RemoveReporterCreditButton handle={c.handle} />}
+              />
+            ))}
+          </List>
+        ) : null}
       </section>
       <section className={styles.section} aria-labelledby="threads-list">
         <h2 id="threads-list" className={styles.sectionTitle}>

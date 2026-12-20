@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button, Dialog, TextField, toast } from "@otbon/react";
 import { FormStatus } from "@/components/form/form-status";
 import { useFormAction } from "@/components/form/use-form-action";
-import { clearThreadsHandle, setThreadsHandle } from "./actions";
+import { addReporterCredit, clearThreadsHandle, removeReporterCredit, setThreadsHandle } from "./actions";
 import formStyles from "@/components/form/form.module.css";
 
 export function ThreadsHandleForm() {
@@ -58,5 +58,49 @@ export function ClearThreadsButton({ userId, nickname }: { userId: string; nickn
         }}
       />
     </>
+  );
+}
+
+export function ReporterCreditForm() {
+  const { state, pending, onSubmit, onInput, err } = useFormAction(addReporterCredit);
+  return (
+    <form className={formStyles.form} onSubmit={onSubmit} onInput={onInput} noValidate>
+      <TextField
+        label="스레드 아이디"
+        name="handle"
+        placeholder="@아이디 또는 프로필 주소"
+        autoComplete="off"
+        isInvalid={!!err("handle")}
+        errorMessage={err("handle")}
+      />
+      <FormStatus state={state} />
+      <div>
+        <Button type="submit" isPending={pending}>
+          이름 공개 허락 넣기
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export function RemoveReporterCreditButton({ handle }: { handle: string }) {
+  const [pending, setPending] = useState(false);
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      isPending={pending}
+      onPress={async () => {
+        setPending(true);
+        try {
+          await removeReporterCredit(handle);
+          toast.show({ message: `@${handle}의 이름을 다시 숨겼어요` });
+        } finally {
+          setPending(false);
+        }
+      }}
+    >
+      빼기
+    </Button>
   );
 }

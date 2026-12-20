@@ -20,6 +20,7 @@ import { describeLink } from "@/lib/link-label";
 import { ScheduleBadges } from "@/components/schedule/schedule-badges";
 import { RelatedSchedules } from "@/components/schedule/related-schedules";
 import { ScheduleNotes } from "@/components/schedule/schedule-notes";
+import { threadsProfileUrl } from "@/lib/threads";
 import styles from "../page.module.css";
 
 type Params = { id: string };
@@ -105,7 +106,14 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
             </div>
             {/* 회원이 올린 일정만 올린 사람을 밝힌다(운영자가 정리한 일정은 따로 적지 않는다). 믿을지 판단하도록 제목 바로 아래.
                 운영자가 제보받아 올린 일정은 제보자(그 스레드 아이디로 인증한 회원)를 대신 밝힌다 */}
-            {credit ? (
+            {!s.reporter && s.reporterHandle ? (
+              <p className={styles.byline}>
+                <a href={threadsProfileUrl(s.reporterHandle)} target="_blank" rel="noopener noreferrer">
+                  @{s.reporterHandle}
+                </a>
+                <span>님이 제보해 준 일정</span>
+              </p>
+            ) : credit ? (
               <p className={styles.byline}>
                 <AuthorName nickname={credit.nickname} threads={credit.threads} avatar={credit.avatar} userId={credit.id} levelStep={credit.levelStep} />
                 <span>{s.reporter ? "님이 제보해 준 일정" : "님이 알려 준 일정"}</span>
