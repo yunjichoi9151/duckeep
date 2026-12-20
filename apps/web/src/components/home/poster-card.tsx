@@ -2,6 +2,7 @@
 
 // 일정 포스터 카드(홈 "이번 주 덕질 일정", 저장 화면 같이 쓴다).
 // 사진(왼쪽 위 상태 배지 하나 · 오른쪽 위 저장 아이콘) → 제목(관심 작품이면 앞에 초록 별) → 장소 → 기간
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { formatPeriodTime } from "@duckeep/shared";
 import { useSeoulToday } from "@/lib/use-seoul-today";
@@ -15,7 +16,18 @@ import { matchesFavorites } from "@/components/schedule/match";
 import { useNightAlertAsk } from "@/components/schedule/night-alert";
 import styles from "./home.module.css";
 
-export function PosterCard({ s, favorites, inGrid = false }: { s: ScheduleCard; favorites: Set<string>; inGrid?: boolean }) {
+export function PosterCard({
+  s,
+  favorites,
+  inGrid = false,
+  badge,
+}: {
+  s: ScheduleCard;
+  favorites: Set<string>;
+  inGrid?: boolean;
+  /** 왼쪽 위 배지를 바꿀 때(예: 새로 올라온 일정은 "오늘 올라옴"). 없으면 진행 상태 */
+  badge?: ReactNode;
+}) {
   // 올해가 아닌 날짜에만 연도(브라우저에서 안다)
   const year = useSeoulToday()?.slice(0, 4);
   return (
@@ -33,7 +45,7 @@ export function PosterCard({ s, favorites, inGrid = false }: { s: ScheduleCard; 
             </span>
           )}
           <span className={styles.posterBadges}>
-            <ScheduleBadges startsOn={s.startsOn} endsOn={s.endsOn} kind={s.kind} monthOnly={s.monthOnly} onImage />
+            {badge ?? <ScheduleBadges startsOn={s.startsOn} endsOn={s.endsOn} kind={s.kind} monthOnly={s.monthOnly} onImage />}
           </span>
         </span>
         {/* 관심 작품 일정은 제목 앞에 초록 별(사진은 가리지 않는다) */}
