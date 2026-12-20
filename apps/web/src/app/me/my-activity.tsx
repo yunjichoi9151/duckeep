@@ -34,7 +34,6 @@ export function MyActivity({
   canPost: boolean;
   owner?: boolean;
 }) {
-  const first = schedules.length ? "schedules" : brags.length ? "brags" : picks.length ? "picks" : notes?.length ? "notes" : "schedules";
   // 개수는 탭에 이미 있어서 다시 쓰지 않는다. 내 화면이면 오른쪽에 올리기 단추만
   const head = (href: string, action: string) =>
     canPost ? (
@@ -53,7 +52,7 @@ export function MyActivity({
         { id: "picks", label: "추천템", count: picks.length },
         ...(notes ? [{ id: "notes", label: "소식", count: noteCount ?? notes.length }] : []),
       ]}
-      defaultSelectedId={first}
+      defaultSelectedId="schedules" // 늘 일정 탭부터(비어 있으면 일정 올리기 안내가 보인다)
       accessibilityLabel={owner ? "내가 올린 것" : "올린 것"}
     >
       <TabPanel id="schedules">
