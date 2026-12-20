@@ -168,22 +168,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--ob-space-xl);
-  /* 화면을 옮길 때 본문이 뚝 바뀌지 않게 살짝 나타나게(머리글·바닥글은 그대로). 위치가 흔들리지 않게 투명도만 */
-  animation: pageIn 180ms ease-out;
 }
 
-@keyframes pageIn {
-  from {
-    opacity: 0.35;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .main,
-  .mainWide {
-    animation: none;
-  }
-}
 
 .main {
   max-width: calc(var(--ob-layout-container-narrow) + var(--ob-layout-margin-mobile) * 2);

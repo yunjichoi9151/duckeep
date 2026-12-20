@@ -12,6 +12,7 @@ import { InstallCapture } from "@/components/install/install-capture";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
 import { VersionWatcher } from "@/components/version-watcher";
 import { PullToRefresh } from "@/components/pull-to-refresh";
+import { NavProgress, startNavProgress } from "@/components/nav-progress";
 
 // 옷본 컴포넌트의 링크(Card·Tag·ListItem·TextButton의 href)는 react-aria가 그린다.
 // 옷본이 내보내는 RouterProvider로 Next 라우터를 넘겨 주면 페이지 전체를 다시 불러오지 않고 Next 방식으로 이동한다.
@@ -27,7 +28,12 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     // 날짜·시간 입력은 브라우저 언어를 따라가서, 한국어 사이트답게 늘 한국어 표기(2026. 12. 12. · 오전 11:00)로 고정한다
     <I18nProvider locale="ko-KR">
-      <RouterProvider navigate={router.push}>
+      <RouterProvider
+        navigate={(href, opts) => {
+          startNavProgress();
+          router.push(href, opts);
+        }}
+      >
         <ToastProvider>
           {children}
           {MEMBERS_ENABLED ? <AccountSync /> : null}
@@ -42,6 +48,9 @@ export function Providers({ children }: { children: ReactNode }) {
           </Suspense>
           <Suspense fallback={null}>
             <VersionWatcher />
+          </Suspense>
+          <Suspense fallback={null}>
+            <NavProgress />
           </Suspense>
         </ToastProvider>
       </RouterProvider>

@@ -1,0 +1,40 @@
+.bar {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  z-index: 1100;
+  height: 3px;
+  width: 100%;
+  background: var(--ob-color-bg-accent);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+/* 처음엔 빠르게, 갈수록 천천히(끝나기 전까지 90%에서 멈춘다) */
+.run {
+  animation: grow 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+
+.done {
+  transform: scaleX(1);
+  opacity: 0;
+  transition:
+    transform 150ms ease-out,
+    opacity 200ms ease-in 100ms;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0.08);
+  }
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .run {
+    animation: none;
+    transform: scaleX(0.6);
+  }
+}
