@@ -319,10 +319,13 @@ export async function runBriefing(now = new Date()): Promise<{ users: number; de
   return { users: claimed.size, devices };
 }
 
-/** 10분 전 알림. 5분마다 불려서 10~15분 뒤에 시작하는 일정을 알린다 */
+/**
+ * 10분 전 알림. 5분마다 불려서 5~15분 뒤에 시작하는 일정을 알린다.
+ * 보통은 10~15분 전 차례에 보내고(push_log로 한 번만), 그 차례가 배포·일시 오류로 빠지면 다음 차례(5~10분 전)에 대신 보낸다.
+ */
 export async function runSoon(now = new Date()): Promise<{ users: number; devices: number }> {
   const { today, minutes } = seoulNow(now);
-  const from = minutes + 10;
+  const from = minutes + 5;
   const to = minutes + 15;
   // 자정을 넘는 창(23:45 이후)은 내일 00:00~ 시작하는 일정까지 본다. 자정 발매도 23:50쯤 알린다
   const DAY = 24 * 60;
@@ -351,15 +354,19 @@ export async function runSoon(now = new Date()): Promise<{ users: number; device
       (u) => pref(a, u, "soon") && (quiet ? !!a.nightSaved.get(u)?.has(item.id) : wants(a, u, item)),
     );
     const fresh = await claim(targets, () => `soon:${item.id}:${item.day}`);
+    // 몇 분 뒤인지(다음 차례에 대신 보낼 때는 10분보다 짧다). 5분 단위로 내려 적는다
+    const [h, m] = item.sortKey.split(":").map(Number);
+    const startMin = h * 60 + m + (item.day === today ? 0 : DAY);
+    const left = Math.max(5, Math.floor((startMin - minutes) / 5) * 5);
     for (const userId of fresh) {
       users++;
       devices += await deliver(userId, a.devices.get(userId) ?? [], {
         title:
           item.kind === "release" || item.kind === "preorder"
-            ? "10분 뒤 판매가 시작돼요"
+            ? `${left}분 뒤 판매가 시작돼요`
             : item.kind === "anime_tv"
-              ? "10분 뒤 첫 방송이에요"
-              : "10분 뒤 시작해요",
+              ? `${left}분 뒤 첫 방송이에요`
+              : `${left}분 뒤 시작해요`,
         body: item.label,
         url: `/schedule/${item.id}`,
         tag: `soon-${item.id}`,
