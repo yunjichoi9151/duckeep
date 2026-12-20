@@ -155,3 +155,18 @@
   font-weight: var(--ob-font-weight-semibold);
   line-height: 20px;
 }
+
+/* 아이폰 홈 화면 앱에서 카카오 로그인 안내 */
+.appNote {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ob-color-bg-accent-subtle);
+  color: var(--ob-color-fg-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.appNote b {
+  color: var(--ob-color-fg-primary);
+}

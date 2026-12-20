@@ -2,7 +2,7 @@
 
 // 카카오·네이버(·스레드) 로그인 버튼. 각 서비스의 버튼 안내(색·로고)를 따르기 위해 옷본 Button 대신 직접 그린다.
 // 카카오·네이버는 덕킵 서버(/auth/<서비스>/start)를 거쳐, 스레드는 Supabase를 거쳐 /auth/callback으로 돌아온다.
-import { useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "@otbon/react";
 import type { Provider } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
@@ -11,6 +11,18 @@ import styles from "./page.module.css";
 
 export function LoginButtons({ next, last }: { next: string; last: "kakao" | "naver" | null }) {
   const [pending, setPending] = useState<string | null>(null);
+  const iosApp = useSyncExternalStore(noSubscribe, isIosHomeScreenApp, () => false);
+
+  useEffect(() => {
+    // 로그인 화면을 닫고 돌아오면 "이동 중…"을 풀어 다시 누를 수 있게
+    const reset = () => document.visibilityState === "visible" && setPending(null);
+    window.addEventListener("pageshow", reset);
+    document.addEventListener("visibilitychange", reset);
+    return () => {
+      window.removeEventListener("pageshow", reset);
+      document.removeEventListener("visibilitychange", reset);
+    };
+  }, []);
 
   async function signIn(provider: string) {
     setPending(provider);
@@ -43,6 +55,11 @@ export function LoginButtons({ next, last }: { next: string; last: "kakao" | "na
           {last === "kakao" ? <span className={styles.lastBadge}>지난번 로그인</span> : null}
         </a>
       ) : null}
+      {LOGIN_PROVIDERS.kakao && iosApp ? (
+        <p className={styles.appNote}>
+          홈 화면 덕킵에서는 <b>카카오톡으로 로그인</b>을 누르면 돌아왔을 때 로그인이 이어지지 않을 수 있어요. 카카오 화면 아래의 <b>계정 정보 입력</b>(또는 암호 채우기)으로 로그인해 주세요.
+        </p>
+      ) : null}
       {LOGIN_PROVIDERS.naver ? (
         <a
           className={styles.naver}
@@ -64,4 +81,14 @@ export function LoginButtons({ next, last }: { next: string; last: "kakao" | "na
       ) : null}
     </div>
   );
+}
+
+const noSubscribe = () => () => {};
+
+/** 아이폰 홈 화면 덕킵: 카카오 화면이 앱 위에 따로 뜨고, 카카오톡 앱으로 넘어갔다 오면 그 화면이 처음으로 돌아가 로그인이 이어지지 않는다 */
+function isIosHomeScreenApp() {
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const standalone = window.matchMedia?.("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  return ios && !!standalone;
 }
