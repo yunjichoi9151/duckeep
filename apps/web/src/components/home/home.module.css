@@ -478,6 +478,48 @@
   color: var(--ob-color-fg-on-accent);
 }
 
+/* 관심 작품 칩: 별을 칩 왼쪽 안에 따로 누르는 단추로 얹는다(단추 안에 단추를 둘 수 없어서 겹쳐 둔다) */
+.chipItem {
+  position: relative;
+  flex: none;
+}
+
+.chipStarred {
+  padding-left: 34px;
+}
+
+.chipStar {
+  position: absolute;
+  top: 50%;
+  left: 5px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ob-color-fg-accent);
+  font-size: 16px;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.chipStar:hover {
+  background: color-mix(in srgb, var(--ob-color-bg-accent) 18%, transparent);
+}
+
+.chipOn ~ .chipStar {
+  color: var(--ob-color-fg-on-accent);
+}
+
+.chipOn ~ .chipStar:hover {
+  background: rgb(255 255 255 / 22%);
+}
+
+.chipStar:focus-visible,
 .chip:focus-visible {
   outline: 2px solid var(--ob-color-border-focus);
   outline-offset: 2px;

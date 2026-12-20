@@ -34,7 +34,7 @@ export default async function MemberPage({ params }: { params: Promise<Params> }
   const member = await getMember((await params).id);
   if (!member) notFound();
   const supabase = createPublicClient();
-  const [{ data: rows }, { data: bragRows }] = await Promise.all([
+  const [{ data: rows }, { data: bragRows }, { count: noteCount }] = await Promise.all([
     supabase
       .from("schedules")
       .select("id, title, starts_on, ends_on, month_only, image_paths")
@@ -50,6 +50,8 @@ export default async function MemberPage({ params }: { params: Promise<Params> }
       .is("moderated_at", null)
       .order("created_at", { ascending: false })
       .limit(120),
+    // 실시간 소식·후기도 올린 글로 센다(깃털을 받는 활동이 숫자에 다 보이게)
+    supabase.from("schedule_notes").select("id", { count: "exact", head: true }).eq("author_id", member.id).is("moderated_at", null),
   ]);
   // 깃털: 내 글에 다른 회원이 보낸 저장·좋아요(가려진 글·운영자 계정은 0)
   const { data: counts } = await supabase.rpc("member_feather_counts", { p_users: [member.id] });
@@ -84,7 +86,7 @@ export default async function MemberPage({ params }: { params: Promise<Params> }
           nickname={member.nickname}
           threadsHandle={member.threads_handle}
           avatarUrl={avatarUrl(member.avatar_path)}
-          posts={schedules.length + brags.length + picks.length}
+          posts={schedules.length + brags.length + picks.length + (noteCount ?? 0)}
           feathers={feathers}
           operator={operator}
           days={daysSince(member.created_at)}

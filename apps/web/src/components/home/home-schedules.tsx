@@ -3,8 +3,10 @@
 // 홈 위쪽: 작품 칩 + "이번 주 덕질 일정". 칩은 페이지를 바꾸지 않고 바로 아래 일정만 거른다.
 // 기본은 [전체](여러 작품이 섞여 보인다). 작품을 고르면 제목 옆에 "그 작품 모아보기 ›"가 나와 작품 화면으로 간다.
 // 칩 순서: [전체] → 내 관심 작품(★) → 지금 열린 일정이 많은 순. 일정이 0개인 작품도 모두 보여
-// 어떤 작품들을 다루는지 한눈에 보이게 한다(숫자는 1개 이상일 때만). 칩 모양은 일정 유무와 상관없이 하나. 끝의 "+ 고르기"로 관심 작품을 정한다.
+// 어떤 작품들을 다루는지 한눈에 보이게 한다(숫자는 1개 이상일 때만). 칩 모양은 일정 유무와 상관없이 하나. 끝의 "+ 고르기"로 관심 작품을 정하고,
+// 관심 작품 칩의 별을 누르면 바로 뺀다.
 import { useRef, useState } from "react";
+import { toast } from "@otbon/react";
 import { scheduleStatus } from "@duckeep/shared";
 import type { ScheduleCard } from "@/lib/content";
 import { favoriteTags } from "@/lib/saved";
@@ -36,20 +38,34 @@ export function HomeSchedules({ schedules, fandomTags }: { schedules: ScheduleCa
   const selected = work !== ALL && chips.includes(work) ? work : ALL;
   const shown = selected === ALL ? schedules : schedules.filter((s) => inWork(s, selected));
 
-  // 칩 옆 작은 숫자: 지금 열려 있거나 다가오는 일정 수
+  // 칩 옆 작은 숫자: 지금 열려 있거나 다가오는 일정 수.
+  // 관심 작품 칩의 별은 따로 누를 수 있는 단추: 누르면 관심 작품에서 빠진다(칩을 누르면 그 작품으로 거르기)
   const chip = (id: string, label: string, n: number, star = false) => (
-    <li key={id}>
+    <li key={id} className={styles.chipItem}>
       <button
         type="button"
-        className={`${styles.chip} ${selected === id ? styles.chipOn : ""}`}
+        className={`${styles.chip} ${star ? styles.chipStarred : ""} ${selected === id ? styles.chipOn : ""}`}
         aria-pressed={selected === id}
         aria-label={n > 0 ? `${label} 일정 ${n}개` : `${label} 일정 없음`}
         onClick={() => setWork(id)}
       >
-        {star ? <StarIcon filled /> : null}
         {label}
         {n > 0 ? <span className={styles.chipCount}>{n}개</span> : null}
       </button>
+      {star ? (
+        <button
+          type="button"
+          className={styles.chipStar}
+          aria-label={`${label} 관심 작품에서 빼기`}
+          title="관심 작품에서 빼기"
+          onClick={() => {
+            favoriteTags.toggle({ id, kind: "work" });
+            toast.show({ message: `${label}을(를) 관심 작품에서 뺐어요` });
+          }}
+        >
+          <StarIcon filled />
+        </button>
+      ) : null}
     </li>
   );
 
