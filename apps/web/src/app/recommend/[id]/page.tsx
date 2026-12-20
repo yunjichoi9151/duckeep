@@ -8,7 +8,7 @@ import { getBrag, getBrags } from "@/lib/brag";
 type Params = { id: string };
 
 export async function generateStaticParams(): Promise<Params[]> {
-  const list = await getBrags(30, undefined, "pick");
+  const list = await getBrags(100, undefined, "pick");
   return list.length ? list.map((b) => ({ id: String(b.id) })) : [{ id: "0" }];
 }
 

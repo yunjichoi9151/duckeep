@@ -26,8 +26,9 @@ type Params = { id: string };
 
 export async function generateStaticParams(): Promise<Params[]> {
   const list = await getSchedules();
+  // 목록에 있는 일정(지난 90일 이후, 최대 500개)은 모두 미리 만든다. 미리 안 만든 일정은 처음 열 때 빈 화면(뼈대)이 1~2초 보인다.
   // 미리 만들 일정이 없을 때도 빌드가 되도록 자리 하나는 둔다(없는 일정은 404)
-  return list.length ? list.slice(-50).map((s) => ({ id: String(s.id) })) : [{ id: "0" }];
+  return list.length ? list.map((s) => ({ id: String(s.id) })) : [{ id: "0" }];
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
