@@ -186,7 +186,7 @@
 
 .ladder small {
   color: var(--ob-color-fg-tertiary);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -249,7 +249,7 @@
 
 .featherGroup h3 small {
   color: var(--ob-color-fg-accent);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: var(--ob-font-weight-medium, 500);
 }
 

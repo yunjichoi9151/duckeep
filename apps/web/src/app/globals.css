@@ -135,3 +135,26 @@ body:has([data-install-banner]) footer[data-site-footer] {
 .ob-TextField-box:has(> .ob-DatePicker-trigger) .ob-DatePicker-segment[data-type="literal"]:last-child {
   display: none;
 }
+
+/* 폰 화면 글자 크기: 옷본 기본값(메뉴 14px·툴팁 12px 등)은 컴퓨터 기준이라 폰의 바텀시트·팝오버에서 작게 보인다.
+   폰(좁은 화면)에서만 팝업·메뉴·안내 글을 한 단계씩 키운다. 줄 높이는 비율이라 함께 커진다. docs/otbon-feedback.md */
+@media (max-width: 599px) {
+  :root:root {
+    --ob-menu-item-type-font-size: 1.0625rem; /* 계정 메뉴·더보기 메뉴 등 바텀시트 항목 14 → 17 */
+    --ob-menu-section-type-font-size: 0.8125rem;
+    --ob-popover-description-type-font-size: 0.9375rem;
+    --ob-tooltip-type-font-size: 0.8125rem;
+    --ob-input-description-type-font-size: 0.875rem;
+    --ob-text-button-size-sm-type-font-size: 0.8125rem;
+    --ob-text-button-size-md-type-font-size: 0.9375rem;
+    --ob-button-size-sm-type-font-size: 0.875rem;
+    --ob-button-size-md-type-font-size: 0.9375rem;
+    --ob-banner-description-type-font-size: 0.9375rem;
+    --ob-empty-state-body-type-font-size: 0.9375rem;
+    --ob-accordion-description-type-font-size: 0.875rem;
+    --ob-calendar-weekday-type-font-size: 0.8125rem;
+    --ob-calendar-day-type-font-size: 1rem;
+    --ob-time-picker-item-type-font-size: 1rem;
+    --ob-dialog-body-type-font-size: 1rem;
+  }
+}

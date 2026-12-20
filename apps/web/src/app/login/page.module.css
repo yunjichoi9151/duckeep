@@ -83,7 +83,7 @@
   border: var(--ob-border-width-1) solid var(--ob-color-border-accent, var(--ob-color-bg-accent));
   background: var(--ob-color-bg-canvas);
   color: var(--ob-color-fg-accent);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 14px;
   white-space: nowrap;
