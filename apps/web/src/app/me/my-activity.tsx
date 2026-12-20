@@ -41,7 +41,7 @@ export function MyActivity({
   owner = true,
 }: {
   schedules: MySchedule[];
-  /** 내 스레드 아이디로 제보해 운영자가 올린 일정(내 정보에서만. 수정·삭제는 못 한다) */
+  /** 스레드 아이디로 제보해 운영자가 올린 일정(제보자는 수정만 할 수 있다) */
   reported?: MySchedule[];
   brags: MyBrag[];
   picks: MyBrag[];
@@ -84,7 +84,9 @@ export function MyActivity({
             <h3 id="reported-title" className={styles.reportedTitle}>
               제보한 일정<span>{reported.length}개</span>
             </h3>
-            <p className={styles.reportedHelp}>스레드로 제보해 주신 일정이에요. 일정 화면의 ⋯에서 수정할 수 있어요. 지우려면 문의하기로 알려 주세요.</p>
+            <p className={styles.reportedHelp}>
+              {owner ? "스레드로 제보해 주신 일정이에요. 일정 화면의 ⋯에서 수정할 수 있어요. 지우려면 문의하기로 알려 주세요." : "스레드로 제보해 준 일정이에요."}
+            </p>
             {scheduleGrid(reported)}
           </section>
         ) : null}

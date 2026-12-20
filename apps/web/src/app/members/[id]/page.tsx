@@ -4,6 +4,7 @@ import { formatPeriod, thumbPathOf } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
 import { avatarUrl } from "@/lib/avatar";
 import { bragPhotoUrl } from "@/lib/brag";
+import { reportedScheduleIds } from "@/lib/schedule-reporter";
 import { createPublicClient, mediaUrl } from "@/lib/supabase/public";
 import { MyActivity, type MyBrag, type MySchedule } from "@/app/me/my-activity";
 import { daysSince, ProfileCard } from "@/app/me/profile-card";
@@ -51,12 +52,31 @@ export default async function MemberPage({ params }: { params: Promise<Params> }
       .order("created_at", { ascending: false })
       .limit(120),
   ]);
+  // 이 회원이 스레드로 제보해 운영자가 올린 일정(스레드 인증한 회원만)
+  const reportedIds = member.threads_handle ? await reportedScheduleIds(member.threads_handle) : [];
+  const { data: reportedRows } = reportedIds.length
+    ? await supabase
+        .from("schedules")
+        .select("id, title, starts_on, ends_on, month_only, image_paths")
+        .in("id", reportedIds)
+        .eq("status", "published")
+        .is("moderated_at", null)
+        .order("starts_on", { ascending: false })
+    : { data: [] };
   // 깃털: 내 글에 다른 회원이 보낸 저장·좋아요(가려진 글·운영자 계정은 0)
   const { data: counts } = await supabase.rpc("member_feather_counts", { p_users: [member.id] });
   const feathers = counts?.[0]?.feathers ?? 0;
   const operator = counts?.[0]?.operator ?? false;
 
   const schedules: MySchedule[] = (rows ?? []).map((s) => ({
+    id: s.id,
+    href: `/schedule/${s.id}`,
+    title: s.title,
+    period: formatPeriod(s.starts_on, s.ends_on, s.month_only),
+    thumbUrl: s.image_paths?.[0] ? (mediaUrl(thumbPathOf(s.image_paths[0])) ?? mediaUrl(s.image_paths[0])) : null,
+    state: null,
+  }));
+  const reported: MySchedule[] = (reportedRows ?? []).map((s) => ({
     id: s.id,
     href: `/schedule/${s.id}`,
     title: s.title,
@@ -91,7 +111,7 @@ export default async function MemberPage({ params }: { params: Promise<Params> }
           days={daysSince(member.created_at)}
         />
         <div className={styles.main}>
-          <MyActivity schedules={schedules} brags={brags} picks={picks} canPost={false} owner={false} />
+          <MyActivity schedules={schedules} reported={reported} brags={brags} picks={picks} canPost={false} owner={false} />
         </div>
       </div>
     </PageShell>

@@ -43,8 +43,7 @@ export default async function MePage() {
       .order("created_at", { ascending: false })
       .limit(100),
   ]);
-  // 내 스레드 아이디로 제보해 운영자가 올려 준 일정(인증한 회원만). 수정·삭제는 못 하고 모아 보기만 한다.
-  // 누가 제보했는지는 공개하지 않으므로 다른 사람이 보는 프로필에는 보이지 않는다
+  // 내 스레드 아이디로 제보해 운영자가 올려 준 일정(인증한 회원만). 일정 화면에서 수정만 할 수 있다(공개 프로필에도 보인다)
   const reportedIds = viewer.profile.threadsHandle ? await reportedScheduleIds(viewer.profile.threadsHandle) : [];
   const { data: reportedRows } = reportedIds.length
     ? await supabase
