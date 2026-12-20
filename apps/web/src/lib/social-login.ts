@@ -101,7 +101,32 @@ export async function startSocialLogin(provider: SocialProvider, request: NextRe
   return res;
 }
 
-async function fetchProviderId(provider: SocialProvider, origin: string, code: string, state: string): Promise<string | null> {
+/**
+ * 로그인 실패를 관리자 화면 오류 기록에 남긴다(왜 실패했는지 알 수 있게). 사람을 알아볼 값은 넣지 않는다:
+ * 서비스 이름과 실패 단계, 서비스가 돌려준 오류 코드·설명만. 같은 실패는 하루 한 줄로 묶여 횟수만 는다
+ */
+async function logLoginFailure(provider: SocialProvider, step: string, detail = "") {
+  try {
+    const message = `[로그인] ${provider} ${step}${detail ? `: ${detail}` : ""}`.slice(0, 300);
+    let h = 0x811c9dc5;
+    for (let i = 0; i < message.length; i++) {
+      h ^= message.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+    await createAdminClient().rpc("log_client_error", {
+      p_fingerprint: `login-${(h >>> 0).toString(16)}`,
+      p_message: message,
+      p_stack: "",
+      p_page: `/auth/${provider}/callback`,
+      p_device: "서버",
+    });
+  } catch {
+    // 기록 실패는 무시
+  }
+}
+
+/** 서비스 회원 번호. 못 받으면 id 없이 이유(why)만 */
+async function fetchProviderId(provider: SocialProvider, origin: string, code: string, state: string): Promise<{ id: string | null; why: string }> {
   const spec = PROVIDERS[provider];
   try {
     const tokenRes = await fetch(spec.tokenUrl, {
@@ -117,12 +142,15 @@ async function fetchProviderId(provider: SocialProvider, origin: string, code: s
       }),
       cache: "no-store",
     });
-    const token = (await tokenRes.json()) as { access_token?: string };
-    if (!token.access_token) return null;
+    const token = (await tokenRes.json()) as { access_token?: string; error?: string; error_code?: string; error_description?: string };
+    if (!token.access_token) {
+      return { id: null, why: `토큰 ${tokenRes.status} ${token.error_code ?? token.error ?? ""} ${token.error_description ?? ""}`.trim() };
+    }
     const meRes = await fetch(spec.meUrl, { headers: { Authorization: `Bearer ${token.access_token}` }, cache: "no-store" });
-    return spec.readId(await meRes.json());
-  } catch {
-    return null;
+    const id = spec.readId(await meRes.json());
+    return { id, why: id ? "" : `회원 정보 ${meRes.status}` };
+  } catch (e) {
+    return { id: null, why: `요청 실패 ${e instanceof Error ? e.message : ""}` };
   }
 }
 
@@ -146,11 +174,23 @@ export async function finishSocialLogin(provider: SocialProvider, request: NextR
   const code = searchParams.get("code");
   const state = searchParams.get("state");
   // 사용자가 동의를 취소했거나, state가 다르면(다른 브라우저·위조) 로그인하지 않는다
-  if (!code || !state || !expected.state || state !== expected.state) return fail();
+  if (!code) {
+    const err = searchParams.get("error");
+    // 사용자가 직접 취소한 것은 오류로 남기지 않는다
+    if (err && !/access_denied|user_cancel/i.test(err)) await logLoginFailure(provider, "서비스 오류", `${err} ${searchParams.get("error_description") ?? ""}`.trim());
+    return fail();
+  }
+  if (!state || !expected.state || state !== expected.state) {
+    await logLoginFailure(provider, expected.state ? "state 다름" : "state 쿠키 없음(다른 브라우저·앱에서 돌아옴)");
+    return fail();
+  }
   const next = safeNextPath(expected.next, "/me");
 
-  const providerId = await fetchProviderId(provider, origin, code, state);
-  if (!providerId) return fail();
+  const { id: providerId, why } = await fetchProviderId(provider, origin, code, state);
+  if (!providerId) {
+    await logLoginFailure(provider, "회원 확인 실패", why);
+    return fail();
+  }
 
   const email = socialAccountEmail(provider, providerId);
   const admin = createAdminClient();
@@ -160,11 +200,17 @@ export async function finishSocialLogin(provider: SocialProvider, request: NextR
     email_confirm: true,
     app_metadata: { login: provider },
   });
-  if (createError && createError.code !== "email_exists" && createError.status !== 422) return fail();
+  if (createError && createError.code !== "email_exists" && createError.status !== 422) {
+    await logLoginFailure(provider, "계정 만들기 실패", createError.code ?? createError.message);
+    return fail();
+  }
 
   const { data: link, error: linkError } = await admin.auth.admin.generateLink({ type: "magiclink", email });
   const tokenHash = link?.properties?.hashed_token;
-  if (linkError || !tokenHash) return fail();
+  if (linkError || !tokenHash) {
+    await logLoginFailure(provider, "로그인 링크 실패", linkError?.code ?? "");
+    return fail();
+  }
 
   // 앱: 로그인 쿠키 대신 일회용 코드를 앱으로 넘긴다. 정지 회원·가입 마무리 확인은 앱이 로그인한 뒤에 한다
   if (app) {
@@ -174,7 +220,10 @@ export async function finishSocialLogin(provider: SocialProvider, request: NextR
 
   const supabase = await createClient();
   const { error: verifyError } = await supabase.auth.verifyOtp({ type: "magiclink", token_hash: tokenHash });
-  if (verifyError) return fail();
+  if (verifyError) {
+    await logLoginFailure(provider, "세션 만들기 실패", verifyError.code ?? "");
+    return fail();
+  }
 
   const res = NextResponse.redirect(await afterSocialLogin(origin, next));
   // 다음에 로그인 화면에서 "지난번 로그인"을 표시하려고 이 기기에 서비스 이름만 남긴다(회원 정보는 없다)
