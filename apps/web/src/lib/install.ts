@@ -51,14 +51,15 @@ export async function promptInstall(): Promise<boolean> {
   return outcome === "accepted";
 }
 
-// ───── 안내를 보여 줄 때(너무 자주 묻지 않게) ─────
+// ───── 안내를 보여 줄 때 ─────
+// 접속할 때마다 보여 준다. ✕(나중에)를 누르면 이번 접속(이 탭)에서만 숨긴다 — 탭을 닫고 다시 오면 또 뜬다.
+// (전에는 2주 동안 숨겼는데, 앱으로 쓰게 하는 게 우선이라 바꿨다. 예전에 남은 2주 기록은 지운다)
 const SNOOZE_KEY = "duckeep:install-snooze";
 
-/** "나중에"를 누른 횟수와 다시 보여 줄 때. 2주 뒤 다시, 세 번 넘기면 더 묻지 않는다 */
 export function installSnoozed(): boolean {
   try {
-    const s = JSON.parse(localStorage.getItem(SNOOZE_KEY) ?? "null") as { until: number; count: number } | null;
-    return !!s && (s.count >= 3 || Date.now() < s.until);
+    localStorage.removeItem(SNOOZE_KEY);
+    return sessionStorage.getItem(SNOOZE_KEY) === "1";
   } catch {
     return false;
   }
@@ -66,8 +67,7 @@ export function installSnoozed(): boolean {
 
 export function snoozeInstall() {
   try {
-    const s = JSON.parse(localStorage.getItem(SNOOZE_KEY) ?? "null") as { count: number } | null;
-    localStorage.setItem(SNOOZE_KEY, JSON.stringify({ until: Date.now() + 14 * 86400_000, count: (s?.count ?? 0) + 1 }));
+    sessionStorage.setItem(SNOOZE_KEY, "1");
   } catch {
     // 무시
   }

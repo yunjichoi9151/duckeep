@@ -18,6 +18,20 @@ export function useBrowserEnv(): BrowserEnv | null {
 
 export function InstallGuide({ onDone }: { onDone?: () => void }) {
   const env = useBrowserEnv();
+  const justInstalled = useJustInstalled();
+  const body = <InstallGuideBody onDone={onDone} />;
+  if (!env || env.standalone || justInstalled) return body;
+  // 브라우저는 홈 화면에 이미 추가했는지 알려 주지 않는다(특히 아이폰). 추가해 둔 사람이 헷갈리지 않게 한 줄 덧붙인다
+  return (
+    <>
+      {body}
+      <p className={styles.already}>이미 추가했다면 홈 화면의 덕킵 아이콘으로 열어 주세요. 알림은 앱에서 와요.</p>
+    </>
+  );
+}
+
+function InstallGuideBody({ onDone }: { onDone?: () => void }) {
+  const env = useBrowserEnv();
   const canPrompt = useCanPromptInstall();
   const justInstalled = useJustInstalled();
   const [busy, setBusy] = useState(false);

@@ -3,7 +3,7 @@
 // 앱으로 추가하라는 작은 안내(화면 아래에 떠 있는 카드).
 //   - 휴대폰(아이폰·안드로이드)에서만, 첫 방문부터. PC에서는 띄우지 않는다(바닥글·계정 메뉴의 "앱으로 추가하기"로 갈 수 있다)
 //   - 홈·목록 화면에서만(쓰는 중인 화면, 아래 저장 버튼이 붙은 화면에서는 안 띄운다)
-//   - "나중에"를 누르면 2주 뒤 다시, 세 번 넘기면 더 묻지 않는다. 이미 홈 화면에서 연 경우도 안 띄운다
+//   - 접속할 때마다 띄운다. "나중에"(✕)는 이번 접속에서만 숨긴다. 이미 홈 화면에서 연 경우는 안 띄운다
 //   - 스레드·인스타 같은 앱 안 브라우저: 앱 안에서는 추가가 안 되므로 "Safari·크롬으로 열기"를 권한다
 // 바로 설치 창을 띄울 수 있으면(안드로이드 크롬) 버튼 한 번으로, 아니면 아래에서 방법 안내 창을 띄운다.
 import { useEffect, useState } from "react";
@@ -15,7 +15,8 @@ import { openExternalUrl } from "@/lib/browser-env";
 import { InstallBenefits, InstallGuide, useBrowserEnv } from "./install-guide";
 import styles from "./install.module.css";
 
-const SHOW_ON = /^\/(schedule|goods|recommend|saved|me)?$/;
+// 아래에 저장·올리기 버튼이 붙는 상세·쓰기 화면은 빼고, 목록·모아보기 화면에서(알림 화면은 자체 안내가 있다) 띄운다
+const SHOW_ON = /^\/(schedule|goods|recommend|saved|me|works|members\/[^/]+|tag\/[^/]+)?$/;
 
 export function InstallBanner() {
   const env = useBrowserEnv();
