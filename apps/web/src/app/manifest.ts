@@ -11,8 +11,10 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     lang: "ko",
-    // 사이트 바탕(흰색)과 같은 색
-    background_color: "#ffffff",
+    // 앱을 열 때 잠깐 보이는 시작 화면의 바탕. 안드로이드는 이 색 위에 아이콘(원으로 자른 것)을 올리므로,
+    // 아이콘과 같은 초록으로 두면 화면 전체가 하나의 로고처럼 보인다(흰 바탕이면 초록 원만 작게 떠서 허전함)
+    background_color: "#4CAF50",
+    // 상단 상태 표시줄 색: 머리글과 같은 흰색
     theme_color: "#ffffff",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
