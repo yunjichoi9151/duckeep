@@ -58,3 +58,9 @@
 - 좁은 화면에서 Menu가 BottomSheet로 열릴 때 항목 높이(약 40px)와 간격이 좁아 손가락으로 잘못 누르기 쉽다.
 - 덕킵: globals.css에서 `.ob-Menu-sheetMenu .ob-Menu-item` 높이 56px, 아이콘 22px·글자와 14px 간격. 계정 메뉴에 아이콘을 붙이고 로그아웃은 구분선 아래 묶음으로.
 - 제안: 시트 안 메뉴 항목은 터치 기준(48~56px) 높이를 기본으로.
+
+## Avatar 사진이 투명한 채로 남음
+
+- Avatar는 이미지가 캐시에서 곧바로 뜨면 ref에서 "loaded"로 바꾸지만, 그 뒤 `useEffect(() => setState(src ? "loading" : "error"), [src])`가 첫 렌더 뒤에 다시 "loading"으로 되돌린다. onLoad는 이미 지나가 사진이 opacity 0으로 남는다(앱을 껐다 켜면 머리글 사진이 빔).
+- 덕킵: globals.css에서 `.ob-Avatar-image { opacity: 1 }`로 덮었다.
+- 제안: 첫 렌더에는 상태를 되돌리지 않게(이전 src와 비교해 바뀐 때만 loading으로).

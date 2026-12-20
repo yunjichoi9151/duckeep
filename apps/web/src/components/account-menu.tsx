@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Avatar, IconButton, Menu } from "@otbon/react";
 import { avatarUrl } from "@/lib/avatar";
+import { useIsStandalone } from "@/lib/standalone";
 import { ChatIcon, LogoutIcon, PersonIcon, PhoneIcon, SettingsIcon } from "@/components/icons";
 import { browserClient, useMember } from "@/components/member/use-member";
 import { signOut } from "@/app/me/actions";
@@ -13,6 +14,7 @@ import { clearDeviceSaves } from "@/components/member/account-sync";
 export function AccountMenu() {
   const router = useRouter();
   const { userId } = useMember();
+  const standalone = useIsStandalone();
   // 프로필 사진이 있으면 사람 아이콘 대신 작은 사진
   const [photo, setPhoto] = useState<{ url: string; name: string } | null>(null);
   useEffect(() => {
@@ -51,7 +53,8 @@ export function AccountMenu() {
           items: [
             { id: "/me", label: "내 정보", icon: <PersonIcon /> },
             { id: "/me/settings", label: "계정 설정", icon: <SettingsIcon /> },
-            { id: "/install", label: "앱으로 추가하기", icon: <PhoneIcon /> },
+            // 홈 화면 덕킵(앱)으로 쓰는 중이면 뺀다
+            ...(standalone ? [] : [{ id: "/install", label: "앱으로 추가하기", icon: <PhoneIcon /> }]),
             { id: "/contact", label: "문의하기", icon: <ChatIcon /> },
           ],
         },

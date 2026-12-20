@@ -9,6 +9,7 @@ import { HeaderSearch } from "@/components/header-search";
 import { SiteNav } from "@/components/site-nav";
 import { UploadMenu } from "@/components/upload-menu";
 import { SocialLinks } from "@/components/social-links";
+import { InstallLink } from "@/components/install/install-link";
 import { getSeriesList, getSiteProfile } from "@/lib/content";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
 import styles from "./page-shell.module.css";
@@ -70,9 +71,7 @@ export async function PageShell({ children, width = "narrow" }: { children: Reac
       <footer className={styles.footer} data-site-footer>
         <div className={styles.footerInner}>
           <nav aria-label="사이트 정보" className={styles.footerLinks}>
-            <TextButton href="/install" variant="neutral" size="sm">
-              앱으로 추가하기
-            </TextButton>
+            <InstallLink />
             <TextButton href="/contact" variant="neutral" size="sm">
               문의하기
             </TextButton>

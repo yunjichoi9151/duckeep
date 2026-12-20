@@ -175,3 +175,9 @@ body:has([data-install-banner]) footer[data-site-footer] {
   margin-top: 6px;
   padding-top: 6px;
 }
+
+/* 프로필 사진(옷본 Avatar): 사진이 이미 기기에 저장돼 있어 곧바로 뜨면, 옷본이 "불러옴" 표시를 뒤늦게 "불러오는 중"으로 되돌려
+   사진이 투명한 채로 남는다(앱을 껐다 켜면 머리글 사진이 비는 문제). 투명하게 숨기지 않고 늘 보이게 한다. docs/otbon-feedback.md */
+.ob-Avatar-image {
+  opacity: 1;
+}
