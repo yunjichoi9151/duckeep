@@ -230,6 +230,48 @@ const ranked = (m: Counts | undefined) => Object.entries(m ?? {}).sort((a, b) =>
 const idMap = (m: Counts | undefined) => new Map(Object.entries(m ?? {}).map(([k, v]) => [Number(k), v]));
 
 /** 최근 며칠의 방문·조회·클릭·길찾기·검색 기록을 센다. 세는 일은 DB 함수(admin_event_stats)가 하고, 여기서는 이름을 붙인다 */
+/** 회원과 활동(운영자 계정은 뺀다). 방문 기록(events)과 달리 회원 데이터 표에서 바로 센다 */
+export type Growth = {
+  members: number;
+  newMembers: number;
+  /** 알림을 켠 회원(기기가 하나라도 있으면) */
+  pushMembers: number;
+  /** 저장·관심 작품을 계정에 맞춘 회원 */
+  saverMembers: number;
+  memberSchedules: number;
+  notes: number;
+  brags: number;
+};
+
+export async function getGrowth(days = 30): Promise<Growth> {
+  const db = createAdminClient();
+  const since = new Date(Date.now() - days * 86400000).toISOString();
+  const ops = [...(await operatorIds())];
+  const notOps = ops.length ? `(${ops.join(",")})` : "(00000000-0000-0000-0000-000000000000)";
+  const head = { count: "exact" as const, head: true };
+  const [members, newMembers, push, saves, schedules, notes, brags] = await Promise.all([
+    db.from("profiles").select("id").not("id", "in", notOps).limit(100000),
+    db.from("profiles").select("id", head).not("id", "in", notOps).gte("created_at", since),
+    db.from("push_subscriptions").select("user_id").not("user_id", "in", notOps).limit(10000),
+    db.from("member_saves").select("user_id").not("user_id", "in", notOps).limit(20000),
+    db.from("schedules").select("id", head).not("author_id", "is", null).not("author_id", "in", notOps).gte("created_at", since),
+    db.from("schedule_notes").select("id", head).not("author_id", "in", notOps).gte("created_at", since),
+    db.from("brags").select("id", head).not("author_id", "in", notOps).gte("created_at", since),
+  ]);
+  // 알림·저장은 회원(profiles)인 사람만 센다(관리자 계정 등은 빠진다)
+  const memberIds = new Set((members.data ?? []).map((r) => r.id));
+  const among = (rows: { user_id: string }[] | null) => new Set((rows ?? []).map((r) => r.user_id).filter((id) => memberIds.has(id))).size;
+  return {
+    members: memberIds.size,
+    newMembers: newMembers.count ?? 0,
+    pushMembers: among(push.data),
+    saverMembers: among(saves.data),
+    memberSchedules: schedules.count ?? 0,
+    notes: notes.count ?? 0,
+    brags: brags.count ?? 0,
+  };
+}
+
 export async function getStats(days = 30): Promise<Stats> {
   const supabase = await createOperatorClient();
   const now = Date.now();

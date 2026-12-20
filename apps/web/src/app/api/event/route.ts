@@ -5,7 +5,7 @@ import { EVENT_PAGES, type EventPage, type EventSource, type TablesInsert } from
 import { isOwnerRequest, logEvent } from "@/lib/events";
 import { createPublicClient } from "@/lib/supabase/public";
 
-const SOURCES: EventSource[] = ["threads", "instagram", "direct", "other"];
+const SOURCES: EventSource[] = ["threads", "instagram", "direct", "other", "app"];
 const isId = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v > 0;
 const isPage = (v: unknown): v is EventPage => EVENT_PAGES.includes(v as EventPage);
 

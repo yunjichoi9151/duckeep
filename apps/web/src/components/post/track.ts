@@ -33,7 +33,13 @@ export function rememberSource() {
   }
 }
 
+function isStandalone(): boolean {
+  return window.matchMedia?.("(display-mode: standalone)").matches === true || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+}
+
 function currentSource(): EventSource {
+  // 홈 화면 덕킵(앱)으로 열었으면 "앱"(앱에는 들어온 곳이 따로 없다)
+  if (isStandalone()) return "app";
   try {
     const saved = sessionStorage.getItem(KEY) as EventSource | null;
     if (saved) return saved;
@@ -56,7 +62,17 @@ type TrackEvent =
   | { kind: "calendar"; scheduleId: number }
   | { kind: "market"; bragId: number; market: "mercaring" | "bunjang"; query: string };
 
+// 같은 기록이 아주 짧은 사이에 두 번 나가면(화면이 두 번 그려짐 등) 한 번만 보낸다. 이 탭 안에서만 비교한다
+// (서버에서 내용만 보고 거르면 다른 사람이 같은 일정을 동시에 봐도 한 번으로 세어진다)
+const DEDUPE_MS = 3000;
+const sent = new Map<string, number>();
+
 export function track(event: TrackEvent) {
+  const key = JSON.stringify(event);
+  const now = Date.now();
+  for (const [k, t] of sent) if (now - t > DEDUPE_MS) sent.delete(k);
+  if (sent.has(key)) return;
+  sent.set(key, now);
   const body = JSON.stringify({ ...event, source: currentSource() });
   if (!navigator.sendBeacon?.("/api/event", new Blob([body], { type: "application/json" }))) {
     void fetch("/api/event", { method: "POST", body, headers: { "content-type": "application/json" }, keepalive: true });

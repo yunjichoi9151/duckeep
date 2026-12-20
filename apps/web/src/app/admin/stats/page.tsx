@@ -3,7 +3,7 @@ import type React from "react";
 import { Badge, List, ListItem } from "@otbon/react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { requireAdmin } from "@/lib/admin";
-import { getStats } from "@/lib/admin-data";
+import { getGrowth, getStats } from "@/lib/admin-data";
 import adminStyles from "../admin.module.css";
 import { PeriodPicker } from "./period-picker";
 import styles from "./page.module.css";
@@ -11,7 +11,7 @@ import styles from "./page.module.css";
 export const metadata: Metadata = { title: "통계", robots: { index: false, follow: false } };
 export const instant = false;
 
-const SOURCE_LABEL: Record<string, string> = { threads: "스레드", instagram: "인스타그램", direct: "직접 들어옴", other: "기타" };
+const SOURCE_LABEL: Record<string, string> = { threads: "스레드", instagram: "인스타그램", direct: "직접 들어옴", other: "기타", app: "홈 화면 앱" };
 
 const PAGE_LABEL: Record<string, string> = {
   home: "홈",
@@ -36,13 +36,30 @@ const shortDate = (date: string) => date.slice(5).replace("-", ".");
 export default async function StatsPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
   await requireAdmin();
   const asked = Number((await searchParams).days);
-  const stats = await getStats(PERIODS.includes(asked) ? asked : 30);
+  const period = PERIODS.includes(asked) ? asked : 30;
+  const [stats, growth] = await Promise.all([getStats(period), getGrowth(period)]);
   const sourceTotal = stats.sources.reduce((sum, s) => sum + s.count, 0);
   const landingTotal = stats.landings.reduce((sum, l) => sum + l.count, 0);
   const dailyMax = Math.max(1, ...stats.daily.map((d) => d.visits));
 
   // 기록이 있는 묶음만 카드로 보여 주고, 아직 없는 묶음은 이름만 한 줄로 모은다
   const blocks: { id: string; title: string; note?: string; has: boolean; body: React.ReactNode; wide?: boolean }[] = [
+    {
+      id: "growth",
+      title: "회원과 활동",
+      note: `운영자 계정은 빼고 셌어요. 올린 글은 최근 ${stats.days}일`,
+      has: true,
+      body: (
+        <ul className={styles.bars}>
+          <FactRow label="회원" value={`${growth.members}명 (최근 ${stats.days}일 +${growth.newMembers})`} />
+          <FactRow label="알림 켠 회원" value={`${growth.pushMembers}명 (${percent(growth.pushMembers, growth.members)}%)`} />
+          <FactRow label="저장·관심 작품 쓰는 회원" value={`${growth.saverMembers}명 (${percent(growth.saverMembers, growth.members)}%)`} />
+          <FactRow label="회원이 올린 일정" value={`${growth.memberSchedules}개`} />
+          <FactRow label="실시간 소식·후기" value={`${growth.notes}개`} />
+          <FactRow label="굿즈 자랑" value={`${growth.brags}개`} />
+        </ul>
+      ),
+    },
     {
       id: "source",
       title: "어디서 들어왔나요",
@@ -268,6 +285,15 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
 
       {empty.length ? <p className={styles.caption}>아직 기록이 없는 항목: {empty.map((b) => b.title).join(" · ")}</p> : null}
     </AdminShell>
+  );
+}
+
+function FactRow({ label, value }: { label: string; value: string }) {
+  return (
+    <li className={styles.barRow}>
+      <span className={styles.barLabel}>{label}</span>
+      <span className={styles.factValue}>{value}</span>
+    </li>
   );
 }
 

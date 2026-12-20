@@ -148,3 +148,11 @@
   font-weight: 700;
   line-height: 22px;
 }
+
+/* 회원과 활동: 이름 · 값(막대 없이) */
+.factValue {
+  grid-column: 2 / -1;
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--ob-font-weight-semibold, 600);
+}

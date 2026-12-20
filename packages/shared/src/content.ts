@@ -11,7 +11,8 @@ export function postPath(seriesSlug: string, post: { number: number | null; slug
   return `/${seriesSlug}/${post.number ?? post.slug}`;
 }
 
-export type EventSource = "threads" | "instagram" | "direct" | "other";
+/** 유입 경로. app: 홈 화면에 추가한 덕킵(앱)으로 연 것 */
+export type EventSource = "threads" | "instagram" | "direct" | "other" | "app";
 
 /** 방문 기록의 "처음 본 화면" 종류. DB events.page의 check 제약과 같은 목록 */
 export const EVENT_PAGES = ["home", "map", "post", "series", "search", "saved", "tag", "other"] as const;

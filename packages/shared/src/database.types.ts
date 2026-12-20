@@ -1265,7 +1265,7 @@ export type Database = {
     Enums: {
       disclosure: "none" | "affiliate" | "sponsored"
       event_kind: "view" | "click" | "search" | "visit" | "route" | "save" | "favorite" | "calendar" | "market"
-      event_source: "threads" | "instagram" | "direct" | "other"
+      event_source: "threads" | "instagram" | "direct" | "other" | "app"
       item_kind: "product" | "place" | "link" | "info"
       item_status: "active" | "sold_out" | "ended"
       place_kind: "popup" | "cafe" | "shop" | "exhibition" | "other"
@@ -1401,7 +1401,7 @@ export const Constants = {
     Enums: {
       disclosure: ["none", "affiliate", "sponsored"],
       event_kind: ["view", "click", "search", "visit", "route", "save", "favorite", "calendar", "market"],
-      event_source: ["threads", "instagram", "direct", "other"],
+      event_source: ["threads", "instagram", "direct", "other", "app"],
       item_kind: ["product", "place", "link", "info"],
       item_status: ["active", "sold_out", "ended"],
       place_kind: ["popup", "cafe", "shop", "exhibition", "other"],

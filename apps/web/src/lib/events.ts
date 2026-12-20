@@ -36,25 +36,8 @@ export async function isOwnerRequest(): Promise<boolean> {
   }
 }
 
-// 같은 기록이 아주 짧은 사이에 두 번 들어오면(화면이 두 번 그려지거나 브라우저가 두 번 보냄) 한 번만 센다.
-// 사람을 구분하지 않으므로 내용이 같은 것끼리만 비교한다.
-const DEDUPE_MS = 3000;
-const recent = new Map<string, number>();
-
-function isDuplicate(event: TablesInsert<"events">): boolean {
-  const key = [event.kind, event.post_id, event.item_id, event.place_id, event.page, event.query, event.source]
-    .map((v) => v ?? "")
-    .join("|");
-  const now = Date.now();
-  for (const [k, t] of recent) if (now - t > DEDUPE_MS) recent.delete(k);
-  if (recent.has(key)) return true;
-  recent.set(key, now);
-  return false;
-}
-
 export async function logEvent(event: TablesInsert<"events">) {
   if (!isRecording()) return;
-  if (isDuplicate(event)) return;
   try {
     await createAdminClient().from("events").insert(event);
   } catch {
