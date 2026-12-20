@@ -309,3 +309,27 @@ export const LockIcon = () => (
     <path d="M8 11V8a4 4 0 0 1 8 0v3" />
   </Svg>
 );
+
+/** 로그아웃(문에서 나가는 화살표) */
+export const LogoutIcon = () => (
+  <Svg>
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+    <path d="M16 17l5-5-5-5" />
+    <path d="M21 12H9" />
+  </Svg>
+);
+
+/** 폰(앱으로 추가하기) */
+export const PhoneIcon = () => (
+  <Svg>
+    <rect x="6" y="2" width="12" height="20" rx="3" />
+    <path d="M11 18h2" />
+  </Svg>
+);
+
+/** 말풍선(문의하기) */
+export const ChatIcon = () => (
+  <Svg>
+    <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
+  </Svg>
+);

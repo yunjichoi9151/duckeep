@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Avatar, IconButton, Menu } from "@otbon/react";
 import { avatarUrl } from "@/lib/avatar";
-import { PersonIcon } from "@/components/icons";
+import { ChatIcon, LogoutIcon, PersonIcon, PhoneIcon, SettingsIcon } from "@/components/icons";
 import { browserClient, useMember } from "@/components/member/use-member";
 import { signOut } from "@/app/me/actions";
 import { clearDeviceSaves } from "@/components/member/account-sync";
@@ -43,12 +43,19 @@ export function AccountMenu() {
           variant="ghost"
         />
       }
+      // 폰에서는 바텀시트로 열린다: 아이콘을 붙여 한눈에 고르게 하고, 로그아웃은 구분선 아래로 뗀다
+      title={photo?.name}
       items={[
-        { id: "/me", label: "내 정보" },
-        { id: "/me/settings", label: "계정 설정" },
-        { id: "/install", label: "앱으로 추가하기" },
-        { id: "/contact", label: "문의하기" },
-        { id: "logout", label: "로그아웃" },
+        {
+          id: "main",
+          items: [
+            { id: "/me", label: "내 정보", icon: <PersonIcon /> },
+            { id: "/me/settings", label: "계정 설정", icon: <SettingsIcon /> },
+            { id: "/install", label: "앱으로 추가하기", icon: <PhoneIcon /> },
+            { id: "/contact", label: "문의하기", icon: <ChatIcon /> },
+          ],
+        },
+        { id: "account", items: [{ id: "logout", label: "로그아웃", icon: <LogoutIcon /> }] },
       ]}
       onAction={async (id) => {
         if (id !== "logout") return router.push(String(id));

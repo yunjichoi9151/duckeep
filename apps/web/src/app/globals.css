@@ -158,3 +158,20 @@ body:has([data-install-banner]) footer[data-site-footer] {
     --ob-dialog-body-type-font-size: 1rem;
   }
 }
+
+/* 폰 바텀시트 메뉴(계정 메뉴 등): 손가락으로 누르기 쉽게 한 줄 56px, 아이콘과 글자 사이를 띄운다.
+   옷본 기본(약 40px, 간격 좁음)은 줄이 붙어 보여 잘못 누르기 쉽다. docs/otbon-feedback.md */
+.ob-Menu-sheetMenu .ob-Menu-item {
+  min-height: 56px;
+  gap: 14px;
+}
+
+.ob-Menu-sheetMenu .ob-Menu-icon {
+  font-size: 22px;
+  color: var(--ob-color-fg-secondary);
+}
+
+.ob-Menu-sheetMenu .ob-Menu-section:not(:first-child) {
+  margin-top: 6px;
+  padding-top: 6px;
+}
