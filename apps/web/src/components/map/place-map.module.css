@@ -186,9 +186,33 @@
   pointer-events: auto;
 }
 
+/* 좁은 화면: 지도 아래 가장자리에 붙은 띠(지도와 한 덩어리로 보이게). 지도 아래 모서리는 각지게, 띠가 둥근 아래 모서리를 잇는다.
+   목록과는 띄운다 */
 .saveBelowMap {
   display: flex;
-  margin-top: calc(var(--ob-space-sm) * -1);
+  margin: calc(var(--ob-space-md) * -1) 0 var(--ob-space-sm);
+  padding: 8px;
+  border: var(--ob-border-width-1) solid var(--ob-color-border-subtle);
+  border-top: 0;
+  border-radius: 0 0 var(--ob-radius-16) var(--ob-radius-16);
+  background: var(--ob-color-bg-accent-subtle);
+}
+
+/* 단추를 띠 너비로 */
+.saveBelowMap > * {
+  flex: 1;
+}
+
+.saveBelowMap :global(.ob-Button-root) {
+  width: 100%;
+  justify-content: center;
+}
+
+@media (max-width: 959px) {
+  .map:has(+ .saveBelowMap) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
 }
 
 @media (min-width: 960px) {
