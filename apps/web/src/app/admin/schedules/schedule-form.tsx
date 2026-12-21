@@ -16,18 +16,33 @@ import type { AdminSchedule, getScheduleFormOptions } from "@/lib/admin-data";
 import formStyles from "@/components/form/form.module.css";
 import { TimeSelect } from "@/components/form/time-select";
 import { MonthPick } from "@/components/schedule/month-pick";
+import type { PasteDraft } from "@/lib/threads-paste";
 
 type Options = Awaited<ReturnType<typeof getScheduleFormOptions>>;
 
 const KIND_OPTIONS = SCHEDULE_KINDS.map((k) => ({ value: k, label: SCHEDULE_KIND_LABEL[k] }));
 
-export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; options: Options }) {
+/** 새 일정 칸을 미리 채울 값(스레드 글 가져오기에서 넘긴다) */
+export type ScheduleDraft = PasteDraft & { reporter: string };
+
+export function ScheduleForm({
+  schedule,
+  options,
+  draft,
+  returnTo,
+}: {
+  schedule?: AdminSchedule;
+  options: Options;
+  draft?: ScheduleDraft;
+  /** 저장한 뒤 돌아갈 관리자 화면(없으면 저장한 일정 화면) */
+  returnTo?: string;
+}) {
   const { state, pending, onSubmit, onInput, err } = useFormAction(saveSchedule);
   const dup = (state as ScheduleActionState | null)?.duplicates;
-  const [startsOn, setStartsOn] = useState<string | null>(schedule?.starts_on ?? null);
+  const [startsOn, setStartsOn] = useState<string | null>(schedule?.starts_on ?? draft?.startsOn ?? null);
   const [endsOn, setEndsOn] = useState<string | null>(schedule?.ends_on ?? null);
   const [startsAt, setStartsAt] = useState<string | null>(schedule?.starts_at?.slice(0, 5) ?? null);
-  const [kind, setKind] = useState<string>(schedule?.kind ? scheduleKindGroup(schedule.kind as ScheduleKind) : "event");
+  const [kind, setKind] = useState<string>(schedule?.kind ? scheduleKindGroup(schedule.kind as ScheduleKind) : draft ? "release" : "event");
   const online = kind === "release" || kind === "preorder";
   // 애니: "애니"를 고른 뒤 극장판 / TV·OTT(저장되는 종류는 anime_movie · anime_tv)
   const [animeFormat, setAnimeFormat] = useState<"anime_movie" | "anime_tv">(schedule?.kind === "anime_tv" ? "anime_tv" : "anime_movie");
@@ -35,9 +50,9 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
   const movie = anime && animeFormat === "anime_movie";
   const tv = anime && animeFormat === "anime_tv";
   // 판매 날짜가 아직 월까지만 정해졌으면 연·월만 고른다
-  const [monthOnly, setMonthOnly] = useState(!!schedule?.month_only);
+  const [monthOnly, setMonthOnly] = useState(!!schedule?.month_only || !!draft?.month);
   const [month, setMonth] = useState<string | null>(
-    schedule?.month_only ? (schedule.ends_on ? `${schedule.starts_on.slice(0, 4)}-00` : schedule.starts_on.slice(0, 7)) : null,
+    schedule?.month_only ? (schedule.ends_on ? `${schedule.starts_on.slice(0, 4)}-00` : schedule.starts_on.slice(0, 7)) : (draft?.month ?? null),
   );
   const byMonth = online && monthOnly;
 
@@ -47,6 +62,7 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
   return (
     <form className={formStyles.form} onSubmit={onSubmit} onInput={onInput} noValidate>
       {schedule ? <input type="hidden" name="id" value={schedule.id} /> : null}
+      {returnTo ? <input type="hidden" name="return_to" value={returnTo} /> : null}
       <div className={formStyles.split}>
         <input type="hidden" name="kind" value={anime ? animeFormat : kind} />
         <Select label="종류" options={KIND_OPTIONS} value={kind} onChange={(v) => v && setKind(v)} />
@@ -76,7 +92,7 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
       <TextField
         label="일정 이름"
         name="title"
-        defaultValue={schedule?.title ?? ""}
+        defaultValue={schedule?.title ?? draft?.title ?? ""}
         placeholder="예: ○○ 생일카페"
         maxLength={100}
         isInvalid={!!err("title")}
@@ -119,7 +135,7 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
 
       <div className={formStyles.box}>
         <span className={formStyles.label}>작품·캐릭터 태그</span>
-        <TagInput name="tags" allTags={options.tagNames} defaultTags={schedule?.tags ?? []} />
+        <TagInput name="tags" allTags={options.tagNames} defaultTags={schedule?.tags ?? draft?.tags ?? []} />
       </div>
 
       <div className={formStyles.rowEnd}>
@@ -152,7 +168,7 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
         name="source_url"
         type="text"
         inputMode="url"
-        defaultValue={schedule?.source_url ?? ""}
+        defaultValue={schedule?.source_url ?? draft?.sourceUrl ?? ""}
         placeholder="https://…"
         isInvalid={!!err("source_url")}
         errorMessage={err("source_url")}
@@ -161,7 +177,7 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
       <TextField
         label="사진 출처 (선택)"
         name="image_credit"
-        defaultValue={schedule?.image_credit ?? ""}
+        defaultValue={schedule?.image_credit ?? draft?.imageCredit ?? ""}
         placeholder="예: ○○ 공식 트위터"
         maxLength={100}
         isInvalid={!!err("image_credit")}
@@ -171,7 +187,7 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
       <TextField
         label="제보자 스레드 아이디 (선택)"
         name="reporter_handle"
-        defaultValue={schedule?.reporterHandle ?? ""}
+        defaultValue={schedule?.reporterHandle ?? draft?.reporter ?? ""}
         placeholder="예: 아이디 또는 프로필 주소"
         isInvalid={!!err("reporter_handle")}
         errorMessage={err("reporter_handle")}
@@ -189,7 +205,7 @@ export function ScheduleForm({ schedule, options }: { schedule?: AdminSchedule; 
       <TextArea
         label="메모 (선택)"
         name="note"
-        defaultValue={schedule?.note ?? ""}
+        defaultValue={schedule?.note ?? draft?.note ?? ""}
         placeholder="예약제, 네이버 예약 / 입장 마감 30분 전"
         maxLength={300}
         isInvalid={!!err("note")}

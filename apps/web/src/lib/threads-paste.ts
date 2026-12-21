@@ -36,8 +36,33 @@ export function cleanTitle(line: string): string {
   return t || line.trim();
 }
 
+/**
+ * 스레드 글을 복사하면 링크가 마크다운 꼴 "[보이는 글자](주소)"로 붙어 온다.
+ * - 스레드 안 링크: 주제 태그(serp_type=tags)는 해시태그로, 아이디·올린 시각은 버린다
+ * - 바깥 링크: 잘린 글자 대신 주소로(x.com·twitter.com은 추적 값 ?s= 등을 뗀다)
+ */
+function unwrapLinks(text: string): string {
+  return text
+    .split(/\r?\n/)
+    .map((line) =>
+      line.replace(/\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g, (_, label: string, href: string) => {
+        try {
+          const u = new URL(href);
+          if (/(^|\.)threads\.(com|net)$/.test(u.hostname)) {
+            return u.searchParams.get("serp_type") === "tags" ? `#${label.replace(/\s+/g, "")}` : "";
+          }
+          if (/(^|\.)(x|twitter)\.com$/.test(u.hostname)) u.search = "";
+          return u.toString();
+        } catch {
+          return label;
+        }
+      }),
+    )
+    .join("\n");
+}
+
 export function parseThreadsPost(text: string, knownTags: string[]): PasteDraft {
-  const lines = text
+  const lines = unwrapLinks(text)
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean);
