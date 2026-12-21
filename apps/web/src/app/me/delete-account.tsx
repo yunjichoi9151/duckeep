@@ -33,6 +33,7 @@ export function DeleteAccount() {
           await browserClient()
             .auth.signOut({ scope: "local" })
             .catch(() => {});
+          toast.show({ message: "탈퇴했어요", icon: "success" });
           router.replace("/");
           router.refresh();
         }}
