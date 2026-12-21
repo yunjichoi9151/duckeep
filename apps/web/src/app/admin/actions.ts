@@ -722,9 +722,15 @@ export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Pr
     if (error || !data) return { ok: false, message: "저장하지 못했어요. 잠시 후 다시 시도해 주세요" };
     scheduleId = data.id;
   }
-  await saveScheduleTags(supabase, scheduleId!, tags);
+  const tagsSaved = await saveScheduleTags(supabase, scheduleId!, tags);
   await setScheduleReporter(scheduleId!, reporterHandle);
   changed();
+  // 일정은 들어갔는데 작품 태그만 못 달았으면 조용히 넘기지 않는다(태그 없는 일정은 작품 화면·알림에서 빠진다).
+  // 새 일정이면 다시 저장해도 겹치지 않게 그 일정의 수정 화면으로 옮긴다
+  if (!tagsSaved) {
+    const message = "일정은 저장했지만 작품을 달지 못했어요. 작품을 확인하고 다시 저장해 주세요";
+    return id ? { ok: false, message } : { ok: true, message, to: `/admin/schedules/${scheduleId}` };
+  }
   // 스레드 글 가져오기에서 저장하면 그 화면으로 돌아가 다음 글을 붙여넣는다
   const returnTo = text(fd, "return_to", 100);
   // 옮기기는 화면이 한다(서버 redirect는 다음 화면까지 그려 보내 응답이 길어진다)
@@ -735,19 +741,27 @@ export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Pr
   return { ok: true, message: "일정을 저장했어요" };
 }
 
+/** 일정의 작품 태그를 바꾼다. 하나라도 실패하면 false */
 async function saveScheduleTags(supabase: Supabase, scheduleId: number, names: string[]) {
   if (names.length) {
     // 일정 태그 칸은 작품·캐릭터 태그 칸이라 새로 만드는 태그는 작품으로 둔다(캐릭터면 태그 화면에서 바꾼다). 있던 태그는 그대로
-    await supabase.from("tags").upsert(
+    const { error } = await supabase.from("tags").upsert(
       names.map((name) => ({ name, kind: "work" as const })),
       { onConflict: "name", ignoreDuplicates: true },
     );
+    if (error) return false;
   }
-  const { data: tags } = names.length ? await supabase.from("tags").select("id").in("name", names) : { data: [] };
-  await supabase.from("schedule_tags").delete().eq("schedule_id", scheduleId);
+  const { data: tags, error: readError } = names.length ? await supabase.from("tags").select("id").in("name", names) : { data: [], error: null };
+  if (readError || (tags ?? []).length < new Set(names).size) return false;
+  const { error: clearError } = await supabase.from("schedule_tags").delete().eq("schedule_id", scheduleId);
+  if (clearError) return false;
   const ids = (tags ?? []).map((t) => t.id);
-  if (ids.length) await supabase.from("schedule_tags").insert(ids.map((tag_id) => ({ schedule_id: scheduleId, tag_id })));
+  if (ids.length) {
+    const { error } = await supabase.from("schedule_tags").insert(ids.map((tag_id) => ({ schedule_id: scheduleId, tag_id })));
+    if (error) return false;
+  }
   await removeUnusedTags(supabase);
+  return true;
 }
 
 export async function deleteSchedule(id: number) {

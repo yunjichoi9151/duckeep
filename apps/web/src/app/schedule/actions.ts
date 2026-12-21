@@ -16,6 +16,8 @@ import { REPORT_REASONS, type ReportReason } from "@/lib/report-reasons";
 import { CONTENT_TAG } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@duckeep/shared";
 import { lookupNaverPlace } from "@/lib/naver-place";
 import { isGoogleMapsUrl, lookupGooglePlace } from "@/lib/google-place";
 import { geocodeAddress, looksLikeAddress } from "@/lib/address-geocode";
@@ -273,10 +275,7 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   }
 
   // 태그: 이미 있는 작품·캐릭터 태그만 단다(새 태그는 운영자가 만든다)
-  const { data: tags } = await supabase.from("tags").select("id").in("name", tagNames).in("kind", ["work", "character"]);
-  await supabase.from("schedule_tags").delete().eq("schedule_id", scheduleId!);
-  const ids = (tags ?? []).map((t) => t.id);
-  if (ids.length) await supabase.from("schedule_tags").insert(ids.map((tag_id) => ({ schedule_id: scheduleId!, tag_id })));
+  const tagsSaved = await replaceScheduleTags(supabase, scheduleId!, tagNames);
   // 제보자(운영자 계정만): 공개로 읽히지 않는 표에 따로 둔다
   if (operator) await setScheduleReporter(scheduleId!, reporterHandle);
 
@@ -285,7 +284,23 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   // 옮겨 갈 화면의 브라우저 쪽 보관본도 버린다(전에 본 화면이 고치기 전 내용으로 다시 보이지 않게)
   const to = visible ? `/schedule/${scheduleId}` : "/me";
   revalidatePath(to);
+  // 일정은 들어갔는데 작품만 못 달았으면 알린다. 새 일정이면 다시 올려도 겹치지 않게 그 일정의 수정 화면으로 옮긴다
+  if (!tagsSaved) return id ? { ok: false, message: TAGS_FAILED } : { ok: true, message: TAGS_FAILED, to: `/schedule/${scheduleId}/edit` };
   return { ok: true, message: "저장했어요", to };
+}
+
+const TAGS_FAILED = "일정은 저장했지만 작품을 달지 못했어요. 작품을 확인하고 다시 저장해 주세요";
+
+/** 일정의 작품 태그를 바꾼다(이미 있는 작품·캐릭터 태그만). 실패하면 false */
+async function replaceScheduleTags(supabase: SupabaseClient<Database>, scheduleId: number, tagNames: string[]) {
+  const { data: tags, error } = await supabase.from("tags").select("id").in("name", tagNames).in("kind", ["work", "character"]);
+  if (error) return false;
+  const { error: clearError } = await supabase.from("schedule_tags").delete().eq("schedule_id", scheduleId);
+  if (clearError) return false;
+  const ids = (tags ?? []).map((t) => t.id);
+  if (!ids.length) return true;
+  const { error: insertError } = await supabase.from("schedule_tags").insert(ids.map((tag_id) => ({ schedule_id: scheduleId, tag_id })));
+  return !insertError;
 }
 
 /**
@@ -337,13 +352,11 @@ async function saveAsReporter(
     .eq("id", id);
   if (error) return { ok: false, message: "저장하지 못했어요. 잠시 후 다시 시도해 주세요" };
 
-  const { data: tags } = await admin.from("tags").select("id").in("name", tagNames).in("kind", ["work", "character"]);
-  await admin.from("schedule_tags").delete().eq("schedule_id", id);
-  const ids = (tags ?? []).map((t) => t.id);
-  if (ids.length) await admin.from("schedule_tags").insert(ids.map((tag_id) => ({ schedule_id: id, tag_id })));
+  const tagsSaved = await replaceScheduleTags(admin, id, tagNames);
 
   updateTag(CONTENT_TAG);
   revalidatePath(`/schedule/${id}`);
+  if (!tagsSaved) return { ok: false, message: TAGS_FAILED };
   return { ok: true, message: "저장했어요", to: `/schedule/${id}` };
 }
 
