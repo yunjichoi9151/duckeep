@@ -43,7 +43,13 @@ export function HomeSchedules({ schedules, fandomTags, renderDay }: { schedules:
   const selected = picked.filter((w) => chips.includes(w));
   const isOn = (id: string) => (id === ALL ? selected.length === 0 : selected.includes(id));
   // 작품 칩은 켜고 끈다. [전체]를 누르면 다 끈다(다 꺼지면 저절로 전체)
-  const toggle = (id: string) => setPicked(id === ALL ? [] : selected.includes(id) ? selected.filter((w) => w !== id) : [...selected, id]);
+  // 빠르게 연달아 눌러도 앞의 선택이 사라지지 않게 늘 최신 상태에서 바꾼다
+  const toggle = (id: string) =>
+    setPicked((prev) => {
+      if (id === ALL) return [];
+      const cur = prev.filter((w) => chips.includes(w));
+      return cur.includes(id) ? cur.filter((w) => w !== id) : [...cur, id];
+    });
   const shown = selected.length ? schedules.filter((s) => selected.some((w) => inWork(s, w))) : schedules;
   const one = selected.length === 1 ? selected[0] : null;
 
