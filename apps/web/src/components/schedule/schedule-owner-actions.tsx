@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Dialog, IconButton, Menu, toast } from "@otbon/react";
+import { useLeaveAfterDelete } from "@/components/leave-after-delete";
 import { canEditAsReporter, deleteMemberSchedule } from "@/app/schedule/actions";
 import { MoreIcon } from "@/components/icons";
 import { ReportButton } from "@/components/member/report-button";
@@ -14,6 +15,7 @@ export function ScheduleOwnerActions({ id, authorId, title, path }: { id: number
   const { userId } = useMember();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const after = useLeaveAfterDelete(open, "/me");
   const isOwner = !!authorId && userId === authorId;
   const [reporter, setReporter] = useState<{ id: number; ok: boolean } | null>(null);
   useEffect(() => {
@@ -58,12 +60,14 @@ export function ScheduleOwnerActions({ id, authorId, title, path }: { id: number
         confirmLabel="삭제하기"
         cancelLabel="취소"
         onConfirm={async () => {
+          let to: string;
           try {
-            await deleteMemberSchedule(id);
+            to = await deleteMemberSchedule(id);
           } catch (e) {
             if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) toast.show({ message: "삭제하지 못했어요", icon: "error" });
             throw e;
           }
+          after.leave(to);
         }}
       />
     </>

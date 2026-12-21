@@ -751,7 +751,8 @@ export async function deleteSchedule(id: number) {
   if (error) throw new Error("삭제하지 못했어요");
   await removeUnusedTags(supabase);
   changed();
-  redirect("/admin/schedules");
+  // 옮기기는 화면이 한다("삭제했어요"를 띄우고)
+  return "/admin/schedules";
 }
 
 // ───────── 태그 ─────────

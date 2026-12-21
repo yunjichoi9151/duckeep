@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Dialog, IconButton, Menu, toast } from "@otbon/react";
+import { useLeaveAfterDelete } from "@/components/leave-after-delete";
 import { deleteBrag } from "@/app/goods/actions";
 import { MoreIcon } from "@/components/icons";
 import { ReportButton } from "@/components/member/report-button";
@@ -13,6 +14,7 @@ export function BragOwnerActions({ id, authorId, kind = "brag", path }: { id: nu
   const { userId } = useMember();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const after = useLeaveAfterDelete(open, "/me");
   if (userId !== authorId) return <ReportButton kind="brag" id={id} path={path} asMenu />;
   return (
     <>
@@ -35,12 +37,14 @@ export function BragOwnerActions({ id, authorId, kind = "brag", path }: { id: nu
         confirmLabel="삭제하기"
         cancelLabel="취소"
         onConfirm={async () => {
+          let to: string;
           try {
-            await deleteBrag(id);
+            to = await deleteBrag(id);
           } catch (e) {
             if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) toast.show({ message: "삭제하지 못했어요", icon: "error" });
             throw e;
           }
+          after.leave(to);
         }}
       />
     </>

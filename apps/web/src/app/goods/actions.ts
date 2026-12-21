@@ -156,7 +156,8 @@ export async function deleteBrag(id: number) {
   await supabase.storage.from("brags").remove(brag.photo_paths);
   updateTag(CONTENT_TAG);
   refresh();
-  redirect(viewer.isAdmin && brag.author_id !== viewer.id ? "/admin/reports" : "/me");
+  // 옮기기는 화면이 한다("삭제했어요"를 띄우고)
+  return viewer.isAdmin && brag.author_id !== viewer.id ? "/admin/reports" : "/me";
 }
 
 // ───────── 찾아보기 검색 단어 직접 고치기(글쓴이만) ─────────

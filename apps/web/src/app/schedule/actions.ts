@@ -358,7 +358,8 @@ export async function deleteMemberSchedule(id: number) {
   const mine = (before?.image_paths ?? []).filter((p) => p.startsWith(`members/${viewer.id}/`));
   if (mine.length) await supabase.storage.from("media").remove(mine);
   changed();
-  redirect("/me");
+  // 옮기기는 화면이 한다("삭제했어요"를 띄우고)
+  return "/me";
 }
 
 

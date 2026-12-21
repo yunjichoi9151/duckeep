@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { Button, Dialog, toast } from "@otbon/react";
+import { useLeaveAfterDelete } from "@/components/leave-after-delete";
 import { deleteSchedule } from "@/app/admin/actions";
 
 export function DeleteScheduleButton({ id, title }: { id: number; title: string }) {
   const [open, setOpen] = useState(false);
+  const after = useLeaveAfterDelete(open, "/admin/schedules");
   return (
     <>
       <Button variant="ghost" size="sm" onPress={() => setOpen(true)}>
@@ -20,13 +22,15 @@ export function DeleteScheduleButton({ id, title }: { id: number; title: string 
         confirmLabel="삭제하기"
         cancelLabel="취소"
         onConfirm={async () => {
+          let to: string;
           try {
-            await deleteSchedule(id);
+            to = await deleteSchedule(id);
           } catch (e) {
             // 삭제 뒤 목록으로 넘어가는 것(redirect)은 오류가 아니다
             if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) toast.show({ message: "삭제하지 못했어요", icon: "error" });
             throw e;
           }
+          after.leave(to);
         }}
       />
     </>

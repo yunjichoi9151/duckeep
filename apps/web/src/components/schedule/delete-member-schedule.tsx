@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { Button, Dialog, toast } from "@otbon/react";
+import { useLeaveAfterDelete } from "@/components/leave-after-delete";
 import { deleteMemberSchedule } from "@/app/schedule/actions";
 
 export function DeleteMemberSchedule({ id, title }: { id: number; title: string }) {
   const [open, setOpen] = useState(false);
+  const after = useLeaveAfterDelete(open, "/me");
   return (
     <>
       <Button variant="ghost" size="sm" onPress={() => setOpen(true)}>
@@ -20,12 +22,14 @@ export function DeleteMemberSchedule({ id, title }: { id: number; title: string 
         confirmLabel="삭제하기"
         cancelLabel="취소"
         onConfirm={async () => {
+          let to: string;
           try {
-            await deleteMemberSchedule(id);
+            to = await deleteMemberSchedule(id);
           } catch (e) {
             if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) toast.show({ message: "지우지 못했어요", icon: "error" });
             throw e;
           }
+          after.leave(to);
         }}
       />
     </>
