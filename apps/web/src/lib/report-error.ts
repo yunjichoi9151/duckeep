@@ -27,7 +27,9 @@ export function reportClientError(err: unknown, where?: string): void {
     const stack = (e.stack ?? "").slice(0, 2000);
     // 오류 화면까지 뜬 경우(화면·전체)는 원인을 알아야 하니 연결 오류여도 기록한다
     const screen = where === "화면" || where === "전체";
-    if (!screen && IGNORE.some((re) => re.test(message) || re.test(stack))) return;
+    // 걸러 낼 말은 앞에 붙인 "[window] " 같은 꼬리표 없이 원래 문구로 본다(꼬리표 때문에 ^로 시작하는 규칙이 안 걸렸다)
+    const raw = e.message || e.name;
+    if (!screen && IGNORE.some((re) => re.test(raw) || re.test(stack))) return;
     // 첫 줄 위치까지 같으면 같은 오류(줄 번호는 배포마다 바뀌니 파일 이름만)
     const frame = (stack.split("\n").find((l) => l.includes("/_next/")) ?? "").replace(/:\d+:\d+\)?$/, "").replace(/\?[^ )]*/, "");
     const fingerprint = hash(`${e.message}|${frame}`);
