@@ -1,7 +1,7 @@
 "use client";
 
 // 지역·주제별 저장 목록 하나. 구글맵 "저장됨 > 목록 > 공유"와 네이버지도 "저장 > 폴더 > 공유"에서 받은 링크를 넣는다.
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Button, Dialog, TextField, toast } from "@otbon/react";
 import type { Tables } from "@duckeep/shared";
 import { deleteMapList, saveMapList } from "@/app/admin/actions";
@@ -15,8 +15,12 @@ export function MapListForm({ list, onCreated }: Props) {
   const { state, pending, onSubmit, onInput, err } = useFormAction(saveMapList);
   const [confirming, setConfirming] = useState(false);
 
+  // 같은 저장 결과로는 한 번만(숨겨 둔 화면을 다시 보여 줄 때 effect가 다시 돌아도)
+  const doneFor = useRef<typeof state>(null);
   useEffect(() => {
-    if (state?.ok && !list) onCreated?.();
+    if (!state?.ok || list || doneFor.current === state) return;
+    doneFor.current = state;
+    onCreated?.();
   }, [state, list, onCreated]);
 
   return (

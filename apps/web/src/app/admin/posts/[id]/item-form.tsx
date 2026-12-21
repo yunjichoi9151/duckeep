@@ -1,7 +1,7 @@
 "use client";
 
 // 아이템 한 개 추가·고치기. 링크를 붙여 넣고 "불러오기"를 누르면 이름·사진·사이트 이름을 채운다.
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition, useRef } from "react";
 import { Button, Select, TextArea, TextButton, TextField } from "@otbon/react";
 import { CURRENCIES, CURRENCY_LABEL, isCoupangUrl, type Tables } from "@duckeep/shared";
 import { loadLinkPreview, saveItem } from "@/app/admin/actions";
@@ -60,8 +60,12 @@ export function ItemForm({
   const changeUrl = (next: string) => setUrl(next);
   const [loading, startLoading] = useTransition();
 
+  // 같은 저장 결과로는 한 번만(숨겨 둔 화면을 다시 보여 줄 때 effect가 다시 돌아도)
+  const doneFor = useRef<typeof state>(null);
   useEffect(() => {
-    if (state?.ok) (onSaved ?? onDone)();
+    if (!state?.ok || doneFor.current === state) return;
+    doneFor.current = state;
+    (onSaved ?? onDone)();
   }, [state, onDone, onSaved]);
 
   // 주소를 붙여 넣고 칸을 벗어나면, 이름이 비어 있을 때 자동으로 불러온다

@@ -3,7 +3,7 @@
 // 서버 동작을 폼에 연결한다. form action으로 바로 넘기면 React가 저장 뒤 입력칸을 비우는데,
 // 실패했을 때 쓴 내용이 사라지지 않도록 onSubmit에서 직접 넘긴다.
 // 오류가 난 칸을 고치기 시작하면 그 칸의 오류 문구는 바로 지운다(다시 보내기 전까지 빨간 채로 두지 않는다).
-import { startTransition, useActionState, useEffect, useState, type FormEvent } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { startNavProgress } from "@/components/nav-progress";
 import type { ActionState } from "@/lib/admin-form-types";
@@ -20,9 +20,13 @@ export function useFormAction(action: (prev: ActionState, fd: FormData) => Promi
     }
   }, null);
   const router = useRouter();
-  // 저장이 끝나고 옮겨 갈 곳을 받으면 맨 위 초록 막대를 켜고 옮긴다(뒤로 가기로 폼에 돌아오지 않게 replace)
+  // 저장이 끝나고 옮겨 갈 곳을 받으면 맨 위 초록 막대를 켜고 옮긴다(뒤로 가기로 폼에 돌아오지 않게 replace).
+  // 한 번 받은 결과로는 한 번만 옮긴다: Next는 다녀온 화면을 상태째 숨겨 두었다가 다시 보여 주는데(그때 effect가 다시 돈다),
+  // 이걸 안 막으면 다시 '수정하기'로 들어왔을 때 지난 저장 결과로 바로 튕겨 나간다
+  const handled = useRef<ActionState>(null);
   useEffect(() => {
-    if (!state?.ok || !state.to) return;
+    if (!state?.ok || !state.to || handled.current === state) return;
+    handled.current = state;
     startNavProgress();
     router.replace(state.to);
   }, [state, router]);

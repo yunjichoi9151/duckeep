@@ -1,7 +1,7 @@
 "use client";
 
 // 태그 하나: 이름·종류·속한 작품·다른 표기를 고치고, 표기만 다른 같은 태그는 합친다.
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Button, Dialog, Select, TextButton, TextField, toast } from "@otbon/react";
 import { TAG_KIND_LABEL, type TagKind } from "@duckeep/shared";
 import { deleteTag, mergeTag, saveTag } from "@/app/admin/actions";
@@ -21,8 +21,12 @@ export function TagForm({ tag, works, allTags, onCreated }: Props) {
   const [dialog, setDialog] = useState<"merge" | "delete" | null>(null);
   const [mergeInto, setMergeInto] = useState<string | null>(null);
 
+  // 같은 저장 결과로는 한 번만(숨겨 둔 화면을 다시 보여 줄 때 effect가 다시 돌아도)
+  const doneFor = useRef<typeof state>(null);
   useEffect(() => {
-    if (state?.ok && !tag) onCreated?.();
+    if (!state?.ok || tag || doneFor.current === state) return;
+    doneFor.current = state;
+    onCreated?.();
   }, [state, tag, onCreated]);
 
   const workOptions = works.filter((w) => w.id !== tag?.id).map((w) => ({ value: String(w.id), label: w.name }));
