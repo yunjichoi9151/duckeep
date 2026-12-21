@@ -105,13 +105,31 @@ export function AccountSync() {
               .map(([, i]) => i);
             const removed = [...known.keys()].filter((k) => !now.has(k));
             known = now;
+            // supabase 요청은 then을 붙여야 실제로 보내진다(그냥 부르기만 하면 아무것도 안 간다.
+            // 그래서 이 기기에서 뺀 것이 계정에는 남아, 다음에 열 때 다시 합쳐져 돌아왔다)
             if (added.length) {
-              void supabase.from("member_saves").upsert(
-                added.map((i) => ({ kind, ref: keyOf(i.id), payload: i as unknown as NonNullable<Json> })),
-                { onConflict: "user_id,kind,ref" },
-              );
+              supabase
+                .from("member_saves")
+                .upsert(
+                  added.map((i) => ({ kind, ref: keyOf(i.id), payload: i as unknown as NonNullable<Json> })),
+                  { onConflict: "user_id,kind,ref" },
+                )
+                .then(
+                  () => {},
+                  () => {},
+                );
             }
-            if (removed.length) void supabase.from("member_saves").delete().eq("kind", kind).in("ref", removed);
+            if (removed.length) {
+              supabase
+                .from("member_saves")
+                .delete()
+                .eq("kind", kind)
+                .in("ref", removed)
+                .then(
+                  () => {},
+                  () => {},
+                );
+            }
           }),
         );
       }
