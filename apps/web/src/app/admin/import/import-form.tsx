@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
 import { Button, EmptyState, Select, TextArea, TextField, toast } from "@otbon/react";
 import { draftDateLabel } from "@/lib/threads-paste";
+import { looksLikeHtml, threadsHtmlToText } from "@/lib/threads-html";
 import formStyles from "@/components/form/form.module.css";
 import { analyzeImport, applyImport, type ImportResult } from "./actions";
 import type { ImportAction, ImportItem } from "./plan";
@@ -34,7 +35,9 @@ export function ImportForm() {
 
   const analyze = () =>
     start(async () => {
-      const r = await analyzeImport(text, reporterText);
+      // 개발자 도구에서 복사한 HTML이면 글자로 바꿔서 보낸다(잘리지 않은 링크 주소를 얻는다)
+      const body = looksLikeHtml(text) ? threadsHtmlToText(text) : text;
+      const r = await analyzeImport(body, reporterText);
       if (r.error) {
         toast.show({ message: r.error, icon: "error" });
         return;
@@ -66,7 +69,7 @@ export function ImportForm() {
   return (
     <div className={styles.wrap}>
       <div className={formStyles.form}>
-        <TextArea label="스레드 글(여러 개)" value={text} onChange={setText} placeholder="프로필에서 글 여러 개를 복사해 붙여넣어 주세요" />
+        <TextArea label="스레드 글(여러 개)" value={text} onChange={setText} placeholder="프로필에서 글 여러 개를 복사해 붙여넣어 주세요. 개발자 도구(F12)에서 복사한 HTML도 돼요" />
         <TextField label="제보자 스레드 아이디" value={reporterText} onChange={setReporterInput} placeholder="예: 아이디" />
         <div>
           <Button onPress={analyze} isPending={pending && !items} isDisabled={!text.trim()}>

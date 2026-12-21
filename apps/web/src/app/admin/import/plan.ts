@@ -107,11 +107,13 @@ export function planImport(text: string, knownTags: string[], existing: Existing
   return groups.map((list, i) => {
     const best = [...list].sort((a, b) => dateSpecificity(b) - dateSpecificity(a))[0];
     const draft: PasteDraft = {
-      title: list[0].title,
+      // 이름: 소식 말을 뗀 이름 중 가장 자세한 것(낱말이 많은 것)
+      title: [...list].sort((a, b) => b.title.length - a.title.length)[0].title,
       startsOn: best.startsOn,
       month: best.month,
       note: list.find((x) => x.note)?.note ?? "",
-      sourceUrl: list.find((x) => x.sourceUrl)?.sourceUrl ?? "",
+      // 출처: 공식 사이트 주소가 있으면 그것, 없으면 트위터 주소
+      sourceUrl: (list.find((x) => x.sourceUrl && !/\/\/(www\.)?(x|twitter)\.com\//.test(x.sourceUrl)) ?? list.find((x) => x.sourceUrl))?.sourceUrl ?? "",
       imageCredit: list.find((x) => x.imageCredit)?.imageCredit ?? "",
       tags: [...new Set(list.flatMap((x) => x.tags))],
     };

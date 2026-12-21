@@ -18,6 +18,24 @@ export type PasteDraft = {
 const LABEL = /^[^\p{L}\p{N}]*(브랜드|스케일|발매|발매일|가격|출처|사진 출처)\s*[:：]\s*(.*)$/u;
 const norm = (s: string) => s.replace(/\s+/g, "").toLowerCase();
 
+/**
+ * 소식 글의 첫 줄에서 상품 이름만 남긴다: 끝에 붙는 "실물 전시", "12월 21일 오늘 발매 예정", "예약 개시" 같은 소식 말을 뗀다.
+ */
+export function cleanTitle(line: string): string {
+  let t = line.trim();
+  for (let i = 0; i < 3; i++) {
+    const before = t;
+    t = t
+      .replace(/\s*실물\s*전시\s*$/, "")
+      .replace(/\s*(\d{4}\s*년\s*)?\d{1,2}\s*월(\s*\d{1,2}\s*일)?(\s*(오늘|내일))?(\s*(발매|판매|예약|출시|출하|추첨))?(\s*(예정|시작|개시|확정))?\s*$/, "")
+      .replace(/\s*(오늘|내일)?\s*(발매|판매|예약|출시|출하)\s*(예정|시작|개시|확정)\s*$/, "")
+      .replace(/\s*(발매일|출시일|판매일)\s*(공개|확정)\s*$/, "")
+      .trim();
+    if (t === before) break;
+  }
+  return t || line.trim();
+}
+
 export function parseThreadsPost(text: string, knownTags: string[]): PasteDraft {
   const lines = text
     .split(/\r?\n/)
@@ -43,7 +61,7 @@ export function parseThreadsPost(text: string, knownTags: string[]): PasteDraft 
       hashtags.push(...(line.match(/#[^\s#]+/g) ?? []).map((t) => t.slice(1)));
       continue;
     }
-    if (!title) title = line.replace(/\s*실물\s*전시\s*$/, "").trim();
+    if (!title) title = cleanTitle(line);
   }
 
   // 발매: "2026년 12월 21일" → 날짜, "2027년 1월" → 그달(날짜 미정), "2027년" → 그해(월 미정)
@@ -106,7 +124,7 @@ export function draftDateLabel(d: { startsOn: string | null; month: string | nul
 }
 
 // 같은 상품을 가리키는지 비교할 때 빼는 말(소식마다 붙었다 빠졌다 하는 말)
-const NOISE = /(실물\s*전시|전시|신작|피규어|굿즈|발매|발표|예약|예약\s*개시|재판|재발매|재판매|출시|공개|확정|정보|논스케일|스케일|공식|일정|소식|&|\+|-|–|—|·|,|\.|!|\?|\(|\)|\[|\]|「|」|『|』|〈|〉|《|》|<|>|～|~|:|：|"|')/g;
+const NOISE = /(\d{4}\s*년|\d{1,2}\s*월\s*\d{1,2}\s*일|\d{1,2}\s*월|오늘|내일|예정|시세|메루카리|개시|시작|실물\s*전시|전시|신작|피규어|굿즈|발매|발표|예약|예약\s*개시|재판|재발매|재판매|출시|공개|확정|정보|논스케일|스케일|공식|일정|소식|&|\+|-|–|—|·|,|\.|!|\?|\(|\)|\[|\]|「|」|『|』|〈|〉|《|》|<|>|～|~|:|：|"|')/g;
 
 // 브랜드·라인 이름(같은 상품을 소식마다 다르게 부르는 경우가 많아 비교에서 뺀다. 제일복권=이치방쿠지 등)
 const BRANDS = new Set(
