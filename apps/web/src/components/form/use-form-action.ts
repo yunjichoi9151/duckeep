@@ -30,12 +30,35 @@ export function useFormAction(action: (prev: ActionState, fd: FormData) => Promi
     startNavProgress();
     router.replace(state.to);
   }, [state, router]);
+  // 저장이 막히면 첫 번째로 잘못된 칸으로 스크롤하고 커서를 둔다(폼 아래 "확인해 주세요"만 보고 어디가 문제인지 찾지 않게)
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const scrolledFor = useRef<ActionState>(null);
+  useEffect(() => {
+    if (!state || state.ok || !state.errors || !Object.keys(state.errors).length || scrolledFor.current === state) return;
+    scrolledFor.current = state;
+    // 오류 표시가 그려진 다음에 찾는다
+    window.setTimeout(() => {
+      const form = formRef.current;
+      if (!form) return;
+      const names = Object.keys(state.errors!);
+      const el =
+        form.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid]') ??
+        names.map((n) => form.querySelector<HTMLElement>(`[name="${n}"]`)).find(Boolean) ??
+        null;
+      if (!el) return;
+      el.closest("details")?.setAttribute("open", "");
+      el.scrollIntoView({ block: "center" });
+      const field = el.matches("input, textarea") ? el : el.querySelector<HTMLElement>('input:not([type=hidden]), textarea, [role="spinbutton"], button');
+      field?.focus({ preventScroll: true });
+    }, 0);
+  }, [state]);
   // 마지막 결과(state) 이후에 고친 칸 이름
   const [edited, setEdited] = useState<{ state: ActionState; names: Set<string> }>({ state: null, names: new Set() });
   const names = edited.state === state ? edited.names : new Set<string>();
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    formRef.current = e.currentTarget;
     const fd = new FormData(e.currentTarget);
     startTransition(() => dispatch(fd));
   };

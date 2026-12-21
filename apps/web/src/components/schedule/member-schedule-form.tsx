@@ -191,7 +191,9 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
   };
 
   // 고칠 때 선택 칸에 이미 값이 있으면 "더 알려 주기"를 펼쳐 둔다
-  const hasExtra = extraOpen ?? !!(schedule && (schedule.buy_url || schedule.note || schedule.perk_note || parsePerks(schedule.perks).length || (schedule.status !== "published" && !reporterEdit)));
+  // 접힌 칸에 오류가 있으면 펼쳐서 보이게 한다
+  const extraError = !!(err("buy_url") || err("perk_note") || err("note"));
+  const hasExtra = extraError || (extraOpen ?? !!(schedule && (schedule.buy_url || schedule.note || schedule.perk_note || parsePerks(schedule.perks).length || (schedule.status !== "published" && !reporterEdit))));
   return (
     <form
       className={formStyles.sections}
