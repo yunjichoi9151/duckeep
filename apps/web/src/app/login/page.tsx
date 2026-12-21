@@ -14,6 +14,8 @@ export const metadata: Metadata = { title: "로그인", robots: { index: false, 
 
 const ERRORS: Record<string, string> = {
   link: "로그인하지 못했어요. 다시 시도해 주세요.",
+  // 카카오·네이버에서 돌아온 곳이 로그인을 시작한 브라우저와 달라 확인 쿠키가 없을 때(예: 스레드 앱·홈 화면 앱에서 시작했는데 사파리로 돌아옴)
+  browser: "로그인을 시작한 곳과 다른 브라우저로 돌아왔어요. 지금 이 화면에서 다시 눌러 주세요.",
   banned: "이용이 정지된 계정이에요. 문의하기로 알려 주세요.",
 };
 

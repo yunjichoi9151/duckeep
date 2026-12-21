@@ -182,6 +182,8 @@ export async function finishSocialLogin(provider: SocialProvider, request: NextR
   }
   if (!state || !expected.state || state !== expected.state) {
     await logLoginFailure(provider, expected.state ? "state 다름" : "state 쿠키 없음(다른 브라우저·앱에서 돌아옴)");
+    // 확인 쿠키가 아예 없으면 다른 브라우저로 돌아온 것: 지금 브라우저에서 다시 시작하면 대부분 된다고 안내한다
+    if (!saved && !app) return NextResponse.redirect(`${origin}/login?error=browser`);
     return fail();
   }
   const next = safeNextPath(expected.next, "/me");
