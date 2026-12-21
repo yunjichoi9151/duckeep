@@ -27,7 +27,16 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     // 기기의 다크 모드와 상관없이 늘 밝은 화면(옷본 토큰의 라이트 값)으로 보여 준다
-    <html lang="ko" data-mode="light">
+    // data-fav: 이 기기에 관심 작품이 있으면 첫 화면을 그리기 전에 붙인다(아래 script). 서버는 관심 작품을 몰라서
+    // 관심 작품 순서로 바뀌는 칸(홈 작품 칩·이번 주 일정)은 화면이 살아날 때까지 잠깐 비워 둔다(다른 것이 떴다가 바뀌어 보이지 않게)
+    <html lang="ko" data-mode="light" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var f=JSON.parse(localStorage.getItem("duckeep:favorite-tags")||"[]");if(Array.isArray(f)&&f.length)document.documentElement.setAttribute("data-fav","")}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
         <Providers>
           <SourceKeeper />

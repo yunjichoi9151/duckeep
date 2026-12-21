@@ -6,6 +6,7 @@ import { compareSchedules, overlaps, scheduleStatus, weekOf } from "@duckeep/sha
 import type { ScheduleCard } from "@/lib/content";
 import { favoriteTags } from "@/lib/saved";
 import { useSeoulToday } from "@/lib/use-seoul-today";
+import { useHydrated } from "@/lib/use-hydrated";
 import { Button } from "@otbon/react";
 import { PlusIcon } from "@/components/icons";
 import { PosterCard } from "./poster-card";
@@ -33,6 +34,7 @@ export function PosterRail({
 }) {
   const today = useSeoulToday() ?? renderDay ?? null;
   const favorites = new Set(favoriteTags.useList().map((f) => f.id));
+  const hydrated = useHydrated();
   if (!today) return null;
 
   const week = weekOf(today);
@@ -61,7 +63,7 @@ export function PosterRail({
           ) : null}
         </div>
       ) : null}
-      <ul className={styles.rail}>
+      <ul className={styles.rail} data-fav-wait={hydrated ? undefined : ""}>
         {items.map((s) => (
           <PosterCard key={s.id} s={s} favorites={favorites} />
         ))}

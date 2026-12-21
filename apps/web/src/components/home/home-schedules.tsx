@@ -12,6 +12,7 @@ import { scheduleStatus } from "@duckeep/shared";
 import type { ScheduleCard } from "@/lib/content";
 import { favoriteTags } from "@/lib/saved";
 import { useSeoulToday } from "@/lib/use-seoul-today";
+import { useHydrated } from "@/lib/use-hydrated";
 import { StarIcon } from "@/components/icons";
 import { MEMBERS_ENABLED } from "@/lib/login-config";
 import { FavoritePicker, type FandomTag } from "@/components/schedule/favorite-picker";
@@ -27,6 +28,7 @@ export function HomeSchedules({ schedules, fandomTags, renderDay }: { schedules:
   const today = useSeoulToday() ?? renderDay;
   const favorites = new Set(favoriteTags.useList().map((f) => f.id));
   const [picked, setPicked] = useState<string[]>([]);
+  const hydrated = useHydrated();
   const rowRef = useRef<HTMLUListElement>(null);
   useDragScroll(rowRef);
 
@@ -80,7 +82,7 @@ export function HomeSchedules({ schedules, fandomTags, renderDay }: { schedules:
     <>
       {/* 작품 칩은 옆으로 밀고, 관심 작품 고르기는 칩이 많아도 보이게 오른쪽에 붙여 둔다 */}
       <div className={`${styles.top} ${styles.chipBar}`}>
-        <ul ref={rowRef} className={styles.chipRow} aria-label="작품으로 거르기">
+        <ul ref={rowRef} className={styles.chipRow} aria-label="작품으로 거르기" data-fav-wait={hydrated ? undefined : ""}>
           {chip(ALL, "전체", live.length)}
           {chips.map((w) => chip(w, w, count(w), favorites.has(w)))}
         </ul>
