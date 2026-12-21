@@ -43,6 +43,7 @@ export function AvatarField({ nickname, src }: { nickname: string; src: string |
     try {
       await setAvatar(null);
       setPreview(null);
+      toast.show({ message: "프로필 사진을 지웠어요", icon: "success" });
       router.refresh();
     } catch {
       toast.show({ message: "지우지 못했어요", icon: "error" });
