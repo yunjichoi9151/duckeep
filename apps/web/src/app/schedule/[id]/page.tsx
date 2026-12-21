@@ -82,11 +82,13 @@ async function ScheduleDetail({ params }: { params: Promise<Params> }) {
         {s.imageUrls.length > 1 ? (
           <div className={styles.detailMedia}>
             <CardGallery urls={s.imageUrls} title={s.title} />
+            {s.imageCredit ? <p className={styles.imageCredit}>사진: {s.imageCredit}</p> : null}
           </div>
         ) : s.imageUrls[0] ? (
           <div className={styles.detailMedia}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={s.imageUrls[0]} alt="" className={styles.cover} />
+            {s.imageCredit ? <p className={styles.imageCredit}>사진: {s.imageCredit}</p> : null}
           </div>
         ) : null}
 

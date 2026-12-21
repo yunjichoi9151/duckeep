@@ -40,6 +40,7 @@ export type MemberScheduleValues = {
   place_text: string | null;
   place_url: string | null;
   source_url: string | null;
+  image_credit?: string | null;
   /** 제보자 스레드 아이디(운영자 계정만 적는다) */
   reporter_handle?: string | null;
   buy_url: string | null;
@@ -330,6 +331,15 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
           placeholder="https://… 공지나 글 주소"
           isInvalid={!!err("source_url")}
           errorMessage={err("source_url")}
+        />
+        <TextField
+          label="사진 출처 (선택)"
+          name="image_credit"
+          defaultValue={schedule?.image_credit ?? ""}
+          placeholder="예: ○○ 공식 트위터"
+          maxLength={100}
+          isInvalid={!!err("image_credit")}
+          errorMessage={err("image_credit")}
         />
         {reporter ? (
           // 운영자 계정만: 제보받아 올린 일정이면 제보자 스레드 아이디. 그 아이디로 인증한 회원에게 깃털이 가고 상세에 이름이 걸린다

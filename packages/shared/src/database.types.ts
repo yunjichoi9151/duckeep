@@ -1016,6 +1016,7 @@ export type Database = {
           ends_on: string | null
           image_paths: string[]
           id: number
+          image_credit: string | null
           kind: Database["public"]["Enums"]["schedule_kind"]
           moderated_at: string | null
           month_only: boolean
@@ -1042,6 +1043,7 @@ export type Database = {
           ends_on?: string | null
           image_paths?: string[]
           id?: never
+          image_credit?: string | null
           kind: Database["public"]["Enums"]["schedule_kind"]
           moderated_at?: string | null
           month_only?: boolean
@@ -1067,6 +1069,7 @@ export type Database = {
           ends_on?: string | null
           image_paths?: string[]
           id?: never
+          image_credit?: string | null
           kind?: Database["public"]["Enums"]["schedule_kind"]
           moderated_at?: string | null
           month_only?: boolean

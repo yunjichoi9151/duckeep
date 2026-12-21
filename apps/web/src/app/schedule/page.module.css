@@ -263,3 +263,11 @@
     background: linear-gradient(to bottom, transparent, var(--ob-color-bg-surface) 24%);
   }
 }
+
+/* 사진 아래 작은 출처 한 줄(사진을 찍거나 처음 올린 곳) */
+.imageCredit {
+  margin: var(--ob-space-xs) 0 0;
+  font-size: 12px;
+  color: var(--ob-color-fg-tertiary);
+  text-align: right;
+}

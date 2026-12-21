@@ -33,7 +33,7 @@ export default async function AdminRevisionsPage() {
   const editorIds = [...new Set((revs ?? []).flatMap((r) => (r.editor_id ? [r.editor_id] : [])))];
   const [{ data: now }, { data: editors }] = await Promise.all([
     scheduleIds.length
-      ? supabase.from("schedules").select("id, title, kind, starts_on, ends_on, starts_at, month_only, place_id, place_text, place_url, source_url, buy_url, note, perks, perk_note, image_paths, schedule_tags(tags(name))").in("id", scheduleIds)
+      ? supabase.from("schedules").select("id, title, kind, starts_on, ends_on, starts_at, month_only, place_id, place_text, place_url, source_url, buy_url, image_credit, note, perks, perk_note, image_paths, schedule_tags(tags(name))").in("id", scheduleIds)
       : Promise.resolve({ data: [] as never[] }),
     editorIds.length ? supabase.from("profiles").select("id, nickname, threads_handle").in("id", editorIds) : Promise.resolve({ data: [] as never[] }),
   ]);

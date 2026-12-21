@@ -494,6 +494,8 @@ export type ScheduleDetail = ScheduleCard & {
   perkNote: string;
   sourceUrl: string | null;
   buyUrl: string | null;
+  /** 사진 출처(사진을 찍거나 처음 올린 곳) */
+  imageCredit: string | null;
   place: (ScheduleCard["place"] & { address: string; lat: number | null; lng: number | null }) | null;
   post: { href: string; title: string } | null;
   coverUrl: string | null;
@@ -582,7 +584,7 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
   const { data } = await createPublicClient()
     .from("schedules")
     .select(
-      "id, kind, title, starts_on, ends_on, starts_at, month_only, note, perks, perk_note, source_url, buy_url, place_text, author_id, image_paths, places(id, name, country, naver_url, google_url, address, lat, lng), schedule_tags(tags(name, kind, work:work_id(name))), posts(number, slug, title, cover_path, cover_thumb_path, card_paths, series(slug))",
+      "id, kind, title, starts_on, ends_on, starts_at, month_only, note, perks, perk_note, source_url, buy_url, image_credit, place_text, author_id, image_paths, places(id, name, country, naver_url, google_url, address, lat, lng), schedule_tags(tags(name, kind, work:work_id(name))), posts(number, slug, title, cover_path, cover_thumb_path, card_paths, series(slug))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -592,6 +594,7 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
     perks: unknown;
     perk_note: string;
     source_url: string | null;
+    image_credit: string | null;
     buy_url: string | null;
     place_text: string | null;
     author_id: string | null;
@@ -623,6 +626,7 @@ export async function getSchedule(id: number): Promise<ScheduleDetail | null> {
     perks: parsePerks(row.perks),
     perkNote: row.perk_note,
     sourceUrl: row.source_url,
+    imageCredit: row.image_credit,
     buyUrl: row.buy_url,
     place: row.places && card.place ? { ...card.place, address: row.places.address, lat: row.places.lat, lng: row.places.lng } : null,
     post: row.posts?.series ? { href: postPath(row.posts.series.slug, row.posts), title: row.posts.title } : null,

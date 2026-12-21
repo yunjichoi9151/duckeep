@@ -165,6 +165,8 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
     errors.place_text = "파는 매장을 정해 주세요. 해외 매장처럼 목록에 없으면 위의 ‘이름만 적기’로 적어도 돼요";
   const placeUrl = optionalUrl(fd, "place_url");
   if (placeUrl === false) errors.place_url = "https://로 시작하는 지도 주소를 넣어 주세요";
+  const imageCredit = text(fd, "image_credit", 200);
+  if (imageCredit.length > 100) errors.image_credit = "100자까지 쓸 수 있어요";
   const note = text(fd, "note", 400);
   if (note.length > 300) errors.note = "300자까지 쓸 수 있어요";
   const perkNote = text(fd, "perk_note", 400);
@@ -226,6 +228,7 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
     place_url: placeId ? null : (placeUrl as string | null) || null,
     source_url: (sourceUrl as string | null) || null,
     buy_url: (buyUrl as string | null) || null,
+    image_credit: imageCredit || null,
     note,
     perks,
     perk_note: perkNote,
@@ -292,7 +295,7 @@ async function saveAsReporter(
   const admin = createAdminClient();
   const { data: before } = await admin
     .from("schedules")
-    .select("kind, title, starts_on, ends_on, starts_at, month_only, place_id, place_text, place_url, source_url, buy_url, note, perks, perk_note, image_paths, status, published_at, moderated_at, author_id, schedule_tags(tags(name))")
+    .select("kind, title, starts_on, ends_on, starts_at, month_only, place_id, place_text, place_url, source_url, buy_url, image_credit, note, perks, perk_note, image_paths, status, published_at, moderated_at, author_id, schedule_tags(tags(name))")
     .eq("id", id)
     .maybeSingle();
   if (!before) return { ok: false, message: "고칠 수 있는 일정이 아니에요" };

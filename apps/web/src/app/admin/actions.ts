@@ -646,6 +646,8 @@ export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Pr
   if (reporterRaw && !reporterHandle) errors.reporter_handle = "스레드 아이디나 프로필 주소를 넣어 주세요";
   const buyUrl = optionalUrl(fd, "buy_url");
   if (buyUrl === false) errors.buy_url = "주소를 확인해 주세요 (예: www.○○.com/…)";
+  const imageCredit = text(fd, "image_credit", 200);
+  if (imageCredit.length > 100) errors.image_credit = "100자까지 쓸 수 있어요";
   const note = text(fd, "note", 400);
   if (note.length > 300) errors.note = "300자까지 쓸 수 있어요";
   const perkNote = text(fd, "perk_note", 400);
@@ -692,6 +694,7 @@ export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Pr
     post_id: postId,
     source_url: sourceUrl || null,
     buy_url: buyUrl || null,
+    image_credit: imageCredit || null,
     note,
     perk_note: perkNote,
     perks,

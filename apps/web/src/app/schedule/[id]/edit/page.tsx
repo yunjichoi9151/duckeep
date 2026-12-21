@@ -25,7 +25,7 @@ export default async function EditMemberSchedulePage({ params }: { params: Promi
   const [{ data: mine }, places, fandomTags, operator] = await Promise.all([
     supabase
       .from("schedules")
-      .select("id, kind, title, starts_on, ends_on, starts_at, month_only, place_id, place_text, place_url, source_url, buy_url, note, perks, perk_note, status, moderated_at, image_paths, schedule_tags(tags(name))")
+      .select("id, kind, title, starts_on, ends_on, starts_at, month_only, place_id, place_text, place_url, source_url, buy_url, image_credit, note, perks, perk_note, status, moderated_at, image_paths, schedule_tags(tags(name))")
       .eq("id", id)
       .eq("author_id", viewer.id)
       .maybeSingle(),
@@ -39,7 +39,7 @@ export default async function EditMemberSchedulePage({ params }: { params: Promi
   if (!s && (await isScheduleReporter(viewer.profile?.threadsHandle, id))) {
     const { data } = await createAdminClient()
       .from("schedules")
-      .select("id, kind, title, starts_on, ends_on, starts_at, month_only, place_id, place_text, place_url, source_url, buy_url, note, perks, perk_note, status, moderated_at, image_paths, schedule_tags(tags(name))")
+      .select("id, kind, title, starts_on, ends_on, starts_at, month_only, place_id, place_text, place_url, source_url, buy_url, image_credit, note, perks, perk_note, status, moderated_at, image_paths, schedule_tags(tags(name))")
       .eq("id", id)
       .maybeSingle();
     s = data;
