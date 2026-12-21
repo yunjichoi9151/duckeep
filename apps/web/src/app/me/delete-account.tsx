@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button, Dialog, toast } from "@otbon/react";
 import { deleteAccount } from "./actions";
+import { browserClient } from "@/components/member/use-member";
 
 export function DeleteAccount() {
   const [open, setOpen] = useState(false);
+  const router = useRouter();
   return (
     <>
       <Button variant="ghost" size="sm" onPress={() => setOpen(true)}>
@@ -26,6 +29,12 @@ export function DeleteAccount() {
             if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) toast.show({ message: "탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요", icon: "error" });
             throw e;
           }
+          // 서버 쿠키는 지웠으니 이 브라우저에 남은 로그인 정보도 지운다(머리글 메뉴가 바로 로그인 전 모습으로). 이 기기의 저장 목록은 남긴다
+          await browserClient()
+            .auth.signOut({ scope: "local" })
+            .catch(() => {});
+          router.replace("/");
+          router.refresh();
         }}
       />
     </>

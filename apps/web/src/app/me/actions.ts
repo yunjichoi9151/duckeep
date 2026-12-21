@@ -104,7 +104,7 @@ export async function deleteAccount() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   updateTag(CONTENT_TAG);
-  redirect("/");
+  // 홈으로 보내기는 화면이 한다(브라우저에 남은 로그인 정보도 지운 뒤에 옮겨야 머리글 메뉴가 로그인한 채로 남지 않는다)
 }
 
 // ───────── 프로필 사진 ─────────
