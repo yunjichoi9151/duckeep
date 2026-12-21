@@ -30,7 +30,7 @@ export default function SearchPage({ searchParams }: { searchParams: SearchParam
 async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
   const raw = (await searchParams).q;
   const q = (Array.isArray(raw) ? raw[0] : raw)?.trim().slice(0, 100) ?? "";
-  const [{ posts, tags, schedules }, allBrags] = await Promise.all([searchContent(q), q ? getBragsWithLikes(90) : Promise.resolve([])]);
+  const [{ posts, tags, schedules }, allBrags] = await Promise.all([searchContent(q), q ? getBragsWithLikes(1000) : Promise.resolve([])]);
   // 굿즈 자랑: 굿즈 이름(한국어·일본어)·한마디·태그로 찾는다
   const needle = q.toLowerCase().replace(/\s+/g, "");
   const has = (v: string | null | undefined) => !!v && v.toLowerCase().replace(/\s+/g, "").includes(needle);

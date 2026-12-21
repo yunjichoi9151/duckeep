@@ -2,6 +2,7 @@
 // 부르기 전에 권한(관리자 또는 운영자 회원 계정, 자기 일정)을 확인해야 한다.
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { allRows } from "@/lib/supabase/all-rows";
 
 export async function getScheduleReporter(scheduleId: number): Promise<string | null> {
   const { data } = await createAdminClient().from("schedule_reporters").select("handle").eq("schedule_id", scheduleId).maybeSingle();
@@ -17,8 +18,11 @@ export async function setScheduleReporter(scheduleId: number, handle: string | n
 
 /** 이 스레드 아이디로 제보된 일정 번호들(인증한 회원 본인의 내 정보에서만 쓴다) */
 export async function reportedScheduleIds(handle: string): Promise<number[]> {
-  const { data } = await createAdminClient().from("schedule_reporters").select("schedule_id").eq("handle", handle.toLowerCase()).limit(500);
-  return (data ?? []).map((r) => r.schedule_id);
+  const admin = createAdminClient();
+  const data = await allRows((from, to) =>
+    admin.from("schedule_reporters").select("schedule_id").eq("handle", handle.toLowerCase()).order("schedule_id").range(from, to),
+  );
+  return data.map((r) => r.schedule_id);
 }
 
 /**

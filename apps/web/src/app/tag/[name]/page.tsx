@@ -52,7 +52,7 @@ export default function TagPage({ params }: { params: Promise<Params> }) {
 
 async function TagContent({ params }: { params: Promise<Params> }) {
   const name = decode((await params).name);
-  const [data, all, allBrags] = await Promise.all([getTagPosts(name), getSchedules(), getBragsWithLikes(90)]);
+  const [data, all, allBrags] = await Promise.all([getTagPosts(name), getSchedules(), getBragsWithLikes(1000)]);
   if (!data) notFound();
   // 이 태그(작품이면 속한 캐릭터까지)가 달린 일정
   const schedules = all.filter((s) => s.tags.some((t) => t.name === data.name || t.work === data.name));

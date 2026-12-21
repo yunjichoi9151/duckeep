@@ -186,7 +186,7 @@ export type PickCard = {
 
 export const MEMBER_PICKS_NAME = "덕후 추천템";
 
-export async function getPickCards(limit = 120): Promise<PickCard[]> {
+export async function getPickCards(limit = 1000): Promise<PickCard[]> {
   "use cache";
   cacheTag(CONTENT_TAG);
   cacheLife(HOURS);

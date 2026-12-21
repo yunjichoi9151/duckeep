@@ -37,7 +37,7 @@ export default function BragListPage() {
 }
 
 async function BragList() {
-  const brags = await getBragsWithLikes(90);
+  const brags = await getBragsWithLikes(1000);
   if (!brags.length) {
     return (
       <div className={styles.empty}>

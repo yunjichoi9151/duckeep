@@ -5,6 +5,7 @@ import { avatarUrl } from "./avatar";
 import { addDays, formatPrice, levelStepOf, parsePostKey, postPath, regionOf, scheduleLastDay, thumbPathOf, toSeoulDate, type ScheduleKind, type TagKind } from "@duckeep/shared";
 import { parsePerks, type Perk } from "@/lib/perks";
 import { selectPost, toPostDetail, type PostDetail } from "@/lib/post";
+import { allRows } from "@/lib/supabase/all-rows";
 import { CONTENT_TAG, createPublicClient, mediaUrl } from "@/lib/supabase/public";
 
 type CacheProfile = { stale: number; revalidate: number; expire: number };
@@ -565,13 +566,18 @@ export async function getSchedules(): Promise<ScheduleCard[]> {
   cacheLife(await contentLife());
 
   const since = addDays(toSeoulDate(new Date().toISOString()), -90);
-  const { data } = await createPublicClient()
-    .from("schedules")
-    .select(SCHEDULE_COLUMNS)
-    .or(`ends_on.gte.${since},and(ends_on.is.null,starts_on.gte.${since})`)
-    .order("starts_on")
-    .limit(500);
-  return ((data ?? []) as unknown as ScheduleRow[]).map(toScheduleCard);
+  // 개수로 자르지 않는다(예전 500개 제한은 일정이 늘면 먼 날짜 일정부터 소리 없이 빠졌다)
+  const supabase = createPublicClient();
+  const data = await allRows((from, to) =>
+    supabase
+      .from("schedules")
+      .select(SCHEDULE_COLUMNS)
+      .or(`ends_on.gte.${since},and(ends_on.is.null,starts_on.gte.${since})`)
+      .order("starts_on")
+      .order("id")
+      .range(from, to),
+  );
+  return (data as unknown as ScheduleRow[]).map(toScheduleCard);
 }
 
 /** 일정 하나. 없거나 공개 전이면 null */

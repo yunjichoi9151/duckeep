@@ -1,5 +1,6 @@
 // 관리자 화면이 읽는 데이터. 운영자 로그인 연결로 읽어서 초안·숨김까지 보인다(RLS의 is_admin).
 // 캐시하지 않는다. 고친 내용이 바로 보여야 한다.
+import { allRows } from "@/lib/supabase/all-rows";
 import "server-only";
 import { type Tables } from "@duckeep/shared";
 import { isRecording } from "@/lib/events";
@@ -135,7 +136,9 @@ export type AdminSchedule = Tables<"schedules"> & { reporterHandle?: string | nu
 export async function listSchedules(): Promise<AdminSchedule[]> {
   const supabase = await createOperatorClient();
   const [{ data }, operators] = await Promise.all([
-    supabase.from("schedules").select("*, places(name), schedule_tags(tags(name))").order("starts_on", { ascending: false }).limit(500),
+    allRows((from, to) =>
+      supabase.from("schedules").select("*, places(name), schedule_tags(tags(name))").order("starts_on", { ascending: false }).order("id").range(from, to),
+    ).then((data) => ({ data })),
     operatorIds(),
   ]);
   return (data ?? []).map(({ places, schedule_tags, ...s }) => ({
