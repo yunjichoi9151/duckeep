@@ -58,7 +58,7 @@ export function PosterCard({
           {keepNumbers(s.title)}
         </span>
         {/* 예매 사이트(NOL 티켓 등)처럼: 제목 → 장소(조금 진한 회색) → 기간(숫자만 짧게, 연한 회색).
-            줄마다 넘치면 말줄임이라 카드 높이가 같다 */}
+            줄마다 넘치면 말줄임. 제목이 한 줄이면 장소·기간이 바로 아래에 붙는다 */}
         {placeName(s) ? <span className={styles.cardPlace}>{placeName(s)}</span> : null}
         <span className={styles.cardPeriod}>{s.monthOnly ? formatPeriodTime(s.startsOn, s.endsOn, null, true, year) : shortPeriod(s.startsOn, s.endsOn, year)}</span>
       </Link>
