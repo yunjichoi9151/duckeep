@@ -127,9 +127,8 @@ function parseTags(raw: string): string[] {
 
 async function saveTags(supabase: Supabase, postId: number, names: string[]) {
   if (names.length) {
-    // 일정 태그 칸은 작품·캐릭터 태그 칸이라 새로 만드는 태그는 작품으로 둔다(캐릭터면 태그 화면에서 바꾼다). 있던 태그는 그대로
     await supabase.from("tags").upsert(
-      names.map((name) => ({ name, kind: "work" as const })),
+      names.map((name) => ({ name })),
       { onConflict: "name", ignoreDuplicates: true },
     );
   }
@@ -736,8 +735,9 @@ export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Pr
 
 async function saveScheduleTags(supabase: Supabase, scheduleId: number, names: string[]) {
   if (names.length) {
+    // 일정 태그 칸은 작품·캐릭터 태그 칸이라 새로 만드는 태그는 작품으로 둔다(캐릭터면 태그 화면에서 바꾼다). 있던 태그는 그대로
     await supabase.from("tags").upsert(
-      names.map((name) => ({ name })),
+      names.map((name) => ({ name, kind: "work" as const })),
       { onConflict: "name", ignoreDuplicates: true },
     );
   }
