@@ -9,6 +9,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Badge, Button, TextArea, toast } from "@otbon/react";
 import type { getScheduleFormOptions } from "@/lib/admin-data";
 import { draftDateLabel, splitPastedPosts } from "@/lib/threads-paste";
+import { clipboardHtmlToText } from "@/lib/clipboard-html";
 import { ScheduleForm } from "../schedules/schedule-form";
 import { analyzeImport, applyImport } from "./actions";
 import type { ImportItem } from "./plan";
@@ -120,6 +121,15 @@ export function ImportForm({ options }: { options: Options }) {
 
   return (
     <div className={styles.wrap}>
+      {/* 서식 있는 복사본(HTML)이 있으면 그걸 읽는다: 그냥 글자로 붙이면 링크가 잘린 글자만 들어온다 */}
+      <div
+        onPaste={(e) => {
+          const html = e.clipboardData.getData("text/html");
+          if (!html) return;
+          e.preventDefault();
+          read(clipboardHtmlToText(html));
+        }}
+      >
       <TextArea
         label="스레드 글 붙여넣기"
         value={text}
@@ -127,6 +137,7 @@ export function ImportForm({ options }: { options: Options }) {
         placeholder="글 하나 또는 여러 개를 드래그해 복사해서 붙여넣어 주세요"
         isDisabled={pending}
       />
+      </div>
 
       {queue.entries.length ? (
         <section className={styles.list} aria-label="옮길 일정">
