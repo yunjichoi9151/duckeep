@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { requireAdmin } from "@/lib/admin";
 import { getScheduleFormOptions } from "@/lib/admin-data";
@@ -20,14 +21,17 @@ export default async function AdminImportPage({ searchParams }: { searchParams: 
   return (
     <AdminShell title="스레드 글 가져오기" back={{ href: "/admin/schedules", label: "일정" }}>
       <p className={styles.note}>
-        스레드에서 글 하나를 통째로 복사해 붙여넣어 주세요. 칸이 채워지면 사진을 넣고 저장해요. 제보자는 <b>@figuredaisuki</b>로 들어가요(바꿀 수 있어요).
+        스레드에서 글을 하나 또는 여러 개 드래그해 복사해 붙여넣어 주세요. 같은 상품 소식은 하나로 묶고, 발매 정보가 없는 글(시세·후기)은 빼요. 목록에서 하나씩 열어 사진을 넣고 저장하면 다음 것이 열려요. 제보자는 <b>@figuredaisuki</b>로 들어가요(바꿀 수 있어요).
       </p>
       {savedRow ? (
         <p className={styles.note} role="status">
-          저장했어요: <Link href={`/admin/schedules/${savedRow.id}`}>{savedRow.title}</Link>. 다음 글을 붙여넣어 주세요.
+          저장했어요: <Link href={`/admin/schedules/${savedRow.id}`}>{savedRow.title}</Link>
         </p>
       ) : null}
-      <ImportForm options={options} />
+      {/* 주소(?saved=)를 읽어 목록을 이어 가므로 따로 감싼다 */}
+      <Suspense fallback={null}>
+        <ImportForm options={options} />
+      </Suspense>
     </AdminShell>
   );
 }

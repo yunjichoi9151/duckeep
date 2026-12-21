@@ -90,9 +90,9 @@ export function planUpdate(e: ExistingSchedule, d: PasteDraft, reporter: string 
 }
 
 /** 글뭉치 → 처리 후보 목록 */
-export function planImport(text: string, knownTags: string[], existing: ExistingSchedule[], reporter: string | null): ImportItem[] {
-  // 글 하나를 통째로 붙여넣는다(항목 줄 사이에 모르는 줄이 끼어도 나누지 않는다)
-  const drafts = [parseThreadsPost(text, knownTags)].filter((d) => d.title);
+export function planImport(texts: string[], knownTags: string[], existing: ExistingSchedule[], reporter: string | null): ImportItem[] {
+  // 글마다 통째로 읽는다(항목 줄 사이에 모르는 줄이 끼어도 나누지 않는다). 발매 정보가 없는 글(시세·후기 등)은 뺀다
+  const drafts = texts.map((t) => parseThreadsPost(t, knownTags)).filter((d) => d.title && dateSpecificity(d) > 0);
 
   // 같은 상품 소식끼리 묶는다(위에 있는 글이 최신). 날짜는 가장 많이 정해진 것, 나머지 칸은 최신 글부터 채운다
   const groups: PasteDraft[][] = [];

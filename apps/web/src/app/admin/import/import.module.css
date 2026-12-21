@@ -74,3 +74,39 @@
   display: flex;
   gap: var(--ob-space-sm);
 }
+
+.queue {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.queueButton {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--ob-space-sm);
+  padding: 10px 12px;
+  border: 1px solid var(--ob-color-border-default, #e5e5e5);
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.queueOn .queueButton {
+  border-color: var(--ob-color-bg-accent);
+  background: var(--ob-color-bg-accent-subtle);
+}
+
+.queueTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

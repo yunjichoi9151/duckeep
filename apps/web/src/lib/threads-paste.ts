@@ -48,7 +48,9 @@ function unwrapLinks(text: string): string {
     .map((line) =>
       line.replace(/\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g, (_, label: string, href: string) => {
         try {
-          const u = new URL(href);
+          let u = new URL(href);
+          // 바깥 링크는 l.threads.com/?u=원래주소 로 감싸져 올 때가 있다
+          if (u.hostname === "l.threads.com" && u.searchParams.get("u")) u = new URL(u.searchParams.get("u")!);
           if (/(^|\.)threads\.(com|net)$/.test(u.hostname)) {
             return u.searchParams.get("serp_type") === "tags" ? `#${label.replace(/\s+/g, "")}` : "";
           }
@@ -202,3 +204,24 @@ export function titleSimilarity(a: string, b: string): number {
 /** 이 정도 닮았으면 같은 상품으로 본다 / 이 정도면 비슷하다고만 알린다 */
 export const SAME_TITLE = 0.8;
 export const SIMILAR_TITLE = 0.4;
+
+export type PastedPost = { key: string; text: string };
+
+/**
+ * 스레드에서 글 여러 개를 드래그해 복사한 덩어리를 글마다 나눈다.
+ * 글마다 맨 위에 "[아이디](https://www.threads.com/@아이디)" 줄이 붙어 오므로 그 줄을 경계로 삼는다.
+ * 글 주소(…/post/…)가 있으면 그걸로 같은 글을 알아본다. 경계 줄이 없으면 통째로 글 하나.
+ */
+export function splitPastedPosts(text: string): PastedPost[] {
+  const lines = text.split(/\r?\n/);
+  const author = /^\[[\w.]+\]\(https?:\/\/(www\.)?threads\.(com|net)\/@[\w.]+\/?\)\s*$/;
+  const chunks: string[][] = [];
+  for (const line of lines) {
+    if (author.test(line.trim()) || !chunks.length) chunks.push([]);
+    chunks[chunks.length - 1].push(line);
+  }
+  return chunks
+    .map((c) => c.join("\n").trim())
+    .filter(Boolean)
+    .map((t) => ({ key: /\/post\/([\w-]+)/.exec(t)?.[1] ?? t.slice(0, 200), text: t }));
+}

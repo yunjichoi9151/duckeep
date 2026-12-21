@@ -36,13 +36,14 @@ async function knownTags(): Promise<string[]> {
   return (data ?? []).map((t) => t.name);
 }
 
-export async function analyzeImport(text: string, reporterRaw: string): Promise<{ items: ImportItem[]; reporter: string | null; error?: string }> {
+/** 붙여넣은 글들(글마다 텍스트) → 같은 상품끼리 묶고 이미 있는 일정과 맞춘 후보 */
+export async function analyzeImport(texts: string[], reporterRaw: string): Promise<{ items: ImportItem[]; reporter: string | null; error?: string }> {
   await requireAdmin();
   const reporter = reporterRaw.trim() ? normalizeThreadsHandle(reporterRaw) : null;
   if (reporterRaw.trim() && !reporter) return { items: [], reporter: null, error: "제보자 스레드 아이디를 확인해 주세요" };
-  if (text.length > 100_000) return { items: [], reporter, error: "한 번에 너무 많아요. 나눠서 붙여넣어 주세요" };
+  if (texts.join("").length > 200_000) return { items: [], reporter, error: "한 번에 너무 많아요. 나눠서 붙여넣어 주세요" };
   const [existing, tags] = await Promise.all([loadExisting(), knownTags()]);
-  return { items: planImport(text, tags, existing, reporter), reporter };
+  return { items: planImport(texts.slice(0, 200), tags, existing, reporter), reporter };
 }
 
 export type ImportDecision = { draft: PasteDraft; action: ImportAction; matchId: number | null };
