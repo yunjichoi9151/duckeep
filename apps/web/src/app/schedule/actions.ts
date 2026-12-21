@@ -3,7 +3,7 @@
 // 회원이 일정을 올리고·고치고·지우고, 일정을 신고한다.
 // 로그인한 회원의 권한으로 저장하고, DB가 한 번 더 막는다(자기 일정만, 하루 10개, 신고로 가려진 일정은 다시 공개 불가).
 import { extractMapLink } from "@/lib/map-link";
-import { refresh, updateTag } from "next/cache";
+import { refresh, revalidatePath, updateTag } from "next/cache";
 import { notifyOperators } from "@/lib/operator-notify";
 import { redirect } from "next/navigation";
 import { isUndated, linkProblem, SAVABLE_SCHEDULE_KINDS, toSeoulDate } from "@duckeep/shared";
@@ -281,8 +281,11 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   if (operator) await setScheduleReporter(scheduleId!, reporterHandle);
 
   updateTag(CONTENT_TAG);
-  // 옮기기는 화면이 한다(서버가 다음 화면까지 그려 보내면 응답이 길어져 중간에 끊기며 오류 화면이 뜬 적이 있다)
-  return { ok: true, message: "저장했어요", to: visible ? `/schedule/${scheduleId}` : "/me" };
+  // 옮기기는 화면이 한다(서버가 다음 화면까지 그려 보내면 응답이 길어져 중간에 끊기며 오류 화면이 뜬 적이 있다).
+  // 옮겨 갈 화면의 브라우저 쪽 보관본도 버린다(전에 본 화면이 고치기 전 내용으로 다시 보이지 않게)
+  const to = visible ? `/schedule/${scheduleId}` : "/me";
+  revalidatePath(to);
+  return { ok: true, message: "저장했어요", to };
 }
 
 /**
@@ -340,6 +343,7 @@ async function saveAsReporter(
   if (ids.length) await admin.from("schedule_tags").insert(ids.map((tag_id) => ({ schedule_id: id, tag_id })));
 
   updateTag(CONTENT_TAG);
+  revalidatePath(`/schedule/${id}`);
   return { ok: true, message: "저장했어요", to: `/schedule/${id}` };
 }
 
@@ -359,7 +363,8 @@ export async function deleteMemberSchedule(id: number) {
   const mine = (before?.image_paths ?? []).filter((p) => p.startsWith(`members/${viewer.id}/`));
   if (mine.length) await supabase.storage.from("media").remove(mine);
   changed();
-  // 옮기기는 화면이 한다("삭제했어요"를 띄우고)
+  // 옮기기는 화면이 한다("삭제했어요"를 띄우고). 내 정보의 보관본도 버린다(지운 일정이 남아 보이지 않게)
+  revalidatePath("/me");
   return "/me";
 }
 

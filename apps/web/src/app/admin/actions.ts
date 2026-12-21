@@ -6,7 +6,7 @@ import { normalizeThreadsHandle } from "@/lib/threads";
 import { setScheduleReporter } from "@/lib/schedule-reporter";
 import { operatorMemberId } from "@/lib/operator";
 import { randomUUID } from "node:crypto";
-import { refresh, updateTag } from "next/cache";
+import { refresh, revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { coordsFromMapUrl, CURRENCIES, SAVABLE_SCHEDULE_KINDS, thumbPathOf, type TablesInsert, type TablesUpdate, type TagKind } from "@duckeep/shared";
 import { requireAdmin } from "@/lib/admin";
@@ -757,7 +757,8 @@ export async function deleteSchedule(id: number) {
   if (error) throw new Error("삭제하지 못했어요");
   await removeUnusedTags(supabase);
   changed();
-  // 옮기기는 화면이 한다("삭제했어요"를 띄우고)
+  // 옮기기는 화면이 한다("삭제했어요"를 띄우고). 목록 보관본도 버린다(지운 일정이 남아 보이지 않게)
+  revalidatePath("/admin/schedules");
   return "/admin/schedules";
 }
 

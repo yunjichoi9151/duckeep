@@ -3,7 +3,7 @@
 // 자랑글·추천템 올리기·고치기·지우기. 사진은 브라우저가 먼저 brags 버킷의 자기 폴더에 올리고, 여기서는 경로만 받는다.
 // DB가 한 번 더 막는다: 자기 폴더 사진만, 하루 30개, 가려진 글은 다시 공개 불가.
 import { normalizeWebUrl } from "@/lib/map-link";
-import { refresh, updateTag } from "next/cache";
+import { refresh, revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { linkProblem } from "@duckeep/shared";
 import { getViewer } from "@/lib/member";
@@ -121,7 +121,8 @@ export async function createBrag(input: BragInput) {
 
   await supabase.from("brag_tags").insert(p.tagIds.map((id) => ({ brag_id: data.id, tag_id: id })));
   updateTag(CONTENT_TAG);
-  // 옮기기는 화면이 한다(서버 redirect는 다음 화면까지 그려 보내 응답이 길어진다)
+  // 옮기기는 화면이 한다(서버 redirect는 다음 화면까지 그려 보내 응답이 길어진다). 내 정보 보관본도 버린다
+  revalidatePath("/me");
   return { ok: true, to: p.isPick ? `/recommend/${data.id}` : `/goods/${data.id}` };
 }
 
@@ -143,7 +144,10 @@ export async function updateBrag(id: number, input: BragInput) {
   const dropped = before.photo_paths.filter((x) => !p.row.photo_paths.includes(x));
   if (dropped.length) await supabase.storage.from("brags").remove(dropped);
   updateTag(CONTENT_TAG);
-  return { ok: true, to: p.isPick ? `/recommend/${id}` : `/goods/${id}` };
+  // 화면 쪽 보관본에 남은 이 글 화면도 버린다(옮겨 갔을 때 고치기 전 내용이 보이지 않게)
+  const to = p.isPick ? `/recommend/${id}` : `/goods/${id}`;
+  revalidatePath(to);
+  return { ok: true, to };
 }
 
 export async function deleteBrag(id: number) {
@@ -157,8 +161,10 @@ export async function deleteBrag(id: number) {
   await supabase.storage.from("brags").remove(brag.photo_paths);
   updateTag(CONTENT_TAG);
   refresh();
-  // 옮기기는 화면이 한다("삭제했어요"를 띄우고)
-  return viewer.isAdmin && brag.author_id !== viewer.id ? "/admin/reports" : "/me";
+  // 옮기기는 화면이 한다("삭제했어요"를 띄우고). 옮겨 갈 화면의 보관본도 버린다(지운 글이 남아 보이지 않게)
+  const to = viewer.isAdmin && brag.author_id !== viewer.id ? "/admin/reports" : "/me";
+  revalidatePath(to);
+  return to;
 }
 
 // ───────── 찾아보기 검색 단어 직접 고치기(글쓴이만) ─────────
