@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { reportClientError } from "@/lib/report-error";
 
 /** 새 배포·연결 문제로 난 오류(새로 불러오면 낫는 것) */
-const RELOADABLE = /ChunkLoadError|Loading (CSS )?chunk|dynamically imported module|Importing a module script failed|Failed to fetch|Load failed|NetworkError|Failed to find Server Action|deployment|RSC payload/i;
+const RELOADABLE = /ChunkLoadError|Loading (CSS )?chunk|dynamically imported module|Importing a module script failed|Failed to fetch|Load failed|NetworkError|Failed to find Server Action|deployment|RSC payload|React error #412|Connection closed/i;
 
 export default function GlobalError({ error }: { error: unknown }) {
   useEffect(() => {

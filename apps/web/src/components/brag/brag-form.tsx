@@ -9,6 +9,8 @@ import Link from "next/link";
 import { Button, IconButton, TextArea, TextButton, TextField, toast } from "@otbon/react";
 import { CloseIcon, PlusIcon } from "@/components/icons";
 import { createBrag, updateBrag } from "@/app/goods/actions";
+import { useRouter } from "next/navigation";
+import { startNavProgress } from "@/components/nav-progress";
 import { FormNotice, FormSection } from "@/components/form/form-section";
 import { usePhotoUploads } from "@/components/form/use-photo-uploads";
 import { PhotoField } from "@/components/form/photo-field";
@@ -61,6 +63,7 @@ export function BragForm({
   const [price, setPrice] = useState(brag?.price != null ? brag.price.toLocaleString("ko-KR") : "");
   const [tags, setTags] = useState<Set<string>>(new Set(brag?.tags ?? []));
   const [pending, setPending] = useState(false);
+  const router = useRouter();
 
   async function submit() {
     if (!photos.paths.length) return toast.show({ message: "사진을 한 장 이상 올려 주세요", icon: "error" });
@@ -72,7 +75,14 @@ export function BragForm({
     try {
       const input = { photoPaths: photos.paths, body, tags: [...tags], linkUrl, nameKo, items, kind, category, price };
       const res = brag ? await updateBrag(brag.id, input) : await createBrag(input);
-      if (res && !res.ok) toast.show({ message: res.message, icon: "error" });
+      if (res && !res.ok) toast.show({ message: res.message ?? "저장하지 못했어요", icon: "error" });
+      else {
+        const to = (res as { to?: string } | undefined)?.to;
+        if (to) {
+          startNavProgress();
+          router.replace(to);
+        }
+      }
     } catch (e) {
       if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) toast.show({ message: brag ? "저장하지 못했어요" : "올리지 못했어요", icon: "error" });
       throw e;

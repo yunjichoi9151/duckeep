@@ -280,8 +280,9 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   // 제보자(운영자 계정만): 공개로 읽히지 않는 표에 따로 둔다
   if (operator) await setScheduleReporter(scheduleId!, reporterHandle);
 
-  changed();
-  redirect(visible ? `/schedule/${scheduleId}` : "/me");
+  updateTag(CONTENT_TAG);
+  // 옮기기는 화면이 한다(서버가 다음 화면까지 그려 보내면 응답이 길어져 중간에 끊기며 오류 화면이 뜬 적이 있다)
+  return { ok: true, message: "저장했어요", to: visible ? `/schedule/${scheduleId}` : "/me" };
 }
 
 /**
@@ -338,8 +339,8 @@ async function saveAsReporter(
   const ids = (tags ?? []).map((t) => t.id);
   if (ids.length) await admin.from("schedule_tags").insert(ids.map((tag_id) => ({ schedule_id: id, tag_id })));
 
-  changed();
-  redirect(`/schedule/${id}`);
+  updateTag(CONTENT_TAG);
+  return { ok: true, message: "저장했어요", to: `/schedule/${id}` };
 }
 
 /** 일정 화면 "⋯"에서: 이 일정을 내가 제보했는지(수정하기를 보여 줄지) */

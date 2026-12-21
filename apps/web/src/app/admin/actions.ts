@@ -725,8 +725,9 @@ export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Pr
   changed();
   // 스레드 글 가져오기에서 저장하면 그 화면으로 돌아가 다음 글을 붙여넣는다
   const returnTo = text(fd, "return_to", 100);
-  if (!id && returnTo.startsWith("/admin/import")) redirect(`/admin/import?saved=${scheduleId}`);
-  if (!id) redirect(`/admin/schedules/${scheduleId}?saved=1`);
+  // 옮기기는 화면이 한다(서버 redirect는 다음 화면까지 그려 보내 응답이 길어진다)
+  if (!id && returnTo.startsWith("/admin/import")) return { ok: true, message: "일정을 저장했어요", to: `/admin/import?saved=${scheduleId}` };
+  if (!id) return { ok: true, message: "일정을 저장했어요", to: `/admin/schedules/${scheduleId}?saved=1` };
   return { ok: true, message: "일정을 저장했어요" };
 }
 

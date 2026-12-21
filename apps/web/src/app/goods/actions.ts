@@ -121,7 +121,8 @@ export async function createBrag(input: BragInput) {
 
   await supabase.from("brag_tags").insert(p.tagIds.map((id) => ({ brag_id: data.id, tag_id: id })));
   updateTag(CONTENT_TAG);
-  redirect(p.isPick ? `/recommend/${data.id}` : `/goods/${data.id}`);
+  // 옮기기는 화면이 한다(서버 redirect는 다음 화면까지 그려 보내 응답이 길어진다)
+  return { ok: true, to: p.isPick ? `/recommend/${data.id}` : `/goods/${data.id}` };
 }
 
 /** 자기 글 고치기. 종류(자랑·추천템)는 바꾸지 않는다. 빠진 사진은 저장소에서도 지운다 */
@@ -142,7 +143,7 @@ export async function updateBrag(id: number, input: BragInput) {
   const dropped = before.photo_paths.filter((x) => !p.row.photo_paths.includes(x));
   if (dropped.length) await supabase.storage.from("brags").remove(dropped);
   updateTag(CONTENT_TAG);
-  redirect(p.isPick ? `/recommend/${id}` : `/goods/${id}`);
+  return { ok: true, to: p.isPick ? `/recommend/${id}` : `/goods/${id}` };
 }
 
 export async function deleteBrag(id: number) {
