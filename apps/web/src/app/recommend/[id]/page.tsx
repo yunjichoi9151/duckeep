@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { Skeleton } from "@otbon/react";
 import { PageShell } from "@/components/page-shell";
 import { BragDetailView } from "@/components/brag/brag-detail";
-import { getBrag, getBrags } from "@/lib/brag";
+import { getBrag } from "@/lib/brag";
 
 type Params = { id: string };
-
-export async function generateStaticParams(): Promise<Params[]> {
-  const list = await getBrags(100, undefined, "pick");
-  return list.length ? list.map((b) => ({ id: String(b.id) })) : [{ id: "0" }];
-}
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const b = await getBrag(Number((await params).id));
@@ -35,5 +31,7 @@ export default function PickPage({ params }: { params: Promise<Params> }) {
 }
 
 async function PickById({ params }: { params: Promise<Params> }) {
+  // 요청 때 그린다: 미리 만들어 두면 Netlify가 처음 여는 번호에 틀만 보내고 끊어(React 412) "화면을 불러오지 못했어요"가 떴다
+  await connection();
   return <BragDetailView id={Number((await params).id)} kind="pick" />;
 }

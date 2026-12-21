@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { Skeleton, TextButton } from "@otbon/react";
 import { PageShell } from "@/components/page-shell";
 import { PostView } from "@/components/post/post-view";
 import { ViewTracker } from "@/components/post/view-tracker";
-import { getPost, getRecentPostParams, getSeriesPosts, getSiteProfile } from "@/lib/content";
+import { getPost, getSeriesPosts, getSiteProfile } from "@/lib/content";
 import { PostGrid } from "@/components/post-grid";
 import styles from "@/components/more-section.module.css";
 
@@ -13,11 +14,6 @@ type Params = { series: string; key: string };
 
 // 최근 게시물은 빌드 때 미리 만들고, 나머지는 처음 열릴 때 만들어 캐시한다.
 // 공개 게시물이 하나도 없을 때도 빌드가 되도록 없는 주소 하나를 넣어 둔다(열면 404).
-export async function generateStaticParams(): Promise<Params[]> {
-  const params = await getRecentPostParams();
-  return params.length ? params : [{ series: "pick", key: "0" }];
-}
-
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { series, key } = await params;
   const post = await getPost(series, key);
@@ -53,6 +49,8 @@ export default function PostPage({ params }: { params: Promise<Params> }) {
 }
 
 async function PostContent({ params }: { params: Promise<Params> }) {
+  // 요청 때 그린다: 미리 만들어 두면 Netlify가 처음 여는 번호에 틀만 보내고 끊어(React 412) "화면을 불러오지 못했어요"가 떴다
+  await connection();
   const { series, key } = await params;
   const [post, profile, list] = await Promise.all([getPost(series, key), getSiteProfile(), getSeriesPosts(series)]);
   if (!post) notFound();

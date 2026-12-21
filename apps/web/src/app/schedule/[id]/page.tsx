@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Skeleton } from "@otbon/react";
@@ -25,13 +26,6 @@ import styles from "../page.module.css";
 
 type Params = { id: string };
 
-export async function generateStaticParams(): Promise<Params[]> {
-  const list = await getSchedules();
-  // 목록에 있는 일정(지난 90일 이후, 최대 500개)은 모두 미리 만든다. 미리 안 만든 일정은 처음 열 때 빈 화면(뼈대)이 1~2초 보인다.
-  // 미리 만들 일정이 없을 때도 빌드가 되도록 자리 하나는 둔다(없는 일정은 404)
-  return list.length ? list.map((s) => ({ id: String(s.id) })) : [{ id: "0" }];
-}
-
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const s = await getSchedule(Number((await params).id));
   if (!s) return {};
@@ -56,6 +50,8 @@ export default function ScheduleDetailPage({ params }: { params: Promise<Params>
 }
 
 async function ScheduleDetail({ params }: { params: Promise<Params> }) {
+  // 요청 때 그린다: 미리 만들어 두면 Netlify가 처음 여는 번호에 틀만 보내고 끊어(React 412) "화면을 불러오지 못했어요"가 떴다
+  await connection();
   const [s, all] = await Promise.all([getSchedule(Number((await params).id)), getSchedules()]);
   if (!s) notFound();
   const credit = s.reporter ?? s.author; // 제보자가 있으면 제보자, 없으면 올린 회원
