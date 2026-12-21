@@ -6,6 +6,8 @@
 
 .map {
   position: relative;
+  /* 지도 안 로고·조작 단추(네이버가 z-index를 높게 준다)가 스크롤할 때 머리글 위로 올라오지 않게 */
+  isolation: isolate;
   border-radius: var(--ob-radius-16);
   overflow: hidden;
   background: var(--ob-color-bg-accent-subtle);
