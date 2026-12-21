@@ -1,4 +1,5 @@
 // 스레드 글 가져오기: 글뭉치를 글 하나씩 나누고, 같은 상품 소식끼리 묶고, 이미 있는 일정과 맞춰 본다(서버·화면 공용, 순수 함수).
+import { isUndated } from "@duckeep/shared";
 import {
   dateSpecificity,
   draftDateLabel,
@@ -37,7 +38,8 @@ export type ImportItem = {
 };
 
 /** 기존 일정의 날짜가 얼마나 정해졌는지(날짜 3, 월 2, 연도 1) */
-function existingSpecificity(e: Pick<ExistingSchedule, "month_only" | "ends_on">): number {
+function existingSpecificity(e: Pick<ExistingSchedule, "month_only" | "ends_on" | "starts_on">): number {
+  if (isUndated(e.starts_on, e.month_only)) return 0.5;
   return e.month_only ? (e.ends_on ? 1 : 2) : 3;
 }
 

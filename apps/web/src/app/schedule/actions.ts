@@ -6,7 +6,7 @@ import { extractMapLink } from "@/lib/map-link";
 import { refresh, updateTag } from "next/cache";
 import { notifyOperators } from "@/lib/operator-notify";
 import { redirect } from "next/navigation";
-import { linkProblem, SAVABLE_SCHEDULE_KINDS, toSeoulDate } from "@duckeep/shared";
+import { isUndated, linkProblem, SAVABLE_SCHEDULE_KINDS, toSeoulDate } from "@duckeep/shared";
 import { oneOf, optionalUrl, scheduleDates, text, type ActionState } from "@/lib/admin-form";
 import { getViewer } from "@/lib/member";
 import { isOperatorMember } from "@/lib/operator";
@@ -130,6 +130,11 @@ export async function saveMemberSchedule(_prev: MemberScheduleState, fd: FormDat
   const { startsOn, endsOn, startsAt, monthOnly } = scheduleDates(fd, kind, errors);
   // 제보자 스레드 아이디: 운영자 계정만 적는다(DB도 운영자 계정이 아니면 막는다)
   const operator = await isOperatorMember(viewer.id);
+  // "발매 시기 미정"은 운영자 계정만 새로 고를 수 있다(원래 시기 미정이던 일정을 고칠 때는 그대로 둘 수 있다)
+  if (startsOn && isUndated(startsOn, monthOnly) && !operator) {
+    const { data: before } = id ? await supabase.from("schedules").select("starts_on, month_only").eq("id", id).maybeSingle() : { data: null };
+    if (!before || !isUndated(before.starts_on, before.month_only)) errors.month = "몇 년인지 골라 주세요";
+  }
   const reporterRaw = operator ? text(fd, "reporter_handle", 200) : "";
   const reporterHandle = reporterRaw ? normalizeThreadsHandle(reporterRaw) : null;
   if (reporterRaw && !reporterHandle) errors.reporter_handle = "스레드 아이디나 프로필 주소를 넣어 주세요";

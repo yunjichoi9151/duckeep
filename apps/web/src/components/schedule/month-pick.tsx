@@ -9,7 +9,21 @@ import formStyles from "@/components/form/form.module.css";
 // "00"은 몇 월인지 모를 때(연도만 정해짐)
 const MONTHS = [{ value: "00", label: "월 미정" }, ...Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1).padStart(2, "0"), label: `${i + 1}월` }))];
 
-export function MonthPick({ value, onChange, error }: { value: string | null; onChange: (v: string | null) => void; error?: string }) {
+// 연도도 모를 때("발매 시기 미정")는 9999년 "월 미정"으로 보낸다(서버가 연도만 정해진 일정과 같은 모양으로 저장)
+const UNDATED = "9999";
+
+export function MonthPick({
+  value,
+  onChange,
+  error,
+  allowUndated = false,
+}: {
+  value: string | null;
+  onChange: (v: string | null) => void;
+  error?: string;
+  /** "연도 미정"을 고를 수 있는지(운영자만) */
+  allowUndated?: boolean;
+}) {
   const today = useSeoulToday();
   const thisYear = Number((today ?? value ?? "2026").slice(0, 4));
   const picked = value ? Number(value.slice(0, 4)) : null;
@@ -18,17 +32,28 @@ export function MonthPick({ value, onChange, error }: { value: string | null; on
     value: String(y),
     label: `${y}년`,
   }));
+  if (allowUndated || value?.startsWith(UNDATED)) years.push({ value: UNDATED, label: "연도 미정" });
   const year = value?.slice(0, 4) ?? null;
   const month = value?.slice(5, 7) ?? null;
   const set = (y: string | null, m: string | null) => onChange(y && m ? `${y}-${m}` : y || m ? `${y ?? ""}-${m ?? ""}` : null);
   const complete = !!value && /^\d{4}-\d{2}$/.test(value);
+  const undated = year === UNDATED;
   return (
     <>
       <input type="hidden" name="month_only" value="1" />
       <input type="hidden" name="month" value={complete ? value : ""} />
       <div className={formStyles.split}>
-        <Select label="판매 연도" options={years} value={year || null} onChange={(y) => set(y, month || null)} isInvalid={!!error} />
-        <Select label="판매 월" options={MONTHS} value={month || null} onChange={(m) => set(year || null, m)} isInvalid={!!error} errorMessage={error} />
+        <Select
+          label="판매 연도"
+          options={years}
+          value={year || null}
+          onChange={(y) => set(y, y === UNDATED ? "00" : month === "00" && undated ? null : month || null)}
+          isInvalid={!!error}
+          errorMessage={undated ? error : undefined}
+        />
+        {undated ? null : (
+          <Select label="판매 월" options={MONTHS} value={month || null} onChange={(m) => set(year || null, m)} isInvalid={!!error} errorMessage={error} />
+        )}
       </div>
     </>
   );

@@ -135,6 +135,8 @@ export function parseThreadsPost(text: string, knownTags: string[]): PasteDraft 
   } else {
     const y = /(\d{4})\s*년/.exec(rel);
     if (y) month = `${y[1]}-00`;
+    // 발매 칸은 있는데 날짜가 없거나("미정"·"X"), 발매·제작 결정 소식이면 "발매 시기 미정"(9999년)
+    else if ("발매" in fields || /(발매|출시|제작|입체화|상품화)\s*(결정|예정|확정)/.test(head.join(" "))) month = UNDATED_MONTH;
   }
 
   const price = fields["가격"] && !/^x$/i.test(fields["가격"]) ? fields["가격"] : "";
@@ -169,8 +171,12 @@ export function splitThreadsPosts(text: string): string[] {
 }
 
 /** 날짜가 얼마나 정해졌는지: 날짜 3 > 월 2 > 연도 1 > 없음 0 */
+/** 발매 시기 미정(연도도 모름): 9999년 "월 미정" */
+export const UNDATED_MONTH = "9999-00";
+
 export function dateSpecificity(d: { startsOn: string | null; month: string | null }): number {
   if (d.startsOn) return 3;
+  if (d.month === UNDATED_MONTH) return 0.5;
   if (d.month) return d.month.endsWith("-00") ? 1 : 2;
   return 0;
 }
@@ -178,6 +184,7 @@ export function dateSpecificity(d: { startsOn: string | null; month: string | nu
 /** "2027년 1월", "2027년", "12월 21일" 같은 짧은 날짜 글 */
 export function draftDateLabel(d: { startsOn: string | null; month: string | null }): string {
   if (d.startsOn) return `${d.startsOn.slice(0, 4)}년 ${Number(d.startsOn.slice(5, 7))}월 ${Number(d.startsOn.slice(8, 10))}일`;
+  if (d.month === UNDATED_MONTH) return "발매 시기 미정";
   if (d.month) return d.month.endsWith("-00") ? `${d.month.slice(0, 4)}년 (월 미정)` : `${d.month.slice(0, 4)}년 ${Number(d.month.slice(5, 7))}월 (날짜 미정)`;
   return "발매 정보 없음";
 }

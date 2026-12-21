@@ -101,11 +101,11 @@ export function ScheduleForm({
       <CardsField name="image_paths" defaultPaths={schedule?.image_paths ?? []} />
       {online ? (
         <Checkbox isSelected={monthOnly} onChange={setMonthOnly}>
-          날짜 미정 (몇 월이나 몇 년인지만 알아요)
+          날짜 미정 (몇 월·몇 년인지만 알거나, 아직 몰라요)
         </Checkbox>
       ) : null}
       {byMonth ? (
-        <MonthPick value={month} onChange={setMonth} error={err("month")} />
+        <MonthPick value={month} onChange={setMonth} error={err("month")} allowUndated />
       ) : (
         <>
           <div className={formStyles.split}>

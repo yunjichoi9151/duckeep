@@ -264,7 +264,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
           </Checkbox>
         ) : null}
         {byMonth ? (
-          <MonthPick value={month} onChange={setMonth} error={err("month")} />
+          <MonthPick value={month} onChange={setMonth} error={err("month")} allowUndated={reporter} />
         ) : (
           <>
             <div className={formStyles.split}>
