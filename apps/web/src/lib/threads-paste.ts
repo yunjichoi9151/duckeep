@@ -15,7 +15,7 @@ export type PasteDraft = {
   tags: string[];
 };
 
-const LABEL = /^[^\p{L}\p{N}]*(브랜드|스케일|발매|발매일|가격|출처|사진 출처)\s*[:：]\s*(.*)$/u;
+const LABEL = /^[^\p{L}\p{N}]*(브랜드|스케일|발매|발매일|가격|출처|사진\s*출처|이미지\s*출처|사진|이미지)\s*[:：]\s*(.*)$/u;
 const norm = (s: string) => s.replace(/\s+/g, "").toLowerCase();
 
 /**
@@ -80,7 +80,8 @@ export function parseThreadsPost(text: string, knownTags: string[]): PasteDraft 
   for (const line of lines) {
     const m = LABEL.exec(line);
     if (m) {
-      fields[m[1] === "발매일" ? "발매" : m[1] === "사진 출처" ? "출처" : m[1]] = m[2].trim();
+      // 사진·이미지(출처) 칸은 모두 사진 출처로
+      fields[m[1] === "발매일" ? "발매" : /^(사진|이미지)/.test(m[1]) ? "출처" : m[1]] = m[2].trim();
       seenField = true;
       continue;
     }
