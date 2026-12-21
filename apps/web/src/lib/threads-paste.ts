@@ -26,6 +26,7 @@ export function cleanTitle(line: string): string {
   for (let i = 0; i < 3; i++) {
     const before = t;
     t = t
+      .replace(/[^\p{L}\p{N})\]」』\-]+$/u, "")
       .replace(/\s*실물\s*전시\s*$/, "")
       .replace(/\s*(\d{4}\s*년\s*)?\d{1,2}\s*월(\s*\d{1,2}\s*일)?(\s*(오늘|내일))?(\s*(발매|판매|예약|출시|출하|추첨))?(\s*(예정|시작|개시|확정))?\s*$/, "")
       .replace(/\s*(오늘|내일)?\s*(발매|판매|예약|출시|출하)\s*(예정|시작|개시|확정)\s*$/, "")
@@ -67,13 +68,24 @@ export function parseThreadsPost(text: string, knownTags: string[]): PasteDraft 
     .map((l) => l.trim())
     .filter(Boolean);
   const fields: Record<string, string> = {};
-  let title = "";
+  // 그 밖의 "항목 : 값" 줄(크기·사이즈·판매처 등)은 메모로 넘긴다
+  const extra: string[] = [];
+  // 첫 항목 줄 전까지의 줄들(상품 이름이 두 줄로 나뉘어 올 때가 있다)
+  const head: string[] = [];
+  let seenField = false;
   let sourceUrl = "";
   const hashtags: string[] = [];
   for (const line of lines) {
     const m = LABEL.exec(line);
     if (m) {
       fields[m[1] === "발매일" ? "발매" : m[1] === "사진 출처" ? "출처" : m[1]] = m[2].trim();
+      seenField = true;
+      continue;
+    }
+    const other = /^[^\p{L}\p{N}]*([\p{L} ]{1,8})\s*[:：]\s*(.+)$/u.exec(line);
+    if (other && !/^https?$/i.test(other[1].trim())) {
+      extra.push(`${other[1].trim()} ${other[2].trim()}`);
+      seenField = true;
       continue;
     }
     const url = /(https?:\/\/\S+|(?:www\.)?(?:x|twitter)\.com\/\S+)/i.exec(line);
@@ -86,8 +98,10 @@ export function parseThreadsPost(text: string, knownTags: string[]): PasteDraft 
       hashtags.push(...(line.match(/#[^\s#]+/g) ?? []).map((t) => t.slice(1)));
       continue;
     }
-    if (!title) title = cleanTitle(line);
+    if (!seenField && head.length < 3) head.push(line);
   }
+  // 이름: 첫 항목 줄 위의 줄들을 이어 붙이고 끝의 소식 말("예약 시작‼️" 등)을 뗀다
+  const title = cleanTitle(head.join(" "));
 
   // 발매: "2026년 12월 21일" → 날짜, "2027년 1월" → 그달(날짜 미정), "2027년" → 그해(월 미정)
   let startsOn: string | null = null;
@@ -104,7 +118,7 @@ export function parseThreadsPost(text: string, knownTags: string[]): PasteDraft 
   }
 
   const price = fields["가격"] && !/^x$/i.test(fields["가격"]) ? fields["가격"] : "";
-  const note = [fields["브랜드"] && `브랜드 ${fields["브랜드"]}`, fields["스케일"], price && `가격 ${price}`].filter(Boolean).join(" · ").slice(0, 300);
+  const note = [fields["브랜드"] && `브랜드 ${fields["브랜드"]}`, fields["스케일"], price && `가격 ${price}`, ...extra].filter(Boolean).join(" · ").slice(0, 300);
 
   // 해시태그 중 덕킵에 이미 있는 작품·캐릭터 태그만(띄어쓰기·대소문자는 무시하고 맞춘다)
   const byNorm = new Map(knownTags.map((t) => [norm(t), t]));

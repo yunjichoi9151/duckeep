@@ -31,13 +31,14 @@ export function ImportForm({ options }: { options: Options }) {
       const first = r.items[0] ?? null;
       if (!first) {
         setItem(null);
-        toast.show({ message: "발매 정보(🗓️발매 등)를 찾지 못했어요", icon: "error" });
+        toast.show({ message: "상품 이름을 찾지 못했어요. 글을 다시 복사해 주세요", icon: "error" });
         return;
       }
       setItem(first);
       setSeq((n) => n + 1);
-      // 같은 상품의 일정이 이미 있으면 먼저 그걸 보여 준다
-      setMode(first.action === "new" ? "form" : "match");
+      // 같은 상품의 일정이 이미 있으면 먼저 그걸 보여 준다. 날짜가 없는 글도 칸은 채워 두고 날짜만 직접 넣게 한다
+      setMode(first.match && first.action !== "new" ? "match" : "form");
+      if (!first.draft.startsOn && !first.draft.month) toast.show({ message: "발매일을 찾지 못했어요. 날짜는 직접 넣어 주세요" });
     });
 
   const applyToMatch = () =>
