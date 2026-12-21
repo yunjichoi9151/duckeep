@@ -79,7 +79,7 @@ export function ScheduleSaveButton({ item, withAlert: alertOn }: { item: Item; w
   );
 }
 
-/** 바깥으로 나가는 링크(구매처·공식 공지·길찾기). 눌렀는지 센다 */
+/** 바깥으로 나가는 링크(구매처·출처·길찾기). 눌렀는지 센다 */
 export function ScheduleOutLink({
   href,
   scheduleId,

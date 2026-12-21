@@ -164,7 +164,7 @@ export function ScheduleForm({
         errorMessage={err("buy_url")}
       />
       <TextField
-        label="공식 공지 주소 (선택)"
+        label="출처 링크 (선택)"
         name="source_url"
         type="text"
         inputMode="url"

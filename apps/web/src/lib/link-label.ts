@@ -1,5 +1,5 @@
-// 바깥 링크 주소를 사람이 읽는 이름으로. 일정의 공식 공지 줄에 쓴다.
-/** 공지 링크 주소 → "@계정 · X" 같은 이름. 아는 SNS가 아니면 사이트 주소 */
+// 바깥 링크 주소를 사람이 읽는 이름으로. 일정의 출처 줄에 쓴다.
+/** 출처 링크 주소 → "@계정 · X" 같은 이름. 아는 SNS가 아니면 사이트 주소 */
 export function describeLink(url: string): { main: string; sub: string } {
   try {
     const u = new URL(url);
@@ -15,10 +15,10 @@ export function describeLink(url: string): { main: string; sub: string } {
     const hit = sns.find(([re]) => re.test(host));
     if (hit) {
       const account = hit[2](first);
-      return { main: account ?? hit[1], sub: account ? `${hit[1]} 공식 공지` : "공식 공지" };
+      return { main: account ?? hit[1], sub: account ? `${hit[1]} 출처` : "출처" };
     }
-    return { main: host, sub: "공식 공지" };
+    return { main: host, sub: "출처" };
   } catch {
-    return { main: "공식 공지", sub: url };
+    return { main: "출처", sub: url };
   }
 }
