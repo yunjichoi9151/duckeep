@@ -85,7 +85,7 @@ export function parseThreadsPost(text: string, knownTags: string[]): PasteDraft 
   const byNorm = new Map(knownTags.map((t) => [norm(t), t]));
   const tags = [...new Set(hashtags.map((h) => byNorm.get(norm(h))).filter((t): t is string => !!t))].slice(0, 10);
 
-  return { title: title.slice(0, 100), startsOn, month, note, sourceUrl, imageCredit: (fields["출처"] ?? "").slice(0, 100), tags };
+  return { title: title.slice(0, 100), startsOn, month, note, sourceUrl, imageCredit: (fields["출처"] ?? "").replace(/(https?:\/\/|www\.)\S+/g, "").trim().slice(0, 100), tags };
 }
 
 /**

@@ -20,25 +20,35 @@ export function looksLikeHtml(text: string): boolean {
   return /^\s*</.test(text) && /<\/(div|span|a)>/i.test(text);
 }
 
-/** 스레드 HTML을 글마다 나눈 텍스트로. 화면에 그려진 글만 들어 있다(스크롤해서 안 보인 글은 비어 있다) */
-export function threadsHtmlToText(html: string): string {
+export type CollectedPost = {
+  /** 같은 글인지 알아보는 값: 글 주소(/@아이디/post/…), 없으면 글 내용 */
+  key: string;
+  text: string;
+  /** 올린 시각(ISO). 없으면 빈 문자열 */
+  postedAt: string;
+};
+
+/** 스레드 HTML에서 내용이 채워진 글만 뽑는다(화면 밖이라 비어 있는 칸은 건너뛴다) */
+export function threadsHtmlToPosts(html: string): CollectedPost[] {
   const doc = new DOMParser().parseFromString(html, "text/html");
-  // 글 하나 = 글 링크(/@아이디/post/…)를 가진 가장 작은 덩어리
-  const posts = [...doc.querySelectorAll<HTMLElement>('[data-pressable-container="true"]')];
-  const roots = posts.length ? posts : [doc.body];
-  const out: string[] = [];
+  const roots = [...doc.querySelectorAll<HTMLElement>('[data-pressable-container="true"]')];
+  const out: CollectedPost[] = [];
   for (const root of roots) {
+    const permalink = root.querySelector<HTMLAnchorElement>('a[href*="/post/"]')?.getAttribute("href") ?? "";
+    const postedAt = root.querySelector("time")?.getAttribute("datetime") ?? "";
     // 링크는 잘린 글자 대신 원래 주소로 바꿔 둔다
     for (const a of root.querySelectorAll<HTMLAnchorElement>('a[href*="l.threads.com"], a[target="_blank"]')) {
       const url = realUrl(a.getAttribute("href") ?? "");
-      if (url) a.replaceWith(doc.createTextNode(url));
+      if (url) a.replaceWith(doc.createTextNode(`\n${url}\n`)); // 주소는 따로 한 줄로
     }
     // 글 줄: dir="auto" 글자 중 링크(아이디·주제 태그)·올린 시각·단추(좋아요 수)가 아닌 것, 바깥 것만
     const lines = [...root.querySelectorAll<HTMLElement>('span[dir="auto"]')]
       .filter((el) => !el.closest("a, [role='button']") && !el.querySelector("time") && !el.parentElement?.closest('span[dir="auto"]'))
       .map((el) => (el.textContent ?? "").trim())
       .filter(Boolean);
-    if (lines.length) out.push(lines.join("\n"));
+    if (!lines.length) continue;
+    const text = lines.join("\n");
+    out.push({ key: permalink.replace(/\/(media|photo).*$/, "") || text, text, postedAt });
   }
-  return out.join("\n\n");
+  return out;
 }

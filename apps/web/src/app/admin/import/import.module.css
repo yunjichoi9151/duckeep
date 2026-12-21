@@ -57,3 +57,20 @@
   background: var(--ob-color-bg-accent-subtle);
   font-size: 13px;
 }
+
+.collected {
+  font-size: 13px;
+  color: var(--ob-color-fg-secondary);
+}
+
+.collected ol {
+  margin: var(--ob-space-xs) 0 0;
+  padding-left: 1.4em;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.buttons {
+  display: flex;
+  gap: var(--ob-space-sm);
+}

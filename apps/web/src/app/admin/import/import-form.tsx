@@ -3,8 +3,8 @@
 import { useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
 import { Button, EmptyState, Select, TextArea, TextField, toast } from "@otbon/react";
-import { draftDateLabel } from "@/lib/threads-paste";
-import { looksLikeHtml, threadsHtmlToText } from "@/lib/threads-html";
+import { dateSpecificity, draftDateLabel, parseThreadsPost, splitThreadsPosts } from "@/lib/threads-paste";
+import { looksLikeHtml, threadsHtmlToPosts, type CollectedPost } from "@/lib/threads-html";
 import formStyles from "@/components/form/form.module.css";
 import { analyzeImport, applyImport, type ImportResult } from "./actions";
 import type { ImportAction, ImportItem } from "./plan";
@@ -20,10 +20,22 @@ function storedReporter(): string {
   }
 }
 
+/** 발매 정보 항목(🗓️발매 등)이 있는 글인지 */
+const hasRelease = (text: string) => dateSpecificity(parseThreadsPost(text, [])) > 0;
+
+/** 붙여넣은 것(HTML 또는 글자) → 글 목록 */
+function postsFrom(raw: string): CollectedPost[] {
+  if (looksLikeHtml(raw)) return threadsHtmlToPosts(raw);
+  return splitThreadsPosts(raw).map((text) => ({ key: text.trim(), text, postedAt: "" }));
+}
+
 const ACTION_LABEL: Record<ImportAction, string> = { new: "새 일정 만들기(숨김)", update: "기존 일정 고치기", skip: "건너뛰기" };
 
 export function ImportForm() {
   const [text, setText] = useState("");
+  // 담은 글(붙여넣을 때마다 쌓인다. 같은 글은 한 번만)
+  const [collected, setCollected] = useState<CollectedPost[]>([]);
+  const [lastAdd, setLastAdd] = useState<{ added: number; dup: number; noInfo: number } | null>(null);
   const [reporterInput, setReporterInput] = useState<string | null>(null);
   const remembered = useSyncExternalStore(noSubscribe, storedReporter, () => "");
   const reporterText = reporterInput ?? remembered;
@@ -33,10 +45,35 @@ export function ImportForm() {
   const [results, setResults] = useState<ImportResult[] | null>(null);
   const [pending, start] = useTransition();
 
+  // 붙여넣으면 바로 글을 뽑아 담고 칸을 비운다(발매 정보 항목이 있는 글만 담는다)
+  const collect = (raw: string) => {
+    const posts = postsFrom(raw);
+    const known = new Set(collected.map((p) => p.key));
+    let dup = 0;
+    let noInfo = 0;
+    const fresh: CollectedPost[] = [];
+    for (const p of posts) {
+      if (known.has(p.key)) dup++;
+      else if (!hasRelease(p.text)) noInfo++;
+      else {
+        known.add(p.key);
+        fresh.push(p);
+      }
+    }
+    setCollected((c) => [...c, ...fresh]);
+    setLastAdd({ added: fresh.length, dup, noInfo });
+    setText("");
+    setItems(null);
+    setResults(null);
+  };
+
   const analyze = () =>
     start(async () => {
-      // 개발자 도구에서 복사한 HTML이면 글자로 바꿔서 보낸다(잘리지 않은 링크 주소를 얻는다)
-      const body = looksLikeHtml(text) ? threadsHtmlToText(text) : text;
+      // 최신 글이 위로 오게(같은 상품 소식을 묶을 때 위에 있는 글을 최신으로 본다)
+      const body = [...collected]
+        .sort((a, b) => b.postedAt.localeCompare(a.postedAt))
+        .map((p) => p.text)
+        .join("\n\n");
       const r = await analyzeImport(body, reporterText);
       if (r.error) {
         toast.show({ message: r.error, icon: "error" });
@@ -61,6 +98,8 @@ export function ImportForm() {
       setResults(r);
       setItems(null);
       setText("");
+      setCollected([]);
+      setLastAdd(null);
       toast.show({ message: `${r.filter((x) => x.ok).length}개를 처리했어요` });
     });
 
@@ -69,12 +108,50 @@ export function ImportForm() {
   return (
     <div className={styles.wrap}>
       <div className={formStyles.form}>
-        <TextArea label="스레드 글(여러 개)" value={text} onChange={setText} placeholder="프로필에서 글 여러 개를 복사해 붙여넣어 주세요. 개발자 도구(F12)에서 복사한 HTML도 돼요" />
+        <TextArea
+          label="붙여넣기"
+          value={text}
+          onChange={(v) => (v.length - text.length > 20 ? collect(v) : setText(v))}
+          placeholder="개발자 도구(F12)에서 복사한 HTML이나 글을 붙여넣으면 바로 담겨요. 스크롤하며 여러 번 붙여넣어 주세요"
+        />
+        {lastAdd ? (
+          <p className={styles.summary} role="status">
+            이번에 새로 담은 글 {lastAdd.added}개{lastAdd.dup ? ` · 이미 담은 글 ${lastAdd.dup}개` : ""}
+            {lastAdd.noInfo ? ` · 발매 정보 없는 글 ${lastAdd.noInfo}개 건너뜀` : ""} · 전체 {collected.length}개
+          </p>
+        ) : null}
+        {collected.length ? (
+          <details className={styles.collected}>
+            <summary>담은 글 {collected.length}개</summary>
+            <ol>
+              {[...collected]
+                .sort((a, b) => b.postedAt.localeCompare(a.postedAt))
+                .map((p) => (
+                  <li key={p.key}>
+                    {p.text.split("\n")[0]}
+                    {p.postedAt ? <span> · {new Date(p.postedAt).toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" })}</span> : null}
+                  </li>
+                ))}
+            </ol>
+          </details>
+        ) : null}
         <TextField label="제보자 스레드 아이디" value={reporterText} onChange={setReporterInput} placeholder="예: 아이디" />
-        <div>
-          <Button onPress={analyze} isPending={pending && !items} isDisabled={!text.trim()}>
-            나눠 보기
+        <div className={styles.buttons}>
+          <Button onPress={analyze} isPending={pending && !items} isDisabled={!collected.length}>
+            담은 글 {collected.length}개 나눠 보기
           </Button>
+          {collected.length ? (
+            <Button
+              variant="ghost"
+              onPress={() => {
+                setCollected([]);
+                setLastAdd(null);
+                setItems(null);
+              }}
+            >
+              비우기
+            </Button>
+          ) : null}
         </div>
       </div>
 
