@@ -4,6 +4,7 @@
 // 저장한 뒤에는 방문자 화면 캐시(CONTENT_TAG)를 새로 고친다.
 import { normalizeThreadsHandle } from "@/lib/threads";
 import { setScheduleReporter } from "@/lib/schedule-reporter";
+import { operatorMemberId } from "@/lib/operator";
 import { randomUUID } from "node:crypto";
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
@@ -710,7 +711,12 @@ export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Pr
     const { error } = await supabase.from("schedules").update(values).eq("id", id);
     if (error) return { ok: false, message: "저장하지 못했어요. 잠시 후 다시 시도해 주세요" };
   } else {
-    const { data, error } = await supabase.from("schedules").insert(values).select("id").single();
+    // 관리자 화면에서 올린 일정도 운영자 회원 계정이 올린 것으로(내 정보 '올린 일정'에 모인다)
+    const { data, error } = await supabase
+      .from("schedules")
+      .insert({ ...values, author_id: await operatorMemberId() })
+      .select("id")
+      .single();
     if (error || !data) return { ok: false, message: "저장하지 못했어요. 잠시 후 다시 시도해 주세요" };
     scheduleId = data.id;
   }

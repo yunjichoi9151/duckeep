@@ -4,6 +4,7 @@
 import { refresh, updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { setScheduleReporter } from "@/lib/schedule-reporter";
+import { operatorMemberId } from "@/lib/operator";
 import { CONTENT_TAG } from "@/lib/supabase/public";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createOperatorClient } from "@/lib/supabase/server";
@@ -97,6 +98,7 @@ export async function applyImport(decisions: ImportDecision[], reporter: string 
         source_url: draft.sourceUrl || null,
         image_credit: draft.imageCredit || null,
         image_paths: [],
+        author_id: await operatorMemberId(),
         status: "hidden",
         published_at: null,
       })
