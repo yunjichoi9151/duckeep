@@ -127,8 +127,9 @@ function parseTags(raw: string): string[] {
 
 async function saveTags(supabase: Supabase, postId: number, names: string[]) {
   if (names.length) {
+    // 일정 태그 칸은 작품·캐릭터 태그 칸이라 새로 만드는 태그는 작품으로 둔다(캐릭터면 태그 화면에서 바꾼다). 있던 태그는 그대로
     await supabase.from("tags").upsert(
-      names.map((name) => ({ name })),
+      names.map((name) => ({ name, kind: "work" as const })),
       { onConflict: "name", ignoreDuplicates: true },
     );
   }
@@ -656,6 +657,8 @@ export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Pr
   const perks = parsePerks(text(fd, "perks", 5000));
   const tags = parseTags(text(fd, "tags", 2000));
   if (Object.keys(errors).length) return { ok: false, errors, message: "입력한 내용을 확인해 주세요" };
+  // 태그가 없으면 작품 화면·작품 알림·검색 어디에도 안 걸린다(회원 폼처럼 꼭 받는다)
+  if (!tags.length) return { ok: false, message: "작품·캐릭터 태그를 하나 이상 달아 주세요" };
 
   const placeId = Number(text(fd, "place_id", 20)) || null;
   const postId = Number(text(fd, "post_id", 20)) || null;

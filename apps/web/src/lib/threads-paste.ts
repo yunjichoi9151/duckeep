@@ -144,7 +144,9 @@ export function parseThreadsPost(text: string, knownTags: string[]): PasteDraft 
 
   // 해시태그 중 덕킵에 이미 있는 작품·캐릭터 태그만(띄어쓰기·대소문자는 무시하고 맞춘다)
   const byNorm = new Map(knownTags.map((t) => [norm(t), t]));
-  const tags = [...new Set(hashtags.map((h) => byNorm.get(norm(h))).filter((t): t is string => !!t))].slice(0, 10);
+  // 해시태그가 없어도 상품 이름에 작품 이름이 들어 있으면 그 태그를 단다("제일복권 원피스 로망스 다운" → 원피스). 두 글자 이상 이름만
+  const fromTitle = title ? knownTags.filter((t) => norm(t).length >= 2 && norm(title).includes(norm(t))) : [];
+  const tags = [...new Set([...hashtags.map((h) => byNorm.get(norm(h))).filter((t): t is string => !!t), ...fromTitle])].slice(0, 10);
 
   return { title: title.slice(0, 100), startsOn, month, note, sourceUrl, imageCredit: (fields["출처"] ?? "").replace(/(https?:\/\/|www\.)\S+/g, "").trim().slice(0, 100), tags };
 }
