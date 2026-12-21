@@ -424,7 +424,8 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
           <section aria-labelledby="undated-title" className={styles.dayList}>
             <div className={styles.dayHead}>
               <h3 id="undated-title" className={styles.dayTitle}>
-                {Number(pickedMonth.slice(5, 7))}월 · 날짜 미정<span className={styles.count}>{` 판매 ${undated.length}개`}</span>
+                {/* 이달만 정해진 것과 연도만 정해진 것이 섞이고(줄마다 "12월 중"·"2026년 중"이 붙는다), 판매 말고 다른 종류도 있다 */}
+                날짜 미정<span className={styles.count}>{` ${undated.length}개`}</span>
               </h3>
               {scopeFilter}
             </div>
