@@ -2,7 +2,6 @@
 
 // 저장 목록(이 기기): 저장한 일정·추천 글. 로그인한 회원은 계정과도 맞춘다.
 // 관심 작품은 저장한 글이 아니라 홈·알림 설정이라 여기 두지 않는다(고르기 창에서 관리).
-import { useState } from "react";
 import { Button, EmptyState, TabPanel, Tabs, TextButton } from "@otbon/react";
 import type { ScheduleCard } from "@/lib/content";
 import { PosterCard } from "@/components/home/poster-card";
@@ -21,7 +20,11 @@ export function SavedList({ cards }: { cards: ScheduleCard[] }) {
   const byId = new Map(cards.map((c) => [c.id, c]));
   // 목록은 최근 90일 안에 끝나는 공개 일정을 모두 담는다. 그 기간인데 목록에 없으면 삭제됐거나 숨겨진 일정이라
   // 눌러도 열리지 않으니 보여 주지 않는다(저장 기록은 그대로 둔다: 다시 공개되면 돌아온다)
-  const [recentEdge] = useState(() => new Date(Date.now() - 80 * 86400000).toISOString().slice(0, 10));
+  // 기준은 목록에서 가장 이른 끝날(오늘 날짜를 직접 읽지 않는다: 화면을 미리 그릴 때 날짜가 굳어 버린다)
+  const recentEdge = cards.reduce((min, c) => {
+    const end = c.endsOn ?? c.startsOn;
+    return end < min ? end : min;
+  }, "9999-99-99");
   const schedules = savedSchedules.useList().filter((s) => byId.has(s.id) || (s.endsOn ?? s.startsOn) < recentEdge);
   const savedCards: ScheduleCard[] = [...schedules]
     .sort((a, b) => a.startsOn.localeCompare(b.startsOn))
