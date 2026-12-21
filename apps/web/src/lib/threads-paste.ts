@@ -64,11 +64,28 @@ function unwrapLinks(text: string): string {
     .join("\n");
 }
 
+/**
+ * 링크 없이(글자만) 복사하면 글 머리의 "계정 이름 / 주제 태그 / 1일" 줄이 그대로 따라온다.
+ * 맨 앞 몇 줄에서 이런 줄을 걷어 낸다(상품 이름에 섞이지 않게)
+ */
+function dropPostHeader(lines: string[]): string[] {
+  const tags = new Set(lines.flatMap((l) => [...l.matchAll(/#([^\s#]+)/g)].map((m) => m[1])));
+  const isHeader = (l: string, i: number) =>
+    (i === 0 && /^@?[a-z0-9._]{3,30}$/.test(l)) || // 계정 이름
+    /^(\d+\s*(초|분|시간|일|주|개월|년)(\s*전)?|방금|어제|\d{4}[-./]\d{1,2}[-./]\d{1,2}|\d{1,2}\/\d{1,2}\/\d{2,4})$/.test(l) || // 올린 때
+    (l.length <= 20 && tags.has(l)); // 글에 붙은 주제 태그
+  let i = 0;
+  while (i < lines.length && i < 4 && isHeader(lines[i], i)) i++;
+  return lines.slice(i);
+}
+
 export function parseThreadsPost(text: string, knownTags: string[]): PasteDraft {
-  const lines = unwrapLinks(text)
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
+  const lines = dropPostHeader(
+    unwrapLinks(text)
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean),
+  );
   const fields: Record<string, string> = {};
   // 그 밖의 "항목 : 값" 줄(크기·사이즈·판매처 등)은 메모로 넘긴다
   const extra: string[] = [];
