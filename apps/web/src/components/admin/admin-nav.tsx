@@ -26,6 +26,7 @@ const GROUPS: { id: string; title: string; icon: ReactNode; items: Item[] }[] = 
     items: [
       { id: "posts", label: "게시물", href: "/admin/posts" },
       { id: "schedules", label: "일정", href: "/admin/schedules" },
+      { id: "import", label: "스레드 글 가져오기", href: "/admin/import" },
       { id: "places", label: "장소", href: "/admin/places" },
       { id: "lists", label: "지도 목록", href: "/admin/lists" },
       { id: "tags", label: "태그", href: "/admin/tags" },

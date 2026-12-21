@@ -35,7 +35,8 @@ export function parseThreadsPost(text: string, knownTags: string[]): PasteDraft 
     }
     const url = /(https?:\/\/\S+|(?:www\.)?(?:x|twitter)\.com\/\S+)/i.exec(line);
     if (url && !sourceUrl) {
-      sourceUrl = url[1].startsWith("http") ? url[1] : `https://${url[1]}`;
+      // 화면에서 복사하면 긴 주소가 "x.com/abc…"처럼 잘려 온다: 잘린 주소는 쓰지 않는다
+      if (!/(…|\.\.\.)$/.test(url[1])) sourceUrl = url[1].startsWith("http") ? url[1] : `https://${url[1]}`;
       continue;
     }
     if (line.startsWith("#")) {
@@ -68,3 +69,79 @@ export function parseThreadsPost(text: string, knownTags: string[]): PasteDraft 
 
   return { title: title.slice(0, 100), startsOn, month, note, sourceUrl, imageCredit: (fields["출처"] ?? "").slice(0, 100), tags };
 }
+
+/**
+ * 스레드 프로필을 스크롤하며 여러 글을 한 번에 복사한 글뭉치를 글 하나씩 나눈다.
+ * 글마다 "브랜드 :", "🗓️발매 :" 같은 항목 줄이 이어지므로, 항목 줄 묶음 바로 위의 줄을 그 글의 첫 줄(상품 이름)로 본다.
+ * 글 사이에 낀 아이디·"2시간"·좋아요 수 같은 줄은 앞 글 끝에 붙지만, 읽을 때 무시된다.
+ */
+export function splitThreadsPosts(text: string): string[] {
+  const lines = text.split(/\r?\n/).map((l) => l.trim());
+  const isField = (l: string) => LABEL.test(l);
+  const starts: number[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (!isField(lines[i])) continue;
+    if (i > 0 && isField(lines[i - 1])) continue; // 항목 줄 묶음의 첫 줄만
+    let t = i - 1;
+    while (t >= 0 && !lines[t]) t--;
+    // 첫 줄이 될 수 없는 줄(해시태그·주소)이면 건너뛴다
+    if (t >= 0 && !lines[t].startsWith("#") && !/^https?:|^(?:www\.)?(?:x|twitter)\.com\//i.test(lines[t])) starts.push(t);
+  }
+  const uniq = [...new Set(starts)].sort((a, b) => a - b);
+  return uniq.map((s, k) => lines.slice(s, uniq[k + 1] ?? lines.length).join("\n"));
+}
+
+/** 날짜가 얼마나 정해졌는지: 날짜 3 > 월 2 > 연도 1 > 없음 0 */
+export function dateSpecificity(d: { startsOn: string | null; month: string | null }): number {
+  if (d.startsOn) return 3;
+  if (d.month) return d.month.endsWith("-00") ? 1 : 2;
+  return 0;
+}
+
+/** "2027년 1월", "2027년", "12월 21일" 같은 짧은 날짜 글 */
+export function draftDateLabel(d: { startsOn: string | null; month: string | null }): string {
+  if (d.startsOn) return `${d.startsOn.slice(0, 4)}년 ${Number(d.startsOn.slice(5, 7))}월 ${Number(d.startsOn.slice(8, 10))}일`;
+  if (d.month) return d.month.endsWith("-00") ? `${d.month.slice(0, 4)}년 (월 미정)` : `${d.month.slice(0, 4)}년 ${Number(d.month.slice(5, 7))}월 (날짜 미정)`;
+  return "발매 정보 없음";
+}
+
+// 같은 상품을 가리키는지 비교할 때 빼는 말(소식마다 붙었다 빠졌다 하는 말)
+const NOISE = /(실물\s*전시|전시|신작|피규어|굿즈|발매|발표|예약|예약\s*개시|재판|재발매|재판매|출시|공개|확정|정보|논스케일|스케일|공식|일정|소식|&|\+|-|–|—|·|,|\.|!|\?|\(|\)|\[|\]|「|」|『|』|〈|〉|《|》|<|>|～|~|:|：|"|')/g;
+
+// 브랜드·라인 이름(같은 상품을 소식마다 다르게 부르는 경우가 많아 비교에서 뺀다. 제일복권=이치방쿠지 등)
+const BRANDS = new Set(
+  "반프레스토 반프레 반프레쿠지 프리미엄 반다이 반다이스피리츠 이치방쿠지 제일복권 一番くじ 굿스마일 굿스마일컴퍼니 코토부키야 메가하우스 프라이즈 세가 sega 후류 furyu 타이토 taito 알터 맥스팩토리 프리잉 freeing 넨도로이드 figma 팝업퍼레이드 pop up parade".split(" "),
+);
+
+/** 비교용 낱말들(자주 바뀌는 말·브랜드는 빼고) */
+function titleWords(title: string): string[] {
+  return title
+    .toLowerCase()
+    .replace(NOISE, " ")
+    .split(/\s+/)
+    .filter((w) => (w.length >= 2 || /\d/.test(w)) && !BRANDS.has(w));
+}
+
+/**
+ * 두 상품 이름이 얼마나 닮았는지(0~1): 겹치는 낱말 비율.
+ * 양쪽에 서로 없는 낱말이 하나씩이라도 있으면(미도리야 ↔ 바쿠고, vol.2 ↔ vol.3) 다른 상품일 가능성이 커서 크게 깎는다.
+ * 한쪽에만 있는 숫자 낱말(2탄·vol.3)도 다른 회차로 보고 깎는다.
+ * 한쪽이 다른 쪽을 포함하면(나중 소식에 말이 덧붙거나 빠진 경우) 같은 상품으로 본다.
+ */
+export function titleSimilarity(a: string, b: string): number {
+  const x = new Set(titleWords(a));
+  const y = new Set(titleWords(b));
+  if (!x.size || !y.size) return 0;
+  let both = 0;
+  for (const w of x) if (y.has(w)) both++;
+  const onlyX = x.size - both;
+  const onlyY = y.size - both;
+  const ratio = both / Math.min(x.size, y.size);
+  // 한쪽에만 있는 숫자 낱말(2탄, vol.3, 2027)은 다른 회차·버전이라는 뜻일 때가 많다
+  const numberOnlyOneSide = [...x].some((w) => !y.has(w) && /\d/.test(w)) || [...y].some((w) => !x.has(w) && /\d/.test(w));
+  return (onlyX > 0 && onlyY > 0) || numberOnlyOneSide ? ratio * 0.5 : ratio;
+}
+
+/** 이 정도 닮았으면 같은 상품으로 본다 / 이 정도면 비슷하다고만 알린다 */
+export const SAME_TITLE = 0.8;
+export const SIMILAR_TITLE = 0.4;
