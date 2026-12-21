@@ -34,13 +34,19 @@ export function reportClientError(err: unknown, where?: string): void {
     if (sent.has(fingerprint) || total >= 10) return;
     sent.add(fingerprint);
     total++;
-    void createClient().rpc("log_client_error", {
-      p_fingerprint: fingerprint,
-      p_message: message,
-      p_stack: stack,
-      p_page: `${window.location.pathname}${window.location.search}`.slice(0, 200),
-      p_device: deviceSummary(),
-    });
+    // supabase 요청은 then을 붙여야 실제로 보내진다(그냥 부르기만 하면 아무것도 안 간다)
+    createClient()
+      .rpc("log_client_error", {
+        p_fingerprint: fingerprint,
+        p_message: message,
+        p_stack: stack,
+        p_page: `${window.location.pathname}${window.location.search}`.slice(0, 200),
+        p_device: deviceSummary(),
+      })
+      .then(
+        () => {},
+        () => {},
+      );
   } catch {
     // 기록하다 난 오류는 무시한다
   }
