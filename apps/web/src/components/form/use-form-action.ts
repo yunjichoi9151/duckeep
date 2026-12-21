@@ -62,10 +62,34 @@ export function useFormAction(action: (prev: ActionState, fd: FormData) => Promi
     const fd = new FormData(e.currentTarget);
     startTransition(() => dispatch(fd));
   };
-  const onInput = (e: FormEvent<HTMLFormElement>) => {
-    const name = (e.target as HTMLInputElement).name;
-    if (name && state?.errors?.[name] && !names.has(name)) setEdited({ state, names: new Set(names).add(name) });
+  const markEdited = (name: string | undefined) => {
+    if (!name || !state?.errors?.[name]) return;
+    setEdited((prev) => (prev.state === state && prev.names.has(name) ? prev : { state, names: new Set(prev.state === state ? prev.names : []).add(name) }));
   };
+  const onInput = (e: FormEvent<HTMLFormElement>) => markEdited((e.target as HTMLInputElement).name);
+  // 체크박스·고르기 칸은 브라우저 input 이벤트가 폼까지 오지 않는다(react-aria가 상태로 바꾼다).
+  // 오류가 있을 때만 눌림·키 입력을 듣고, 누른 자리의 칸 이름으로 오류 문구를 지운다
+  const markRef = useRef(markEdited);
+  useEffect(() => {
+    markRef.current = markEdited;
+  });
+  const hasErrors = !!state && !state.ok && !!state.errors && Object.keys(state.errors).length > 0;
+  useEffect(() => {
+    const form = formRef.current;
+    if (!hasErrors || !form) return;
+    const onPick = (e: Event) => {
+      const t = e.target as HTMLElement | null;
+      const box = t?.closest("label, [data-field-name]") ?? t;
+      const input = box?.matches?.("input[name]") ? (box as HTMLInputElement) : box?.querySelector<HTMLInputElement>("input[name], select[name]");
+      markRef.current(input?.name ?? box?.getAttribute?.("data-field-name") ?? undefined);
+    };
+    form.addEventListener("click", onPick);
+    form.addEventListener("keyup", onPick);
+    return () => {
+      form.removeEventListener("click", onPick);
+      form.removeEventListener("keyup", onPick);
+    };
+  }, [hasErrors, state]);
   const err = (name: string) => (names.has(name) ? undefined : state?.errors?.[name]);
   return { state, pending, onSubmit, onInput, err };
 }
