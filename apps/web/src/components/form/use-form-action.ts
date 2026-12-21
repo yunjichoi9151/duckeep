@@ -7,6 +7,7 @@ import { startTransition, useActionState, useEffect, useRef, useState, type Form
 import { useRouter } from "next/navigation";
 import { startNavProgress } from "@/components/nav-progress";
 import type { ActionState } from "@/lib/admin-form-types";
+import { isStaleAction, STALE_ACTION_MESSAGE } from "@/lib/stale-action";
 
 export function useFormAction(action: (prev: ActionState, fd: FormData) => Promise<ActionState>) {
   const [state, dispatch, pending] = useActionState(async (prev: ActionState, fd: FormData) => {
@@ -14,8 +15,7 @@ export function useFormAction(action: (prev: ActionState, fd: FormData) => Promi
       return await action(prev, fd);
     } catch (e) {
       // 화면을 연 뒤 새 배포가 나가면 옛 화면의 저장 요청을 서버가 못 알아본다. 오류 화면으로 넘기지 않고(쓴 내용이 사라진다) 알려 준다
-      if (e instanceof Error && /Failed to find Server Action|was not found on the server/i.test(e.message))
-        return { ok: false, message: "사이트가 새 버전으로 바뀌었어요. 쓴 내용을 복사해 두고 새로고침한 뒤 다시 저장해 주세요" };
+      if (isStaleAction(e)) return { ok: false, message: STALE_ACTION_MESSAGE };
       throw e;
     }
   }, null);

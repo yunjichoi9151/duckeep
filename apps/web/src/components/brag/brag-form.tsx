@@ -16,6 +16,7 @@ import { usePhotoUploads } from "@/components/form/use-photo-uploads";
 import { PhotoField } from "@/components/form/photo-field";
 import { WorkTagSelect } from "@/components/form/work-tag-select";
 import formStyles from "@/components/form/form.module.css";
+import { isStaleAction, STALE_ACTION_MESSAGE } from "@/lib/stale-action";
 
 const CATEGORIES = [
   { id: "display", label: "진열" },
@@ -84,8 +85,8 @@ export function BragForm({
         }
       }
     } catch (e) {
-      if (e instanceof Error && /Failed to find Server Action|was not found on the server/i.test(e.message)) {
-        toast.show({ message: "사이트가 새 버전으로 바뀌었어요. 새로고침한 뒤 다시 올려 주세요", icon: "error" });
+      if (isStaleAction(e)) {
+        toast.show({ message: STALE_ACTION_MESSAGE, icon: "error" });
         return;
       }
       if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) toast.show({ message: brag ? "저장하지 못했어요" : "올리지 못했어요", icon: "error" });

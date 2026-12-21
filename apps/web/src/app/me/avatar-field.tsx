@@ -9,6 +9,7 @@ import { usePasteFiles } from "@/lib/use-paste-files";
 import { squarePhoto, PHOTO_ACCEPT } from "@/lib/brag-image";
 import { setAvatar } from "./actions";
 import styles from "./avatar-field.module.css";
+import { actionErrorMessage } from "@/lib/stale-action";
 
 export function AvatarField({ nickname, src }: { nickname: string; src: string | null }) {
   const router = useRouter();
@@ -27,7 +28,7 @@ export function AvatarField({ nickname, src }: { nickname: string; src: string |
       toast.show({ message: "프로필 사진을 바꿨어요", icon: "success" });
       router.refresh();
     } catch (e) {
-      toast.show({ message: e instanceof Error && e.message.length < 40 ? e.message : "사진을 올리지 못했어요", icon: "error" });
+      toast.show({ message: actionErrorMessage(e, e instanceof Error && e.message.length < 40 ? e.message : "사진을 올리지 못했어요"), icon: "error" });
     } finally {
       setBusy(false);
     }
@@ -45,8 +46,8 @@ export function AvatarField({ nickname, src }: { nickname: string; src: string |
       setPreview(null);
       toast.show({ message: "프로필 사진을 지웠어요", icon: "success" });
       router.refresh();
-    } catch {
-      toast.show({ message: "지우지 못했어요", icon: "error" });
+    } catch (e) {
+      toast.show({ message: actionErrorMessage(e, "지우지 못했어요"), icon: "error" });
     } finally {
       setBusy(false);
     }

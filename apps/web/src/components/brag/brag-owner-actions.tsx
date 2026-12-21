@@ -9,6 +9,7 @@ import { deleteBrag } from "@/app/goods/actions";
 import { MoreIcon } from "@/components/icons";
 import { ReportButton } from "@/components/member/report-button";
 import { useMember } from "@/components/member/use-member";
+import { actionErrorMessage, isStaleAction } from "@/lib/stale-action";
 
 export function BragOwnerActions({ id, authorId, kind = "brag", path }: { id: number; authorId: string; kind?: "brag" | "pick"; path: string }) {
   const { userId } = useMember();
@@ -41,7 +42,9 @@ export function BragOwnerActions({ id, authorId, kind = "brag", path }: { id: nu
           try {
             to = await deleteBrag(id);
           } catch (e) {
-            if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) toast.show({ message: "삭제하지 못했어요", icon: "error" });
+            if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) toast.show({ message: actionErrorMessage(e, "삭제하지 못했어요"), icon: "error" });
+            // 새 배포 때문이면 안내만 하고 끝낸다(오류로 다시 던지지 않는다)
+            if (isStaleAction(e)) return;
             throw e;
           }
           after.leave(to);

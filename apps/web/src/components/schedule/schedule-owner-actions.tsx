@@ -10,6 +10,7 @@ import { canEditAsReporter, deleteMemberSchedule } from "@/app/schedule/actions"
 import { MoreIcon } from "@/components/icons";
 import { ReportButton } from "@/components/member/report-button";
 import { useMember } from "@/components/member/use-member";
+import { actionErrorMessage, isStaleAction } from "@/lib/stale-action";
 
 export function ScheduleOwnerActions({ id, authorId, title, path }: { id: number; authorId: string | null; title: string; path: string }) {
   const { userId } = useMember();
@@ -64,7 +65,9 @@ export function ScheduleOwnerActions({ id, authorId, title, path }: { id: number
           try {
             to = await deleteMemberSchedule(id);
           } catch (e) {
-            if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) toast.show({ message: "삭제하지 못했어요", icon: "error" });
+            if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) toast.show({ message: actionErrorMessage(e, "삭제하지 못했어요"), icon: "error" });
+            // 새 배포 때문이면 안내만 하고 끝낸다(오류로 다시 던지지 않는다)
+            if (isStaleAction(e)) return;
             throw e;
           }
           after.leave(to);

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button, Dialog, toast } from "@otbon/react";
 import { useLeaveAfterDelete } from "@/components/leave-after-delete";
 import { deleteSchedule } from "@/app/admin/actions";
+import { actionErrorMessage, isStaleAction } from "@/lib/stale-action";
 
 export function DeleteScheduleButton({ id, title }: { id: number; title: string }) {
   const [open, setOpen] = useState(false);
@@ -27,7 +28,9 @@ export function DeleteScheduleButton({ id, title }: { id: number; title: string 
             to = await deleteSchedule(id);
           } catch (e) {
             // 삭제 뒤 목록으로 넘어가는 것(redirect)은 오류가 아니다
-            if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) toast.show({ message: "삭제하지 못했어요", icon: "error" });
+            if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) toast.show({ message: actionErrorMessage(e, "삭제하지 못했어요"), icon: "error" });
+            // 새 배포 때문이면 안내만 하고 끝낸다(오류로 다시 던지지 않는다)
+            if (isStaleAction(e)) return;
             throw e;
           }
           after.leave(to);

@@ -11,6 +11,7 @@ import { PhotoField } from "@/components/form/photo-field";
 import { useDragScroll } from "@/lib/use-drag-scroll";
 import { NOTE_STATES, REVIEW_PHOTOS, noteTime, type NoteState, type ScheduleNote } from "@/lib/schedule-notes";
 import styles from "./schedule-notes.module.css";
+import { actionErrorMessage } from "@/lib/stale-action";
 
 export function NoteAvatar({ note, size }: { note: ScheduleNote; size: number }) {
   const letter = (note.author.threads ?? note.author.nickname).slice(0, 1).toUpperCase();
@@ -45,8 +46,8 @@ export function NoteTools({ note, scheduleId, onRemoved }: { note: ScheduleNote;
           let res: Awaited<ReturnType<typeof deleteScheduleNote>>;
           try {
             res = await deleteScheduleNote(note.id);
-          } catch {
-            res = { ok: false, message: "삭제하지 못했어요" };
+          } catch (e) {
+            res = { ok: false, message: actionErrorMessage(e, "삭제하지 못했어요") };
           }
           toast.show({ message: res.ok ? "삭제했어요" : res.message, icon: res.ok ? "success" : "error" });
           if (res.ok) onRemoved();

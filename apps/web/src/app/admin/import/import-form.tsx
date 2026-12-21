@@ -14,6 +14,7 @@ import { ScheduleForm } from "../schedules/schedule-form";
 import { analyzeImport, applyImport } from "./actions";
 import type { ImportItem } from "./plan";
 import styles from "./import.module.css";
+import { actionErrorMessage } from "@/lib/stale-action";
 
 /** 지금 글을 받아 옮기는 협업 계정(제보자 칸에 미리 넣는다) */
 const REPORTER = "figuredaisuki";
@@ -84,12 +85,20 @@ export function ImportForm({ options }: { options: Options }) {
 
   const read = (raw: string) =>
     start(async () => {
-      setText("");
       const posts = splitPastedPosts(raw);
-      const r = await analyzeImport(
-        posts.map((p) => p.text),
-        REPORTER,
-      );
+      let r: Awaited<ReturnType<typeof analyzeImport>>;
+      try {
+        r = await analyzeImport(
+          posts.map((p) => p.text),
+          REPORTER,
+        );
+      } catch (e) {
+        // 붙여 넣은 글은 칸에 남겨 둔다(새로고침 전에 복사해 둘 수 있게)
+        setText(raw);
+        toast.show({ message: actionErrorMessage(e, "글을 읽지 못했어요. 잠시 후 다시 해 주세요"), icon: "error" });
+        return;
+      }
+      setText("");
       if (r.error) {
         toast.show({ message: r.error, icon: "error" });
         return;
@@ -114,7 +123,13 @@ export function ImportForm({ options }: { options: Options }) {
   const applyToMatch = () =>
     start(async () => {
       if (!current?.match) return;
-      const [r] = await applyImport([{ draft: current.draft, action: "update", matchId: current.match.id }], REPORTER);
+      let r: Awaited<ReturnType<typeof applyImport>>[number] | undefined;
+      try {
+        [r] = await applyImport([{ draft: current.draft, action: "update", matchId: current.match.id }], REPORTER);
+      } catch (e) {
+        toast.show({ message: actionErrorMessage(e, "반영하지 못했어요"), icon: "error" });
+        return;
+      }
       if (!r?.ok) {
         toast.show({ message: r?.message ?? "반영하지 못했어요", icon: "error" });
         return;

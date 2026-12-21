@@ -50,5 +50,5 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
 /** 옛 배포의 파일·데이터를 못 찾아서 난 오류(새로 불러오면 낫는 것) */
 function isStaleBuildError(error: unknown) {
   const text = error instanceof Error ? `${error.name} ${error.message}` : String(error);
-  return /ChunkLoadError|Loading (CSS )?chunk|dynamically imported module|Importing a module script failed|Failed to fetch|Load failed|NetworkError|Failed to find Server Action|deployment|React error #412|Connection closed/i.test(text);
+  return /ChunkLoadError|Loading (CSS )?chunk|dynamically imported module|Importing a module script failed|Failed to fetch|Load failed|NetworkError|Failed to find Server Action|was not found on the server|UnrecognizedAction|deployment|React error #412|Connection closed/i.test(text);
 }

@@ -24,6 +24,7 @@ import { PerksField } from "@/components/admin/perks-field";
 import { PlaceField } from "./place-field";
 import { SparkleIcon } from "@/components/icons";
 import { parsePerks } from "@/lib/perks";
+import { actionErrorMessage } from "@/lib/stale-action";
 
 const KIND_OPTIONS = SCHEDULE_KINDS.map((k) => ({ value: k, label: SCHEDULE_KIND_LABEL[k] }));
 
@@ -164,8 +165,8 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
         message: filled.length ? `포스터에서 ${filled.join("·")}을 채웠어요. 맞는지 확인해 주세요` : "포스터에서 채울 내용을 찾지 못했어요",
         icon: filled.length ? "success" : "info",
       });
-    } catch {
-      toast.show({ message: "포스터를 읽지 못했어요. 잠시 후 다시 해 주세요", icon: "error" });
+    } catch (e) {
+      toast.show({ message: actionErrorMessage(e, "포스터를 읽지 못했어요. 잠시 후 다시 해 주세요"), icon: "error" });
     } finally {
       setReading(false);
     }
@@ -177,7 +178,7 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
       const done = await photos.upload(files);
       if (posterFill && !aiOff && !schedule && firstUpload && done[0]) await readPoster(done[0]);
     } catch (e) {
-      toast.show({ message: (e as Error).message, icon: "error" });
+      toast.show({ message: actionErrorMessage(e, (e as Error).message), icon: "error" });
     }
   };
 

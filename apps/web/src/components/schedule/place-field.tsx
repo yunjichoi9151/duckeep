@@ -16,6 +16,7 @@ import { previewNaverPlace } from "@/app/schedule/actions";
 import { ExternalIcon, MapPinIcon } from "@/components/icons";
 import formStyles from "@/components/form/form.module.css";
 import styles from "./place-field.module.css";
+import { actionErrorMessage } from "@/lib/stale-action";
 
 type Mode = "list" | "add" | "text";
 
@@ -52,8 +53,8 @@ export function PlaceField({
       const res = await previewNaverPlace(target);
       if (res.ok) setFound({ url: target, name: res.name, address: res.address, byAddress: !!res.byAddress });
       else setMessage(res.message);
-    } catch {
-      setMessage("장소를 불러오지 못했어요. 잠시 후 다시 해 주세요");
+    } catch (e) {
+      setMessage(actionErrorMessage(e, "장소를 불러오지 못했어요. 잠시 후 다시 해 주세요"));
     } finally {
       setBusy(false);
     }
