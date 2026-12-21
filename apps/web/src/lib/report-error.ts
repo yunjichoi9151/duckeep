@@ -25,7 +25,9 @@ export function reportClientError(err: unknown, where?: string): void {
     const e = err instanceof Error ? err : new Error(typeof err === "string" ? err : JSON.stringify(err)?.slice(0, 300) ?? "알 수 없는 오류");
     const message = `${where ? `[${where}] ` : ""}${e.message || e.name}`.slice(0, 500);
     const stack = (e.stack ?? "").slice(0, 2000);
-    if (IGNORE.some((re) => re.test(message) || re.test(stack))) return;
+    // 오류 화면까지 뜬 경우(화면·전체)는 원인을 알아야 하니 연결 오류여도 기록한다
+    const screen = where === "화면" || where === "전체";
+    if (!screen && IGNORE.some((re) => re.test(message) || re.test(stack))) return;
     // 첫 줄 위치까지 같으면 같은 오류(줄 번호는 배포마다 바뀌니 파일 이름만)
     const frame = (stack.split("\n").find((l) => l.includes("/_next/")) ?? "").replace(/:\d+:\d+\)?$/, "").replace(/\?[^ )]*/, "");
     const fingerprint = hash(`${e.message}|${frame}`);

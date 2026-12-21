@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { Skeleton } from "@otbon/react";
 import { formatPeriod, thumbPathOf } from "@duckeep/shared";
 import { PageShell } from "@/components/page-shell";
@@ -43,6 +44,8 @@ export default function MemberPage({ params }: { params: Promise<Params> }) {
 }
 
 async function MemberContent({ params }: { params: Promise<Params> }) {
+  // 가입 날수(오늘 기준)를 그리므로 미리 그려 두지 않고 요청 때 그린다
+  await connection();
   const member = await getMember((await params).id);
   if (!member) notFound();
   const supabase = createPublicClient();
