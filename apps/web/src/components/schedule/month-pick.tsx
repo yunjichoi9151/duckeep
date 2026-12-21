@@ -28,8 +28,10 @@ export function MonthPick({
   what?: string;
 }) {
   const today = useSeoulToday();
-  const thisYear = Number((today ?? value ?? "2026").slice(0, 4));
-  const picked = value ? Number(value.slice(0, 4)) : null;
+  // "연도 미정"(9999)인 일정을 고칠 때 그 값을 올해로 삼으면 9999년이 두 번 들어가 화면이 깨졌다(서버에서는 오늘 날짜를 아직 모른다)
+  const valueYear = value && !value.startsWith(UNDATED) ? value : null;
+  const thisYear = Number((today ?? valueYear ?? "2026").slice(0, 4));
+  const picked = valueYear ? Number(valueYear.slice(0, 4)) : null;
   // 올해부터 3년(고칠 때 예전 해가 들어 있으면 그 해도)
   const years = [...new Set([...(picked && picked < thisYear ? [picked] : []), thisYear, thisYear + 1, thisYear + 2])].map((y) => ({
     value: String(y),
