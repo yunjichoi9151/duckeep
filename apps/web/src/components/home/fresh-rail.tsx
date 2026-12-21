@@ -1,8 +1,9 @@
 "use client";
 
-// 홈 "새로 올라온 일정": 최근 7일 안에 공개된, 아직 안 끝난 일정을 새로 올라온 순으로(포스터 카드 가로 줄).
+// 홈 "새로 올라온 일정": 최근 7일 안에 공개된 일정을 새로 올라온 순으로(포스터 카드 가로 줄).
+// 판매일이 이미 지난 것도 최근에 올라왔으면 신상품 소식이라 넣는다.
 // 자주 들어오는 사람이 "뭐가 새로 떴는지" 바로 보게 한다. 없으면 줄 자체를 숨긴다.
-import { addDays, scheduleStatus, toSeoulDate } from "@duckeep/shared";
+import { addDays, toSeoulDate } from "@duckeep/shared";
 import type { ScheduleCard } from "@/lib/content";
 import { Badge } from "@otbon/react";
 import { favoriteTags } from "@/lib/saved";
@@ -20,7 +21,6 @@ export function FreshRail({ schedules, renderDay, moreHref = "/schedule?view=new
   const since = addDays(today, -(DAYS - 1));
   const items = schedules
     .filter((s) => s.publishedAt && toSeoulDate(s.publishedAt) >= since)
-    .filter((s) => scheduleStatus(s.startsOn, s.endsOn, today, s.kind, s.monthOnly).state !== "ended")
     .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""))
     .slice(0, LIMIT);
   if (!items.length) return null;

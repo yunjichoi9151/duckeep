@@ -1,7 +1,8 @@
 "use client";
 
 // 홈 위쪽: 작품 칩 + "이번 주 덕질 일정". 칩은 페이지를 바꾸지 않고 바로 아래 일정만 거른다.
-// 기본은 [전체](여러 작품이 섞여 보인다). 작품을 고르면 제목 옆에 "그 작품 모아보기 ›"가 나와 작품 화면으로 간다.
+// 기본은 [전체](여러 작품이 섞여 보인다). 작품 칩은 켜고 끄는 단추라 여러 개를 함께 고를 수 있고, 다 끄면 다시 [전체].
+// 하나를 고르면 "그 작품 모아보기 ›"(작품 화면), 여러 개면 "고른 작품 모아보기 ›"(일정 화면에서 그 작품들만)로 간다.
 // 칩 순서: [전체] → 내 관심 작품(★) → 지금 열린 일정이 많은 순. 일정이 0개인 작품도 모두 보여
 // 어떤 작품들을 다루는지 한눈에 보이게 한다(숫자는 1개 이상일 때만). 칩 모양은 일정 유무와 상관없이 하나. 끝의 "+ 고르기"로 관심 작품을 정하고,
 // 관심 작품 칩의 별을 누르면 바로 뺀다.
@@ -25,7 +26,7 @@ export function HomeSchedules({ schedules, fandomTags, renderDay }: { schedules:
   // 브라우저가 오늘 날짜를 알기 전(첫 화면)에는 서버가 그린 날로 센다. 숫자·목록이 그렸다가 바뀌어 보이지 않게
   const today = useSeoulToday() ?? renderDay;
   const favorites = new Set(favoriteTags.useList().map((f) => f.id));
-  const [work, setWork] = useState<string>(ALL);
+  const [picked, setPicked] = useState<string[]>([]);
   const rowRef = useRef<HTMLUListElement>(null);
   useDragScroll(rowRef);
 
@@ -37,8 +38,12 @@ export function HomeSchedules({ schedules, fandomTags, renderDay }: { schedules:
     (a, b) => Number(favorites.has(b)) - Number(favorites.has(a)) || count(b) - count(a) || a.localeCompare(b, "ko"),
   );
   const chips = ordered;
-  const selected = work !== ALL && chips.includes(work) ? work : ALL;
-  const shown = selected === ALL ? schedules : schedules.filter((s) => inWork(s, selected));
+  const selected = picked.filter((w) => chips.includes(w));
+  const isOn = (id: string) => (id === ALL ? selected.length === 0 : selected.includes(id));
+  // 작품 칩은 켜고 끈다. [전체]를 누르면 다 끈다(다 꺼지면 저절로 전체)
+  const toggle = (id: string) => setPicked(id === ALL ? [] : selected.includes(id) ? selected.filter((w) => w !== id) : [...selected, id]);
+  const shown = selected.length ? schedules.filter((s) => selected.some((w) => inWork(s, w))) : schedules;
+  const one = selected.length === 1 ? selected[0] : null;
 
   // 칩 옆 작은 숫자: 지금 열려 있거나 다가오는 일정 수.
   // 관심 작품 칩의 별은 따로 누를 수 있는 단추: 누르면 관심 작품에서 빠진다(칩을 누르면 그 작품으로 거르기)
@@ -46,10 +51,10 @@ export function HomeSchedules({ schedules, fandomTags, renderDay }: { schedules:
     <li key={id} className={styles.chipItem}>
       <button
         type="button"
-        className={`${styles.chip} ${star ? styles.chipStarred : ""} ${selected === id ? styles.chipOn : ""}`}
-        aria-pressed={selected === id}
+        className={`${styles.chip} ${star ? styles.chipStarred : ""} ${isOn(id) ? styles.chipOn : ""}`}
+        aria-pressed={isOn(id)}
         aria-label={n > 0 ? `${label} 일정 ${n}개` : `${label} 일정 없음`}
-        onClick={() => setWork(id)}
+        onClick={() => toggle(id)}
       >
         {label}
         {n > 0 ? <span className={styles.chipCount}>{n}개</span> : null}
@@ -84,16 +89,22 @@ export function HomeSchedules({ schedules, fandomTags, renderDay }: { schedules:
       <PosterRail
         schedules={shown}
         renderDay={renderDay}
-        more={selected === ALL ? { href: "/schedule", label: "전체 일정" } : { href: `/tag/${encodeURIComponent(selected)}`, label: `${selected} 모아보기` }}
-        emptyText={selected === ALL ? undefined : `${selected}의 다가오는 일정이 아직 없어요`}
-        emptyAction={
-          selected !== ALL && MEMBERS_ENABLED
-            ? { href: `/schedule/new?tag=${encodeURIComponent(selected)}`, label: "알고 있는 일정 올리기" }
-            : undefined
+        more={
+          !selected.length
+            ? { href: "/schedule", label: "전체 일정" }
+            : one
+              ? { href: `/tag/${encodeURIComponent(one)}`, label: `${one} 모아보기` }
+              : { href: `/schedule?tags=${encodeURIComponent(selected.join(","))}`, label: `고른 작품 ${selected.length}개 모아보기` }
         }
+        emptyText={!selected.length ? undefined : one ? `${one}의 다가오는 일정이 아직 없어요` : "고른 작품들의 다가오는 일정이 아직 없어요"}
+        emptyAction={one && MEMBERS_ENABLED ? { href: `/schedule/new?tag=${encodeURIComponent(one)}`, label: "알고 있는 일정 올리기" } : undefined}
       />
-      {/* 작품을 골랐으면 그 작품의 새 일정만. 더 보기는 일정 화면의 '새로 올라온' 탭(전체) */}
-      <FreshRail schedules={shown} renderDay={renderDay} />
+      {/* 작품을 골랐으면 고른 작품들의 새 일정만. 더 보기는 일정 화면의 '새로 올라온' 탭(고른 작품만) */}
+      <FreshRail
+        schedules={shown}
+        renderDay={renderDay}
+        moreHref={selected.length ? `/schedule?view=new&tags=${encodeURIComponent(selected.join(","))}` : undefined}
+      />
     </>
   );
 }

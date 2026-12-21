@@ -34,7 +34,7 @@ const SCOPES = [
   { id: "fav", label: "관심 작품" },
 ] as const;
 
-// 보는 방식: 날짜별(고른 날 열려 있는 일정) | 새로 올라온(공개된 순서, 끝난 일정 빼고) | 마감 임박(끝나는 날이 가까운 순).
+// 보는 방식: 날짜별(고른 날 열려 있는 일정) | 새로 올라온(공개된 순서. 판매일이 지난 것도 최근에 올라왔으면 넣는다) | 마감 임박(끝나는 날이 가까운 순).
 // 주소 ?view=new · ?view=ending으로도 연다
 const VIEWS = [
   { id: "date", label: "날짜별" },
@@ -42,8 +42,8 @@ const VIEWS = [
   { id: "ending", label: "마감 임박" },
 ] as const;
 type View = (typeof VIEWS)[number]["id"];
-/** "새로 올라온"에 보여 줄 최대 개수 */
-const NEW_LIMIT = 60;
+/** 일정이 그 작품 것인지(작품 태그이거나, 그 작품에 속한 캐릭터 태그) */
+const inWork = (s: ScheduleCard, w: string) => s.tags.some((t) => t.name === w || t.work === w);
 
 export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
   const today = useSeoulToday();
@@ -56,6 +56,15 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
     const next = new URLSearchParams(params.toString());
     if (v === "date") next.delete("view");
     else next.set("view", v);
+    const q = next.toString();
+    router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
+  };
+  // 작품 거르기(여러 개): 주소 ?tags=원피스,나루토 로도 연다(홈에서 작품 여러 개를 고르고 모아보기를 누르면 여기로 온다)
+  const works = (params.get("tags") ?? "").split(",").map((w) => w.trim()).filter(Boolean);
+  const setWorks = (list: string[]) => {
+    const next = new URLSearchParams(params.toString());
+    if (list.length) next.set("tags", list.join(","));
+    else next.delete("tags");
     const q = next.toString();
     router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
   };
@@ -78,7 +87,16 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
   for (const s of schedules) if (s.region) regionCount.set(s.region, (regionCount.get(s.region) ?? 0) + 1);
   const regions = [...regionCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ko")).map(([r]) => r);
 
+  // 고를 수 있는 작품: 일정에 달린 작품(캐릭터 태그는 그 작품으로) — 지금 열린 일정이 많은 순
+  const workCount = new Map<string, number>();
+  for (const s of schedules) {
+    if (scheduleStatus(s.startsOn, s.endsOn, today, s.kind, s.monthOnly).state === "ended") continue;
+    for (const w of new Set(s.tags.flatMap((t) => (t.kind === "work" ? [t.name] : t.work ? [t.work] : [])))) workCount.set(w, (workCount.get(w) ?? 0) + 1);
+  }
+  const workNames = [...new Set([...workCount.keys(), ...works])].sort((a, b) => (workCount.get(b) ?? 0) - (workCount.get(a) ?? 0) || a.localeCompare(b, "ko"));
+
   const filtered = schedules
+    .filter((s) => !works.length || works.some((w) => inWork(s, w)))
     .filter((s) => kind === "all" || scheduleKindGroup(s.kind) === kind)
     .filter((s) => region === "all" || s.region === region)
     .filter((s) => !onlyFavorites || !favorites.size || matchesFavorites(s.tags, favorites));
@@ -104,11 +122,8 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
     })
     .sort((a, b) => a.startsOn.localeCompare(b.startsOn) || a.title.localeCompare(b.title, "ko"));
 
-  // 새로 올라온: 아직 안 끝난 일정을 공개된 순서로, 올라온 날로 묶는다(오늘 · 어제 · 12월 18일)
-  const fresh = filtered
-    .filter((s) => s.publishedAt && scheduleStatus(s.startsOn, s.endsOn, today, s.kind, s.monthOnly).state !== "ended")
-    .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""))
-    .slice(0, NEW_LIMIT);
+  // 새로 올라온: 공개된 순서로, 올라온 날로 묶는다(오늘 · 어제 · 12월 18일). 판매일이 이미 지난 것도 최근에 올라왔으면 신상품이라 넣고, 개수는 자르지 않는다
+  const fresh = filtered.filter((s) => s.publishedAt).sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
   const freshGroups: { day: string; items: ScheduleCard[] }[] = [];
   for (const s of fresh) {
     const d = toSeoulDate(s.publishedAt!);
@@ -184,13 +199,46 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
     ...(seoul.length ? [{ section: "서울", options: seoul.map((r) => ({ value: r, label: regionLabel(r) })) }] : []),
     ...(others.length ? [{ section: seoul.length ? "그 밖 지역" : "지역", options: others.map((r) => ({ value: r, label: regionLabel(r) })) }] : []),
   ];
-  const hasFilters = kinds.length > 1 || regions.length > 1;
+  const hasFilters = kinds.length > 1 || regions.length > 1 || workNames.length > 0;
+  // 작품 고르기(여러 개): 칩을 누르면 목록이 열리고 여러 개를 켜고 끈다. 다 끄면 전체
+  const workMenu = workNames.length ? (
+    <Menu
+      label="작품"
+      title="작품 고르기 (여러 개)"
+      items={[
+        ...(works.length ? [{ id: "clear-section", items: [{ id: "@clear", label: "전체 보기 (고른 작품 지우기)" }] }] : []),
+        { id: "works", items: workNames.map((w) => ({ id: w, label: workCount.get(w) ? `${w} · ${workCount.get(w)}` : w })) },
+      ]}
+      selectionMode="multiple"
+      selectedKeys={works}
+      onSelectionChange={(keys) => {
+        const list = [...keys].map(String);
+        setWorks(list.includes("@clear") ? [] : list);
+      }}
+      trigger={
+        <AriaButton className={`${styles.chip} ${styles.regionChip} ${works.length ? styles.chipOn : ""}`}>
+          {works.length === 0 ? "작품" : works.length === 1 ? works[0] : `${works[0]} 외 ${works.length - 1}`}
+          <ChevronDownIcon />
+        </AriaButton>
+      }
+    />
+  ) : null;
   // 전체 | 관심 작품: 아래 목록 전체(날짜 미정 칸 + 고른 날)에 걸리므로 맨 위 제목 줄 오른쪽에 둔다
   const scopeFilter = favorites.size ? (
     <TextFilter label="보여 줄 일정" options={SCOPES} value={onlyFavorites ? "fav" : "all"} onChange={(v) => setOnlyFavorites(v === "fav")} />
   ) : null;
   const filters = (wide: boolean) => (
     <>
+      {workMenu ? (
+        <div className={styles.filterField}>
+          {wide ? (
+            <span className={styles.filterLabel} aria-hidden="true">
+              작품
+            </span>
+          ) : null}
+          {workMenu}
+        </div>
+      ) : null}
       {kinds.length > 1 ? (
         <div className={styles.filterField}>
           {wide ? (
@@ -229,6 +277,8 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
   ];
   const chipFilters = (
     <div className={styles.chipBar} role="group" aria-label="일정 거르기">
+      {workMenu}
+      {workMenu && (regions.length > 1 || kinds.length > 1) ? <span className={styles.chipDivider} aria-hidden="true" /> : null}
       {regions.length > 1 ? (
         <Menu
           label="지역"
@@ -335,7 +385,7 @@ export function ScheduleBrowser({ schedules }: { schedules: ScheduleCard[] }) {
             <section aria-labelledby="fresh-title" className={styles.dayList}>
               <div className={styles.dayHead}>
                 <h3 id="fresh-title" className={styles.dayTitle}>
-                  새로 올라온 일정<span className={styles.count}>{fresh.length ? (fresh.length >= NEW_LIMIT ? ` 최근 ${NEW_LIMIT}개` : ` ${fresh.length}개`) : ""}</span>
+                  새로 올라온 일정<span className={styles.count}>{fresh.length ? ` ${fresh.length}개` : ""}</span>
                 </h3>
                 {scopeFilter}
               </div>
