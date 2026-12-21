@@ -220,7 +220,9 @@ export function titleSimilarity(a: string, b: string): number {
   for (const w of x) if (y.has(w)) both++;
   const onlyX = x.size - both;
   const onlyY = y.size - both;
-  const ratio = both / Math.min(x.size, y.size);
+  // 겹치는 낱말이 하나뿐이면(대개 작품 이름: "도쿄구울") 포함 관계로 보지 않고 전체 대비로 센다.
+  // 반프레스토 MAXIMATIC 도쿄구울 카네키 ↔ 제일복권 도쿄구울 피규어 & 굿즈 같은 다른 상품이 같은 것으로 묶이지 않게
+  const ratio = both >= 2 ? both / Math.min(x.size, y.size) : both / Math.max(x.size, y.size);
   // 한쪽에만 있는 숫자 낱말(2탄, vol.3, 2027)은 다른 회차·버전이라는 뜻일 때가 많다
   const numberOnlyOneSide = [...x].some((w) => !y.has(w) && /\d/.test(w)) || [...y].some((w) => !x.has(w) && /\d/.test(w));
   return (onlyX > 0 && onlyY > 0) || numberOnlyOneSide ? ratio * 0.5 : ratio;
