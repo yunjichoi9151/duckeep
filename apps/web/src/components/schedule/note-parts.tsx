@@ -2,7 +2,7 @@
 
 // 실시간 소식·후기 화면 조각(일정 화면, 실시간 소식 전체 창, 후기 전체 페이지가 함께 쓴다).
 import { useRef, useState } from "react";
-import { Button, TextArea, TextButton, TextField, toast } from "@otbon/react";
+import { Button, Dialog, TextArea, TextButton, TextField, toast } from "@otbon/react";
 import { addScheduleNote, deleteScheduleNote } from "@/app/schedule/note-actions";
 import { AuthorName } from "@/components/member/author-name";
 import { ReportButton } from "@/components/member/report-button";
@@ -24,21 +24,35 @@ export function NoteAvatar({ note, size }: { note: ScheduleNote; size: number })
   );
 }
 
-/** 내 글이면 삭제하기, 남의 글이면 ⋯ 안의 신고 */
+/** 내 글이면 삭제하기(한 번 더 묻는다), 남의 글이면 ⋯ 안의 신고 */
 export function NoteTools({ note, scheduleId, onRemoved }: { note: ScheduleNote; scheduleId: number; onRemoved: () => void }) {
+  const [open, setOpen] = useState(false);
   if (!note.mine) return <ReportButton kind="note" id={note.id} path={`/schedule/${scheduleId}`} asMenu />;
   return (
-    <TextButton
-      size="sm"
-      variant="neutral"
-      onPress={async () => {
-        const res = await deleteScheduleNote(note.id);
-        toast.show({ message: res.ok ? "삭제했어요" : res.message, icon: res.ok ? "success" : "error" });
-        if (res.ok) onRemoved();
-      }}
-    >
-      삭제하기
-    </TextButton>
+    <>
+      <TextButton size="sm" variant="neutral" onPress={() => setOpen(true)}>
+        삭제하기
+      </TextButton>
+      <Dialog
+        isOpen={open}
+        onOpenChange={setOpen}
+        variant="danger"
+        title={note.kind === "review" ? "후기를 삭제할까요?" : "소식을 삭제할까요?"}
+        description="삭제하면 되돌릴 수 없어요."
+        confirmLabel="삭제하기"
+        cancelLabel="취소"
+        onConfirm={async () => {
+          let res: Awaited<ReturnType<typeof deleteScheduleNote>>;
+          try {
+            res = await deleteScheduleNote(note.id);
+          } catch {
+            res = { ok: false, message: "삭제하지 못했어요" };
+          }
+          toast.show({ message: res.ok ? "삭제했어요" : res.message, icon: res.ok ? "success" : "error" });
+          if (res.ok) onRemoved();
+        }}
+      />
+    </>
   );
 }
 
