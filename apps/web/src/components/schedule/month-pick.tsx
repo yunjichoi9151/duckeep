@@ -1,6 +1,6 @@
 "use client";
 
-// 날짜가 아직 월까지만(또는 연도까지만) 정해진 판매 일정의 연·월 고르기("2027년 3월 판매 예정", "2027년 판매 예정").
+// 날짜가 아직 월까지만(또는 연도까지만) 정해진 일정의 연·월 고르기("2027년 3월 판매 예정", "2027년 판매 예정").
 // 고른 값은 name="month"("2027-03")로, 월까지만이라는 표시는 name="month_only"로 보낸다. 서버가 그달 1일로 저장한다.
 import { Select } from "@otbon/react";
 import { useSeoulToday } from "@/lib/use-seoul-today";
@@ -17,12 +17,15 @@ export function MonthPick({
   onChange,
   error,
   allowUndated = false,
+  what = "판매",
 }: {
   value: string | null;
   onChange: (v: string | null) => void;
   error?: string;
   /** "연도 미정"을 고를 수 있는지(운영자만) */
   allowUndated?: boolean;
+  /** 칸 이름 앞말: "판매 연도"·"개봉 연도"·"방영 연도", 행사·기타는 그냥 "연도" */
+  what?: string;
 }) {
   const today = useSeoulToday();
   const thisYear = Number((today ?? value ?? "2026").slice(0, 4));
@@ -44,7 +47,7 @@ export function MonthPick({
       <input type="hidden" name="month" value={complete ? value : ""} />
       <div className={formStyles.split}>
         <Select
-          label="판매 연도"
+          label={`${what ? `${what} ` : ""}연도`}
           options={years}
           value={year || null}
           onChange={(y) => set(y, y === UNDATED ? "00" : month === "00" && undated ? null : month || null)}
@@ -52,7 +55,7 @@ export function MonthPick({
           errorMessage={undated ? error : undefined}
         />
         {undated ? null : (
-          <Select label="판매 월" options={MONTHS} value={month || null} onChange={(m) => set(year || null, m)} isInvalid={!!error} errorMessage={error} />
+          <Select label={`${what ? `${what} ` : ""}월`} options={MONTHS} value={month || null} onChange={(m) => set(year || null, m)} isInvalid={!!error} errorMessage={error} />
         )}
       </div>
     </>

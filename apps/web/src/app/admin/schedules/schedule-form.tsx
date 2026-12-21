@@ -54,7 +54,8 @@ export function ScheduleForm({
   const [month, setMonth] = useState<string | null>(
     schedule?.month_only ? (schedule.ends_on ? `${schedule.starts_on.slice(0, 4)}-00` : schedule.starts_on.slice(0, 7)) : (draft?.month ?? null),
   );
-  const byMonth = online && monthOnly;
+  // 날짜 미정은 모든 종류에서(판매·행사·애니·기타)
+  const byMonth = monthOnly;
 
   const placeOptions = options.places.map((p) => ({ value: String(p.id), label: p.country === "KR" ? p.name : `${p.name} (${p.country})` }));
   const postOptions = options.posts.map((p) => ({ value: String(p.id), label: p.title }));
@@ -99,13 +100,11 @@ export function ScheduleForm({
         errorMessage={err("title")}
       />
       <CardsField name="image_paths" defaultPaths={schedule?.image_paths ?? []} />
-      {online ? (
-        <Checkbox isSelected={monthOnly} onChange={setMonthOnly}>
-          날짜 미정 (몇 월·몇 년인지만 알거나, 아직 몰라요)
-        </Checkbox>
-      ) : null}
+      <Checkbox isSelected={monthOnly} onChange={setMonthOnly}>
+        날짜 미정 (몇 월·몇 년인지만 알거나, 아직 몰라요)
+      </Checkbox>
       {byMonth ? (
-        <MonthPick value={month} onChange={setMonth} error={err("month")} allowUndated />
+        <MonthPick value={month} onChange={setMonth} error={err("month")} allowUndated what={online ? "판매" : movie ? "개봉" : tv ? "방영" : ""} />
       ) : (
         <>
           <div className={formStyles.split}>

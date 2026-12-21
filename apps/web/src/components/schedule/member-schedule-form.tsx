@@ -92,7 +92,8 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
   // 판매 날짜가 아직 월까지만 정해졌으면 연·월만 고른다
   const [monthOnly, setMonthOnly] = useState(!!schedule?.month_only);
   const [month, setMonth] = useState<string | null>(schedule?.month_only ? (schedule.ends_on ? `${schedule.starts_on.slice(0, 4)}-00` : schedule.starts_on.slice(0, 7)) : null);
-  const byMonth = sale && monthOnly;
+  // 날짜 미정은 모든 종류에서(판매·행사·애니·기타)
+  const byMonth = monthOnly;
   // 판매는 온라인/매장을 고른다. 고칠 때 장소가 있으면 매장
   const [where, setWhere] = useState<"online" | "store">(schedule && (schedule.place_id || schedule.place_text) ? "store" : "online");
   const online = sale && where === "online";
@@ -258,13 +259,11 @@ export function MemberScheduleForm({ schedule, places, fandomTags, initialTags, 
       </FormSection>
 
       <FormSection step={3} title={sale ? "언제, 어디서 사나요" : movie ? "언제, 어디서 개봉하나요" : tv ? "언제 방송하나요" : "언제, 어디서 하나요"} required>
-        {sale ? (
-          <Checkbox isSelected={monthOnly} onChange={setMonthOnly}>
-            날짜 미정 (몇 월이나 몇 년인지만 알아요)
-          </Checkbox>
-        ) : null}
+        <Checkbox isSelected={monthOnly} onChange={setMonthOnly}>
+          날짜 미정 (몇 월이나 몇 년인지만 알아요)
+        </Checkbox>
         {byMonth ? (
-          <MonthPick value={month} onChange={setMonth} error={err("month")} allowUndated={reporter} />
+          <MonthPick value={month} onChange={setMonth} error={err("month")} allowUndated={reporter} what={sale ? "판매" : movie ? "개봉" : tv ? "방영" : ""} />
         ) : (
           <>
             <div className={formStyles.split}>

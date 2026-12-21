@@ -44,7 +44,8 @@ export function scheduleDates(
   kind: string,
   errors: Record<string, string>,
 ): { startsOn: string | null; endsOn: string | null; startsAt: string | null; monthOnly: boolean } {
-  const monthOnly = (kind === "release" || kind === "preorder") && text(fd, "month_only", 2) === "1";
+  // 날짜 미정(월·연도만, 또는 아직 모름)은 모든 종류에서 고를 수 있다
+  const monthOnly = text(fd, "month_only", 2) === "1";
   if (monthOnly) {
     const m = /^(\d{4})-(\d{2})$/.exec(text(fd, "month", 10));
     // "2027-00": 몇 월인지 모르고 연도만 안다 → 그해 1월 1일 ~ 12월 31일

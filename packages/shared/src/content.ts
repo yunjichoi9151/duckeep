@@ -387,20 +387,24 @@ export function overlaps(startsOn: string, endsOn: string | null, from: string, 
 export function scheduleStatus(startsOn: string, endsOn: string | null, today: string, kind?: string | null, monthOnly?: boolean): PeriodStatus {
   // 월까지만 정해진 판매: 그달 전 "3월 판매 예정"(해가 다르면 "2027년 3월 예정"), 그달 안 "이번 달 판매 예정",
   // 그달이 지나면 "판매일 미정". 날짜가 정해질 때까지 끝난 일정으로 치지 않는다(연기됐을 수 있다)
-  if (isUndated(startsOn, monthOnly)) return { label: "발매 시기 미정", state: "upcoming" };
-  if (monthOnly && isYearOnly(startsOn, endsOn, monthOnly)) {
-    const y = startsOn.slice(0, 4);
-    const now = today.slice(0, 4);
-    if (y > now) return { label: `${y}년 판매 예정`, state: "upcoming" };
-    if (y === now) return { label: "올해 판매 예정", state: "upcoming" };
-    return { label: "판매일 미정", state: "upcoming" };
-  }
+  // 종류마다 말: 판매 "3월 판매 예정·판매일 미정", 극장판 "개봉", TV "방영", 행사·기타는 "3월 예정·날짜 미정"
   if (monthOnly) {
+    const verb = kind === "release" || kind === "preorder" ? "판매" : kind === "anime_movie" ? "개봉" : kind === "anime_tv" ? "방영" : "";
+    const soon = (when: string) => ({ label: `${when} ${verb ? `${verb} ` : ""}예정`, state: "upcoming" as const });
+    const passed = { label: verb ? `${verb}일 미정` : "날짜 미정", state: "upcoming" as const };
+    if (isUndated(startsOn, monthOnly)) return { label: `${verb === "판매" ? "발매" : verb}${verb ? " " : ""}시기 미정`, state: "upcoming" };
+    if (isYearOnly(startsOn, endsOn, monthOnly)) {
+      const y = startsOn.slice(0, 4);
+      const now = today.slice(0, 4);
+      if (y > now) return soon(`${y}년`);
+      if (y === now) return soon("올해");
+      return passed;
+    }
     const month = startsOn.slice(0, 7);
     const now = today.slice(0, 7);
-    if (month > now) return { label: month.slice(0, 4) === now.slice(0, 4) ? `${Number(month.slice(5, 7))}월 판매 예정` : `${monthName(startsOn)} 예정`, state: "upcoming" };
-    if (month === now) return { label: "이번 달 판매 예정", state: "upcoming" };
-    return { label: "판매일 미정", state: "upcoming" };
+    if (month > now) return month.slice(0, 4) === now.slice(0, 4) ? soon(`${Number(month.slice(5, 7))}월`) : { label: `${monthName(startsOn)} 예정`, state: "upcoming" };
+    if (month === now) return soon("이번 달");
+    return passed;
   }
   // 애니: 극장판 "개봉 D-n" → "오늘 개봉" → "상영 중" → "상영 종료"(종료일을 모르면 4주 뒤 "개봉함")
   //       TV·OTT "방영 D-n" → "오늘 첫 방송" → "방영 중" → "종영"(종영일을 모르면 4주 뒤 "방영 시작함")
@@ -444,7 +448,7 @@ function periodEnd(startsOn: string, endsOn: string, year?: string | null): stri
  * 올해가 아닌 날짜에는 연도를 붙인다("2025년 12월 1일 ~ 12월 20일", "12월 18일 ~ 2027년 1월 12일")
  */
 export function formatPeriod(startsOn: string, endsOn: string | null, monthOnly?: boolean, year?: string | null): string {
-  if (isUndated(startsOn, monthOnly)) return "발매 시기 미정";
+  if (isUndated(startsOn, monthOnly)) return "시기 미정";
   if (monthOnly) return isYearOnly(startsOn, endsOn, true) ? `${startsOn.slice(0, 4)}년 중` : `${monthOf(startsOn, year)} 중`;
   const a = formatDate(startsOn, year);
   if (!endsOn || endsOn === startsOn) return a;
@@ -456,7 +460,7 @@ export function formatPeriod(startsOn: string, endsOn: string | null, monthOnly?
  * "12월 19일 10:00 ~ 1월 17일", 하루짜리는 "12월 19일 10:00"
  */
 export function formatPeriodTime(startsOn: string, endsOn: string | null, startsAt: string | null, monthOnly?: boolean, year?: string | null): string {
-  if (isUndated(startsOn, monthOnly)) return "발매 시기 미정";
+  if (isUndated(startsOn, monthOnly)) return "시기 미정";
   if (monthOnly) return `${isYearOnly(startsOn, endsOn, true) ? `${startsOn.slice(0, 4)}년` : monthOf(startsOn, year)} 중 · 날짜 미정`;
   const time = startsAt ? startsAt.slice(0, 5) : null;
   const a = formatDate(startsOn, year);
