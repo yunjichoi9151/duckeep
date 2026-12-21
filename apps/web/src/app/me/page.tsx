@@ -28,13 +28,13 @@ export default async function MePage() {
       .select("id, title, starts_on, ends_on, month_only, status, moderated_at, image_paths")
       .eq("author_id", viewer.id)
       .order("created_at", { ascending: false }) // 올린 일정은 최신 등록순
-      .limit(100),
+      .limit(1000), // 올린 만큼 다 보여 준다(한 번에 받을 수 있는 최대)
     supabase
       .from("brags")
       .select("id, kind, photo_paths, name_ko, price, moderated_at")
       .eq("author_id", viewer.id)
       .order("created_at", { ascending: false })
-      .limit(120),
+      .limit(1000),
     // 내가 쓴 실시간 소식·후기(내 정보에서만 모아 본다. 올린 글 수에도 센다)
     supabase
       .from("schedule_notes")

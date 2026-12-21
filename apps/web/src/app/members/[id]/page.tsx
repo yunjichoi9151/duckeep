@@ -57,14 +57,14 @@ async function MemberContent({ params }: { params: Promise<Params> }) {
       .eq("status", "published")
       .is("moderated_at", null)
       .order("created_at", { ascending: false }) // 올린 일정은 최신 등록순
-      .limit(100),
+      .limit(1000), // 올린 만큼 다 보여 준다(한 번에 받을 수 있는 최대)
     supabase
       .from("brags")
       .select("id, kind, photo_paths, name_ko, price")
       .eq("author_id", member.id)
       .is("moderated_at", null)
       .order("created_at", { ascending: false })
-      .limit(120),
+      .limit(1000),
   ]);
   // 이 회원이 스레드로 제보해 운영자가 올린 일정(스레드 인증한 회원만)
   const reportedIds = member.threads_handle ? await reportedScheduleIds(member.threads_handle) : [];
