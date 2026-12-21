@@ -2,7 +2,7 @@
 
 // 일정 올리기·고치기. 하루짜리는 끝날을 비운다. 장소가 없는 일정(발매·온라인 예약 판매)도 된다.
 // 같은 기간에 같은 장소·같은 최애 일정이 있으면 저장 전에 알려 준다.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Checkbox, DatePicker, SegmentedControl, Select, TextArea, TextButton, TextField } from "@otbon/react";
 import { ANIME_FORMAT_LABEL, SCHEDULE_KIND_LABEL, SCHEDULE_KINDS, scheduleKindGroup, type ScheduleKind } from "@duckeep/shared";
 import { saveSchedule, type ScheduleActionState } from "@/app/admin/actions";
@@ -30,14 +30,24 @@ export function ScheduleForm({
   options,
   draft,
   returnTo,
+  onSaved,
 }: {
   schedule?: AdminSchedule;
   options: Options;
   draft?: ScheduleDraft;
   /** 저장한 뒤 돌아갈 관리자 화면(없으면 저장한 일정 화면) */
   returnTo?: string;
+  /** 새로 저장했을 때(화면을 옮기지 않고) 저장된 일정 번호를 받는다. 스레드 글 가져오기에서 다음 글을 열 때 쓴다 */
+  onSaved?: (id: number) => void;
 }) {
   const { state, pending, onSubmit, onInput, err } = useFormAction(saveSchedule);
+  // 같은 저장 결과로는 한 번만(숨겨 둔 화면을 다시 보여 줄 때 effect가 다시 돌아도)
+  const savedFor = useRef<typeof state>(null);
+  useEffect(() => {
+    if (!state?.ok || !state.savedId || !onSaved || savedFor.current === state) return;
+    savedFor.current = state;
+    onSaved(state.savedId);
+  }, [state, onSaved]);
   const dup = (state as ScheduleActionState | null)?.duplicates;
   const [startsOn, setStartsOn] = useState<string | null>(schedule?.starts_on ?? draft?.startsOn ?? null);
   const [endsOn, setEndsOn] = useState<string | null>(schedule?.ends_on ?? null);

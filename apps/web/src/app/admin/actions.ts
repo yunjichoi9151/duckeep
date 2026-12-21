@@ -728,7 +728,9 @@ export async function saveSchedule(_prev: ScheduleActionState, fd: FormData): Pr
   // 스레드 글 가져오기에서 저장하면 그 화면으로 돌아가 다음 글을 붙여넣는다
   const returnTo = text(fd, "return_to", 100);
   // 옮기기는 화면이 한다(서버 redirect는 다음 화면까지 그려 보내 응답이 길어진다)
-  if (!id && returnTo.startsWith("/admin/import")) return { ok: true, message: "일정을 저장했어요", to: `/admin/import?saved=${scheduleId}` };
+  // 스레드 글 가져오기에서 저장하면 화면을 옮기지 않는다(번호만 돌려주고 가져오기 화면이 다음 글을 연다).
+  // 주소를 바꿔 옮기면 가져오기 화면이 새로 그려지면서, 그사이 다음 글에 넣던 사진·고친 칸이 사라졌다
+  if (!id && returnTo.startsWith("/admin/import")) return { ok: true, message: "일정을 저장했어요", savedId: scheduleId! };
   if (!id) return { ok: true, message: "일정을 저장했어요", to: `/admin/schedules/${scheduleId}?saved=1` };
   return { ok: true, message: "일정을 저장했어요" };
 }

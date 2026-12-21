@@ -68,6 +68,15 @@ export function ImportForm({ options }: { options: Options }) {
     router.replace("/admin/import");
   }, [params, router]);
 
+  // 가져오기에서 저장하면(화면은 그대로) 열려 있던 것을 끝난 것으로 표시하고 다음 것을 연다
+  const markSaved = (id: number) => {
+    const q = readQueue();
+    if (!q.open) return;
+    const entries = q.entries.map((e) => (e.key === q.open ? { ...e, done: { id, how: "new" as const } } : e));
+    writeQueue({ entries, open: entries.find((e) => !e.done)?.key ?? null });
+    window.scrollTo({ top: 0 });
+  };
+
   const openEntry = (e: Entry | null) => {
     writeQueue({ ...readQueue(), open: e?.key ?? null });
     setMode(e?.match && e.action !== "new" ? "match" : "form");
@@ -208,7 +217,7 @@ export function ImportForm({ options }: { options: Options }) {
       ) : null}
 
       {current && !current.done && mode === "form" ? (
-        <ScheduleForm key={current.key} options={options} draft={{ ...current.draft, reporter: REPORTER }} returnTo="/admin/import" />
+        <ScheduleForm key={current.key} options={options} draft={{ ...current.draft, reporter: REPORTER }} returnTo="/admin/import" onSaved={markSaved} />
       ) : null}
     </div>
   );
