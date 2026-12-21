@@ -2,7 +2,8 @@
 
 // 저장 목록(이 기기): 저장한 일정·추천 글. 로그인한 회원은 계정과도 맞춘다.
 // 관심 작품은 저장한 글이 아니라 홈·알림 설정이라 여기 두지 않는다(고르기 창에서 관리).
-import { Button, EmptyState, TabPanel, Tabs, TextButton } from "@otbon/react";
+import { useState } from "react";
+import { Button, Dialog, EmptyState, TabPanel, Tabs, TextButton, toast } from "@otbon/react";
 import type { ScheduleCard } from "@/lib/content";
 import { PosterCard } from "@/components/home/poster-card";
 import homeStyles from "@/components/home/home.module.css";
@@ -128,18 +129,27 @@ function Empty({ title, description, href, action }: { title: string; descriptio
 export function ClearSaved() {
   const posts = useSavedPosts();
   const schedules = savedSchedules.useList();
+  const [open, setOpen] = useState(false);
   if (!posts.length && !schedules.length) return null;
   return (
-    <TextButton
-      variant="neutral"
-      size="sm"
-      onPress={() => {
-        if (!window.confirm("저장한 일정·추천 글을 모두 지울까요?")) return;
-        posts.forEach((p) => removeSaved(p.id));
-        savedSchedules.replaceAll([]);
-      }}
-    >
-      모두 지우기
-    </TextButton>
+    <>
+      <TextButton variant="neutral" size="sm" onPress={() => setOpen(true)}>
+        모두 지우기
+      </TextButton>
+      <Dialog
+        isOpen={open}
+        onOpenChange={setOpen}
+        variant="danger"
+        title="저장한 것을 모두 지울까요?"
+        description="저장한 일정·추천 글이 모두 지워지고 되돌릴 수 없어요."
+        confirmLabel="모두 지우기"
+        cancelLabel="취소"
+        onConfirm={() => {
+          posts.forEach((p) => removeSaved(p.id));
+          savedSchedules.replaceAll([]);
+          toast.show({ message: "모두 지웠어요", icon: "success" });
+        }}
+      />
+    </>
   );
 }
